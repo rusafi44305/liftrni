@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+\<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -8088,6 +8088,7 @@
   // why or how.
   // ============================================================
   const CHANGELOG = [
+    { date:'2026-12-08', summary:'Opening-announcement reliability: retry transient fetch and daily tracking errors without changing one-per-user-per-day semantics, avoid stale account results. Notification bell now loads ordinary and push messages independently in parallel, prevents older requests overwriting newer badges, and remains useful when one source is unavailable. No schema, service worker, Edge Function, scheduling, RLS, form or other UI changes.' },
     { date:'2026-11-28', summary:'Simplified Superadmin Push Notifications compose form: a single primary Send now action by default; explicit Schedule for later/repeat reveals the existing date, repeat, and recurrence controls with a Schedule action; editing uses Save changes without re-sending. Removed redundant preview/cancel/new-campaign save buttons and duplicate section intro, tightened form spacing. Moved the existing per-device push ON/OFF switch from the notification bell into the profile avatar menu beside Theme. Preserved device subscription permission checks, bell inbox, scheduled campaigns, delivery backend, Supabase tables/RLS, existing pages and exports. HTML-only; no SQL or Edge Function changes.' },
     { date:'2026-11-26', summary:'Push reliability: added reconnect on network restoration and return to site, periodic subscription reconciliation, VAPID key mismatch renewal, request timeouts, race-safe ON/OFF handling and support for immediate bell refresh from the service worker. Supabase dispatch now retries transient provider errors; server code and service worker must be deployed alongside this HTML; no SQL schema change.' },
     { date:'2026-11-26', summary:'Simplified device push controls in the notification bell to a single accessible iOS-style on/off switch. Removed the redundant enabled-on-this-browser caption, separate Enable/Disable buttons and extra settings gear. Switch reflects successful subscription registration and preserves per-device opt-out; existing push authorization, Supabase tables, scheduling, service worker, notifications and all other application sections remain unchanged. HTML-only.' },
@@ -9206,22 +9207,29 @@
     }
   });
 
+  let wlfNotificationLoadId=0;
   async function loadNotifications(){
     if(!currentUser) return;
-    const { data, error } = await sb.from('notifications').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(100);
-    const badge = document.getElementById('notifBadge');
-    const list = document.getElementById('notifList');
-    if(error){
-      if(list) list.innerHTML = `<div class="placeholder-note" style="font-size:12px;">Could not load: ${error.message}. Make sure the notifications table has been created (see setup SQL).</div>`;
+    const targetUserId=currentUser.id;
+    const requestId=++wlfNotificationLoadId;
+    // The ordinary inbox and Push campaigns are independent: query in parallel.
+    const [normalPromise,pushPromise]=await Promise.allSettled([
+      sb.from('notifications').select('*').eq('user_id',targetUserId).order('created_at',{ascending:false}).limit(100),
+      sb.from('wlf_push_deliveries').select('id,title,body,priority,read_at,created_at,target_view,channel').eq('user_id',targetUserId).in('channel',['inapp','both']).order('created_at',{ascending:false}).limit(100)
+    ]);
+    const normalResult=normalPromise.status==='fulfilled'?normalPromise.value:{error:normalPromise.reason||new Error('Inbox unavailable')};
+    const pushResult=pushPromise.status==='fulfilled'?pushPromise.value:{error:pushPromise.reason||new Error('Push inbox unavailable')};
+    if(currentUser?.id!==targetUserId || requestId!==wlfNotificationLoadId)return;
+    const badge=document.getElementById('notifBadge');
+    const list=document.getElementById('notifList');
+    if(!badge||!list)return;
+    if(normalResult.error && pushResult.error){
+      list.innerHTML='<div class="placeholder-note" style="font-size:12px;">Notifications are temporarily unavailable. Please refresh the bell.</div>';
       return;
     }
-    const originalRows = data || [];
-    // New push inbox remains separate from existing notifications and announcements.
-    let wlfPushRows=[];
-    try{
-      const out=await sb.from('wlf_push_deliveries').select('id,title,body,priority,read_at,created_at,target_view,channel').eq('user_id',currentUser.id).in('channel',['inapp','both']).order('created_at',{ascending:false}).limit(100);
-      if(!out.error)wlfPushRows=out.data||[];
-    }catch(_){ /* migration not yet installed: keep existing bell operational */ }
+    const originalRows=normalResult.error?[]:(normalResult.data||[]);
+    let wlfPushRows=pushResult.error?[]:(pushResult.data||[]);
+    const partialError=!!normalResult.error || !!pushResult.error;
 
     // Dismissed messages are hidden ONLY for this signed-in user, on every device.
     // Two additive tables preserve the original messages and delivery/audit records.
@@ -9229,8 +9237,8 @@
     let hiddenItems=new Set(), clearCutoff=0;
     try{
       const [hiddenResult,clearResult]=await Promise.all([
-        visibleIds.length ? sb.from('wlf_notification_hides').select('notification_type,notification_id').eq('user_id',currentUser.id).in('notification_id',visibleIds) : Promise.resolve({data:[],error:null}),
-        sb.from('wlf_notification_clears').select('cleared_at').eq('user_id',currentUser.id).maybeSingle()
+        visibleIds.length ? sb.from('wlf_notification_hides').select('notification_type,notification_id').eq('user_id',targetUserId).in('notification_id',visibleIds) : Promise.resolve({data:[],error:null}),
+        sb.from('wlf_notification_clears').select('cleared_at').eq('user_id',targetUserId).maybeSingle()
       ]);
       if(!hiddenResult.error && !clearResult.error){
         hiddenItems=new Set((hiddenResult.data||[]).map(h=>`${h.notification_type}:${h.notification_id}`));
@@ -9262,12 +9270,15 @@
       }
     }
 
+    if(currentUser?.id!==targetUserId || requestId!==wlfNotificationLoadId)return;
     const totalBadgeCount = unread + pendingCount;
     badge.style.display = totalBadgeCount > 0 ? 'flex' : 'none';
     badge.textContent = totalBadgeCount > 9 ? '9+' : String(totalBadgeCount);
 
     if(!rows.length && !wlfPushRows.length && !pendingCount){
-      list.innerHTML = '<div class="placeholder-note" style="font-size:12px;">No notifications yet.</div>';
+      list.innerHTML = partialError
+        ? '<div class="placeholder-note" style="font-size:12px;">Some notifications are temporarily unavailable. Please refresh.</div>'
+        : '<div class="placeholder-note" style="font-size:12px;">No notifications yet.</div>';
       return;
     }
     const trashIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6M10 10v7M14 10v7"/></svg>`;
@@ -9279,7 +9290,7 @@
       </div>
       <button type="button" class="wlf-notif-delete" aria-label="Delete this notification from my inbox" title="Delete for me" onclick="event.stopPropagation();hideUserNotification('push','${n.id}')">${trashIcon}</button>
     </div>`).join('');
-    list.innerHTML = pendingListHtml + wlfPushInboxHtml + rows.map(n => `
+    list.innerHTML = (partialError ? '<div class="placeholder-note" style="font-size:11px;">Some notifications could not refresh. Other messages are shown below.</div>' : '') + pendingListHtml + wlfPushInboxHtml + rows.map(n => `
       <div class="wlf-notif-row" style="background:${n.read ? 'transparent' : 'color-mix(in srgb, var(--accent) 10%, transparent)'};">
         <div class="wlf-notif-content" role="button" tabindex="0" onclick="markNotificationRead('${n.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" style="${n.read ? 'color:var(--text-dim);' : ''}">
           <div style="font-size:12.5px;line-height:1.4;${n.read ? 'color:var(--text-dim);' : 'font-weight:600;'}">${escapeHtml(n.message)}</div>
@@ -12964,7 +12975,54 @@ for a competing inline style first.`;
   function announcementActiveForOpening(a,now){
     return ['dates','calendar'].includes(a.repeat_type)?announcementCalendarIsActive(a,now):announcementOccurrenceActive(a,now);
   }
+  // 2026-12-08: a failed network read must not consume the single opening check.
+  // Keep the existing per-account daily claim semantics; do not show twice.
+  let announcementCheckInFlight=false, announcementCheckRetryTimer=null, announcementCheckRetryCount=0;
+  let announcementClaimRetryTimer=null, announcementClaimRetryCount=0;
   let announcementOpeningInFlight=false;
+  function announcementRetryFetch(){
+    if(announcementCheckRetryTimer || !currentUser || currentProfile?.status!=='active' || announcementCheckedUserId===currentUser.id)return;
+    const delay=Math.min(60000,2000*2**Math.min(announcementCheckRetryCount++,5));
+    announcementCheckRetryTimer=setTimeout(()=>{
+      announcementCheckRetryTimer=null;
+      if(!currentUser || currentProfile?.status!=='active' || announcementCheckedUserId===currentUser.id)return;
+      if(navigator.onLine===false || document.visibilityState==='hidden')return announcementRetryFetch();
+      checkOpeningAnnouncementsOnce().catch(()=>{});
+    },delay);
+  }
+  function announcementRetryDailyClaim(){
+    if(announcementClaimRetryTimer || !currentUser || !announcementPopupQueue.length)return;
+    // A hidden/offline tab should not exhaust the allowed server attempts.
+    if(navigator.onLine===false || document.visibilityState==='hidden'){
+      announcementClaimRetryTimer=setTimeout(()=>{
+        announcementClaimRetryTimer=null;announcementRetryDailyClaim();
+      },10000);
+      return;
+    }
+    if(announcementClaimRetryCount>=5){
+      console.warn('Opening announcement daily claim could not be confirmed; skipping rather than showing twice.');
+      announcementPopupIndex++;
+      announcementClaimRetryCount=0;
+      return void showNextOpeningAnnouncement();
+    }
+    const delay=Math.min(30000,2000*2**announcementClaimRetryCount++);
+    announcementClaimRetryTimer=setTimeout(()=>{
+      announcementClaimRetryTimer=null;
+      if(!currentUser || currentProfile?.status!=='active')return;
+      if(navigator.onLine===false || document.visibilityState==='hidden')return announcementRetryDailyClaim();
+      showNextOpeningAnnouncement();
+    },delay);
+  }
+  window.addEventListener('online',()=>{
+    if(currentUser && currentProfile?.status==='active' && announcementCheckedUserId!==currentUser.id)
+      checkOpeningAnnouncementsOnce().catch(()=>{});
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible' && currentUser && currentProfile?.status==='active'){
+      if(announcementCheckedUserId!==currentUser.id)checkOpeningAnnouncementsOnce().catch(()=>{});
+
+    }
+  });
   async function announcementClaimDaily(a){
     if(a.display_frequency!=='daily') return true;
     const day=announcementDhakaDayKey(new Date());
@@ -12972,30 +13030,49 @@ for a competing inline style first.`;
     if(result.error){
       if(result.error.code==='23505') return false;
       console.warn('Could not record daily announcement display:',result.error.message);
-      return false; // never risk repeated delivery when daily tracking is unavailable
+      return null; // retry the server claim; never risk duplicated delivery
     }
     return !!result.data?.length;
   }
 
   async function checkOpeningAnnouncementsOnce(){
     if(!currentUser || !currentProfile || currentProfile.status !== 'active') return;
-    if(announcementCheckedUserId === currentUser.id) return;
-    announcementCheckedUserId = currentUser.id;
+    if(announcementCheckedUserId === currentUser.id || announcementCheckInFlight) return;
+    const openingUserId=currentUser.id;
+    announcementCheckInFlight=true;
     try{
-      const { data, error } = await sb.from('announcements')
-        .select('*')
-        .eq('is_enabled', true)
-        .order('start_at', { ascending:false })
-        .limit(50);
-      if(error) throw error;
+      // Don't let a stalled network request block announcements indefinitely.
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),12000);
+      let response;
+      try{
+        response=await sb.from('announcements')
+          .select('*')
+          .eq('is_enabled', true)
+          .order('start_at', { ascending:false })
+          .limit(50)
+          .abortSignal(controller.signal);
+      }finally{clearTimeout(timeout);}
+      const {data,error}=response;
+      if(error)throw error;
+      // Ignore a stale response from a previous account or sign-in attempt.
+      if(currentUser?.id!==openingUserId || currentProfile?.status!=='active')return;
       const now = new Date();
       announcementPopupQueue = (data || []).filter(a => announcementTargetsCurrentUser(a) && announcementActiveForOpening(a, now));
       announcementPopupIndex = -1;
+      announcementCheckedUserId = openingUserId; // mark checked only after a successful fetch
+      announcementCheckRetryCount=0;
+      if(announcementCheckRetryTimer){clearTimeout(announcementCheckRetryTimer);announcementCheckRetryTimer=null;}
       if(announcementPopupQueue.length){
         setTimeout(() => showNextOpeningAnnouncement(), 120);
       }
     }catch(err){
-      console.warn('Opening announcements unavailable:', err?.message || err);
+      console.warn('Opening announcements unavailable; will retry:', err?.message || err);
+      if(currentUser?.id===openingUserId)announcementRetryFetch();
+    }finally{
+      announcementCheckInFlight=false;
+      if(currentUser?.id!==openingUserId && currentProfile?.status==='active' && announcementCheckedUserId!==currentUser?.id)
+        setTimeout(()=>checkOpeningAnnouncementsOnce().catch(()=>{}),0);
     }
   }
 
@@ -13033,12 +13110,22 @@ for a competing inline style first.`;
   }
 
   async function showNextOpeningAnnouncement(){
-    if(announcementOpeningInFlight) return;
+    if(announcementOpeningInFlight || !currentUser || currentProfile?.status!=='active') return;
     announcementOpeningInFlight=true;
+    const openingUserId=currentUser.id;
     try{
       while(++announcementPopupIndex<announcementPopupQueue.length){
         const item=announcementPopupQueue[announcementPopupIndex];
-        if(await announcementClaimDaily(item)){
+        const result=await announcementClaimDaily(item);
+        if(currentUser?.id!==openingUserId)return;
+        if(result===null){
+          // Keep this item in the queue until the daily claim is confirmed.
+          announcementPopupIndex--;
+          announcementRetryDailyClaim();
+          return;
+        }
+        announcementClaimRetryCount=0;
+        if(result){
           showAnnouncementPopup(item,false);
           return;
         }
