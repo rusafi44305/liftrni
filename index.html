@@ -3678,6 +3678,141 @@
 @media(max-width:620px){.wlf-dtp-backdrop{align-items:center;padding:10px}.wlf-dtp-dialog{max-height:calc(100dvh - 20px);border-radius:18px}.wlf-dtp-head{padding:15px 16px 13px}.wlf-dtp-main{grid-template-columns:1fr}.wlf-dtp-cal{padding:12px 16px 14px}.wlf-dtp-time{border-left:0;border-top:1px solid var(--border);padding:12px 16px}.wlf-dtp-clock{max-width:250px;margin-bottom:10px}.wlf-dtp-timeheading{margin-bottom:6px}.wlf-dtp-preview{margin-top:10px;padding:9px}.wlf-dtp-foot{padding:11px 15px}.wlf-dtp-daygrid button,.wlf-dtp-daygrid .wlf-dtp-blank{min-height:32px}.wlf-dtp-title{font-size:18px}}
 @media(max-width:350px){.wlf-dtp-daygrid,.wlf-dtp-weekhead{gap:2px}.wlf-dtp-cal{padding:10px}.wlf-dtp-foot{gap:5px}.wlf-dtp-action{padding:8px 11px}}
 @media(prefers-reduced-motion:reduce){#view-admin .admin-accordion-item .admin-tool-arrow svg,.wlf-push-dt-trigger{transition:none}}
+
+/* WLF Minimal Pro / Superadmin 2026-12-08 — scoped visual/navigation update.
+   Original section IDs, input names, Supabase calls and permission checks preserved. */
+#view-admin .admin-center-layout{display:block!important;max-width:1200px;margin-inline:auto}
+#view-admin .admin-local-nav{display:none!important}
+#view-admin .admin-center-main{width:100%!important;min-width:0}
+#view-admin .admin-hero{background:transparent;border:0;box-shadow:none;border-radius:0;padding:7px 3px 16px;margin:0}
+#view-admin .admin-hero-title{font:750 clamp(22px,2.8vw,28px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.045em}
+#view-admin .admin-hero-sub{font-size:12.5px;line-height:1.45;color:var(--text-faint)}
+#view-admin .admin-hero-eyebrow{margin-bottom:7px}
+#view-admin .admin-super-badge{background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 16%,var(--border));color:var(--accent);font-size:10px;letter-spacing:.01em;padding:5px 10px}
+#view-admin .admin-minimal-tabs{display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--border) 42%,var(--surface));border-radius:13px;padding:5px;margin:2px 0 15px}
+#view-admin .admin-minimal-tabs::-webkit-scrollbar{display:none}
+#view-admin .admin-minimal-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;background:transparent;border:0;border-radius:9px;color:var(--text-dim);font:650 12px/1.25 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background .14s,color .14s}
+#view-admin .admin-minimal-tab svg{width:16px;height:16px;flex-shrink:0;stroke-width:1.75}
+#view-admin .admin-minimal-tab.active{background:var(--surface);box-shadow:0 2px 8px rgba(12,26,49,.085);color:var(--text)}
+#view-admin .admin-minimal-tab:hover:not(.active){background:color-mix(in srgb,var(--surface) 45%,transparent)}
+#view-admin .admin-minimal-tab:focus-visible,#view-admin .admin-minimal-segment:focus-visible,#view-admin .admin-minimal-entry:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 30%,transparent);outline-offset:2px}
+#view-admin .admin-minimal-pane{display:none;min-width:0}
+#view-admin .admin-minimal-pane.active{display:block}
+#view-admin .admin-minimal-workspace{border:1px solid var(--border);border-radius:17px;padding:18px;background:var(--surface);box-shadow:0 5px 18px rgba(21,35,54,.035);min-width:0}
+#view-admin .admin-minimal-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 14px;border-bottom:1px solid var(--border);margin-bottom:15px}
+#view-admin .admin-minimal-workspace-head h2{font-size:16px;font-weight:750;letter-spacing:-.028em;line-height:1.25;margin:0 0 4px}
+#view-admin .admin-minimal-workspace-head p{font-size:11.5px;color:var(--text-faint);line-height:1.4;margin:0}
+#view-admin .admin-minimal-subnav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-bottom:14px;scrollbar-width:none}
+#view-admin .admin-minimal-subnav::-webkit-scrollbar{display:none}
+#view-admin .admin-minimal-segment{flex:0 0 auto;border:1px solid var(--border);background:var(--surface-alt);color:var(--text-dim);border-radius:9px;padding:9px 13px;font:650 11.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:.13s}
+#view-admin .admin-minimal-segment.active{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:color-mix(in srgb,var(--accent) 34%,var(--border));color:var(--accent)}
+#view-admin .admin-minimal-items>.admin-accordion-item{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important;margin:0!important;overflow:visible!important}
+#view-admin .admin-minimal-items>.admin-accordion-item>.admin-tool-card{display:none!important}
+#view-admin .admin-minimal-items>.admin-accordion-item>.admin-accordion-body{padding:0!important;border:0!important;background:transparent!important}
+#view-admin .admin-minimal-items .admin-section-card{border-color:var(--border);border-radius:13px;background:var(--surface);box-shadow:none}
+#view-admin .admin-minimal-items #announcementsBlock,#view-admin .admin-minimal-items #pushNotificationsBlock{border:0;box-shadow:none;background:transparent;padding:0;margin:0}
+#view-admin #adminMinimalRoot .admin-overview-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 17px}
+#view-admin #adminMinimalRoot .admin-stat{border-radius:14px;padding:15px 13px;gap:9px;min-height:96px;box-shadow:0 3px 13px rgba(15,23,42,.025)}
+#view-admin #adminMinimalRoot .admin-stat-icon{width:33px;height:33px;border-radius:10px}
+#view-admin #adminMinimalRoot .admin-stat-icon svg{width:17px;height:17px}
+#view-admin #adminMinimalRoot .admin-stat-value{font:750 23px/1.1 Inter,system-ui,sans-serif}
+#view-admin #adminMinimalRoot .admin-stat-sub{font-size:10px}
+#view-admin .admin-minimal-groupgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;min-width:0}
+#view-admin .admin-minimal-group{border:1px solid var(--border);border-radius:15px;background:var(--surface);overflow:hidden;min-width:0;box-shadow:0 4px 17px rgba(21,35,54,.027)}
+#view-admin .admin-minimal-group h3{display:flex;align-items:center;gap:9px;margin:0;padding:12px 14px;font-size:12.8px;font-weight:750;line-height:1.2;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface-alt) 35%,var(--surface))}
+#view-admin .admin-minimal-group h3 svg{width:16px;height:16px;color:var(--text-dim);stroke-width:1.75}
+#view-admin .admin-minimal-group-body{padding:5px 9px}
+#view-admin .admin-minimal-entry{width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:9px;text-align:left;background:transparent;color:var(--text);padding:10px 8px;min-height:55px;cursor:pointer}
+#view-admin .admin-minimal-entry:hover{background:var(--surface-alt)}
+#view-admin .admin-minimal-entry+.admin-minimal-entry{border-top:1px solid color-mix(in srgb,var(--border) 63%,transparent)}
+#view-admin .admin-minimal-entry-icon{width:33px;height:33px;border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));display:grid;place-items:center;color:var(--accent);flex-shrink:0}
+#view-admin .admin-minimal-entry-icon svg{width:17px;height:17px}
+#view-admin .admin-minimal-entry-main{flex:1;min-width:0}
+#view-admin .admin-minimal-entry-name{font-size:12px;font-weight:700;line-height:1.25}
+#view-admin .admin-minimal-entry-desc{font-size:10.5px;line-height:1.45;color:var(--text-faint);margin-top:3px}
+#view-admin .admin-minimal-entry-chevron{flex-shrink:0;width:15px;height:15px;color:var(--text-faint)}
+#view-admin .admin-minimal-caption{margin:0 0 12px;font-size:13px;font-weight:740;letter-spacing:-.012em}
+#view-admin .admin-minimal-data-note{padding:13px 14px;margin-top:14px;border-radius:11px;background:var(--surface-alt);color:var(--text-dim);font-size:11.5px;line-height:1.5}
+#view-admin .admin-minimal-items .admin-users-tabs{margin-top:0}
+/* Compact, calm form styling in the approved announcement reference. */
+#view-admin .announcement-editor{padding:17px;border-radius:15px;background:var(--surface);border:1px solid var(--border);box-shadow:none}
+#view-admin .announcement-editor-title{font-size:13.5px;font-weight:760}
+#view-admin .announcement-editor-head{margin-bottom:13px}
+#view-admin .announcement-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#view-admin .announcement-form-grid>.announcement-field.full{grid-column:1/-1}
+#view-admin .announcement-field label{font-size:11px;font-weight:650;line-height:1.35}
+#view-admin .announcement-input,#view-admin .announcement-textarea,#view-admin .announcement-select{border-radius:10px;border:1px solid var(--border);background:var(--surface);min-height:41px;font-size:12px;box-shadow:none}
+#view-admin .announcement-textarea{min-height:59px}
+#view-admin .announcement-editor-actions{gap:7px}
+#view-admin .announcement-admin-btn{border-radius:9px;min-height:36px}
+#view-admin .admin-ann-schedule{grid-column:1/-1;border:1px solid var(--border);border-radius:15px;background:color-mix(in srgb,var(--surface-alt) 32%,var(--surface));padding:16px;min-width:0}
+#view-admin .admin-ann-schedule-header{display:flex;align-items:flex-start;gap:9px;margin-bottom:13px}
+#view-admin .admin-ann-schedule-header svg{width:19px;height:19px;stroke-width:1.85;color:var(--text);flex-shrink:0}
+#view-admin .admin-ann-schedule-header strong{font-size:13.5px;font-weight:750;display:block;line-height:1.25}
+#view-admin .admin-ann-schedule-header small{display:block;color:var(--text-faint);font-size:11px;margin-top:3px;line-height:1.3}
+#view-admin .admin-ann-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 11px;align-items:start}
+#view-admin .admin-ann-grid>.announcement-field{min-width:0}
+#view-admin .admin-ann-grid>.announcement-field.full{grid-column:1/-1}
+#view-admin .admin-ann-grid .announcement-field>label{margin-bottom:5px;display:block}
+#view-admin .admin-ann-summary{grid-column:1/-1;margin:0;color:var(--text-dim);font-size:11.2px;line-height:1.5;display:flex;gap:7px;align-items:flex-start}
+#view-admin .admin-ann-summary svg{width:15px;height:15px;flex-shrink:0;color:var(--accent);margin-top:1px}
+#view-admin .admin-ann-summary[hidden]{display:none}
+#view-admin .admin-ann-date-control{position:relative}
+#view-admin .admin-ann-date-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;opacity:0!important;clip-path:inset(50%)!important;pointer-events:none!important;overflow:hidden!important;border:0!important}
+#view-admin .admin-ann-date-btn{display:flex;align-items:center;text-align:left;gap:10px;min-width:0;width:100%;min-height:62px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);cursor:pointer;font:600 12px Inter,system-ui,sans-serif}
+#view-admin .admin-ann-date-btn:hover,#view-admin .admin-ann-date-btn:focus-visible{border-color:color-mix(in srgb,var(--accent) 50%,var(--border));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)}
+#view-admin .admin-ann-date-btn svg{width:17px;height:17px;color:var(--text-dim);flex:0 0 auto}
+#view-admin .admin-ann-date-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+#view-admin .admin-ann-date-title{font-size:12px;line-height:1.2;font-weight:650;overflow-wrap:anywhere}
+#view-admin .admin-ann-date-time{color:var(--text-faint);font-size:10.5px;line-height:1.1;font-weight:500}
+#view-admin .admin-ann-date-btn.is-empty .admin-ann-date-title{font-weight:500;color:var(--text-faint)}
+#view-admin .admin-ann-frequency{grid-column:1/-1}
+#view-admin .admin-ann-audience-target{grid-column:1/-1}
+/* Reuse the calendar styling vocabulary of the existing push date picker, but keep handlers isolated. */
+.admin-ann-backdrop[hidden]{display:none!important}
+.admin-ann-backdrop{position:fixed;inset:0;z-index:2147483300;background:rgba(13,25,43,.48);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)}
+.admin-ann-dialog{width:min(440px,100%);max-height:min(93dvh,730px);overflow:auto;border-radius:18px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 20px 70px rgba(8,18,35,.22);padding:17px}
+.admin-ann-dlg-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.admin-ann-dlg-head strong{font-size:15px;font-weight:740}.admin-ann-dlg-head small{display:block;color:var(--text-faint);font-size:11px;margin-top:3px}
+.admin-ann-close{border:1px solid var(--border);border-radius:9px;background:var(--surface-alt);color:var(--text-dim);width:30px;height:30px;display:grid;place-items:center;cursor:pointer}
+.admin-ann-calendar-top{display:flex;align-items:center;justify-content:space-between;margin:10px 0 12px}
+.admin-ann-calendar-top strong{font-size:12.5px}.admin-ann-calendar-top div{display:flex;gap:4px}
+.admin-ann-calendar-top button{width:32px;height:32px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text-dim);font-size:18px;cursor:pointer}
+.admin-ann-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.admin-ann-cal-grid .head{font-size:10px;font-weight:650;color:var(--text-faint);height:26px;display:grid;place-items:center}
+.admin-ann-cal-grid button{width:100%;min-width:0;min-height:38px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);font-size:12px;cursor:pointer}
+.admin-ann-cal-grid button:hover{background:var(--surface-alt)}
+.admin-ann-cal-grid button.selected{background:var(--accent);color:#fff;font-weight:700}
+.admin-ann-time-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:15px 0 5px}
+.admin-ann-time-row label{display:grid;gap:5px;font-size:10.5px;color:var(--text-dim);font-weight:650}
+.admin-ann-time-row select{width:100%;min-height:39px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);padding:7px}
+.admin-ann-dlg-error{margin:8px 0;font-size:11px;color:var(--red)}
+.admin-ann-dlg-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:16px;padding-top:13px;border-top:1px solid var(--border)}
+.admin-ann-dlg-actions button{border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text-dim);padding:9px 14px;font-size:12px;font-weight:650;cursor:pointer}
+.admin-ann-dlg-actions .primary{background:var(--accent);border-color:var(--accent);color:white}
+.admin-ann-dlg-actions .clear{margin-right:auto}
+@media(max-width:1040px){#view-admin #adminMinimalRoot .admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ #view-admin .admin-hero{padding:2px 2px 13px}
+ #view-admin .admin-hero-title{font-size:22px}
+ #view-admin .admin-minimal-tabs{width:100%;max-width:100%;margin-bottom:12px}
+ #view-admin .admin-minimal-tab{padding:10px 12px;font-size:11.5px}
+ #view-admin .admin-minimal-workspace{padding:12px;border-radius:14px}
+ #view-admin .admin-minimal-groupgrid{grid-template-columns:1fr}
+ #view-admin .admin-minimal-workspace-head h2{font-size:15px}
+ #view-admin .admin-minimal-entry{padding:8px 7px}
+ #view-admin .announcement-editor{padding:12px}
+ #view-admin .announcement-form-grid,#view-admin .admin-ann-grid{grid-template-columns:1fr}
+ #view-admin .admin-ann-grid>.announcement-field.full,#view-admin .admin-ann-schedule{grid-column:1/-1}
+ #view-admin .admin-ann-summary{grid-column:1/-1}
+ #view-admin .admin-ann-schedule{padding:12px}
+ #view-admin .announcement-editor-actions{flex-wrap:wrap;justify-content:flex-end}
+ .admin-ann-backdrop{align-items:flex-end;padding:0}
+ .admin-ann-dialog{width:100%;max-height:92dvh;border-radius:18px 18px 0 0;padding:15px}
+ .admin-ann-cal-grid button{min-height:35px}
+}
+@media(max-width:365px){#view-admin #adminMinimalRoot .admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#view-admin #adminMinimalRoot .admin-stat{padding:10px 8px;min-height:85px;gap:6px}#view-admin #adminMinimalRoot .admin-stat-value{font-size:20px}#view-admin #adminMinimalRoot .admin-stat-sub{font-size:9.5px}}
+
 </style>
 </head>
 <body>
@@ -8088,6 +8223,7 @@
   // why or how.
   // ============================================================
   const CHANGELOG = [
+    { date:'2026-12-08', summary:'Superadmin Minimal Pro design approved: five horizontal categories (Overview, Communications, People, Configuration, Data); compact grouped shortcuts and focused workspaces, no side navigation. Existing eight management tools moved by their DOM nodes without changing IDs, permission checks or database handlers. Announcement date-time fields now use an explicit Cancel / OK calendar with optional Clear, context-sensitive labels and display-window explanation. Existing HTML input values, scheduling rules, audit logs, backup, push, task forms and data are unchanged. No SQL required.' },
     { date:'2026-12-08', summary:'Opening-announcement reliability: retry transient fetch and daily tracking errors without changing one-per-user-per-day semantics, avoid stale account results. Notification bell now loads ordinary and push messages independently in parallel, prevents older requests overwriting newer badges, and remains useful when one source is unavailable. No schema, service worker, Edge Function, scheduling, RLS, form or other UI changes.' },
     { date:'2026-11-28', summary:'Simplified Superadmin Push Notifications compose form: a single primary Send now action by default; explicit Schedule for later/repeat reveals the existing date, repeat, and recurrence controls with a Schedule action; editing uses Save changes without re-sending. Removed redundant preview/cancel/new-campaign save buttons and duplicate section intro, tightened form spacing. Moved the existing per-device push ON/OFF switch from the notification bell into the profile avatar menu beside Theme. Preserved device subscription permission checks, bell inbox, scheduled campaigns, delivery backend, Supabase tables/RLS, existing pages and exports. HTML-only; no SQL or Edge Function changes.' },
     { date:'2026-11-26', summary:'Push reliability: added reconnect on network restoration and return to site, periodic subscription reconciliation, VAPID key mismatch renewal, request timeouts, race-safe ON/OFF handling and support for immediate bell refresh from the service worker. Supabase dispatch now retries transient provider errors; server code and service worker must be deployed alongside this HTML; no SQL schema change.' },
@@ -13309,40 +13445,152 @@ for a competing inline style first.`;
 
   // Presentation-only regrouping: move existing input elements, preserving
   // their IDs, names, values, event handlers, targeting and save logic.
-  function arrangeAnnouncementEditorLayout(host){
-    const grid = host.querySelector('.announcement-form-grid');
-    if(!grid) return;
-    const scheduleIds = [
-      'announcementRepeatType', 'announcementRepeatEveryField',
-      'announcementWeeklyDaysField', 'announcementMonthDatesField',
-      'announcementCalendarDatesField', 'announcementRepeatUntilField'
-    ];
-    const audienceIds = [
-      'announcementAudienceType', 'announcementAudienceUsers',
-      'announcementAudienceRoles', 'announcementAudienceDisciplines',
-      'announcementDisplayFrequency'
-    ];
-    const fieldFor = id => {
-      const el = host.querySelector('#' + id);
-      return el?.closest('.announcement-field') || null;
-    };
-    const schedule = scheduleIds.map(fieldFor);
-    const audience = audienceIds.map(fieldFor);
-    if([...schedule,...audience].some(el => !el)) return;
 
-    const layout = document.createElement('div');
-    layout.className = 'announcement-settings-layout';
-    const left = document.createElement('div');
-    left.className = 'announcement-settings-stack';
-    left.setAttribute('aria-label', 'Announcement schedule');
-    const right = document.createElement('div');
-    right.className = 'announcement-settings-stack';
-    right.setAttribute('aria-label', 'Announcement audience');
-    grid.insertBefore(layout, schedule[0]);
-    layout.append(left, right);
-    schedule.forEach(el => left.appendChild(el));
-    audience.forEach(el => right.appendChild(el));
+  // WLF Minimal Pro: rearrange the existing fields without cloning/removing input IDs.
+  function arrangeAnnouncementEditorLayout(host){
+    const grid=host.querySelector('.announcement-form-grid');if(!grid)return;
+    const field=id=>host.querySelector('#'+id)?.closest('.announcement-field')||null;
+    const repeat=field('announcementRepeatType'),audience=field('announcementAudienceType');
+    const first=field('announcementStartInput'),end=field('announcementEndInput');
+    if(!repeat||!audience||!first||!end)return;
+    const card=document.createElement('section');card.className='admin-ann-schedule';
+    card.innerHTML=`<div class="admin-ann-schedule-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><div><strong>Announcement schedule</strong><small>Configure when your announcement appears</small></div></div><div class="admin-ann-grid"></div>`;
+    grid.insertBefore(card,first);
+    const layout=card.querySelector('.admin-ann-grid');
+    [repeat,audience,first,end].forEach(node=>layout.appendChild(node));
+    const info=document.createElement('p');info.className='admin-ann-summary';info.id='announcementScheduleExplanation';
+    info.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg><span id="announcementScheduleExplanationText"></span>';
+    layout.appendChild(info);
+    // Optional condition-specific fields follow the main date selections.
+    ['announcementRepeatEveryField','announcementWeeklyDaysField','announcementMonthDatesField',
+      'announcementCalendarDatesField','announcementRepeatUntilField',
+      'announcementAudienceUsers','announcementAudienceRoles','announcementAudienceDisciplines',
+      'announcementDisplayFrequency'].forEach(id=>{const node=field(id);if(node)layout.appendChild(node)});
+    for(const [id,initialLabel] of [['announcementStartInput','First display starts'],['announcementEndInput','Announcement ends (optional)'],['announcementRepeatUntilInput','Stop repeating on (optional)']]){
+      const input=host.querySelector('#'+id);const wrap=input?.closest('.announcement-field');
+      if(!input||!wrap)continue;
+      const label=wrap.querySelector(':scope > label');if(label)label.textContent=initialLabel;
+      const holder=document.createElement('div');holder.className='admin-ann-date-control';
+      input.classList.add('admin-ann-date-source');
+      const trigger=document.createElement('button');trigger.type='button';trigger.className='admin-ann-date-btn';
+      trigger.setAttribute('aria-label','Choose '+initialLabel.toLowerCase());
+      trigger.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span class="admin-ann-date-info"><span class="admin-ann-date-title" id="${id}DateText"></span><span class="admin-ann-date-time" id="${id}TimeText"></span></span>`;
+      trigger.addEventListener('click',()=>announcementDateDialogOpen(id));
+      holder.append(input,trigger);wrap.appendChild(holder);
+      input.addEventListener('change',()=>{announcementRefreshDateLabels();announcementUpdateScheduleSummary()});
+    }
+    host.querySelector('#announcementRepeatType')?.addEventListener('change',announcementUpdateScheduleSummary);
+    host.querySelector('#announcementAudienceType')?.addEventListener('change',announcementUpdateScheduleSummary);
+    announcementRefreshDateLabels();announcementUpdateScheduleSummary();
   }
+  function announcementRefreshDateLabels(){
+    for(const [id,placeholder] of [['announcementStartInput','Choose start date'],['announcementEndInput','No end date selected'],['announcementRepeatUntilInput','No final repeat date selected']]){
+      const input=document.getElementById(id),dateText=document.getElementById(id+'DateText'),timeText=document.getElementById(id+'TimeText');
+      if(!input||!dateText||!timeText)continue;
+      const parts=wlfPushParseLocalTime(input.value);
+      const trigger=dateText.closest('button');
+      if(!parts){dateText.textContent=placeholder;timeText.textContent='Optional';trigger?.classList.add('is-empty');continue;}
+      const textDate=new Date(Date.UTC(parts.y,parts.month,parts.day)).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+      const t12=parts.hour%12||12;dateText.textContent=textDate;
+      timeText.textContent=`${String(t12).padStart(2,'0')}:${String(parts.minute).padStart(2,'0')} ${parts.hour<12?'AM':'PM'}`;
+      trigger?.classList.remove('is-empty');
+    }
+  }
+  function announcementUpdateScheduleSummary(){
+    const repeat=document.getElementById('announcementRepeatType')?.value||'none';
+    const first=document.getElementById('announcementStartInput')?.value||'';
+    const end=document.getElementById('announcementEndInput')?.value||'';
+    const text=document.getElementById('announcementScheduleExplanationText');if(!text)return;
+    const m=['none','daily','weekly','monthly','dates','calendar'];
+    const cadence={daily:'each day',weekly:'each selected week',monthly:'each selected month',dates:'on selected dates',calendar:'on selected calendar dates'};
+    const fmtTime=x=>{const p=wlfPushParseLocalTime(x);if(!p)return '';return `${p.hour%12||12}:${String(p.minute).padStart(2,'0')} ${p.hour<12?'AM':'PM'}`};
+    if(repeat==='none'){text.textContent=end?`The announcement can appear at each eligible opening until ${announcementScheduleReadableDate(end)}.`:'The announcement appears at eligible openings from the selected start time, until you pause or end it.';return;}
+    if(!end){text.textContent=`Choose the first display end time. That duration will repeat ${cadence[repeat]||'on schedule'}.`;return;}
+    const startMs=first?new Date(first).getTime():NaN,endMs=new Date(end).getTime();
+    const minutes=Math.round((endMs-startMs)/60000);
+    const duration=minutes>0&&Number.isFinite(minutes)?(minutes>=60&&minutes%60===0?`${minutes/60}-hour`:`${minutes}-minute`):'selected';
+    text.textContent=`This ${duration} display window repeats ${cadence[repeat]||'on schedule'} (from ${fmtTime(first)} to ${fmtTime(end)}).`;
+  }
+  function announcementScheduleReadableDate(v){const p=wlfPushParseLocalTime(v);if(!p)return v;return `${p.day} ${WLF_PUSH_DT_MONTHS[p.month]} ${p.y}, ${p.hour%12||12}:${String(p.minute).padStart(2,'0')} ${p.hour<12?'AM':'PM'}`}
+  // Isolated, explicitly confirmed calendar: does not alter the Push Notification picker.
+  let announcementDateDialogState=null,announcementDateDialogTrigger=null;
+  function announcementDateDialogEnsure(){
+    let o=document.getElementById('announcementDateDialog');if(o)return o;
+    o=document.createElement('div');o.id='announcementDateDialog';o.className='admin-ann-backdrop';o.hidden=true;
+    o.innerHTML=`<div class="admin-ann-dialog" role="dialog" aria-modal="true" aria-labelledby="announcementDlgTitle" tabindex="-1"><div class="admin-ann-dlg-head"><div><strong id="announcementDlgTitle">Choose date & time</strong><small>Review your selection, then press OK</small></div><button type="button" class="admin-ann-close" onclick="announcementDateDialogClose()" aria-label="Close picker">×</button></div><div class="admin-ann-calendar-top"><strong id="announcementDlgMonth"></strong><div><button type="button" aria-label="Previous month" onclick="announcementDateDialogShift(-1)">‹</button><button type="button" aria-label="Next month" onclick="announcementDateDialogShift(1)">›</button></div></div><div class="admin-ann-cal-grid" id="announcementDlgDays"></div><div class="admin-ann-time-row"><label>Hour<select id="announcementDlgHour"></select></label><label>Minute<select id="announcementDlgMinute"></select></label><label>AM / PM<select id="announcementDlgPeriod"><option>AM</option><option>PM</option></select></label></div><p class="admin-ann-dlg-error" id="announcementDlgError" hidden></p><div class="admin-ann-dlg-actions"><button type="button" class="clear" id="announcementDlgClear" onclick="announcementDateDialogClear()">Clear</button><button type="button" onclick="announcementDateDialogClose()">Cancel</button><button type="button" class="primary" onclick="announcementDateDialogApply()">OK</button></div></div>`;
+    o.addEventListener('click',e=>{if(e.target===o)announcementDateDialogClose()});
+    const hours=o.querySelector('#announcementDlgHour'),mins=o.querySelector('#announcementDlgMinute');
+    for(let i=1;i<=12;i++)hours.add(new Option(String(i).padStart(2,'0'),String(i)));
+    for(let i=0;i<60;i++)mins.add(new Option(String(i).padStart(2,'0'),String(i)));
+    document.body.appendChild(o);return o;
+  }
+  function announcementDateDialogOpen(id){
+    if(!['announcementStartInput','announcementEndInput','announcementRepeatUntilInput'].includes(id))return;
+    const input=document.getElementById(id);if(!input)return;
+    const initial=wlfPushParseLocalTime(input.value)||wlfPushParseLocalTime(document.getElementById('announcementStartInput')?.value)||wlfPushParseLocalTime(defaultAnnouncementStart());
+    if(!initial)return;
+    announcementDateDialogState={id,y:initial.y,m:initial.month,d:initial.day,h:initial.hour,minute:initial.minute};
+    announcementDateDialogTrigger=document.activeElement;
+    const o=announcementDateDialogEnsure();
+    o.querySelector('#announcementDlgTitle').textContent=id==='announcementStartInput'?'First display starts':id==='announcementEndInput'?'Announcement ends':'Stop repeating on';
+    o.querySelector('#announcementDlgHour').value=String(initial.hour%12||12);
+    o.querySelector('#announcementDlgMinute').value=String(initial.minute);
+    o.querySelector('#announcementDlgPeriod').value=initial.hour<12?'AM':'PM';
+    o.querySelector('#announcementDlgClear').hidden=id==='announcementStartInput';
+    o.querySelector('#announcementDlgError').hidden=true;
+    o.hidden=false;announcementDateDialogDraw();o.querySelector('.admin-ann-dialog').focus();
+  }
+  function announcementDateDialogDraw(){
+    const state=announcementDateDialogState,o=document.getElementById('announcementDateDialog');if(!state||!o)return;
+    o.querySelector('#announcementDlgMonth').textContent=`${WLF_PUSH_DT_MONTHS[state.m]} ${state.y}`;
+    const grid=o.querySelector('#announcementDlgDays');grid.innerHTML='';
+    ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(w=>{const node=document.createElement('span');node.className='head';node.textContent=w;grid.appendChild(node)});
+    const offset=(new Date(Date.UTC(state.y,state.m,1)).getUTCDay()+6)%7;
+    for(let i=0;i<offset;i++){const blank=document.createElement('span');grid.appendChild(blank)}
+    const count=new Date(Date.UTC(state.y,state.m+1,0)).getUTCDate();
+    for(let day=1;day<=count;day++){
+      const b=document.createElement('button');b.type='button';b.textContent=day;b.setAttribute('aria-label',`${day} ${WLF_PUSH_DT_MONTHS[state.m]} ${state.y}`);
+      if(day===state.d)b.classList.add('selected');
+      b.addEventListener('click',()=>{state.d=day;announcementDateDialogDraw()});grid.appendChild(b);
+    }
+  }
+  function announcementDateDialogShift(delta){
+    const state=announcementDateDialogState;if(!state)return;
+    const d=new Date(Date.UTC(state.y,state.m+delta,1));const y=d.getUTCFullYear();if(y<1900||y>2100)return;
+    state.y=y;state.m=d.getUTCMonth();state.d=Math.min(state.d,new Date(Date.UTC(state.y,state.m+1,0)).getUTCDate());announcementDateDialogDraw();
+  }
+  function announcementDateDialogClose(){
+    const o=document.getElementById('announcementDateDialog');if(o)o.hidden=true;
+    announcementDateDialogState=null;
+    if(announcementDateDialogTrigger?.isConnected)announcementDateDialogTrigger.focus();announcementDateDialogTrigger=null;
+  }
+  function announcementDateDialogClear(){
+    const state=announcementDateDialogState;if(!state||state.id==='announcementStartInput')return;
+    const input=document.getElementById(state.id);if(input){input.value='';input.dispatchEvent(new Event('change',{bubbles:true}))}
+    announcementRefreshDateLabels();announcementUpdateScheduleSummary();announcementDateDialogClose();
+  }
+  function announcementDateDialogApply(){
+    const state=announcementDateDialogState;if(!state)return;
+    const o=document.getElementById('announcementDateDialog');const hour=Number(o.querySelector('#announcementDlgHour').value);
+    const min=Number(o.querySelector('#announcementDlgMinute').value);const pm=o.querySelector('#announcementDlgPeriod').value==='PM';
+    const h=(hour%12)+(pm?12:0);
+    const value=`${state.y}-${String(state.m+1).padStart(2,'0')}-${String(state.d).padStart(2,'0')}T${String(h).padStart(2,'0')}:${String(min).padStart(2,'0')}`;
+    const start=document.getElementById('announcementStartInput')?.value||'';
+    const error=o.querySelector('#announcementDlgError');error.hidden=true;
+    if(state.id==='announcementEndInput'&&start&&value<=start){error.textContent='The end must be later than the start time.';error.hidden=false;return;}
+    if(state.id==='announcementRepeatUntilInput'&&start&&value<start){error.textContent='Repeat until must be after the start time.';error.hidden=false;return;}
+    const input=document.getElementById(state.id);if(input){input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))}
+    announcementRefreshDateLabels();announcementUpdateScheduleSummary();announcementDateDialogClose();
+  }
+  document.addEventListener('keydown',e=>{
+    if(!announcementDateDialogState)return;
+    if(e.key==='Escape'){e.preventDefault();announcementDateDialogClose();return}
+    if(e.key!=='Tab')return;
+    const o=document.getElementById('announcementDateDialog');const buttons=[...o.querySelectorAll('button:not([hidden]),select')].filter(b=>b.offsetParent!==null);
+    if(!buttons.length)return;
+    if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons[buttons.length-1].focus()}
+    else if(!e.shiftKey&&document.activeElement===buttons[buttons.length-1]){e.preventDefault();buttons[0].focus()}
+  },true);
 
   function closeAnnouncementEditor(){
     announcementEditingId = null;
@@ -13364,6 +13612,9 @@ for a competing inline style first.`;
     if(calendarDates) calendarDates.style.display=type==='calendar'?'':'none';
     const unit = document.getElementById('announcementRepeatUnit');
     if(unit) unit.textContent = type === 'daily' ? 'day(s)' : type === 'weekly' ? 'week(s)' : type === 'monthly' ? 'month(s)' : '';
+    const endLabel=document.querySelector('#announcementEndInput')?.closest('.announcement-field')?.querySelector(':scope > label');
+    if(endLabel)endLabel.textContent=type==='none'?'Announcement ends (optional)':'First display ends (required)';
+    announcementUpdateScheduleSummary();
   }
 
   function renderAnnouncementCalendarSelection(){
@@ -13498,6 +13749,108 @@ for a competing inline style first.`;
   // ============ REAL ADMIN PANEL ============
   let adminAccordionInitialized = false;
 
+
+  // WLF Minimal Pro: a five-category Admin shell around the original controls.
+  // The original accordion items, ID-bound panels, event handlers, RLS and save logic remain intact.
+  const adminMinimalSections={
+    announcements:'communications',push:'communications',users:'people',fields:'configuration',
+    score:'configuration',category:'configuration',quick:'configuration',archive:'data'
+  };
+  const adminMinimalDefaults={communications:'announcements',people:'users',configuration:'fields',data:'archive'};
+  let adminMinimalCurrentTab='overview';
+  let adminMinimalCurrentTools={...adminMinimalDefaults};
+  function buildAdminMinimalShell(view,legacyGrid){
+    if(document.getElementById('adminMinimalRoot'))return;
+    const main=view.querySelector('.admin-center-main');
+    if(!main)return;
+    const hero=main.querySelector('.admin-hero');
+    const heroTitle=hero?.querySelector('.admin-hero-title');
+    const heroSub=hero?.querySelector('.admin-hero-sub');
+    if(heroTitle)heroTitle.textContent='Administration';
+    if(heroSub)heroSub.textContent='Everything you need, organized and easy to find.';
+    const root=document.createElement('div');root.id='adminMinimalRoot';
+    const icons={
+      overview:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+      communications:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+      people:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+      configuration:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
+      data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'
+    };
+    const labels={overview:'Overview',communications:'Communications',people:'People',configuration:'Configuration',data:'Data'};
+    const desc={communications:'Opening announcements and targeted device messages',people:'Approve sign-ins, manage roles and team access',configuration:'Task fields, scoring, category links and quick links',data:'Archive data and use your existing backup tools'};
+    root.innerHTML=`<nav class="admin-minimal-tabs" aria-label="Superadmin categories" role="tablist">${Object.keys(labels).map(k=>`<button type="button" role="tab" class="admin-minimal-tab" data-admin-minimal-tab="${k}" aria-selected="false" onclick="adminMinimalSelectTab('${k}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>${labels[k]}</button>`).join('')}</nav><div class="admin-minimal-panes"><section class="admin-minimal-pane" data-admin-minimal-pane="overview" role="tabpanel"><h2 class="admin-minimal-caption">System at a glance</h2><div id="adminMinimalStats"></div><h2 class="admin-minimal-caption">Management tools</h2><div class="admin-minimal-groupgrid" id="adminMinimalGroups"></div></section>${Object.keys(desc).map(k=>`<section class="admin-minimal-pane" data-admin-minimal-pane="${k}" role="tabpanel"><div class="admin-minimal-workspace"><div class="admin-minimal-workspace-head"><div><h2>${labels[k]}</h2><p>${desc[k]}</p></div></div><div class="admin-minimal-subnav" id="adminMinimalSubnav-${k}" role="group" aria-label="${labels[k]} tools"></div><div class="admin-minimal-items" id="adminMinimalItems-${k}"></div>${k==='data'?'<div class="admin-minimal-data-note">Backup, SQL Schema, index.html and Project Briefing downloads remain in the profile menu. The automatic Google Drive backup redesign is on hold.</div>':''}</div></section>`).join('')}</div>`;
+    hero.after(root);
+    const stats=main.querySelector('.admin-overview-grid');
+    if(stats)root.querySelector('#adminMinimalStats').appendChild(stats);
+    main.querySelector('.admin-tools-title')?.remove();
+    const originalCards=[...legacyGrid.querySelectorAll('.admin-accordion-item')];
+    const groups=[
+      {key:'communications',title:'Communications',items:['announcements','push']},
+      {key:'people',title:'People',items:['users']},
+      {key:'configuration',title:'Configuration',items:['fields','score','category','quick']},
+      {key:'data',title:'Data',items:['archive']}
+    ];
+    const launchGrid=root.querySelector('#adminMinimalGroups');
+    groups.forEach(group=>{
+      const groupNode=document.createElement('section');groupNode.className='admin-minimal-group';
+      groupNode.innerHTML=`<h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[group.key]}</svg>${group.title}</h3><div class="admin-minimal-group-body"></div>`;
+      const subnav=root.querySelector('#adminMinimalSubnav-'+group.key);
+      const target=root.querySelector('#adminMinimalItems-'+group.key);
+      group.items.forEach(key=>{
+        const item=originalCards.find(el=>el.dataset.adminKey===key);
+        if(!item)return;
+        const card=item.querySelector(':scope > .admin-tool-card');
+        const name=card?.querySelector('.admin-tool-name')?.textContent||key;
+        const description=card?.querySelector('.admin-tool-desc')?.textContent||'';
+        const iconHtml=card?.querySelector('.admin-tool-icon')?.innerHTML||'';
+        const launch=document.createElement('button');launch.type='button';launch.className='admin-minimal-entry';
+        launch.setAttribute('aria-label','Open '+name);
+        launch.innerHTML=`<span class="admin-minimal-entry-icon">${iconHtml}</span><span class="admin-minimal-entry-main"><span class="admin-minimal-entry-name">${name}</span><span class="admin-minimal-entry-desc">${description}</span></span><svg class="admin-minimal-entry-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+        launch.addEventListener('click',()=>adminMinimalOpen(key));
+        groupNode.querySelector('.admin-minimal-group-body').appendChild(launch);
+        const mini=document.createElement('button');mini.type='button';mini.className='admin-minimal-segment';mini.dataset.adminMinimalTool=key;
+        mini.textContent=name;
+        mini.addEventListener('click',()=>adminMinimalSelectTab(group.key,key));
+        if(group.items.length>1)subnav.appendChild(mini);
+        target.appendChild(item);
+        // Legacy Admin blocks were hidden until opened. The new parent panes now
+        // provide that visibility gate, so restore their display when selected.
+        item.querySelectorAll('.admin-section-card').forEach(section=>{
+          if(section.style.display==='none')section.style.display='';
+        });
+      });
+      if(group.items.length===1)subnav.hidden=true;
+      launchGrid.appendChild(groupNode);
+    });
+    legacyGrid.style.display='none';
+    adminMinimalSelectTab('overview');
+  }
+  function adminMinimalSelectTab(tab,key){
+    const root=document.getElementById('adminMinimalRoot');if(!root)return;
+    if(!['overview','communications','people','configuration','data'].includes(tab))return;
+    adminMinimalCurrentTab=tab;
+    root.querySelectorAll('[data-admin-minimal-tab]').forEach(b=>{
+      const active=b.dataset.adminMinimalTab===tab;
+      b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));
+    });
+    root.querySelectorAll('[data-admin-minimal-pane]').forEach(p=>p.classList.toggle('active',p.dataset.adminMinimalPane===tab));
+    if(tab==='overview')return;
+    const selected=key||adminMinimalCurrentTools[tab]||adminMinimalDefaults[tab];
+    if(adminMinimalSections[selected]!==tab)return;
+    adminMinimalCurrentTools[tab]=selected;
+    root.querySelectorAll('[data-admin-minimal-tool]').forEach(b=>b.classList.toggle('active',b.dataset.adminMinimalTool===selected));
+    const item=root.querySelector(`.admin-accordion-item[data-admin-key="${selected}"]`);
+    if(item&&!item.classList.contains('open'))toggleAdminWorkspace(selected,true);
+  }
+  function adminMinimalOpen(key,usersTab){
+    initAdminCompactAccordion();
+    const group=adminMinimalSections[key];if(!group)return;
+    adminMinimalSelectTab(group,key);
+    if(usersTab)setAdminUsersTab(usersTab);
+    const root=document.getElementById('adminMinimalRoot');
+    root?.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
   function initAdminCompactAccordion(){
     if(adminAccordionInitialized) return;
     const view = document.getElementById('view-admin');
@@ -13582,7 +13935,8 @@ for a competing inline style first.`;
     moveInto('archive', ['dataArchiveBlock']);
 
     adminAccordionInitialized = true;
-    // Keep every Admin management section collapsed on first load.
+    buildAdminMinimalShell(view,grid);
+    // Keep all original Admin controls in their existing ID-bound sections.
     // A Superadmin explicitly opens the section they want to manage.
   }
 
@@ -13642,8 +13996,7 @@ for a competing inline style first.`;
     };
     const mapped = targetMap[targetId];
     if(mapped){
-      toggleAdminWorkspace(mapped[0], true);
-      if(mapped[1]) setAdminUsersTab(mapped[1]);
+      adminMinimalOpen(mapped[0],mapped[1]);
     }
     const el = document.getElementById(targetId) || document.querySelector(`#view-admin .admin-accordion-item[data-admin-key="${mapped?.[0] || ''}"]`);
     if(!el) return;
