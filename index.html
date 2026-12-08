@@ -8235,6 +8235,7 @@
   // why or how.
   // ============================================================
   const CHANGELOG = [
+    { date:'2026-12-08', summary:'Announcement audience-target panels (Specific users / Roles / Disciplines) now appear immediately after the Audience selector, before scheduling date fields, on desktop and mobile. Existing dynamic nodes and checkbox selections are moved intact: no changes to targeting, validation, dates, announcement delivery, database, RLS, or other Admin features. No SQL required.' },
     { date:'2026-12-08', summary:'Task Fields category accordion now starts fully collapsed instead of auto-expanding Team Activity; larger soft-background vector chevrons with visible expanded state, keyboard focus and screen-reader state. Mobile preserves field counts, enlarges touch controls and retains opened category after field edits/reorders. Only index.html; no SQL, backend, custom field definitions or permissions changed.' },
     { date:'2026-12-08', summary:'Superadmin Minimal Pro design approved: five horizontal categories (Overview, Communications, People, Configuration, Data); compact grouped shortcuts and focused workspaces, no side navigation. Existing eight management tools moved by their DOM nodes without changing IDs, permission checks or database handlers. Announcement date-time fields now use an explicit Cancel / OK calendar with optional Clear, context-sensitive labels and display-window explanation. Existing HTML input values, scheduling rules, audit logs, backup, push, task forms and data are unchanged. No SQL required.' },
     { date:'2026-12-08', summary:'Opening-announcement reliability: retry transient fetch and daily tracking errors without changing one-per-user-per-day semantics, avoid stale account results. Notification bell now loads ordinary and push messages independently in parallel, prevents older requests overwriting newer badges, and remains useful when one source is unavailable. No schema, service worker, Edge Function, scheduling, RLS, form or other UI changes.' },
@@ -13470,14 +13471,22 @@ for a competing inline style first.`;
     card.innerHTML=`<div class="admin-ann-schedule-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><div><strong>Announcement schedule</strong><small>Configure when your announcement appears</small></div></div><div class="admin-ann-grid"></div>`;
     grid.insertBefore(card,first);
     const layout=card.querySelector('.admin-ann-grid');
-    [repeat,audience,first,end].forEach(node=>layout.appendChild(node));
+    // Keep recipient options directly beneath the Audience selector. In the
+    // two-column layout the selected audience panel spans the full next row;
+    // on mobile it sits immediately beneath the single-column dropdown.
+    // Move the existing nodes (never clone) so checked states and handlers stay intact.
+    [repeat,audience].forEach(node=>layout.appendChild(node));
+    ['announcementAudienceUsers','announcementAudienceRoles','announcementAudienceDisciplines'].forEach(id=>{
+      const node=field(id);
+      if(node){node.classList.add('admin-ann-audience-target');layout.appendChild(node);}
+    });
+    [first,end].forEach(node=>layout.appendChild(node));
     const info=document.createElement('p');info.className='admin-ann-summary';info.id='announcementScheduleExplanation';
     info.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg><span id="announcementScheduleExplanationText"></span>';
     layout.appendChild(info);
     // Optional condition-specific fields follow the main date selections.
     ['announcementRepeatEveryField','announcementWeeklyDaysField','announcementMonthDatesField',
       'announcementCalendarDatesField','announcementRepeatUntilField',
-      'announcementAudienceUsers','announcementAudienceRoles','announcementAudienceDisciplines',
       'announcementDisplayFrequency'].forEach(id=>{const node=field(id);if(node)layout.appendChild(node)});
     for(const [id,initialLabel] of [['announcementStartInput','First display starts'],['announcementEndInput','Announcement ends (optional)'],['announcementRepeatUntilInput','Stop repeating on (optional)']]){
       const input=host.querySelector('#'+id);const wrap=input?.closest('.announcement-field');
