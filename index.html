@@ -3296,15 +3296,23 @@
 #view-admin .admin-page-btn.active{ background:var(--accent); color:white; border-color:var(--accent); }
 #view-admin .admin-page-btn:disabled{ opacity:.45; cursor:default; }
 
+/* 2026-12-08 — Task Fields: compact, initially closed category cards with generous click areas.
+   Presentation only: underlying field forms, save actions and drag/drop remain untouched. */
 #view-admin .admin-field-category{ border:1px solid var(--border); border-radius:13px; background:var(--surface); overflow:hidden; margin-bottom:8px; }
-#view-admin .admin-field-category-head{ width:100%; border:0; background:transparent; color:var(--text); display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; text-align:left; padding:11px 12px; cursor:pointer; }
-#view-admin .admin-field-category-head:hover{ background:var(--surface-alt); }
-#view-admin .admin-field-category-name{ font-size:12.5px; font-weight:700; }
-#view-admin .admin-field-category-meta{ font-size:10px; color:var(--text-faint); white-space:nowrap; }
-#view-admin .admin-field-category-arrow{ color:var(--text-faint); font-size:17px; transition:transform .18s ease; }
-#view-admin .admin-field-category.open .admin-field-category-arrow{ transform:rotate(90deg); color:var(--accent); }
+#view-admin .admin-field-category-head{ width:100%; min-height:56px; border:0; background:transparent; color:var(--text); display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; text-align:left; padding:9px 12px 9px 15px; cursor:pointer; transition:background-color .16s ease; }
+#view-admin .admin-field-category-head:hover{ background:color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+#view-admin .admin-field-category-head:focus-visible{ outline:2px solid var(--accent); outline-offset:-3px; border-radius:12px; }
+#view-admin .admin-field-category-name{ min-width:0; font-size:13px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+#view-admin .admin-field-category-meta{ font-size:11px; color:var(--text-faint); white-space:nowrap; font-weight:600; }
+#view-admin .admin-field-category-arrow{ width:35px; height:35px; flex:0 0 35px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:11px; background:var(--surface-alt); color:var(--text-dim); box-shadow:0 1px 3px rgba(15,23,42,.045),inset 0 1px 0 rgba(255,255,255,.15); transition:background-color .17s ease,border-color .17s ease,color .17s ease,box-shadow .17s ease; }
+#view-admin .admin-field-category-arrow svg{ width:19px; height:19px; display:block; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; fill:none; transition:transform .2s ease; }
+#view-admin .admin-field-category-head:hover .admin-field-category-arrow{ border-color:color-mix(in srgb,var(--accent) 38%,var(--border)); color:var(--accent); }
+#view-admin .admin-field-category.open .admin-field-category-head{ background:color-mix(in srgb,var(--accent) 4%,var(--surface)); }
+#view-admin .admin-field-category.open .admin-field-category-arrow{ background:var(--accent-dim); border-color:color-mix(in srgb,var(--accent) 32%,var(--border)); color:var(--accent); }
+#view-admin .admin-field-category.open .admin-field-category-arrow svg{ transform:rotate(180deg); }
 #view-admin .admin-field-category-body{ display:none; padding:10px 11px 12px; border-top:1px solid var(--border); background:color-mix(in srgb, var(--surface-alt) 24%, var(--surface)); }
 #view-admin .admin-field-category.open .admin-field-category-body{ display:block; }
+@media (prefers-reduced-motion:reduce){ #view-admin .admin-field-category-arrow, #view-admin .admin-field-category-arrow svg{ transition:none; } }
 #view-admin .admin-field-category-actions{ display:flex; justify-content:flex-end; gap:7px; margin-bottom:9px; }
 #view-admin .admin-field-subtype-card{ margin-bottom:9px !important; padding:10px 11px 8px !important; border-radius:10px !important; }
 #view-admin .draggable-field-row{ min-width:0; }
@@ -3388,15 +3396,19 @@
   #view-admin .approve-row .btn{ width:100%; margin:0 !important; }
   #view-admin .au-email{ overflow-wrap:anywhere; word-break:break-word; }
 
-  #view-admin .admin-field-category-head{ grid-template-columns:minmax(0,1fr) auto; }
-  #view-admin .admin-field-category-meta{ display:none; }
+  #view-admin .admin-field-category-head{ grid-template-columns:minmax(0,1fr) auto auto; gap:8px; min-height:56px; padding:8px 10px 8px 12px; }
+  #view-admin .admin-field-category-meta{ display:inline; font-size:10px; }
+  #view-admin .admin-field-category-arrow{ width:34px; height:34px; flex-basis:34px; border-radius:10px; }
   #view-admin .admin-field-category-body{ padding:8px; }
   #view-admin .admin-field-category-actions{ justify-content:stretch; }
   #view-admin .admin-field-category-actions .btn,
   #view-admin .admin-field-category-actions .queue-btn{ width:100%; }
   #view-admin .admin-field-subtype-card{ padding:9px !important; }
-  #view-admin .draggable-field-row{ align-items:flex-start !important; flex-wrap:wrap; }
-  #view-admin .draggable-field-row > div:last-child{ width:100%; justify-content:flex-end !important; }
+  #view-admin .draggable-field-row{ align-items:flex-start !important; flex-wrap:wrap; gap:7px !important; }
+  #view-admin .draggable-field-row > div:last-child{ width:100%; justify-content:flex-end !important; gap:7px !important; }
+  #view-admin .draggable-field-row > div:last-child button{ min-height:34px; }
+  #view-admin .draggable-field-row > div:last-child button.edit,
+  #view-admin .draggable-field-row > div:last-child button.remove{ min-width:35px; display:inline-flex; align-items:center; justify-content:center; }
 
   #view-admin .admin-score-layout{ grid-template-columns:1fr; }
   #view-admin .admin-config-card-wide{ grid-column:auto; }
@@ -8223,6 +8235,7 @@
   // why or how.
   // ============================================================
   const CHANGELOG = [
+    { date:'2026-12-08', summary:'Task Fields category accordion now starts fully collapsed instead of auto-expanding Team Activity; larger soft-background vector chevrons with visible expanded state, keyboard focus and screen-reader state. Mobile preserves field counts, enlarges touch controls and retains opened category after field edits/reorders. Only index.html; no SQL, backend, custom field definitions or permissions changed.' },
     { date:'2026-12-08', summary:'Superadmin Minimal Pro design approved: five horizontal categories (Overview, Communications, People, Configuration, Data); compact grouped shortcuts and focused workspaces, no side navigation. Existing eight management tools moved by their DOM nodes without changing IDs, permission checks or database handlers. Announcement date-time fields now use an explicit Cancel / OK calendar with optional Clear, context-sensitive labels and display-window explanation. Existing HTML input values, scheduling rules, audit logs, backup, push, task forms and data are unchanged. No SQL required.' },
     { date:'2026-12-08', summary:'Opening-announcement reliability: retry transient fetch and daily tracking errors without changing one-per-user-per-day semantics, avoid stale account results. Notification bell now loads ordinary and push messages independently in parallel, prevents older requests overwriting newer badges, and remains useful when one source is unavailable. No schema, service worker, Edge Function, scheduling, RLS, form or other UI changes.' },
     { date:'2026-11-28', summary:'Simplified Superadmin Push Notifications compose form: a single primary Send now action by default; explicit Schedule for later/repeat reveals the existing date, repeat, and recurrence controls with a Schedule action; editing uses Save changes without re-sending. Removed redundant preview/cancel/new-campaign save buttons and duplicate section intro, tightened form spacing. Moved the existing per-device push ON/OFF switch from the notification bell into the profile avatar menu beside Theme. Preserved device subscription permission checks, bell inbox, scheduled campaigns, delivery backend, Supabase tables/RLS, existing pages and exports. HTML-only; no SQL or Edge Function changes.' },
@@ -15292,6 +15305,9 @@ for a competing inline style first.`;
       return;
     }
     const rows = data || [];
+    // Preserve a category the Superadmin intentionally expanded across
+    // field edits, option saves and drag reorders. On first entry, none is open.
+    const previouslyOpenCategory = panel.querySelector('.admin-field-category.open')?.dataset.fieldCategory || null;
     // Cached so Edit/Delete/Options handlers can look a field up by its
     // (safe, quote-free) id rather than passing the whole object — with
     // labels being arbitrary free text a Superadmin types in, embedding
@@ -15429,14 +15445,14 @@ for a competing inline style first.`;
       const addSubcatBtn = SUBCATEGORY_CAPABLE.includes(catKey)
         ? `<button class="btn" style="padding:5px 12px; font-size:11.5px;" onclick="openQuickAddSubcategoryModal('${catKey}')">+ Add sub-category</button>`
         : '';
-      const openClass = catKey === 'rni' ? ' open' : '';
+      const openClass = previouslyOpenCategory === catKey ? ' open' : '';
       return `<section class="admin-field-category${openClass}" data-field-category="${catKey}">
-        <button type="button" class="admin-field-category-head" onclick="toggleAdminFieldCategory(this)">
+        <button type="button" class="admin-field-category-head" onclick="toggleAdminFieldCategory(this)" aria-expanded="${!!openClass}" aria-controls="adminFieldCategoryBody-${catKey}" aria-label="${openClass?'Collapse':'Expand'} ${catMeta[catKey]?.name || catKey} fields">
           <span class="admin-field-category-name">${catMeta[catKey]?.name || catKey}</span>
           <span class="admin-field-category-meta">${catRows.length} field${catRows.length===1?'':'s'}</span>
-          <span class="admin-field-category-arrow">›</span>
+          <span class="admin-field-category-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
         </button>
-        <div class="admin-field-category-body">
+        <div class="admin-field-category-body" id="adminFieldCategoryBody-${catKey}">
           ${addSubcatBtn ? `<div class="admin-field-category-actions">${addSubcatBtn}</div>` : ''}
           ${subTypeHtml}
         </div>
@@ -15448,8 +15464,19 @@ for a competing inline style first.`;
     const section = btn?.closest('.admin-field-category');
     if(!section) return;
     const willOpen = !section.classList.contains('open');
-    section.parentElement?.querySelectorAll('.admin-field-category').forEach(el => el.classList.remove('open'));
-    if(willOpen) section.classList.add('open');
+    section.parentElement?.querySelectorAll('.admin-field-category').forEach(el => {
+      el.classList.remove('open');
+      const control = el.querySelector('.admin-field-category-head');
+      if(control){
+        control.setAttribute('aria-expanded','false');
+        control.setAttribute('aria-label', 'Expand ' + (el.querySelector('.admin-field-category-name')?.textContent || 'category') + ' fields');
+      }
+    });
+    if(willOpen){
+      section.classList.add('open');
+      btn.setAttribute('aria-expanded','true');
+      btn.setAttribute('aria-label','Collapse ' + (section.querySelector('.admin-field-category-name')?.textContent || 'category') + ' fields');
+    }
   }
 
   // Drag-and-drop reordering — deliberately scoped to within one exact
