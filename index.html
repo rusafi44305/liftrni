@@ -4098,20 +4098,54 @@
 <div id="authLoading" style="position:fixed; inset:0; z-index:999; background:var(--bg); display:flex; align-items:center; justify-content:center; font-family:'Inter',sans-serif; color:var(--text-dim);">
   Loading Walton Lift R&amp;I…
 </div>
-<div id="authLogin" style="display:none; position:fixed; inset:0; z-index:999; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px;">
-  <div style="font-family:'Space Grotesk'; font-weight:700; font-size:22px; margin-bottom:6px; color:var(--text);">Take Salam from Walton Lift R&amp;I</div>
-  <div style="color:var(--text-dim); margin-bottom:28px; max-width:360px;">Sign in with your Gmail account to log tasks and trace lift history. A Superadmin will need to approve new accounts.</div>
-  <button onclick="signInWithGoogle()" style="display:flex; align-items:center; gap:10px; padding:12px 22px; border-radius:10px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); font-size:14px; font-weight:600; cursor:pointer;">
-    <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.5 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.5 29.6 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.5-2.1 14.3-5.6l-6.6-5.6C29.6 34.6 27 35.5 24 35.5c-5.3 0-9.6-3.4-11.3-8.1l-6.6 5.1C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 2.9-3.1 5.3-5.8 6.8l6.6 5.6C39.9 37.7 44 31.4 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
-    Sign in with Google
-  </button>
+<style>
+  .wlf-auth { width:100%; max-width:340px; margin:auto; display:flex; flex-direction:column; gap:10px; }
+  .wlf-auth input { padding:11px 14px; border-radius:9px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); font-size:14px; width:100%; box-sizing:border-box; }
+  .wlf-auth .wlf-title { font-family:'Space Grotesk'; font-weight:700; font-size:21px; color:var(--text); }
+  .wlf-auth .wlf-sub { color:var(--text-dim); font-size:13px; }
+  .wlf-auth .wlf-error { color:#e0665a; font-size:12.5px; min-height:16px; }
+  .wlf-auth .wlf-main { padding:11px 22px; border-radius:9px; border:none; background:var(--accent, #6d8bff); color:#0d0f14; font-weight:700; cursor:pointer; }
+  .wlf-auth .wlf-link { padding:9px; border-radius:9px; border:1.5px solid var(--border); background:var(--surface); color:var(--text-dim); cursor:pointer; font-size:13px; }
+</style>
+<div id="authLogin" style="display:none; position:fixed; inset:0; z-index:999; background:var(--bg); overflow-y:auto; padding:24px; text-align:center;">
+  <form class="wlf-auth" onsubmit="event.preventDefault(); wlfLogin();">
+    <div class="wlf-title">Take Salam from Walton Lift R&amp;I</div>
+    <div class="wlf-sub">Sign in with your Employee ID and password.</div>
+    <input id="loginEmpId" inputmode="numeric" autocomplete="username" placeholder="Employee ID">
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
+    <div class="wlf-error" id="loginError" role="alert"></div>
+    <button class="wlf-main" type="submit" id="loginBtn">Sign in</button>
+    <button class="wlf-link" type="button" onclick="showAuthScreen('register')">New here? Register</button>
+    <button class="wlf-link" type="button" id="googleSetupBtn" onclick="signInWithGoogle()">Used Google before? Set up your password</button>
+    <div class="wlf-sub">Forgot your password? Ask a Superadmin to reset it.</div>
+  </form>
 </div>
-<div id="authNickname" style="display:none; position:fixed; inset:0; z-index:999; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px;">
-  <div style="font-family:'Space Grotesk'; font-weight:700; font-size:20px; margin-bottom:6px; color:var(--text);">One last thing — set your Employee ID</div>
-  <div style="color:var(--text-dim); margin-bottom:20px; max-width:380px;">Enter your Employee ID. This is how you'll appear across Walton Lift R&amp;I.</div>
-  <input id="nicknameInput" type="text" placeholder="e.g. 44305" style="padding:11px 14px; border-radius:9px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); font-family:'IBM Plex Mono'; font-size:14px; width:260px; text-align:center; margin-bottom:10px;">
-  <div id="nicknameError" style="color:#e0665a; font-size:12.5px; min-height:16px; margin-bottom:10px;"></div>
-  <button onclick="saveNickname()" style="padding:11px 22px; border-radius:9px; border:none; background:var(--accent, #6d8bff); color:#0d0f14; font-weight:700; cursor:pointer;">Save and continue</button>
+<div id="authRegister" style="display:none; position:fixed; inset:0; z-index:999; background:var(--bg); overflow-y:auto; padding:24px; text-align:center;">
+  <form class="wlf-auth" onsubmit="event.preventDefault(); wlfSubmitDetails();">
+    <div class="wlf-title" id="registerTitle">Register</div>
+    <div class="wlf-sub" id="registerSub"></div>
+    <input id="regFullName" autocomplete="name" placeholder="Full name">
+    <input id="regNickname" autocomplete="nickname" placeholder="Nickname">
+    <input id="regEmpId" inputmode="numeric" autocomplete="username" placeholder="Employee ID (numbers only)">
+    <input id="regEmail" type="email" autocomplete="email" placeholder="Official email">
+    <input id="regPassword" type="password" autocomplete="new-password" placeholder="Password (6+, a number and a sign)">
+    <input id="regPassword2" type="password" autocomplete="new-password" placeholder="Repeat password">
+    <div class="wlf-error" id="registerError" role="alert"></div>
+    <button class="wlf-main" type="submit" id="registerBtn">Submit</button>
+    <button class="wlf-link" type="button" onclick="wlfLeaveRegister()">Back to sign in</button>
+  </form>
+</div>
+<div id="authPassword" style="display:none; position:fixed; inset:0; z-index:999; background:var(--bg); overflow-y:auto; padding:24px; text-align:center;">
+  <form class="wlf-auth" onsubmit="event.preventDefault(); wlfSaveNewPassword();">
+    <div class="wlf-title">Choose a new password</div>
+    <div class="wlf-sub">At least 6 characters, with a number and a sign.</div>
+    <input id="newPassword" type="password" autocomplete="new-password" placeholder="New password">
+    <input id="newPassword2" type="password" autocomplete="new-password" placeholder="Repeat new password">
+    <div class="wlf-error" id="passwordError" role="alert"></div>
+    <button class="wlf-main" type="submit" id="passwordBtn">Save password</button>
+    <button class="wlf-link" type="button" onclick="boot()">Cancel</button>
+    <button class="wlf-link" type="button" onclick="signOutUser()">Sign out</button>
+  </form>
 </div>
 <div id="authPending" style="display:none; position:fixed; inset:0; z-index:999; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px;">
   <div style="font-family:'Space Grotesk'; font-weight:700; font-size:20px; margin-bottom:6px; color:var(--text);">Waiting for approval</div>
@@ -4197,8 +4231,17 @@
       <button data-view="gantt" title="R&amp;I Project Manager">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="3.2" rx="1" fill="currentColor" stroke="none"/><rect x="3" y="11" width="16" height="3.2" rx="1" fill="currentColor" stroke="none"/><rect x="3" y="17" width="7" height="3.2" rx="1" fill="currentColor" stroke="none"/></svg>
       </button>
+      <button data-view="calc" title="Lift Calculator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>
+      </button>
+      <button data-view="queries" title="Sales Queries" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.5 8.5a2.5 2.5 0 0 1 4.8 1c0 1.5-2.3 2-2.3 2"/><path d="M12 14h.01"/></svg>
+      </button>
       <button data-view="admin" title="Admin">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4.5" stroke-width="1.8"/></svg>
+      </button>
+    <button data-view="status" title="Database Status" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
       </button>
     </nav>
   </div>
@@ -4305,6 +4348,10 @@
 <main>
  
   <!-- ============ HOME ============ -->
+  <div id="wlfLive" style="display:none;" title="Open Sales Queries" onclick="showView('queries'); onViewShown('queries');">
+    <span class="wl-head"><i></i>LIVE R&amp;I</span>
+    <div class="wl-window"><div id="wlfLiveTrack"></div></div>
+  </div>
   <div class="view active" id="view-home">
     <section class="home-command-grid">
       <div class="home-command-copy">
@@ -4823,6 +4870,10 @@
           <div class="profile-pref-actions"><button class="profile-soft-btn" onclick="changeProfilePhoto()">Change</button><button class="profile-soft-btn danger" id="profileRemovePhotoPrefBtn" onclick="removeProfilePhoto()">Remove</button></div>
         </div>
         <div class="profile-pref-row">
+          <div><div class="profile-pref-title">Password</div><div class="profile-pref-sub">Change your sign-in password</div></div>
+          <div class="profile-pref-actions"><button class="profile-soft-btn" onclick="showAuthScreen('password')">Change</button></div>
+        </div>
+        <div class="profile-pref-row">
           <div><div class="profile-pref-title">Appearance</div><div class="profile-pref-sub">Light or Dark theme</div></div>
           <div class="theme-switch">
             <button class="theme-dot" data-theme-name="white" style="background:linear-gradient(135deg, #DDDFE5, #FAFAFC);" onclick="setTheme('white', this)" title="Light"></button>
@@ -5314,6 +5365,62 @@
     </div><!-- /admin-center-layout -->
   </div>
  
+  <!-- ============ PRE-SALES QUERIES ============ -->
+  <div class="view" id="view-status">
+    <div class="wst-head"><div><h2>Database status</h2><div class="wst-dim" id="wstTime">Not checked yet</div></div>
+      <div class="wst-actions"><label class="wst-dim">Plan <select id="wstPlan"><option value="free">Free</option><option value="pro">Pro</option></select></label><button type="button" class="queue-btn" id="wstRefresh">Refresh</button></div></div>
+    <div id="wstBody"></div>
+  </div>
+
+  <div class="view" id="view-calc">
+    <div class="wlf-calc-note">Calculator results are preliminary. Confirm with Mechanical R&amp;I before quoting a client.</div>
+    <iframe id="wlfCalcFrame" title="Lift calculator"></iframe>
+  </div>
+
+  <div class="view" id="view-queries">
+    <style>
+      .pq{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+      .pq .panel{padding:16px;margin:0;}
+      .pq h3{margin:0 0 10px;font-size:15px;color:var(--text);}
+      .pq input,.pq select,.pq textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:14px;margin:4px 0 10px;}
+      .pq label{font-size:12.5px;color:var(--text-dim);}
+      .pq .pq-check input{width:auto;margin:0 8px 0 0;}
+      .pq .pq-board{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+      .pq .pq-chip{white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--text);}
+      .pq .pq-item{border-top:1px solid var(--border);padding:12px 0;font-size:13.5px;color:var(--text);overflow-wrap:anywhere;}
+      .pq .pq-meta{font-size:12px;color:var(--text-faint);margin:3px 0;}
+      .pq .pq-pre{white-space:pre-wrap;}
+      .pq button.pq-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;margin:0 6px 6px 0;}
+      .pq button.pq-main{background:var(--accent,#6d8bff);border-color:transparent;color:#0d0f14;font-weight:700;}
+      .pq iframe{width:100%;height:70vh;border:1px solid var(--border);border-radius:10px;background:#fff;}
+      body.wlf-sales nav.tabs button:not([data-view="queries"]):not([data-view="calc"]){display:none !important;}
+    </style>
+    <div class="pq">
+      
+      <div class="panel" id="pqNew" style="display:none;">
+        <h3>New query</h3>
+        <div class="pq-meta">Step 1: check the calculator first. Its results are preliminary.</div>
+        <button class="pq-btn" type="button" onclick="pqToggleCalc()" id="pqCalcBtn">Open calculator</button>
+        <iframe id="pqCalc" title="Lift calculator" style="display:none;"></iframe>
+        <div class="pq-meta">Step 2: if it did not solve your question, send it to R&amp;I.</div>
+        <form onsubmit="event.preventDefault(); pqSubmit();">
+          <label>Client / Project name<input id="pqProject" maxlength="150" required></label>
+          <div id="pqFields"></div>
+          <label class="pq-check"><input type="checkbox" id="pqChecked">I checked the calculator and it did not solve this.</label>
+          <div style="margin-top:10px;"><button class="pq-btn pq-main" id="pqSend">Send to R&amp;I</button></div>
+        </form>
+      </div>
+      <div class="panel"><h3 id="pqListTitle">Queries</h3><div id="pqList"></div></div>
+      <div class="panel" id="pqSettings" style="display:none;">
+        <h3>Office hours (Superadmin)</h3>
+        <label>Start<input type="time" id="pqStart"></label>
+        <label>End<input type="time" id="pqEnd"></label>
+        <label>Weekly holidays</label><div id="pqDays" class="pq-check" style="margin:6px 0 10px;"></div>
+        <label>Other holidays (YYYY-MM-DD, separated by commas)<input id="pqHolidays"></label>
+        <button class="pq-btn pq-main" type="button" onclick="pqSaveSettings()">Save office hours</button>
+      </div>
+    </div>
+  </div>
 </main>
 </div><!-- /appShell -->
  
@@ -5373,7 +5480,7 @@
     const nameEl = document.getElementById('homeGreetingName');
     const dateEl = document.getElementById('homeGreetingDate');
     const todayEl = document.getElementById('homeTodayDate');
-    const name = (currentProfile && currentProfile.full_name ? currentProfile.full_name.trim() : '');
+    const name = currentProfile ? displayName(currentProfile) : '';
     if(nameEl){
       nameEl.textContent = name || '';
       fitHomeGreetingToLine();
@@ -5486,6 +5593,9 @@
     if(name === 'gantt' && typeof loadDevDashboard === 'function') loadDevDashboard();
     if(name === 'chat' && typeof loadChatMessages === 'function') loadChatMessages();
     if(name === 'notebook' && typeof loadNotebook === 'function') loadNotebook();
+    if(name === 'queries') pqOpen();
+    if(name === 'calc'){ const f = document.getElementById('wlfCalcFrame'); if(!f.getAttribute('src')) f.src = 'calculator.html'; }
+    if(name === 'status') wstLoad();
   }
  
   // ---- Category Log: per-category metadata, mock entries, search-by-Lift-ID ----
@@ -7709,36 +7819,7 @@
   // ("Walton Hi-Tech Industries PLC" / "Walton Lift R&I Dashboard") is gone
   // from desktop entirely — replaced by the header nav icons.
 
-  // 2026-09-25: #tabs is moved between two DOM homes depending on width,
-  // rather than staying nested inside <header> and only changed with CSS.
-  // Reason: header.topnav uses backdrop-filter, and any element with
-  // backdrop-filter/filter/transform becomes the containing block for its
-  // position:fixed descendants — so with #tabs left nested inside it, the
-  // mobile footer's "bottom:0" was resolving against the header's own
-  // (tiny) box instead of the real viewport, landing the icons at the top,
-  // overlapping the header, instead of at the bottom of the screen. Moving
-  // #tabs to be a sibling of <header> on mobile — same relationship the
-  // original floating dock had — fixes that; moving it back inside
-  // .nav-center on desktop keeps the in-header icon row exactly as before.
-  // Event listeners survive the move (this relocates the existing node,
-  // never clones it), so no handlers need re-attaching either way.
-  (function(){
-    const nav = document.getElementById('tabs');
-    const navCenter = document.querySelector('.nav-center');
-    const header = document.querySelector('header.topnav');
-    const appShell = document.getElementById('appShell');
-    if(!nav || !navCenter || !header || !appShell) return;
-    function placeTabs(){
-      const mobile = window.matchMedia('(max-width:600px)').matches;
-      if(mobile){
-        if(nav.parentElement !== appShell) appShell.insertBefore(nav, header.nextSibling);
-      } else {
-        if(nav.parentElement !== navCenter) navCenter.appendChild(nav);
-      }
-    }
-    placeTabs();
-    window.addEventListener('resize', placeTabs);
-  })();
+  // 2026-12-24: #tabs now lives in the left sidebar (see wlfSidebar script at the end of the file).
 
   let selectedDevProjectId = null;
  
@@ -8235,6 +8316,11 @@
   // why or how.
   // ============================================================
   const CHANGELOG = [
+    { date:'2026-12-24', summary:'New look: Barlow and IBM Plex Sans fonts, welcome banner with Bangladesh clock and daily tip, summary strip, coloured category cards and a light menu.' },
+    { date:'2026-12-24', summary:'Added the Lift Calculator to the menu and a live strip showing what each Mechanical R&I person is working on.' },
+    { date:'2026-12-24', summary:'Moved navigation to a left sidebar (slide-out menu on phones) and added a Superadmin Database Status page showing database size, file storage and the largest tables.' },
+    { date:'2026-12-24', summary:'Added Sales Queries: sales role, calculator check, query waiting list for Mechanical R&I, office-hour time tagging, live busy board.' },
+    { date:'2026-12-23', summary:'Replaced Google sign-in with Employee ID and password (wlf-auth Edge Function); names show as Nickname (ID); archive now saves complete records with correct local dates and deletes only what it saved.' },
     { date:'2026-12-08', summary:'Announcement audience-target panels (Specific users / Roles / Disciplines) now appear immediately after the Audience selector, before scheduling date fields, on desktop and mobile. Existing dynamic nodes and checkbox selections are moved intact: no changes to targeting, validation, dates, announcement delivery, database, RLS, or other Admin features. No SQL required.' },
     { date:'2026-12-08', summary:'Task Fields category accordion now starts fully collapsed instead of auto-expanding Team Activity; larger soft-background vector chevrons with visible expanded state, keyboard focus and screen-reader state. Mobile preserves field counts, enlarges touch controls and retains opened category after field edits/reorders. Only index.html; no SQL, backend, custom field definitions or permissions changed.' },
     { date:'2026-12-08', summary:'Superadmin Minimal Pro design approved: five horizontal categories (Overview, Communications, People, Configuration, Data); compact grouped shortcuts and focused workspaces, no side navigation. Existing eight management tools moved by their DOM nodes without changing IDs, permission checks or database handlers. Announcement date-time fields now use an explicit Cancel / OK calendar with optional Clear, context-sensitive labels and display-window explanation. Existing HTML input values, scheduling rules, audit logs, backup, push, task forms and data are unchanged. No SQL required.' },
@@ -9055,7 +9141,7 @@
     let opts=[];
     if(mode==='roles')opts=[['engineer','Engineer'],['admin','Admin'],['superadmin','Superadmin']].map(([id,name])=>({id,name}));
     if(mode==='disciplines')opts=[['mechanical','Mechanical'],['electrical','Electrical']].map(([id,name])=>({id,name}));
-    if(mode==='users')opts=wlfPushAdminUsers.map(u=>({id:u.id,name:`${u.full_name||u.nickname||'Engineer'}${u.nickname?' ('+u.nickname+')':''}`}));
+    if(mode==='users')opts=wlfPushAdminUsers.map(u=>({id:u.id,name:displayName(u)}));
     const key={roles:'target_roles',disciplines:'target_disciplines',users:'target_user_ids'}[mode];
     el.innerHTML=`<div class="wlf-push-choice-box"><b>${mode==='users'?'Select users':mode==='roles'?'Select roles':'Select disciplines'}</b><div class="wlf-push-choice-grid">${opts.map(o=>`<label><input type="checkbox" name="wlfPushTarget" value="${escapeHtml(o.id)}" ${(preselected[key]||[]).includes(o.id)?'checked':''}> ${escapeHtml(o.name)}</label>`).join('')}</div></div>`;
   }
@@ -9180,7 +9266,7 @@
     try{
       const [campaigns,users]=await Promise.all([
         sb.from('wlf_push_campaigns').select('*').is('deleted_at',null).order('created_at',{ascending:false}).limit(100),
-        quiet?Promise.resolve(null):sb.from('profiles').select('id,full_name,nickname,role,discipline').eq('status','active').order('full_name')
+        quiet?Promise.resolve(null):sb.from('profiles').select('id,full_name,nickname,employee_id,role,discipline').eq('status','active').order('full_name')
       ]);
       if(campaigns.error)throw campaigns.error;
       if(users&&!users.error){
@@ -9324,7 +9410,7 @@
     try{
       const [campaigns,users]=await Promise.all([
         sb.from('wlf_push_campaigns').select('*').is('deleted_at',null).order('created_at',{ascending:false}).limit(100),
-        sb.from('profiles').select('id,full_name,nickname,role,discipline').eq('status','active').order('full_name')
+        sb.from('profiles').select('id,full_name,nickname,employee_id,role,discipline').eq('status','active').order('full_name')
       ]);
       if(campaigns.error)throw campaigns.error;
       wlfPushAdminRows=campaigns.data||[];
@@ -9517,13 +9603,15 @@
   }
  
   function showAuthScreen(which){
-    document.getElementById('authLoading').style.display = which==='loading' ? 'flex' : 'none';
-    document.getElementById('authLogin').style.display = which==='login' ? 'flex' : 'none';
-    document.getElementById('authNickname').style.display = which==='nickname' ? 'flex' : 'none';
-    document.getElementById('authPending').style.display = which==='pending' ? 'flex' : 'none';
+    const screens = { loading:'authLoading', login:'authLogin', register:'authRegister', password:'authPassword', pending:'authPending' };
+    Object.entries(screens).forEach(([key,id]) => { document.getElementById(id).style.display = which===key ? 'flex' : 'none'; });
     document.getElementById('appShell').style.display = which==='app' ? 'block' : 'none';
+    if(which === 'register' && !wlfSetupMode){
+      document.getElementById('registerTitle').textContent = 'Register';
+      document.getElementById('registerSub').textContent = 'A Superadmin will approve your account.';
+    }
   }
- 
+
   // "Stale response" guard for boot(). Supabase can fire several auth events
   // in quick succession during a single sign-in (INITIAL_SESSION, then
   // shortly after SIGNED_IN once the Google redirect finishes processing).
@@ -9609,13 +9697,13 @@
     }
     currentProfile = profile;
  
-    if(!profile.nickname){
-      showAuthScreen('nickname');
-      return;
-    }
- 
+    // Accounts from the Google era set up Employee ID login once. Same account, so nothing is lost.
+    wlfSetupMode = !profile.password_set_at;
+    if(wlfSetupMode){ wlfShowSetup(profile); return; }
+    if(profile.must_change_password){ showAuthScreen('password'); return; }
+
     if(profile.status !== 'active'){
-      document.getElementById('pendingEmail').textContent = currentUser.email;
+      document.getElementById('pendingEmail').textContent = displayName(profile);
       showAuthScreen('pending');
       return;
     }
@@ -9625,8 +9713,16 @@
     const badgeHtml = document.getElementById('avatarBadge') ? document.getElementById('avatarBadge').outerHTML : '';
     renderAvatar(avatarEl, profile, badgeHtml);
     avatarEl.title = 'Account menu';
-    document.getElementById('accountMenuName').textContent = `${profile.full_name} (${profile.nickname})`;
+    document.getElementById('accountMenuName').textContent = displayName(profile);
     showAuthScreen('app');
+    pqSetup();
+    // Sales users only get the query screen and their notifications.
+    if(profile.role === 'sales'){
+      initWlfPushForUser().catch(()=>{});
+      showView('queries'); onViewShown('queries');
+      loadNotifications();
+      return;
+    }
     // Push is optional and asynchronous; never block an approved user's sign-in.
     initWlfPushForUser().catch(()=>{});
     if(wlfPushRequestedView && (wlfPushRequestedView!=='admin' || currentProfile?.role==='superadmin')){
@@ -9667,39 +9763,272 @@
     if(profile.role === 'superadmin' || profile.role === 'admin'){ loadAdminPanel(); }
   }
  
-  const NICKNAME_RE = /^\d{2,10}$/;
- 
-  async function saveNickname(){
-    const input = document.getElementById('nicknameInput');
-    const errEl = document.getElementById('nicknameError');
-    const val = input.value.trim();
-    if(!NICKNAME_RE.test(val)){
-      errEl.textContent = "Enter your Employee ID — numbers only, e.g. 44305.";
-      return;
-    }
-    // .select().maybeSingle() forces Supabase to hand back the updated row (or null).
-    // Without this, an RLS policy silently blocking the write returns NO error and
-    // 0 rows changed — the old code couldn't tell that apart from success, which is
-    // why it could look "stuck" on this screen with no explanation.
-    const { data, error } = await sb.from('profiles')
-      .update({ nickname: val })
-      .eq('id', currentUser.id)
-      .select()
-      .maybeSingle();
-    if(error){
-      errEl.textContent = error.code === '23505'
-        ? 'That Employee ID is already registered by someone else — double check the number.'
-        : ('Could not save: ' + error.message);
-      return;
-    }
-    if(!data){
-      errEl.textContent = 'Could not save — you may not have permission to update your own profile yet. Please contact a Superadmin (this is a database permissions issue, not something you did wrong).';
-      return;
-    }
-    currentProfile = data;
-    boot(); // re-run the gate now that nickname exists
+  // ============ PRE-SALES QUERIES ============
+  let pqTimer = null, pqFields = [], pqLastList = '';
+  const pqIsSales = () => currentProfile?.role === 'sales';
+  const pqIsMech = () => !!currentProfile && !pqIsSales() && currentProfile.discipline === 'mechanical';
+  const PQ_DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const pqMins = m => m == null ? '—' : `${Math.floor(m/60)}h ${m%60}m`;
+  const pqWhen = t => new Date(t).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+
+  function pqSetup(){
+    document.body.classList.toggle('wlf-sales', pqIsSales());
+    document.querySelector('nav.tabs button[data-view="queries"]').style.display = (pqIsSales() || pqIsMech()) ? '' : 'none';
+    clearInterval(pqTimer);
+    pqLive();
+    pqTimer = setInterval(() => {
+      if(!document.hidden && !document.getElementById('view-queries').classList.contains('active')) pqLive();
+      if(document.getElementById('view-queries').classList.contains('active') && !document.hidden) pqRefresh();
+      if(pqIsSales() && !document.hidden) loadNotifications();
+    }, 20000);
   }
- 
+  let wlfLiveLast = '';
+  async function pqLive(){
+    if(!(pqIsSales() || pqIsMech())){ document.getElementById('wlfLive').style.display = 'none'; return; }
+    wlfRenderLive(await sb.rpc('presales_board'));
+  }
+  function wlfRenderLive(res){
+    const bar = document.getElementById('wlfLive');
+    if(!res || !res.data || !res.data.people){ return; }
+    bar.style.display = 'flex';
+    const key = JSON.stringify(res.data);
+    if(key === wlfLiveLast) return; // keep the strip moving smoothly when nothing changed
+    wlfLiveLast = key;
+    const today = new Date().toLocaleDateString('en-GB', { timeZone:'Asia/Dhaka', day:'2-digit', month:'short' });
+    const when = t => {
+      const d = new Date(t), day = d.toLocaleDateString('en-GB', { timeZone:'Asia/Dhaka', day:'2-digit', month:'short' });
+      return (day === today ? '' : day + ' ') + d.toLocaleTimeString('en-GB', { timeZone:'Asia/Dhaka', hour:'2-digit', minute:'2-digit' });
+    };
+    const items = [`<span class="wl-item"><b>${Number(res.data.waiting)}</b> waiting</span>`].concat(res.data.people.map(p => {
+      const jobs = p.jobs || [];
+      if(!jobs.length) return `<span class="wl-item"><b>${escapeHtml(p.name)}</b><span class="wl-tag free">Free</span></span>`;
+      return `<span class="wl-item"><b>${escapeHtml(p.name)}</b>` + jobs.map(j =>
+        `<span class="wl-tag ${j.status === 'clarify' ? 'ask' : 'busy'}">#${Number(j.serial)} ${j.status === 'clarify' ? 'waiting for sales reply' : 'solving'} · since ${escapeHtml(when(j.since))}</span>`).join('') + '</span>';
+    })).join('');
+    const track = document.getElementById('wlfLiveTrack');
+    track.innerHTML = `<div class="wl-set">${items}</div><div class="wl-set" aria-hidden="true">${items}</div>`;
+    const set = track.firstElementChild;
+    requestAnimationFrame(() => {
+      const moving = set.scrollWidth > track.parentElement.clientWidth;
+      track.classList.toggle('moving', moving);
+      track.style.animationDuration = Math.max(18, set.scrollWidth / 55) + 's';
+    });
+  }
+  async function pqOpen(){
+    document.getElementById('pqNew').style.display = pqIsSales() ? '' : 'none';
+    document.getElementById('pqListTitle').textContent = pqIsSales() ? 'My requests and solutions' : 'Waiting list and queries';
+    const isBoss = currentProfile.role === 'superadmin';
+    document.getElementById('pqSettings').style.display = isBoss ? '' : 'none';
+    if(pqIsSales()){
+      const { data } = await sb.from('presales_form_fields').select('*').eq('is_active', true).order('sort_order');
+      // Only rebuild when the form changed, so typed text is not lost
+      if(JSON.stringify(data || []) !== JSON.stringify(pqFields)){
+        pqFields = data || [];
+        document.getElementById('pqFields').innerHTML = pqFields.map((f,i) => {
+          const attrs = `id="pqF${i}" ${f.required ? 'required' : ''}`;
+          const input = f.field_type === 'textarea' ? `<textarea rows="4" ${attrs}></textarea>`
+            : f.field_type === 'select' ? `<select ${attrs}><option value="">Select…</option>${f.options.map(o => `<option>${escapeHtml(o)}</option>`).join('')}</select>`
+            : `<input type="${f.field_type === 'number' ? 'number' : 'text'}" ${attrs}>`;
+          return `<label>${escapeHtml(f.label)}${f.required ? ' *' : ''}${input}</label>`;
+        }).join('');
+      }
+    }
+    if(isBoss){
+      const { data: st } = await sb.from('presales_settings').select('*').maybeSingle();
+      if(st){
+        document.getElementById('pqStart').value = st.office_start.slice(0,5);
+        document.getElementById('pqEnd').value = st.office_end.slice(0,5);
+        document.getElementById('pqHolidays').value = (st.holidays || []).join(', ');
+        document.getElementById('pqDays').innerHTML = PQ_DAYS.map((d,i) => `<label style="margin-right:10px;"><input type="checkbox" value="${i}" ${st.weekly_off.includes(i)?'checked':''}>${d}</label>`).join('');
+      }
+    }
+    pqLastList = '';
+    pqRefresh();
+  }
+  async function pqRefresh(){
+    const [board, list] = await Promise.all([
+      sb.rpc('presales_board'),
+      sb.from('presales_queries').select('*, presales_messages(sender_name, body, created_at)').order('created_at', { ascending:false }).limit(50)
+    ]);
+    wlfRenderLive(board);
+    const listEl = document.getElementById('pqList');
+    if(list.error){ listEl.textContent = 'Could not load queries: ' + list.error.message; return; }
+    const snapshot = JSON.stringify(list.data);
+    if(snapshot === pqLastList) return;
+    pqLastList = snapshot;
+    // Keep half-typed replies across refreshes
+    const drafts = {}; listEl.querySelectorAll('textarea').forEach(t => drafts[t.id] = t.value);
+    const focused = document.activeElement?.id;
+    const order = { waiting:0, clarify:1, working:1, done:2, cancelled:3 };
+    const rows = [...list.data].sort((a,b) => order[a.status] - order[b.status]);
+    listEl.innerHTML = rows.length ? rows.map(pqItem).join('') : '<div class="pq-meta">No queries yet.</div>';
+    Object.entries(drafts).forEach(([id,v]) => { const el = document.getElementById(id); if(el) el.value = v; });
+    if(focused && focused.startsWith('pqT')) document.getElementById(focused)?.focus();
+  }
+  function pqItem(q){
+    const label = { waiting:'Waiting', working:'R&I working', clarify:'Question for sales', done:'Solved', cancelled:'Cancelled' }[q.status];
+    const mine = q.assigned_to === currentUser.id, open = q.status === 'working' || q.status === 'clarify';
+    const answers = Object.entries(q.answers || {}).filter(([,v]) => v).map(([k,v]) => `<div class="pq-pre"><b>${escapeHtml(k)}:</b> ${escapeHtml(String(v))}</div>`).join('');
+    const thread = [...(q.presales_messages || [])].sort((a,b) => a.created_at.localeCompare(b.created_at))
+      .map(m => `<div class="pq-pre">💬 <b>${escapeHtml(m.sender_name)}:</b> ${escapeHtml(m.body)}</div>`).join('');
+    const btn = (text, call, main) => `<button type="button" class="pq-btn ${main?'pq-main':''}" onclick="${call}">${text}</button>`;
+    const box = hint => `<textarea id="pqT${q.id}" rows="3" placeholder="${hint}"></textarea>`;
+    let actions = '';
+    if(pqIsMech() && q.status === 'waiting') actions = btn('Receive', `pqAct('presales_receive','${q.id}')`, true);
+    else if(pqIsMech() && mine && open) actions = box('Your question to sales, or the final solution') + btn('Ask sales', `pqSendText('presales_message','${q.id}')`) + btn('Accept and agree', `pqSendText('presales_finish','${q.id}')`, true);
+    else if(pqIsSales() && q.status === 'clarify') actions = box('Your reply') + btn('Send reply', `pqSendText('presales_message','${q.id}')`, true);
+    else if(pqIsSales() && q.status === 'waiting') actions = btn('Cancel query', `pqAct('presales_cancel','${q.id}')`);
+    if(currentProfile.role === 'superadmin' && open) actions += btn('Return to waiting list', `pqAct('presales_release','${q.id}')`);
+    const times = q.status === 'done' ? `<div class="pq-meta">Waited ${pqMins(q.waiting_minutes)} · handled in ${pqMins(q.work_minutes)} (office hours)</div>` : '';
+    return `<div class="pq-item"><b>#${Number(q.serial)} ${escapeHtml(q.project_name)}</b> — ${label}
+      <div class="pq-meta">From ${escapeHtml(q.sales_name)} · ${pqWhen(q.created_at)}${q.assigned_name ? ' · R&amp;I: ' + escapeHtml(q.assigned_name) : ''}</div>
+      ${answers}${q.calc_summary ? `<details><summary>Calculator check</summary><div class="pq-pre">${escapeHtml(q.calc_summary)}</div></details>` : ''}
+      ${thread}${q.solution ? `<div class="pq-pre"><b>✅ Solution:</b> ${escapeHtml(q.solution)}</div>` : ''}${times}
+      <div style="margin-top:8px;">${actions}</div></div>`;
+  }
+  async function pqAct(fn, id, extra){
+    const { error } = await sb.rpc(fn, { p_id: id, ...extra });
+    if(error) alert(error.message);
+    pqLastList = '';
+    pqRefresh();
+    return !error;
+  }
+  async function pqSendText(fn, id){
+    const box = document.getElementById('pqT' + id), text = box.value.trim();
+    if(!text){ alert('Write something first.'); return; }
+    if(fn === 'presales_finish' && !confirm('Accept and close this query with what you wrote as the solution?')) return;
+    if(await pqAct(fn, id, fn === 'presales_finish' ? { p_solution: text } : { p_body: text })){
+      const again = document.getElementById('pqT' + id); if(again) again.value = '';
+    }
+  }
+  function pqToggleCalc(){
+    const frame = document.getElementById('pqCalc'), show = frame.style.display === 'none';
+    if(show && !frame.getAttribute('src')) frame.src = 'calculator.html';
+    frame.style.display = show ? 'block' : 'none';
+    document.getElementById('pqCalcBtn').textContent = show ? 'Hide calculator' : 'Open calculator';
+  }
+  // What the salesperson tried in the calculator, attached to the query
+  function pqCalcSummary(){
+    try{
+      const w = document.getElementById('pqCalc').contentWindow, d = w.document;
+      return ['Cabin','Shaft'].map(k => {
+        const solved = d.getElementById('results' + k)?.style.display === 'block';
+        const failed = !d.getElementById('errorMessage' + k)?.classList.contains('hidden');
+        if(!solved && !failed) return '';
+        const text = d.getElementById(solved ? 'results' + k : 'errorText' + k)?.innerText || '';
+        return w.getInputSummary(k) + '\n' + (solved ? 'Calculator showed a result:\n' : 'Calculator found no solution:\n') + text.slice(0,600);
+      }).filter(Boolean).join('\n\n');
+    }catch(e){ return ''; }
+  }
+  async function pqSubmit(){
+    if(!document.getElementById('pqCalc').getAttribute('src') || !document.getElementById('pqChecked').checked){
+      alert('Please check the calculator first, then tick the box.'); return;
+    }
+    const answers = {}; pqFields.forEach((f,i) => answers[f.label] = document.getElementById('pqF'+i).value.trim());
+    const btn = document.getElementById('pqSend'); btn.disabled = true;
+    const { error } = await sb.rpc('presales_submit', { p_project: document.getElementById('pqProject').value, p_answers: answers, p_calc: pqCalcSummary() || null });
+    btn.disabled = false;
+    if(error){ alert(error.message); return; }
+    document.querySelector('#pqNew form').reset();
+    alert('Sent to Mechanical R&I.');
+    pqLastList = ''; pqRefresh();
+  }
+  async function pqSaveSettings(){
+    const holidays = document.getElementById('pqHolidays').value.split(',').map(x => x.trim()).filter(Boolean);
+    const off = [...document.querySelectorAll('#pqDays input:checked')].map(x => Number(x.value));
+    const { error } = await sb.rpc('presales_save_settings', { p_start: document.getElementById('pqStart').value, p_end: document.getElementById('pqEnd').value, p_off: off, p_holidays: holidays });
+    alert(error ? error.message : 'Office hours saved.');
+  }
+
+  // ============ EMPLOYEE ID LOGIN ============
+  // Turn this off (false) once every existing user has set a password.
+  const WLF_ALLOW_GOOGLE_SETUP = true;
+  let wlfSetupMode = false;
+  if(!WLF_ALLOW_GOOGLE_SETUP) document.getElementById('googleSetupBtn').style.display = 'none';
+
+  async function wlfAuth(action, payload){
+    const { data, error } = await sb.functions.invoke('wlf-auth', { body: { action, ...payload } });
+    if(error) return { ok:false, error:'Could not reach the sign-in service. Check your connection and try again.' };
+    return data;
+  }
+  function wlfPasswordProblem(p, again){
+    if(p.length < 6 || !/\d/.test(p) || !/[^A-Za-z0-9\s]/.test(p)) return 'Password needs at least 6 characters, including a number and a sign.';
+    if(p !== again) return 'The two passwords do not match.';
+    return '';
+  }
+  async function wlfSignInWith(employee_id, password){
+    const res = await wlfAuth('login', { employee_id, password });
+    if(!res.ok) return res.error;
+    const { error } = await sb.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token });
+    return error ? error.message : '';
+  }
+  async function wlfLogin(){
+    const btn = document.getElementById('loginBtn'), err = document.getElementById('loginError');
+    err.textContent = ''; btn.disabled = true;
+    const problem = await wlfSignInWith(document.getElementById('loginEmpId').value.trim(), document.getElementById('loginPassword').value);
+    btn.disabled = false;
+    if(problem){ err.textContent = problem; return; }
+    document.getElementById('loginPassword').value = '';
+    boot();
+  }
+  function wlfShowSetup(profile){
+    const fill = (id, v) => { const el = document.getElementById(id); if(!el.value) el.value = v || ''; };
+    const oldId = /^\d+$/.test(profile.nickname || '') ? profile.nickname : '';
+    document.getElementById('registerTitle').textContent = 'Set up your new login';
+    document.getElementById('registerSub').textContent = 'Your tasks and projects stay as they are. From now on you sign in with Employee ID and password.';
+    fill('regFullName', profile.full_name);
+    fill('regNickname', oldId ? '' : profile.nickname);
+    fill('regEmpId', profile.employee_id || oldId);
+    fill('regEmail', profile.email || currentUser.email);
+    showAuthScreen('register');
+  }
+  function wlfLeaveRegister(){
+    if(wlfSetupMode){ signOutUser(); return; }
+    showAuthScreen('login');
+  }
+  async function wlfSubmitDetails(){
+    const val = id => document.getElementById(id).value;
+    const err = document.getElementById('registerError'), btn = document.getElementById('registerBtn');
+    const d = { full_name: val('regFullName').trim(), nickname: val('regNickname').trim(), employee_id: val('regEmpId').trim(), email: val('regEmail').trim(), password: val('regPassword') };
+    err.textContent = !d.full_name || !d.nickname || !d.email ? 'Please fill in every field.'
+      : !/^\d{2,10}$/.test(d.employee_id) ? 'Employee ID must be numbers only.'
+      : wlfPasswordProblem(d.password, val('regPassword2'));
+    if(err.textContent) return;
+    btn.disabled = true;
+    const res = await wlfAuth(wlfSetupMode ? 'complete' : 'register', d);
+    if(!res.ok){ btn.disabled = false; err.textContent = res.error; return; }
+    // Signing in straight away also proves the new password works.
+    const problem = await wlfSignInWith(d.employee_id, d.password);
+    btn.disabled = false;
+    if(problem){ err.textContent = 'Saved, but sign-in failed: ' + problem; return; }
+    document.getElementById('regPassword').value = document.getElementById('regPassword2').value = '';
+    boot();
+  }
+  async function wlfSaveNewPassword(){
+    const err = document.getElementById('passwordError'), btn = document.getElementById('passwordBtn');
+    const p = document.getElementById('newPassword').value;
+    err.textContent = wlfPasswordProblem(p, document.getElementById('newPassword2').value);
+    if(err.textContent) return;
+    btn.disabled = true;
+    const res = await wlfAuth('change_password', { password: p });
+    btn.disabled = false;
+    if(!res.ok){ err.textContent = res.error; return; }
+    document.getElementById('newPassword').value = document.getElementById('newPassword2').value = '';
+    alert('Password changed.');
+    // Supabase may end the old session after a password change.
+    const problem = await wlfSignInWith(currentProfile.employee_id, p);
+    if(problem){ await signOutUser(); return; }
+    boot();
+  }
+  async function wlfResetPassword(userId){
+    const p = prompt('Temporary password for this user (6+ characters, with a number and a sign):');
+    if(p === null) return;
+    const problem = wlfPasswordProblem(p, p);
+    if(problem){ alert(problem); return; }
+    const res = await wlfAuth('reset_password', { user_id: userId, password: p });
+    alert(res.ok ? 'Done. Give them the temporary password; they must change it at next login.' : res.error);
+  }
+
   // Reusable score-ring SVG for the infographic-style Dashboard and
   // Profile views — a plain SVG string so it can sit inline in any
   // innerHTML template without needing its own component system.
@@ -9895,12 +10224,14 @@
   }
 
   function displayName(p){
-    // Full names are now shown to everyone, regardless of role — this used
-    // to be Admin/Superadmin-only, but that restriction has been removed
-    // app-wide per request.
+    // Shown everywhere as "Nickname (Employee ID)".
     if(!p) return '—';
-    if(p.full_name) return `${p.full_name} (${p.nickname || '—'})`;
-    return p.nickname || '—';
+    const id = p.employee_id;
+    // Before setup the old nickname column still holds the ID, so fall back to the full name.
+    const nick = p.nickname && p.nickname !== id && !(!id && /^\d+$/.test(p.nickname)) ? p.nickname : '';
+    const name = nick || p.full_name || p.nickname || '—';
+    const code = id || (/^\d+$/.test(p.nickname || '') ? p.nickname : '');
+    return code && code !== name ? `${name} (${code})` : name;
   }
  
   function applyRoleUI(role){
@@ -9909,6 +10240,7 @@
     // useful to do there, so it's hidden for them entirely.
     const adminOnly = document.querySelectorAll('[data-view="admin"]');
     adminOnly.forEach(el => el.style.display = (role === 'superadmin') ? '' : 'none');
+    document.querySelectorAll('nav.tabs [data-view="status"]').forEach(el => el.style.display = (role === 'superadmin') ? '' : 'none');
     // Team Dashboard is available to every approved signed-in user.
     // Privileged dashboard actions (such as team Score recalculation) keep
     // their existing permission checks inside the dashboard itself.
@@ -10105,7 +10437,7 @@
     document.getElementById('catLogSub').textContent = 'Loading…';
     showView('category');
  
-    let query = sb.from('tasks').select('*, profiles(full_name, nickname)').eq('category', key).order('created_at', { ascending: false });
+    let query = sb.from('tasks').select('*, profiles(full_name, nickname, employee_id)').eq('category', key).order('created_at', { ascending: false });
     // 2026-09-19: day-level filtering, same as Dashboard's — fromVal/toVal
     // are real dates now, not month strings.
     const fromVal = document.getElementById('catFromMonth').value;
@@ -10943,7 +11275,7 @@
  
     const historyEntry = {
       at: new Date().toISOString(),
-      by: currentProfile.nickname,
+      by: displayName(currentProfile),
       previous: { project_name: editingTaskRow.project_name, lift_id: editingTaskRow.lift_id, details: editingTaskRow.details }
     };
     const newHistory = [...(editingTaskRow.edit_history || []), historyEntry];
@@ -11007,6 +11339,7 @@
       r.notes,
       r.profiles?.full_name,
       r.profiles?.nickname,
+      r.profiles?.employee_id,
       r.category,
       catMeta[r.category]?.name
     ];
@@ -11108,7 +11441,8 @@
   async function loadChatPeople(force=false){
     if(!force && chatPeopleLoaded && Date.now() - chatPeopleLoadedAt < 60000) return;
     const { data, error } = await sb.from('profiles')
-      .select('id, full_name, nickname, avatar_url, role, discipline')
+      .select('id, full_name, nickname, employee_id, avatar_url, role, discipline')
+      .neq('role', 'sales')
       .eq('status', 'active').order('full_name');
     if(error){ console.warn('Could not load team presence list:', error.message); return; }
     chatPeople = data || [];
@@ -11201,7 +11535,7 @@
       if(chatPresenceFilter === 'online' && !online) return false;
       if(chatPresenceFilter === 'offline' && online) return false;
       if(!q) return true;
-      return `${p.full_name || ''} ${p.nickname || ''} ${roleLabelForChat(p.role)} ${disciplineLabelForChat(p.discipline)}`.toLowerCase().includes(q);
+      return `${p.full_name || ''} ${p.nickname || ''} ${p.employee_id || ''} ${roleLabelForChat(p.role)} ${disciplineLabelForChat(p.discipline)}`.toLowerCase().includes(q);
     });
     rows.sort((a,b) => {
       const ao = chatOnlineUserIds.has(a.id) ? 1 : 0, bo = chatOnlineUserIds.has(b.id) ? 1 : 0;
@@ -11473,7 +11807,7 @@
     // runs with elevated rights specifically to create one for someone else.
     for(const mentionedId of mentions){
       if(mentionedId === currentUser.id) continue; // no need to notify yourself
-      const mentionMsg = `${currentProfile.full_name || currentProfile.nickname} mentioned you in Team Chat: "${text.length > 80 ? text.slice(0,80)+'…' : text}"`;
+      const mentionMsg = `${displayName(currentProfile)} mentioned you in Team Chat: "${text.length > 80 ? text.slice(0,80)+'…' : text}"`;
       const { error: notifyError } = await sb.rpc('create_mention_notification', { p_user_id: mentionedId, p_message: mentionMsg });
       if(notifyError) console.error('Could not notify mentioned user:', notifyError.message);
     }
@@ -11768,7 +12102,7 @@
  
   function feedItemHtml(row){
     const cat = catMeta[row.category]?.name || row.category;
-    const who = displayName({ full_name: row.employee_full_name, nickname: row.employee_nickname });
+    const who = displayName({ full_name: row.employee_full_name, nickname: row.employee_nickname, employee_id: row.employee_code });
     return `<div class="feed-item">
       <div style="display:flex; align-items:center; flex-wrap:wrap; flex-shrink:0;"><span class="tag c-${row.category}">${cat}</span>${subLabelsHtml(row.details)}</div>
       <div class="feed-text"><b>${who}</b> logged <i>${escapeHtml(taskDisplayTitle(row))}</i>${row.lift_id ? ' — Lift <span class="mono">'+escapeHtml(row.lift_id)+'</span>' : ''}
@@ -12141,6 +12475,7 @@
             category: row.category,
             employee_full_name: currentProfile.full_name,
             employee_nickname: currentProfile.nickname,
+            employee_code: currentProfile.employee_id,
             project_name: row.project_name,
             lift_id: row.lift_id,
             details: row.details,
@@ -12341,6 +12676,33 @@
   // calendar range — first day of the "from" month through the last day
   // of the "to" month — plus a matching label like "January 2026 – June
   // 2026". Used by the precise month/year archive picker.
+  // Calendar date in the user's own time zone (toISOString shifts it a day back in Bangladesh).
+  function wlfLocalDay(d){
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  // From the start of the first day up to (not including) the day after the last.
+  function wlfPeriodBounds(startStr, endStr){
+    const from = new Date(startStr + 'T00:00:00'), to = new Date(endStr + 'T00:00:00');
+    to.setDate(to.getDate() + 1);
+    return { from: from.toISOString(), to: to.toISOString() };
+  }
+  // The whole database record as text, split because an Excel cell holds 32,767 characters.
+  function wlfFullRecord(row){
+    const { profiles, ...record } = row;
+    const text = JSON.stringify(record), out = {};
+    for(let i = 0; i * 30000 < text.length; i++) out[`Full record ${i+1}`] = text.slice(i*30000, (i+1)*30000);
+    return out;
+  }
+  async function wlfDeleteByIds(table, ids){
+    let removed = 0;
+    for(let i = 0; i < ids.length; i += 100){
+      const { data, error } = await sb.from(table).delete().in('id', ids.slice(i, i+100)).select('id');
+      if(error) throw new Error(`Could not delete from ${table}: ${error.message}`);
+      removed += (data || []).length;
+    }
+    if(removed !== ids.length) throw new Error(`Only ${removed} of ${ids.length} records in ${table} were deleted. The copy in Drive is complete; the rest is still in the database.`);
+  }
+
   function computeMonthRange(fromMonth, toMonth){
     if(!fromMonth || !toMonth) return null;
     const [fy, fm] = fromMonth.split('-').map(Number);
@@ -12348,8 +12710,8 @@
     const startDate = new Date(fy, fm - 1, 1);
     const endDate = new Date(ty, tm, 0); // day 0 of next month = last day of this month
     if(startDate > endDate) return { error: '"From" month must be before or the same as "To" month.' };
-    const startStr = startDate.toISOString().slice(0,10);
-    const endStr = endDate.toISOString().slice(0,10);
+    const startStr = wlfLocalDay(startDate);
+    const endStr = wlfLocalDay(endDate);
     const periodLabel = `${startDate.toLocaleDateString('en-GB',{month:'long',year:'numeric'})} – ${endDate.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}`;
     return { startStr, endStr, periodLabel };
   }
@@ -12379,13 +12741,14 @@
   async function runDataArchive(startStr, endStr, periodLabel, btn, alsoDelete){
     if(!currentProfile || currentProfile.role !== 'superadmin') return;
     const statusEl = document.getElementById('archiveStatusMsg');
+    const bounds = wlfPeriodBounds(startStr, endStr);
 
     const { data: taskRows, error: taskErr } = await fetchAllRows(() =>
-      sb.from('tasks').select('*, profiles(full_name, nickname)').gte('created_at', startStr).lte('created_at', endStr).order('id', { ascending: true })
+      sb.from('tasks').select('*, profiles(full_name, nickname, employee_id)').gte('created_at', bounds.from).lt('created_at', bounds.to).order('id', { ascending: true })
     );
     if(taskErr){ alert('Could not read tasks for this period: ' + taskErr.message); return; }
     const { data: projectRows, error: projErr } = await fetchAllRows(() =>
-      sb.from('dev_projects').select('*, profiles!lead_id(full_name, nickname)').gte('created_at', startStr).lte('created_at', endStr).order('id', { ascending: true })
+      sb.from('dev_projects').select('*, profiles!lead_id(full_name, nickname, employee_id)').gte('created_at', bounds.from).lt('created_at', bounds.to).order('id', { ascending: true })
     );
     if(projErr){ alert('Could not read projects for this period: ' + projErr.message); return; }
     // Progress isn't a stored column — it's computed from each project's
@@ -12395,12 +12758,13 @@
     // ever having visited Projects, so this fetches the sub-tasks fresh
     // and computes it the same way, independently.
     let projectTaskRows = [];
-    if(projectRows.length){
+    for(let i = 0; i < projectRows.length; i += 100){
+      const ids = projectRows.slice(i, i+100).map(p => p.id);
       const { data: subTasks, error: subTaskErr } = await fetchAllRows(() =>
-        sb.from('dev_project_tasks').select('project_id, status').in('project_id', projectRows.map(p => p.id)).order('id', { ascending: true })
+        sb.from('dev_project_tasks').select('*').in('project_id', ids).order('id', { ascending: true })
       );
-      if(subTaskErr){ alert('Could not read project sub-tasks for progress: ' + subTaskErr.message); return; }
-      projectTaskRows = subTasks || [];
+      if(subTaskErr){ alert('Could not read project sub-tasks: ' + subTaskErr.message); return; }
+      projectTaskRows = projectTaskRows.concat(subTasks || []);
     }
 
     if(!taskRows.length && !projectRows.length){
@@ -12432,7 +12796,8 @@
           };
           const details = row.details || {};
           Object.entries(details).forEach(([k,v]) => { base[k] = Array.isArray(v) ? v.join(', ') : (v ?? ''); });
-          return base;
+          base['Notes'] = row.notes || '';
+          return Object.assign(base, wlfFullRecord(row));
         });
         archiveSheets.push({ name:'Tasks', rows:flatTasks });
       }
@@ -12445,16 +12810,23 @@
           // project has no sub-tasks at all, not 0% — those aren't the
           // same thing.
           const progress = subTasksForThis.length ? Math.round((doneCount / subTasksForThis.length) * 100) : null;
-          return {
+          return Object.assign({
             'Project name': p.name || '',
             'Owner': p.profiles ? displayName(p.profiles) : '—',
             'Status': p.status || '',
             'Progress %': progress !== null ? progress : 'No specific breakdown',
             'Summary': p.notes || '',
             'Created': new Date(p.created_at),
-          };
+          }, wlfFullRecord(p));
         });
         archiveSheets.push({ name:'Projects', rows:flatProjects });
+      }
+      if(projectTaskRows.length){
+        archiveSheets.push({ name:'Project Tasks', rows:projectTaskRows.map(t => Object.assign({
+          'Project': projectRows.find(p => p.id === t.project_id)?.name || '',
+          'Task': t.task_name || '', 'Status': t.status || '', 'Progress %': t.progress_pct ?? '',
+          'Start': t.start_date || '', 'End': t.end_date || '', 'Remarks': t.remarks || '',
+        }, wlfFullRecord(t))) });
       }
       const excelBlob = await buildFormattedExcelBlob(archiveSheets);
       const filename = `Archive_${startStr}_to_${endStr}.xlsx`;
@@ -12467,14 +12839,9 @@
       // entirely, leaving every row exactly as it was before.
       if(alsoDelete){
         if(statusEl) statusEl.innerHTML = '<span style="color:var(--text-faint);">⏳ Upload done — removing archived records from the database…</span>';
-        if(taskRows.length){
-          const { error: delTaskErr } = await sb.from('tasks').delete().gte('created_at', startStr).lte('created_at', endStr);
-          if(delTaskErr) throw new Error('Uploaded to Drive successfully, but could not delete tasks from the database: ' + delTaskErr.message + '. Your data is safe in Drive either way — this archive will show as "not yet deleted" in the list, and you can retry deleting it from there.');
-        }
-        if(projectRows.length){
-          const { error: delProjErr } = await sb.from('dev_projects').delete().gte('created_at', startStr).lte('created_at', endStr);
-          if(delProjErr) throw new Error('Uploaded to Drive successfully, but could not delete projects from the database: ' + delProjErr.message);
-        }
+        await wlfDeleteByIds('tasks', taskRows.map(r => r.id));
+        // Sub-tasks are removed by the database together with their project.
+        await wlfDeleteByIds('dev_projects', projectRows.map(p => p.id));
       }
 
       const { error: metaErr } = await sb.from('archives').insert({
@@ -12490,6 +12857,7 @@
         ? `<span style="color:var(--green);">✓ Archived ${taskRows.length} task(s) and ${projectRows.length} project(s) — uploaded to Drive and removed from the database.</span>`
         : `<span style="color:var(--green);">✓ Backed up ${taskRows.length} task(s) and ${projectRows.length} project(s) to Drive. Nothing was deleted — verify it below, then delete it separately whenever you're ready.</span>`;
       loadArchivesList();
+      return true;
     }catch(err){
       if(statusEl) statusEl.innerHTML = `<span style="color:var(--red);">${escapeHtml(err.message)}</span>`;
     }finally{
@@ -12532,15 +12900,15 @@
   // steps instead of one irreversible action.
   async function deleteArchivedDataNow(archiveId, startDate, endDate, label, btn){
     if(!currentProfile || currentProfile.role !== 'superadmin') return;
-    if(!confirm(`Delete ${label}'s task/project data from the live database now?\n\nThe backup already sitting in Google Drive is unaffected either way. This only removes the live copy. This cannot be undone.`)) return;
+    // Older Drive files may be incomplete, so save a fresh complete copy and delete exactly what is in it.
     if(btn) btn.disabled = true;
-    const { error: delTaskErr } = await sb.from('tasks').delete().gte('created_at', startDate).lte('created_at', endDate);
-    if(delTaskErr){ alert('Could not delete tasks: ' + delTaskErr.message); if(btn) btn.disabled = false; return; }
-    const { error: delProjErr } = await sb.from('dev_projects').delete().gte('created_at', startDate).lte('created_at', endDate);
-    if(delProjErr){ alert('Could not delete projects: ' + delProjErr.message); if(btn) btn.disabled = false; return; }
-    const { error: updateErr } = await sb.from('archives').update({ data_deleted: true }).eq('id', archiveId);
-    if(updateErr) console.error('Data deleted, but could not update the archive record:', updateErr.message);
-    loadArchivesList();
+    const done = await runDataArchive(startDate, endDate, label, btn, true);
+    if(done){
+      const { error } = await sb.from('archives').update({ data_deleted: true }).eq('id', archiveId);
+      if(error) console.error('Data deleted, but could not update the old archive record:', error.message);
+      loadArchivesList();
+    }
+    if(btn) btn.disabled = false;
   }
 
   // Entirely read-only against both Drive and Supabase: downloads the
@@ -13362,7 +13730,7 @@ for a competing inline style first.`;
     panel.innerHTML = '<div class="placeholder-note">Loading announcements...</div>';
     const [annRes, usersRes] = await Promise.all([
       sb.from('announcements').select('*').order('created_at',{ascending:false}),
-      sb.from('profiles').select('id,full_name,nickname,email,role,discipline,status').eq('status','active').order('full_name')
+      sb.from('profiles').select('id,full_name,nickname,employee_id,email,role,discipline,status').eq('status','active').order('full_name')
     ]);
     if(annRes.error){
       panel.innerHTML = `<div class="placeholder-note">Announcements could not load. Run the announcement setup SQL first, then refresh Admin.<br><span class="mono">${escapeHtml(annRes.error.message)}</span></div>`;
@@ -14064,7 +14432,7 @@ for a competing inline style first.`;
     const query = adminApprovedSearchQuery;
     const filtered = adminApprovedUsersCache.filter(p => {
       if(!query) return true;
-      return `${p.full_name || ''} ${p.nickname || ''} ${p.email || ''} ${p.role || ''} ${p.discipline || ''}`.toLowerCase().includes(query);
+      return `${p.full_name || ''} ${p.nickname || ''} ${p.employee_id || ''} ${p.email || ''} ${p.role || ''} ${p.discipline || ''}`.toLowerCase().includes(query);
     });
     const pageSize = window.innerWidth <= 760 ? 6 : 8;
     const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -14077,14 +14445,14 @@ for a competing inline style first.`;
     }else{
       tbody.innerHTML = rows.map(p => {
         const name = p.full_name || p.email || 'Unnamed user';
-        const empId = p.nickname || '—';
+        const empId = p.employee_id || p.nickname || '—';
         const avatar = p.avatar_url
           ? `<span class="admin-approved-avatar"><img src="${escapeHtml(p.avatar_url)}" alt=""></span>`
           : `<span class="admin-approved-avatar">${escapeHtml(initials(name))}</span>`;
         const roleClass = p.role === 'superadmin' ? 'superadmin' : p.role === 'admin' ? 'admin' : 'engineer';
         const last = adminLastActiveLabel(p.id);
         return `<tr>
-          <td data-label="User"><div class="admin-approved-user">${avatar}<div style="min-width:0;"><div class="admin-approved-name">${escapeHtml(name)}</div><div class="admin-approved-email">${escapeHtml(p.email || '')}</div></div></div></td>
+          <td data-label="User"><div class="admin-approved-user">${avatar}<div style="min-width:0;"><div class="admin-approved-name">${escapeHtml(displayName(p))}</div><div class="admin-approved-email">${escapeHtml(name)}</div><div class="admin-approved-email">${escapeHtml(p.email || '')}</div></div></div></td>
           <td data-label="Employee ID" class="mono">${escapeHtml(empId)}</td>
           <td data-label="Role"><span class="admin-approved-role ${roleClass}">${escapeHtml(p.role || 'engineer')}</span></td>
           <td data-label="Discipline">${isSuperadmin
@@ -14092,7 +14460,7 @@ for a competing inline style first.`;
             : `<span class="tag gray">${p.discipline === 'electrical' ? 'Electrical' : 'Mechanical'}</span>`}</td>
           <td data-label="Status"><span class="admin-approved-status">Active</span></td>
           <td data-label="Last active"><span class="admin-approved-last">${escapeHtml(last)}</span></td>
-          <td data-label="Actions">${isSuperadmin ? `<button class="btn remove" style="padding:6px;" onclick="removeUser('${p.id}', this)" title="Remove" aria-label="Remove"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>` : '<span style="color:var(--text-faint);">—</span>'}</td>
+          <td data-label="Actions">${isSuperadmin ? `<button class="btn" style="padding:5px 8px; font-size:11px; margin-right:6px;" onclick="wlfResetPassword('${p.id}')">Reset password</button><button class="btn remove" style="padding:6px;" onclick="removeUser('${p.id}', this)" title="Remove" aria-label="Remove"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>` : '<span style="color:var(--text-faint);">—</span>'}</td>
         </tr>`;
       }).join('');
     }
@@ -14174,9 +14542,9 @@ for a competing inline style first.`;
       } else {
         pendWrap.innerHTML = (pending||[]).length ? (pending||[]).map(p => `
           <div class="approve-row">
-            <div class="au-left"><div class="au-avatar">${initials(p.nickname||p.full_name||p.email)}</div><div><div class="au-name">${p.full_name||'(no name)'}${p.nickname ? ' ('+p.nickname+')' : ''}</div><div class="au-email">${p.email}</div></div></div>
+            <div class="au-left"><div class="au-avatar">${escapeHtml(initials(p.full_name||p.nickname||p.email))}</div><div><div class="au-name">${escapeHtml(displayName(p))}</div><div class="au-email">${escapeHtml(p.full_name||'(no name)')} · ${escapeHtml(p.email||'')}</div></div></div>
             <div style="display:flex; align-items:center; gap:8px;">
-              <select class="role-select" id="role-${p.id}"><option value="engineer">Engineer</option><option value="admin">Admin</option><option value="superadmin">Superadmin</option></select>
+              <select class="role-select" id="role-${p.id}"><option value="engineer">Engineer</option><option value="admin">Admin</option><option value="superadmin">Superadmin</option><option value="sales">Sales</option></select>
               <select class="role-select" id="discipline-${p.id}" title="Discipline"><option value="mechanical">Mechanical</option><option value="electrical">Electrical</option></select>
               <button class="btn approve" onclick="approveUser('${p.id}')">Approve</button>
               <button class="btn reject" onclick="declineUser('${p.id}')">Decline</button>
@@ -15647,7 +16015,7 @@ for a competing inline style first.`;
     let searchError = null;
     while(true){
       const { data: pageData, error: pageError } = await sb.from('tasks')
-        .select('*, profiles(full_name, nickname)')
+        .select('*, profiles(full_name, nickname, employee_id)')
         .order('created_at', { ascending: true })
         .range(searchPage * SEARCH_PAGE_SIZE, searchPage * SEARCH_PAGE_SIZE + SEARCH_PAGE_SIZE - 1);
       if(pageError){ searchError = pageError; break; }
@@ -15839,7 +16207,7 @@ for a competing inline style first.`;
  
   async function populateDevPeople(){
     if(devPeople.length) return;
-    const { data } = await sb.from('profiles').select('id, full_name, nickname').eq('status', 'active').order('full_name');
+    const { data } = await sb.from('profiles').select('id, full_name, nickname, employee_id').eq('status', 'active').neq('role', 'sales').order('full_name');
     devPeople = data || [];
     document.getElementById('devLead').innerHTML = devPeople.map(p => `<option value="${p.id}">${displayName(p)}</option>`).join('') || '<option value="">No active users</option>';
     document.getElementById('devCollabChips').innerHTML = devPeople.map(p => `<div class="chip-opt" data-pid="${p.id}" onclick="pickChip(this)">${displayName(p)}</div>`).join('') || '<div class="chip-opt">No one else yet</div>';
@@ -16663,7 +17031,7 @@ for a competing inline style first.`;
     const disciplineLabel = currentProfile.discipline === 'electrical' ? 'Electrical Engineer' : currentProfile.discipline === 'mechanical' ? 'Mechanical Engineer' : (currentProfile.discipline || '—');
     const statusLabel = currentProfile.status === 'active' ? 'Active' : (currentProfile.status || '—');
     const email = currentProfile.email || currentUser.email || '—';
-    const employeeId = currentProfile.nickname || '—';
+    const employeeId = currentProfile.employee_id || currentProfile.nickname || '—';
     const profileDate = (value, withTime=false) => {
       if(!value) return '—';
       const d = new Date(value);
@@ -16673,7 +17041,7 @@ for a competing inline style first.`;
         : d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
     };
 
-    document.getElementById('profileName').textContent = `${currentProfile.full_name || '—'} (${employeeId})`;
+    document.getElementById('profileName').textContent = displayName(currentProfile);
     document.getElementById('profileRole').textContent = roleLabel;
     document.getElementById('profileDiscipline').textContent = disciplineLabel;
     document.getElementById('profileHeroEmail').textContent = email;
@@ -16814,7 +17182,7 @@ for a competing inline style first.`;
     const sel = document.getElementById('dashEngineerSelect');
     if(sel.dataset.loaded) return;
     const previousValue = sel.value;
-    const { data, error } = await sb.from('profiles').select('id, full_name, nickname').eq('status', 'active').order('full_name');
+    const { data, error } = await sb.from('profiles').select('id, full_name, nickname, employee_id').eq('status', 'active').neq('role', 'sales').order('full_name');
     if(error) throw error;
     // Rebuild rather than append so a realtime profile refresh can never
     // duplicate engineer options in the filter.
@@ -16822,7 +17190,7 @@ for a competing inline style first.`;
     (data||[]).forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.id;
-      opt.textContent = `${p.full_name} (${p.nickname || '—'})`;
+      opt.textContent = displayName(p);
       sel.appendChild(opt);
     });
     if(previousValue && [...sel.options].some(o => o.value === previousValue)) sel.value = previousValue;
@@ -16840,7 +17208,7 @@ for a competing inline style first.`;
   let dashboardDataCacheUserId = null;
   let dashboardDataCachePromise = null;
   const DASHBOARD_DATA_CACHE_TTL = 90 * 1000;
-  const DASHBOARD_TASK_SELECT = 'id, category, created_at, employee_id, lift_id, project_name, details, notes, profiles(full_name, nickname, role, discipline)';
+  const DASHBOARD_TASK_SELECT = 'id, category, created_at, employee_id, lift_id, project_name, details, notes, profiles(full_name, nickname, employee_id, role, discipline)';
 
   function invalidateDashboardDataCache(){
     dashboardDataCache = null;
@@ -17742,5 +18110,311 @@ for a competing inline style first.`;
   }
 </script>
  
+
+<style id="wlfLiveStyles">
+  #wlfLive{ align-items:center; gap:12px; background:#0F1B33; color:#E9EEFB; border-radius:12px; padding:8px 12px; margin-bottom:12px; font-size:12.5px; cursor:pointer; min-width:0; }
+  .wl-head{ display:flex; align-items:center; gap:6px; font-weight:800; white-space:nowrap; padding-right:12px; border-right:1px solid rgba(255,255,255,.18); }
+  .wl-head i{ width:9px; height:9px; border-radius:50%; background:#F0685C; animation:wlPulse 1.4s infinite; }
+  .wl-window{ flex:1; min-width:0; overflow:hidden; }
+  #wlfLiveTrack{ display:flex; width:max-content; }
+  .wl-set{ display:flex; align-items:center; gap:22px; padding-right:22px; white-space:nowrap; }
+  .wl-set[aria-hidden]{ display:none; }
+  #wlfLiveTrack.moving{ animation:wlScroll linear infinite; }
+  #wlfLiveTrack.moving .wl-set[aria-hidden]{ display:flex; }
+  #wlfLive:hover #wlfLiveTrack{ animation-play-state:paused; }
+  .wl-item{ display:flex; align-items:center; gap:7px; }
+  .wl-tag{ padding:2px 8px; border-radius:7px; font-weight:700; font-size:11.5px; }
+  .wl-tag.free{ background:rgba(63,207,142,.18); color:#5BE3A6; }
+  .wl-tag.busy{ background:rgba(240,104,92,.22); color:#FF9C92; }
+  .wl-tag.ask{ background:rgba(224,162,61,.22); color:#FFCB74; }
+  @keyframes wlScroll{ to{ transform:translateX(-50%); } }
+  @keyframes wlPulse{ 50%{ opacity:.3; } }
+  @media (prefers-reduced-motion:reduce){ .wl-window{ overflow-x:auto; } #wlfLiveTrack.moving{ animation:none; } #wlfLiveTrack.moving .wl-set[aria-hidden]{ display:none; } }
+  .wlf-calc-note{ font-size:12px; color:var(--text-faint); margin-bottom:8px; }
+  #wlfCalcFrame{ width:100%; height:calc(100dvh - 190px); min-height:520px; border:1px solid var(--border); border-radius:14px; background:#fff; }
+</style>
+<style id="wlfSidebarStyles">
+  #wlfSide{ position:fixed; top:0; bottom:0; left:0; width:248px; z-index:400; display:flex; flex-direction:column; color:#E8E9FF;
+    background:linear-gradient(185deg,#14172F 0%,#1F1C52 55%,#2E2A78 100%); }
+  .ws-brand{ display:flex; align-items:center; gap:11px; padding:18px 16px 12px; }
+  .ws-brand img{ width:44px; height:44px; object-fit:contain; background:#fff; border-radius:12px; padding:4px; }
+  .ws-brand b{ display:block; font-size:16px; line-height:1.2; } .ws-brand small{ color:#A9ADE0; font-size:11.5px; }
+  .ws-scroll{ flex:1; overflow-y:auto; padding:4px 12px 12px; }
+  #wlfSide nav.tabs.headernav{ position:static; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:3px; padding:0; width:100%;
+    background:none; border:0; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; }
+  #wlfSide nav.tabs.headernav button{ justify-content:flex-start; gap:13px; width:100%; min-height:42px; padding:9px 12px; flex:0 0 auto;
+    color:#C9CCF5; border:1px solid transparent; border-radius:11px; font:600 13.5px Inter,system-ui,sans-serif; text-align:left; }
+  #wlfSide nav.tabs.headernav button svg{ width:20px; height:20px; flex-shrink:0; transform:none; }
+  #wlfSide nav.tabs.headernav button span.ws-label{ display:inline; }
+  #wlfSide nav.tabs.headernav button:hover:not(.active){ color:#fff; background:rgba(255,255,255,.07); }
+  #wlfSide nav.tabs.headernav button.active{ color:#fff !important; border-color:rgba(150,140,255,.45);
+    background:linear-gradient(90deg, rgba(128,90,240,.55), rgba(40,110,160,.35)) !important; }
+  #wlfSide #chatUnreadBadge{ position:static !important; margin-left:auto; }
+  .ws-group{ font:700 10.5px Inter,system-ui,sans-serif; letter-spacing:.09em; color:#8F95F2; padding:14px 12px 6px; }
+  .ws-user{ display:flex; align-items:center; gap:10px; padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px)); border-top:1px solid rgba(255,255,255,.12); }
+  .ws-user .ws-me{ display:flex; align-items:center; gap:10px; flex:1; min-width:0; background:none; border:0; color:inherit; cursor:pointer; text-align:left; padding:0; }
+  .ws-ini{ width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#7C4DF0,#4A78E0); display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
+  .ws-me b{ display:block; font-size:12.5px; } .ws-me small{ color:#A9ADE0; font-size:11px; }
+  .ws-me span:last-child{ min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .ws-out{ width:36px; height:36px; border-radius:10px; border:0; background:rgba(255,255,255,.09); color:#fff; cursor:pointer; flex-shrink:0; }
+  #wlfMenuBtn, #wlfShade{ display:none; }
+  #wlfPageTitle{ font-size:17px; font-weight:800; white-space:nowrap; }
+  #appShell .brand-center, #appShell .nav-left{ display:none !important; }
+  #appShell header.topnav{ grid-template-columns:1fr auto !important; }
+  #appShell header.topnav .nav-center{ justify-content:flex-start; }
+  @media (min-width:901px){ #appShell{ padding-left:248px; } }
+  @media (max-width:900px){
+    #wlfSide{ width:min(286px,84vw); transform:translateX(-102%); transition:transform .22s ease; visibility:hidden; }
+    body.ws-open #wlfSide{ transform:none; visibility:visible; box-shadow:0 0 40px rgba(0,0,0,.45); }
+    body.ws-open{ overflow:hidden; }
+    body.ws-open #wlfShade{ display:block; position:fixed; inset:0; z-index:390; background:rgba(5,8,20,.5); }
+    #wlfMenuBtn{ display:flex; position:absolute; left:10px; top:50%; transform:translateY(-50%); width:38px; height:38px; align-items:center; justify-content:center;
+      border-radius:10px; border:1px solid var(--border); background:var(--surface-alt); color:var(--text); cursor:pointer; }
+    #appShell header.topnav{ padding-left:58px !important; }
+    #appShell main{ padding-bottom:24px !important; }
+    #navClockDesktop{ display:none; }
+  }
+  @media (max-width:600px){ .wlf-push-toast{ bottom:14px; } }
+  .wst-head{ display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+  .wst-head h2{ margin:0; font-size:19px; } .wst-dim{ color:var(--text-faint); font-size:12px; }
+  .wst-actions{ display:flex; gap:10px; align-items:center; }
+  .wst-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:12px; }
+  .wst-card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; }
+  .wst-num{ font-size:26px; font-weight:800; margin:4px 0; }
+  .wst-bar{ height:9px; border-radius:99px; background:var(--surface-alt); overflow:hidden; margin:6px 0; }
+  .wst-bar i{ display:block; height:100%; background:var(--green); }
+  .wst-bar i.warn{ background:var(--amber); } .wst-bar i.bad{ background:var(--red); }
+  .wst-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  .wst-table th,.wst-table td{ text-align:right; padding:7px 4px; border-bottom:1px solid var(--border); }
+  .wst-table th:first-child,.wst-table td:first-child{ text-align:left; word-break:break-all; }
+</style>
+<script id="wlfSidebar">
+(function(){
+  const shell=document.getElementById('appShell'), nav=document.getElementById('tabs'), header=document.querySelector('header.topnav');
+  if(!shell||!nav||!header) return;
+  const labels={home:'Home',search:'Lift Trace',mytasks:'My Tasks',chat:'Team Chat',dashboard:'Dashboard',notebook:'Notebook',gantt:'Project Manager',calc:'Calculator',queries:'Sales Queries',admin:'Admin',status:'Database Status'};
+  nav.querySelectorAll('button[data-view]').forEach(b=>{ const t=document.createElement('span'); t.className='ws-label'; t.textContent=labels[b.dataset.view]||b.title; const badge=b.querySelector('#chatUnreadBadge'); badge?b.insertBefore(t,badge):b.appendChild(t); });
+  const group=(text,view)=>{ const d=document.createElement('div'); d.className='ws-group'; d.textContent=text; nav.insertBefore(d,nav.querySelector('[data-view="'+view+'"]')); return d; };
+  group('WORKSPACE','home'); const adminGroup=group('ADMINISTRATION','admin');
+  const side=document.createElement('aside'); side.id='wlfSide';
+  side.innerHTML='<div class="ws-brand"><img src="logo.png" alt="" onerror="this.style.visibility=\x27hidden\x27"><div><b>Walton Lift</b><small>R&amp;I Dashboard</small></div></div><div class="ws-scroll"></div>'+
+    '<div class="ws-user"><button type="button" class="ws-me"><span class="ws-ini"></span><span><b></b><small></small></span></button><button type="button" class="ws-out" title="Sign out">&#x21AA;</button></div>';
+  side.querySelector('.ws-scroll').appendChild(nav); shell.appendChild(side);
+  const shade=document.createElement('div'); shade.id='wlfShade'; shell.appendChild(shade);
+  const menu=document.createElement('button'); menu.id='wlfMenuBtn'; menu.type='button'; menu.setAttribute('aria-label','Menu'); menu.innerHTML='&#9776;'; header.appendChild(menu);
+  const title=document.createElement('div'); title.id='wlfPageTitle'; header.querySelector('.nav-center').appendChild(title);
+  const close=()=>document.body.classList.remove('ws-open');
+  menu.onclick=()=>document.body.classList.toggle('ws-open'); shade.onclick=close;
+  nav.addEventListener('click',close);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  side.querySelector('.ws-me').onclick=()=>{ close(); showView('profile'); onViewShown('profile'); };
+  side.querySelector('.ws-out').onclick=()=>{ close(); confirmSignOut(); };
+  function sync(){
+    const view=document.querySelector('#appShell .view.active'); const key=view?view.id.replace('view-',''):'home';
+    const t=labels[key]||(key==='profile'?'My Profile':key==='category'?'Category Log':'');
+    if(title.textContent!==t) title.textContent=t;
+    const name=(document.getElementById('accountMenuName').textContent||'').trim();
+    side.querySelector('.ws-me b').textContent=name; side.querySelector('.ws-ini').textContent=name.slice(0,1).toUpperCase();
+    const role=(typeof currentProfile!=='undefined'&&currentProfile)?currentProfile.role:'';
+    side.querySelector('.ws-me small').textContent=role==='superadmin'?'Superadmin':role==='sales'?'Sales':role==='admin'?'Admin':'R&I';
+    const adm=nav.querySelector('[data-view="admin"]'), show=adm&&adm.style.display!=='none'?'':'none';
+    if(adminGroup.style.display!==show) adminGroup.style.display=show;
+  }
+  const obs=new MutationObserver(sync);
+  document.querySelectorAll('#appShell .view').forEach(v=>obs.observe(v,{attributes:true,attributeFilter:['class']}));
+  obs.observe(document.getElementById('accountMenuName'),{childList:true,characterData:true,subtree:true});
+  obs.observe(nav.querySelector('[data-view="admin"]'),{attributes:true,attributeFilter:['style']});
+  sync();
+
+  const plans={free:{db:500*1048576,st:1024*1048576},pro:{db:8*1024*1048576,st:100*1024*1048576}};
+  const sel=document.getElementById('wstPlan'), body=document.getElementById('wstBody');
+  try{ sel.value=localStorage.getItem('wlf_plan')||'free'; }catch(e){}
+  let last=null;
+  const size=n=>n==null?'Not available':n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':(n/1024).toFixed(0)+' KB';
+  const el=(tag,cls,text)=>{ const d=document.createElement(tag); if(cls) d.className=cls; if(text!=null) d.textContent=text; return d; };
+  function card(label,used,limit,note){
+    const c=el('div','wst-card'); c.append(el('div','wst-dim',label), el('div','wst-num',size(used)));
+    if(used!=null&&limit){ const pc=used/limit*100, bar=el('div','wst-bar'), f=el('i',pc>=90?'bad':pc>=70?'warn':''); f.style.width=Math.min(100,pc)+'%'; bar.append(f);
+      c.append(bar, el('div','wst-dim',pc.toFixed(1)+'% of '+size(limit)+' used'+(pc>=90?'. Almost full.':pc>=70?'. Plan an archive soon.':''))); }
+    if(note) c.append(el('div','wst-dim',note));
+    return c;
+  }
+  function draw(){
+    if(!last) return; const d=last, L=plans[sel.value]; body.textContent='';
+    document.getElementById('wstTime').textContent='Checked '+new Date(d.checked_at).toLocaleString('en-GB',{timeZone:'Asia/Dhaka'});
+    const g=el('div','wst-grid');
+    g.append(card('Database size',d.db_bytes,L.db), card('File storage',d.storage_bytes,L.st,d.storage_files!=null?d.storage_files+' files':''));
+    const c=el('div','wst-card'); c.append(el('div','wst-dim','Accounts'), el('div','wst-num',String(d.accounts??'-')), el('div','wst-dim','Database connections now: '+d.connections+' of '+d.max_connections));
+    g.append(c);
+    const t=el('div','wst-card'), tb=el('table','wst-table'); t.append(el('div','wst-dim','Largest tables (row counts are estimates)'));
+    const row=(cells,tag)=>{ const tr=el('tr'); cells.forEach(x=>tr.append(el(tag,'',x))); tb.append(tr); };
+    row(['Table','Rows','Size'],'th'); (d.tables||[]).forEach(x=>row([x.name,String(x.rows),size(x.bytes)],'td')); t.append(tb);
+    body.append(g,t,el('div','wst-dim','Data transfer (egress) is not shown here. Check it in Supabase > Organization > Usage.'));
+  }
+  window.wstLoad=async function(){
+    body.textContent='Loading…';
+    const {data,error}=await sb.rpc('wlf_db_status');
+    if(error||!data){ body.textContent='Could not read the status'+(error?': '+error.message:'')+'. Run 4_database_status.sql once in Supabase.'; return; }
+    last=data; draw();
+  };
+  document.getElementById('wstRefresh').onclick=()=>window.wstLoad();
+  sel.onchange=()=>{ try{ localStorage.setItem('wlf_plan',sel.value); }catch(e){} draw(); };
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="wlfFonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style id="wlfSkin">
+  /* ---- Fonts ---- */
+  body, button, input, select, textarea, #appShell *:not(.mono):not(svg):not(path), #wlfSide *:not(svg):not(path){ font-family:'IBM Plex Sans',system-ui,sans-serif !important; }
+  #appShell h1, #appShell h2, #appShell h3, #appShell h1 *, #appShell .block-title, #appShell .panel-title, #appShell .cat-name,
+  #appShell .stat-card .n, #appShell .wst-num, #wlfPageTitle, #wlfPageTitle *, #wlfSide .ws-brand b, #wlfSide .ws-brand b *,
+  #appShell .wlh-hi, #appShell .wlh-time, #appShell .wlh-quote b, #appShell .home-today-metric strong, #appShell .home-trend-title,
+  #appShell .search-page-title, #appShell .home-stats::before{ font-family:'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important; letter-spacing:0 !important; }
+  html:not([data-theme="dark"]) #appShell{ background:#EEF2F8; }
+
+  /* ---- Left menu: white, blue pill for the active page ---- */
+  #wlfSide{ background:var(--surface) !important; color:var(--text) !important; border-right:1px solid var(--border); }
+  #wlfSide .ws-brand{ border-bottom:3px solid #0B57A6; padding:14px 14px 12px; }
+  #wlfSide .ws-brand img{ width:56px; height:44px; border:1px solid var(--border); border-radius:11px; box-shadow:0 2px 6px rgba(15,30,60,.10); }
+  #wlfSide .ws-brand small{ display:block; color:var(--text-faint); font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+  #wlfSide .ws-brand b{ font-size:20px; font-weight:800; color:var(--text); white-space:nowrap; }
+  #wlfSide .ws-brand b span{ color:#0B62B8; }
+  #wlfSide .ws-group{ color:var(--text-faint); }
+  #wlfSide nav.tabs.headernav button{ color:var(--text) !important; background:color-mix(in srgb,#0F766E 6%,var(--surface)); border:1px solid color-mix(in srgb,#0F766E 16%,var(--border)); }
+  #wlfSide nav.tabs.headernav button svg{ color:#0F766E; }
+  #wlfSide nav.tabs.headernav button:hover:not(.active){ background:color-mix(in srgb,#0F766E 13%,var(--surface)); }
+  #wlfSide nav.tabs.headernav button.active{ color:#fff !important; border-color:#0B57A6 !important; background:linear-gradient(135deg,#0B4F9A,#1B73D0) !important; box-shadow:0 5px 12px rgba(11,87,166,.28) !important; }
+  #wlfSide nav.tabs.headernav button.active svg{ color:#fff; }
+  #wlfSide .ws-user{ border-top:1px solid var(--border); }
+  #wlfSide .ws-ini{ border-radius:50%; background:#0B62B8; color:#fff; }
+  #wlfSide .ws-me small{ color:var(--text-faint); } #wlfSide .ws-out{ background:var(--surface-alt); color:var(--text); border:1px solid var(--border); }
+
+  /* ---- Header with blue and red line ---- */
+  #appShell header.topnav{ background:var(--surface) !important; border:0 !important; border-bottom:3px solid transparent !important;
+    border-image:linear-gradient(90deg,#0B57A6 0 62%,#D62F36 62% 100%) 1 !important; }
+  #wlfPageTitle{ font-size:25px; font-weight:800; } #wlfPageTitle span{ color:#0B62B8; }
+
+  /* ---- Cards ---- */
+  #appShell .panel, #appShell .stat-card, #appShell .wst-card, #appShell .home-today-card, #appShell .home-trend-card, #appShell .home-category-section, #appShell .home-recent-section{ border-radius:18px !important; }
+  #appShell .block-title, #appShell .panel-title{ font-size:19px; font-weight:700; color:var(--text); }
+
+  /* ---- Home: welcome banner ---- */
+  #wlfHero{ display:grid; grid-template-columns:1.25fr .85fr 1.25fr; gap:22px; align-items:center; padding:24px 28px; margin-bottom:12px; border-radius:20px; border-left:5px solid #D62F36; color:#fff;
+    background:linear-gradient(100deg,#08214A 0%,#0B4A93 30%,#1E72C8 46%,#F3DCA6 66%,#FFF1CE 100%); }
+  .wlh-hello{ font-size:13.5px; color:#D5E4FA; } .wlh-hello b{ color:#fff; }
+  .wlh-hi{ font-size:34px; font-weight:800; line-height:1.1; margin:8px 0 6px; }
+  .wlh-date{ font-size:13.5px; color:#D5E4FA; }
+  .wlh-chip{ display:inline-block; margin-top:12px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.1); border-radius:9px; padding:7px 14px; font-weight:700; font-size:12.5px; color:#fff; cursor:pointer; }
+  .wlh-clock{ justify-self:center; width:100%; max-width:290px; text-align:center; background:linear-gradient(160deg,#0B2149,#17406F); border-radius:16px; padding:14px 16px; box-shadow:0 12px 26px rgba(5,18,45,.35); }
+  .wlh-time{ font-size:54px; font-weight:800; line-height:1; } .wlh-time small{ font-size:19px; margin-left:6px; }
+  .wlh-clock > div:not(.wlh-time){ color:#BFD3F0; font-size:12.5px; } .wlh-clock hr{ border:0; border-top:1px solid rgba(255,255,255,.2); margin:10px 0; }
+  .wlh-clock strong{ display:block; color:#FFE08A; font-size:15px; }
+  .wlh-quote{ color:#3A2408; padding-left:8px; } .wlh-quote b{ display:block; font-size:23px; font-weight:700; line-height:1.2; }
+  .wlh-quote b::before{ content:'\201C'; display:block; font-size:54px; line-height:.6; color:#D9895A; margin-bottom:4px; }
+  .wlh-quote div{ font-size:13px; margin-top:10px; color:#6A4A12; }
+  #view-home .home-command-copy .eyebrow, #view-home .home-greeting, #view-home .home-command-sub, #view-home .home-command-meta{ display:none !important; }
+  #view-home .home-command-copy{ display:flex; flex-direction:column; justify-content:center; }
+
+  /* ---- Home: summary strip ---- */
+  #view-home .home-stats{ grid-template-columns:1.5fr repeat(4,1fr) !important; gap:0 !important; background:var(--surface) !important; border:1px solid var(--border) !important; border-left:5px solid #0B57A6 !important; border-radius:18px !important; padding:12px 8px !important; }
+  #view-home .home-stats::before{ content:'Team summary'; align-self:center; padding-left:16px; font-size:23px; font-weight:800; color:var(--text); }
+  #view-home .home-stats > .stat-card.home-kpi-card{ background:transparent !important; border:0 !important; border-left:1px solid var(--border) !important; border-radius:0 !important; box-shadow:none !important; }
+  #view-home .home-stats .home-kpi-icon{ display:none !important; }
+  #view-home .home-stats > .home-kpi-card{ display:block !important; min-width:0; padding:4px 14px !important; }
+  #view-home .home-stats .home-kpi-copy{ width:100%; }
+  @media (max-width:900px){ #view-home .home-stats > .home-kpi-card{ padding:8px 10px !important; } }
+  #view-home .home-stats .n{ font-size:30px; font-weight:800; }
+
+  /* ---- Home: coloured category cards ---- */
+  #view-home .home-cat-grid{ gap:14px !important; }
+  #view-home .home-cat-grid .cat-tile{ --card:var(--accent-ic); position:relative; overflow:hidden; border-radius:18px !important; padding:0 !important; border:1px solid var(--border) !important; background:var(--surface) !important; }
+  #view-home .home-cat-grid .cat-icon{ width:auto !important; height:auto !important; border-radius:0 !important; justify-content:flex-start !important; margin:0 !important; padding:16px 18px 0; font-size:40px !important; font-weight:800; color:#fff !important;
+    background:linear-gradient(120deg,color-mix(in srgb,var(--card) 82%,#000),var(--card)) !important; font-family:'Barlow Semi Condensed',sans-serif !important; }
+  #view-home .home-cat-grid .cat-bottom-row{ padding:0 14px 12px; align-items:flex-end; }
+  #view-home .home-cat-grid .cat-bottom-row > div{ min-width:0; flex:1 1 auto; }
+  #view-home .home-cat-grid .cat-name{ margin:0 -60px 10px -14px !important; padding:4px 18px 14px; font-size:19px !important; color:#fff; background:linear-gradient(120deg,color-mix(in srgb,var(--card) 82%,#000),var(--card)); }
+  #view-home .home-cat-grid .cat-desc{ min-height:34px; }
+  #view-home .home-cat-grid .cat-search-btn{ z-index:2; background:rgba(255,255,255,.2) !important; border-color:rgba(255,255,255,.4) !important; color:#fff !important; }
+  #view-home .home-cat-grid .home-cat-progress{ margin:0 14px 14px; }
+
+  /* ---- Live strip in the same style ---- */
+  #wlfLive{ background:#0F2036; border-radius:14px; padding:11px 16px; }
+
+  @media (max-width:1100px){ #wlfHero{ grid-template-columns:1fr 1fr; background:linear-gradient(140deg,#08214A,#1E72C8); } .wlh-quote{ grid-column:1/-1; background:#FFF1CE; border-radius:14px; padding:14px 16px; } }
+  @media (max-width:900px){
+    #view-home .home-stats{ grid-template-columns:1fr 1fr !important; }
+    #view-home .home-stats::before{ grid-column:1/-1; padding:0 8px 8px; font-size:20px; }
+  }
+  @media (max-width:600px){
+    #wlfHero{ grid-template-columns:1fr; gap:14px; padding:18px 16px; }
+    .wlh-hi{ font-size:28px; } .wlh-clock{ max-width:none; } .wlh-time{ font-size:44px; } .wlh-quote b{ font-size:19px; }
+    #wlfPageTitle{ font-size:21px; }
+    #view-home .home-cat-grid .cat-desc{ display:none; }
+    #view-home .home-cat-grid .cat-icon{ font-size:26px !important; padding:10px 12px 0; }
+    #view-home .home-cat-grid .cat-name{ font-size:14px !important; padding:2px 12px 10px; margin-left:-10px !important; min-height:46px; }
+    #view-home .home-cat-grid .cat-bottom-row{ padding:0 10px 8px; }
+    #view-home .home-cat-grid .home-cat-progress{ margin:0 10px 10px; }
+    #view-home .home-cat-grid .cat-desc{ min-height:0; }
+  }
+</style>
+<script id="wlfSkinScript">
+(function(){
+  const home=document.getElementById('view-home'), live=document.getElementById('wlfLive'); if(!home) return;
+  // Two-tone titles
+  const brand=document.querySelector('#wlfSide .ws-brand div');
+  if(brand) brand.innerHTML='<small>Walton Lift</small><b>R&amp;I <span>Dashboard</span></b>';
+  const title=document.getElementById('wlfPageTitle');
+  function paint(){
+    const t=title.textContent.trim(), i=t.indexOf(' ');
+    if(i>0 && !title.querySelector('span')){ title.textContent=t.slice(0,i+1); const sp=document.createElement('span'); sp.textContent=t.slice(i+1); title.appendChild(sp); }
+  }
+  if(title){ new MutationObserver(paint).observe(title,{childList:true}); paint(); }
+
+  const quotes=[
+    ['Measure the shaft before you promise the cabin.','Design principle','Confirm site dimensions before quoting a cabin size.'],
+    ['Follow up today what will be late tomorrow.','Planning principle','Open Project Manager and check the tasks due this week.'],
+    ['A clear question gets a fast answer.','Support principle','Ask sales for floors, speed and shaft size in one message.'],
+    ['Safety is designed in, not added later.','Engineering principle','Check the relevant EN 81-20 clause before closing a design.'],
+    ['Write it down while it is still fresh.','Team habit','Log today\'s work before you leave.'],
+    ['Small drawings errors become big site problems.','Quality principle','Ask a colleague to check your next drawing.'],
+    ['Solve it once, record it, reuse it.','Knowledge principle','Search Lift Trace before starting a familiar problem.']
+  ];
+  const q=quotes[Math.floor((Date.now()+6*3600e3)/86400e3)%quotes.length];
+  const hero=document.createElement('section'); hero.id='wlfHero';
+  hero.innerHTML='<div><div class="wlh-hello">Welcome to <b>Walton Lift</b> · R&amp;I Dashboard</div><div class="wlh-hi"></div><div class="wlh-date"></div><button type="button" class="wlh-chip">Sales Queries →</button></div>'+
+    '<div class="wlh-clock"><div class="wlh-time"><span></span><small></small></div><div>Bangladesh time</div><hr><div>Page loaded</div><strong></strong></div>'+
+    '<div class="wlh-quote"><b></b><div></div><div></div></div>';
+  home.prepend(hero);
+  const $=sel=>hero.querySelector(sel);
+  $('.wlh-quote b').textContent=q[0];
+  $('.wlh-quote div:nth-of-type(1)').textContent='— '+q[1];
+  $('.wlh-quote div:nth-of-type(2)').textContent='Try this: '+q[2];
+  const tz={timeZone:'Asia/Dhaka'};
+  const full=d=>d.toLocaleDateString('en-GB',{...tz,day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{...tz,hour:'numeric',minute:'2-digit'});
+  $('.wlh-clock strong').textContent=full(new Date());
+  const chip=$('.wlh-chip');
+  chip.onclick=()=>{ showView('queries'); onViewShown('queries'); };
+  function tick(){
+    const now=new Date(), parts=now.toLocaleTimeString('en-US',{...tz,hour:'numeric',minute:'2-digit'}).split(/\s/);
+    const h=Number(now.toLocaleString('en-GB',{...tz,hour:'2-digit',hourCycle:'h23'}));
+    const name=(document.getElementById('homeGreetingName').textContent||'').replace(/[,!]/g,'').trim();
+    $('.wlh-time span').textContent=parts[0]; $('.wlh-time small').textContent=parts[1]||'';
+    $('.wlh-hi').textContent='Good '+(h<12?'morning':h<17?'afternoon':'evening')+(name?', '+name:'');
+    $('.wlh-date').textContent=now.toLocaleDateString('en-GB',{...tz,weekday:'long',day:'numeric',month:'short',year:'numeric'});
+    const nav=document.querySelector('nav.tabs button[data-view="queries"]');
+    chip.style.display=nav&&nav.style.display!=='none'?'':'none';
+  }
+  tick(); setInterval(tick,5000);
+  new MutationObserver(tick).observe(document.getElementById('homeGreetingName'),{childList:true,characterData:true,subtree:true});
+  // Live strip sits under the banner on Home, at the top elsewhere
+  function place(){
+    if(!live) return;
+    if(home.classList.contains('active')){ if(live.previousElementSibling!==hero) hero.after(live); }
+    else if(live.parentElement===home) home.before(live);
+  }
+  new MutationObserver(place).observe(home,{attributes:true,attributeFilter:['class']}); place();
+})();
+</script>
 </body>
 </html>
