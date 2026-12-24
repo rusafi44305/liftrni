@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Walton Lift Calculator v2.6</title>
+<meta name="description" content="Walton Lift Calculator v2.6 — Shaft to Cabin, Cabin to Shaft, Tech Specs, and EN81-20 area limits, optimized for mobile." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23005a78'/%3E%3Ctext x='50' y='58' font-size='44' text-anchor='middle' fill='%23fff' font-family='Arial, sans-serif'%3EW%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<script>
+  window.__tailwindLoaded = false;
+  window.__tailwindFailed = false;
+  function markTailwindLoaded(){ window.__tailwindLoaded = true; }
+  function markTailwindFailed(){ window.__tailwindFailed = true; }
+</script>
+<script src="https://cdn.tailwindcss.com" onload="markTailwindLoaded()" onerror="markTailwindFailed()"></script>
+<style>
+ @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+ * { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif; }
+ html { -webkit-tap-highlight-color: transparent; }
+.hidden { display: none !important; }
+body { 
+  background: linear-gradient(to bottom, #f8f9f9 0%, #f5f6f6 50%, #f0f1f2 100%); 
+  color: #1c1c1e; 
+  -webkit-font-smoothing: antialiased; 
+  -moz-osx-font-smoothing: grayscale; 
+  min-height: 100vh; 
+  transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-x: hidden;
+ }
+ body.dark { 
+ background: linear-gradient(to bottom, #000000 0%, #0a0a0a 50%, #1a1a1a 100%); 
+ color: #f2f2f7; 
+}
+
+body.offline-check-pending > :not(#offlineModal):not(script) {
+  visibility: hidden;
+}
+
+ /* Focus styles for accessibility */
+ :focus-visible { outline: 3px solid rgba(59, 130, 246, 0.7); outline-offset: 2px; border-radius: 8px; }
+ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { box-shadow: 0 0 0 3px rgba(14,165,233,0.35); }
+
+ /* Sticky Header */
+ #stickyHeader { position: sticky; top: 0; left: 0; right: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.15); align-items: center; transition: all 0.4s ease-in-out, background-color 0.4s ease; overflow: hidden; display: none; padding: 0.5rem 1rem; }
+ body.dark #stickyHeader { box-shadow: 0 2px 8px rgba(255,255,255,0.15); }
+ #stickyHeaderTitle { font-weight: 700; color: white; }
+ .header-gradient-text { color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(135deg, #007AFF, #0051D5); font-weight: 700; letter-spacing: -0.02em; }
+ body.dark .header-gradient-text { background-image: linear-gradient(135deg, #0A84FF, #0077FF); filter: drop-shadow(0 0 20px rgba(10, 132, 255, 0.5)) drop-shadow(0 0 40px rgba(10, 132, 255, 0.3)); }
+
+ /* Buttons - iOS Style */
+ .btn-primary-sky { background: linear-gradient(180deg, #007AFF, #0051D5); color: white !important; box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3), 0 1px 3px rgba(0, 0, 0, 0.1); border-radius: 12px; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 600; letter-spacing: -0.01em; }
+ body.dark .btn-primary-sky { background: linear-gradient(180deg, #0A84FF, #007AFF); box-shadow: 0 4px 12px rgba(10, 132, 255, 0.4), 0 1px 3px rgba(0, 0, 0, 0.2); }
+ .btn-primary-sky:active { transform: scale(0.97); box-shadow: 0 2px 6px rgba(0, 122, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.1); }
+ .btn-primary-green { background: linear-gradient(180deg, #34C759, #30B350); color: white !important; box-shadow: 0 4px 12px rgba(52, 199, 89, 0.3), 0 1px 3px rgba(0, 0, 0, 0.1); border-radius: 12px; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 600; letter-spacing: -0.01em; }
+ body.dark .btn-primary-green { background: linear-gradient(180deg, #32D74B, #30D158); box-shadow: 0 4px 12px rgba(50, 215, 75, 0.4), 0 1px 3px rgba(0, 0, 0, 0.2); }
+ .btn-primary-green:active { transform: scale(0.97); box-shadow: 0 2px 6px rgba(52, 199, 89, 0.2), 0 1px 2px rgba(0, 0, 0, 0.1); }
+ .btn-secondary-neutral { background-color: rgba(120, 120, 128, 0.12); color: #007AFF; border: none; box-shadow: none; border-radius: 12px; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 600; letter-spacing: -0.01em; }
+ body.dark .btn-secondary-neutral { background-color: rgba(142, 142, 147, 0.18); color: #0A84FF; }
+ .btn-secondary-neutral:active { transform: scale(0.97); background-color: rgba(120, 120, 128, 0.18); }
+ body.dark .btn-secondary-neutral:active { background-color: rgba(142, 142, 147, 0.24); }
+
+ /* iOS-like Cards */
+ .main-card-shadow { box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 20px; background: #fafbfb; border: 1.5px solid rgba(0,0,0,0.12); }
+body.dark .main-card-shadow { box-shadow: 0 2px 16px rgba(0,0,0,0.5); background: #1c1c1e; border: 1.5px solid rgba(255,255,255,0.16); }
+ /* Themed tool section backgrounds - enhanced gradient vibes with borders */
+ #mainContainer.section-theme-blue { background: linear-gradient(135deg, #E8F2FA 0%, #EDF5FB 30%, #F5F9FC 70%, #FAFCFE 100%) !important; border: 1.5px solid rgba(0, 122, 255, 0.28) !important; box-shadow: 0 2px 16px rgba(0, 122, 255, 0.08), inset 0 1px 0 rgba(255,255,255,0.5) !important; }
+ /* Softer, enhanced dark mode backgrounds with borders */
+ body.dark #mainContainer.section-theme-blue { background: linear-gradient(135deg, #0f1a24 0%, #141d28 30%, #16202b 70%, #1a2430 100%) !important; border: 1.5px solid rgba(0, 122, 255, 0.3) !important; box-shadow: 0 2px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05) !important; }
+ #mainContainer.section-theme-green { background: linear-gradient(135deg, #E9F8EF 0%, #ECFAF3 30%, #F2FBF7 70%, #F9FDFB 100%) !important; border: 1.5px solid rgba(52, 199, 89, 0.28) !important; box-shadow: 0 2px 16px rgba(52, 199, 89, 0.08), inset 0 1px 0 rgba(255,255,255,0.5) !important; }
+ body.dark #mainContainer.section-theme-green { background: linear-gradient(135deg, #101c16 0%, #141f1a 30%, #16221c 70%, #1a2620 100%) !important; border: 1.5px solid rgba(52, 199, 89, 0.3) !important; box-shadow: 0 2px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05) !important; }
+ #mainContainer.section-theme-red { background: linear-gradient(135deg, #F7ECEC 0%, #FBF3F3 30%, #FCF7F7 70%, #FEFBFB 100%) !important; border: 1.5px solid rgba(255, 59, 48, 0.2) !important; box-shadow: 0 2px 16px rgba(255, 59, 48, 0.08), inset 0 1px 0 rgba(255,255,255,0.5) !important; }
+ body.dark #mainContainer.section-theme-red { background: linear-gradient(135deg, #1f1414 0%, #241818 30%, #261a1a 70%, #2a1e1e 100%) !important; border: 1.5px solid rgba(255, 59, 48, 0.3) !important; box-shadow: 0 2px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05) !important; }
+ #mainContainer.section-theme-purple { background: linear-gradient(135deg, #ECE9FF 0%, #F1EEFF 30%, #F6F4FF 70%, #FAF9FF 100%) !important; border: 1.5px solid rgba(94, 92, 230, 0.28) !important; box-shadow: 0 2px 16px rgba(94, 92, 230, 0.08), inset 0 1px 0 rgba(255,255,255,0.5) !important; }
+ body.dark #mainContainer.section-theme-purple { background: linear-gradient(135deg, #18182c 0%, #1d1d30 30%, #1f1f32 70%, #232336 100%) !important; border: 1.5px solid rgba(94, 92, 230, 0.3) !important; box-shadow: 0 2px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05) !important; }
+ /* Themed input fields and selects to match dashboard cards */
+ #mainContainer.section-theme-blue .form-input-light:focus,
+ #mainContainer.section-theme-blue .form-select-light:focus { box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2), 0 2px 8px rgba(0, 122, 255, 0.15) !important; border: 1.5px solid rgba(0, 122, 255, 0.3); }
+ #mainContainer.section-theme-green .form-input-light:focus,
+ #mainContainer.section-theme-green .form-select-light:focus { box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.2), 0 2px 8px rgba(52, 199, 89, 0.15) !important; border: 1.5px solid rgba(52, 199, 89, 0.3); }
+ #mainContainer.section-theme-green .form-select-light:focus { box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.2), 0 2px 8px rgba(52, 199, 89, 0.15) !important; border: 1px solid rgba(52, 199, 89, 0.3); }
+ #mainContainer.section-theme-red .form-input-light:focus,
+ #mainContainer.section-theme-red .form-select-light:focus { box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.2), 0 2px 8px rgba(255, 59, 48, 0.15) !important; border: 1px solid rgba(255, 59, 48, 0.3); }
+ #mainContainer.section-theme-purple .form-input-light:focus,
+ #mainContainer.section-theme-purple .form-select-light:focus { box-shadow: 0 0 0 3px rgba(94, 92, 230, 0.2), 0 2px 8px rgba(94, 92, 230, 0.15) !important; border: 1px solid rgba(94, 92, 230, 0.3); }
+ /* Themed capacity cards with individual capacity colors - restored */
+ #mainContainer.section-theme-blue .capacity-card:not([data-capacity]),
+ #mainContainer.section-theme-green .capacity-card:not([data-capacity]),
+ #mainContainer.section-theme-red .capacity-card:not([data-capacity]),
+ #mainContainer.section-theme-purple .capacity-card:not([data-capacity]) { background: linear-gradient(135deg, #F0F7FF 0%, #F8FBFE 100%) !important; border: 1px solid rgba(0, 122, 255, 0.3) !important; box-shadow: 0 2px 12px rgba(0, 122, 255, 0.1), 0 1px 3px rgba(0, 122, 255, 0.06) !important; }
+ /* Individual capacity color overrides */
+ .capacity-card[data-capacity="300"] { border-left-color: #34d399 !important; }
+ .capacity-card[data-capacity="450"] { border-left-color: #22d3ee !important; }
+ .capacity-card[data-capacity="630"] { border-left-color: #a78bfa !important; }
+ .capacity-card[data-capacity="800"] { border-left-color: #fb7185 !important; }
+ .capacity-card[data-capacity="1000"] { border-left-color: #fbbf24 !important; }
+ .capacity-card[data-capacity="1150"] { border-left-color: #38bdf8 !important; }
+ .capacity-card[data-capacity="1250"] { border-left-color: #f472b6 !important; }
+ .capacity-card[data-capacity="1350"] { border-left-color: #818cf8 !important; }
+ .capacity-card[data-capacity="1600"] { border-left-color: #9ca3af !important; }
+ /* Dark mode with individual capacity colors */
+ body.dark #mainContainer.section-theme-blue .capacity-card:not([data-capacity]),
+ body.dark #mainContainer.section-theme-green .capacity-card:not([data-capacity]),
+ body.dark #mainContainer.section-theme-red .capacity-card:not([data-capacity]),
+ body.dark #mainContainer.section-theme-purple .capacity-card:not([data-capacity]) { background: linear-gradient(135deg, #1a2332 0%, #1c2634 100%) !important; border: 1px solid rgba(0, 122, 255, 0.4) !important; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3) !important; }
+ /* Dark mode individual capacity color overrides */
+ body.dark .capacity-card[data-capacity="300"] { border-left-color: #34d399 !important; }
+ body.dark .capacity-card[data-capacity="450"] { border-left-color: #22d3ee !important; }
+ body.dark .capacity-card[data-capacity="630"] { border-left-color: #a78bfa !important; }
+ body.dark .capacity-card[data-capacity="800"] { border-left-color: #fb7185 !important; }
+ body.dark .capacity-card[data-capacity="1000"] { border-left-color: #fbbf24 !important; }
+ body.dark .capacity-card[data-capacity="1150"] { border-left-color: #38bdf8 !important; }
+ body.dark .capacity-card[data-capacity="1250"] { border-left-color: #f472b6 !important; }
+ body.dark .capacity-card[data-capacity="1350"] { border-left-color: #818cf8 !important; }
+ body.dark .capacity-card[data-capacity="1600"] { border-left-color: #9ca3af !important; }
+ .ios-card-group { background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8); overflow: hidden; border: 1px solid rgba(0,0,0,0.08); width: 100%; transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.25s ease, opacity 0.25s ease; will-change: transform, opacity; }
+.ios-card-group:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.9); transition: all 0.15s ease; }
+.ios-card-group:active { transform: scale(0.99) translateY(0); box-shadow: 0 1px 4px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.7); transition: all 0.1s ease; }
+body.dark .ios-card-group { background: linear-gradient(135deg, #1c1c1e 0%, #2c2c2e 100%); box-shadow: 0 2px 12px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.18); }
+body.dark .ios-card-group:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08); }
+.ios-card-group.card-zoom-in { transform: translateY(-2px) scale(1.008); box-shadow: 0 10px 22px rgba(0,0,0,0.1), 0 3px 10px rgba(0,0,0,0.07); z-index: 10; }
+.ios-card-group.card-fade-out { transform: translateY(4px) scale(0.992); opacity: 0.78; pointer-events: none; }
+.ios-card-group.card-return { animation: cardReturn 0.36s cubic-bezier(0.3, 0.68, 0.34, 1); }
+
+@keyframes cardReturn {
+  0% { transform: translateY(4px) scale(0.985); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+ body.dark .ios-card-group:active { box-shadow: 0 1px 6px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03); }
+ /* Themed gradient backgrounds for dashboard cards - seamless blend */
+ .ios-card-group.theme-blue { background: linear-gradient(135deg, #EDF5FB 0%, #E8F2FA 50%, #e2e8f0 100%); border-color: rgba(0, 122, 255, 0.28); }
+ .ios-card-group.theme-green { background: linear-gradient(135deg, #EEFAF2 0%, #E8F7ED 50%, #e2e8f0 100%); border-color: rgba(52, 199, 89, 0.28); }
+ .ios-card-group.theme-red { background: linear-gradient(135deg, #FBF3F3 0%, #F7ECEC 50%, #e2e8f0 100%); border-color: rgba(255, 59, 48, 0.28); }
+ .ios-card-group.theme-purple { background: linear-gradient(135deg, #F3F1FB 0%, #EDE9F7 50%, #e2e8f0 100%); border-color: rgba(94, 92, 230, 0.28); }
+ body.dark .ios-card-group.theme-blue { background: linear-gradient(135deg, #0A1929 0%, #132F4C 50%, #1a1f2e 100%); border-color: rgba(0, 122, 255, 0.32); }
+ body.dark .ios-card-group.theme-green { background: linear-gradient(135deg, #0A1F14 0%, #12311E 50%, #1a1f1e 100%); border-color: rgba(52, 199, 89, 0.32); }
+ body.dark .ios-card-group.theme-red { background: linear-gradient(135deg, #2B0A0A 0%, #3D1010 50%, #2e1a1a 100%); border-color: rgba(255, 59, 48, 0.32); }
+ body.dark .ios-card-group.theme-purple { background: linear-gradient(135deg, #1A1A3D 0%, #25255A 50%, #1e1a2e 100%); border-color: rgba(94, 92, 230, 0.32); }
+ .selection-button { transition: background-color 0.15s ease; padding: 20px 16px; width: 100%; text-align: left; background: transparent !important; cursor: pointer; border: none; outline: none; }
+ body.dark .selection-button { background: transparent !important; }
+ .selection-button:active { background: rgba(0, 0, 0, 0.06); }
+ body.dark .selection-button:active { background: rgba(255, 255, 255, 0.08); }
+ /* Keep dashboard tab themed colors; no forced overrides */
+ /* Ensure 'Select a Tool' heading has proper contrast */
+ #initialSelection h2 { color: #111827 !important; }
+ body.dark #initialSelection h2 { color: #ffffff !important; }
+ /* Force readable text for speed tabs and EN81 toggles in light mode */
+ body:not(.dark) #techSpecsSection .btn-secondary-neutral,
+ body:not(.dark) #en81StandardSection .btn-secondary-neutral {
+  color: #111827 !important;
+  background-color: #f3f4f6 !important;
+  border-color: #e5e7eb !important;
+ }
+
+ /* Tables - iOS Style */
+ .tech-table, .en81-table { width: 100%; border-collapse: separate; border-spacing: 0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border-radius: 12px; overflow: hidden; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: #fafbfb; }
+ body.dark .tech-table, body.dark .en81-table { background: #1c1c1e; box-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+ /* Themed tables inside sections with visible borders */
+ #mainContainer.section-theme-blue .tech-table { background: linear-gradient(135deg, #F0F7FF 0%, #F8FBFE 100%) !important; border: 1px solid rgba(0, 122, 255, 0.3) !important; box-shadow: 0 2px 12px rgba(0, 122, 255, 0.1), 0 1px 3px rgba(0, 122, 255, 0.06) !important; }
+ #mainContainer.section-theme-green .tech-table { background: linear-gradient(135deg, #F0FDF6 0%, #F8FEF9 100%) !important; border: 1px solid rgba(52, 199, 89, 0.3) !important; box-shadow: 0 2px 12px rgba(52, 199, 89, 0.1), 0 1px 3px rgba(52, 199, 89, 0.06) !important; }
+ #mainContainer.section-theme-red .tech-table { background: linear-gradient(135deg, #FFF5F5 0%, #FFFBFB 100%) !important; border: 1px solid rgba(255, 59, 48, 0.3) !important; box-shadow: 0 2px 12px rgba(255, 59, 48, 0.1), 0 1px 3px rgba(255, 59, 48, 0.06) !important; }
+ #mainContainer.section-theme-purple .en81-table { background: linear-gradient(135deg, #F5F3FF 0%, #FAF9FF 100%) !important; border: 1px solid rgba(94, 92, 230, 0.3) !important; box-shadow: 0 2px 12px rgba(94, 92, 230, 0.1), 0 1px 3px rgba(94, 92, 230, 0.06) !important; }
+ /* Dark mode themed table backgrounds with visible borders */
+ body.dark #mainContainer.section-theme-red .tech-table { background: linear-gradient(135deg, #2a1c1c 0%, #2c1e1e 100%) !important; border: 1px solid rgba(255, 59, 48, 0.4) !important; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3) !important; }
+ body.dark #mainContainer.section-theme-purple .en81-table { background: linear-gradient(135deg, #252340 0%, #272542 100%) !important; border: 1px solid rgba(94, 92, 230, 0.4) !important; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3) !important; }
+ /* Better table text in dark mode */
+ body.dark .tech-table td, body.dark .en81-table td { color: #f0f0f0 !important; }
+ body.dark .tech-table tbody tr:nth-child(even), body.dark .en81-table tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.04); }
+ /* Ensure table row backgrounds work in themed sections */
+ body.dark #mainContainer.section-theme-red .tech-table tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.05); }
+ body.dark #mainContainer.section-theme-purple .en81-table tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.05); }
+ .tech-table th { position: sticky; top: 0; background: linear-gradient(180deg, #FF3B30, #D70015); color: #ffffff; padding: 0.65rem 0.6rem; font-size: 0.85rem; z-index: 1; font-weight: 600; letter-spacing: -0.01em; }
+ body.dark .tech-table th { background: linear-gradient(180deg, #FF453A, #FF3B30); }
+ .en81-table th { position: sticky; top: 0; background: linear-gradient(180deg, #5E5CE6, #4B48D6); color: #ffffff; padding: 0.65rem 0.6rem; font-size: 0.85rem; z-index: 1; font-weight: 600; letter-spacing: -0.01em; }
+ body.dark .en81-table th { background: linear-gradient(180deg, #5E5CE6, #5856D6); }
+ .tech-table td, .en81-table td { padding: 0.55rem 0.5rem; font-size: 0.88rem; border-bottom: 1px solid #e5e7eb; }
+ body.dark .tech-table td, body.dark .en81-table td { border-bottom: 1px solid #3f3f46; }
+ .tech-table tbody tr:nth-child(even), .en81-table tbody tr:nth-child(even) { background-color: rgba(142, 142, 147, 0.06); }
+ body.dark .tech-table tbody tr:nth-child(even), body.dark .en81-table tbody tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.03); }
+ .tech-table tbody tr:active, .en81-table tbody tr:active { background-color: rgba(0, 122, 255, 0.1); }
+ body.dark .tech-table tbody tr:active, body.dark .en81-table tbody tr:active { background-color: rgba(10, 132, 255, 0.15); }
+ /* Mobile optimizations */
+ @media (max-width: 640px) {
+   .form-input-light { font-size: 0.875rem; padding: 0.5rem 0.6rem; }
+   label { font-size: 0.8rem !important; }
+   .text-xs { font-size: 0.65rem; }
+ }
+ @media (max-width: 420px) {
+   .tech-table td, .tech-table th, .en81-table td, .en81-table th { padding: 0.4rem 0.35rem !important; font-size: 0.72rem !important; }
+   .tech-table, .en81-table { font-size: 0.7rem; }
+   .speed-group-card h5 { font-size: 0.9rem !important; margin-top: 0.5rem !important; margin-bottom: 0.5rem !important; }
+   .form-input-light { font-size: 0.75rem; padding: 0.4rem 0.45rem; }
+   label { font-size: 0.7rem !important; }
+   .grid.grid-cols-2 { gap: 0.375rem; }
+   .text-xs { font-size: 0.6rem; }
+ }
+ /* Card containers for mobile view */
+ .db-card { border: 1px solid #e5e7eb; border-radius: 14px; padding: 0.75rem; background: #fff; box-shadow: 0 6px 14px rgba(0,0,0,0.05); }
+ body.dark .db-card { background: #111214; border-color: #3f3f46; }
+ .db-card h5 { font-weight: 700; }
+ .db-row { display: flex; justify-content: space-between; font-size: 0.86rem; padding: 0.25rem 0; }
+ .db-label { color: #6b7280; }
+ .db-value { font-weight: 600; }
+ /* Ensure light mode db cards and tables have readable dark text */
+ body:not(.dark) .db-card, body:not(.dark) .tech-table, body:not(.dark) .en81-table { color: #111827; }
+
+ /* Speed group cards */
+ .speed-group-card { border: 0.5px solid; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.08); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+ @media (max-width: 420px) {
+   .speed-group-card { padding: 0.75rem; margin-bottom: 1rem; }
+ }
+ .speed-group-card-10 { background-color: #f0fdf4; border-color: #34d399; }
+ body.dark .speed-group-card-10 { background-color: #06180a; border-color: #059669; }
+ .speed-group-card-15 { background-color: #eef2ff; border-color: #818cf8; }
+ body.dark .speed-group-card-15 { background-color: #121028; border-color: #4f46e5; }
+ .no-data-available { background-color: #fef2f2 !important; }
+ body.dark .no-data-available { background-color: #450a0a !important; }
+ .no-data-available td { color: #ef4444 !important; }
+ body.dark .no-data-available td { color: #fca5a5 !important; }
+
+ /* Section headers color mapping (kept) */
+ #techSpecsSection h3 { color: #1c1c1e !important; }
+ body.dark #techSpecsSection h3 { color: #f2f2f7 !important; }
+ .ios-card-group .text-red-700 { color: #b91c1c !important; }
+ body.dark .ios-card-group .text-red-700 { color: #f87171 !important; }
+ #techSpecsSection h5 { color: #1f2937 !important; }
+ body.dark #techSpecsSection h5 { color: #e5e7eb !important; }
+ #techSpecsSection p { color: #1c1c1e !important; }
+ body.dark #techSpecsSection p { color: #9ca3af !important; }
+ #shaftToCabinSection h3, .ios-card-group .text-sky-700 { color: #005a78 !important; }
+ body.dark #shaftToCabinSection h3, body.dark .ios-card-group .text-sky-700 { color: #38bdf8 !important; }
+ #cabinToShaftSection h3, .ios-card-group .text-emerald-700 { color: #047857 !important; }
+ body.dark #cabinToShaftSection h3, body.dark .ios-card-group .text-emerald-700 { color: #34d399 !important; }
+ #en81StandardSection h3, .ios-card-group .text-indigo-700 { color: #3730a3 !important; }
+ body.dark #en81StandardSection h3, body.dark .ios-card-group .text-indigo-700 { color: #a5b4fc !important; }
+ #en81StandardSection p { color: #1c1c1e !important; }
+ body.dark #en81StandardSection p { color: #9ca3af !important; }
+
+ /* Capacity cards */
+ .capacity-card { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; background: #fafbfb; border: 0.5px solid rgba(0,0,0,0.06); border-left-width: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-radius: 12px; }
+ .capacity-card:active { transform: scale(0.98); box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+ body.dark .capacity-card { background: #1c1c1e; border: 0.5px solid rgba(255,255,255,0.08); border-left-width: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+ /* Ensure border colors are visible in both modes */
+ .border-emerald-400 { border-left-color: #34d399 !important; }
+ .border-cyan-400 { border-left-color: #22d3ee !important; }
+ .border-violet-400 { border-left-color: #a78bfa !important; }
+ .border-rose-400 { border-left-color: #fb7185 !important; }
+ .border-amber-400 { border-left-color: #fbbf24 !important; }
+ .border-sky-400 { border-left-color: #38bdf8 !important; }
+ .border-pink-400 { border-left-color: #f472b6 !important; }
+ .border-indigo-400 { border-left-color: #818cf8 !important; }
+ .border-gray-400 { border-left-color: #9ca3af !important; }
+ /* Ensure light mode capacity cards stay light with dark text */
+ body:not(.dark) .capacity-card { background: #fafbfb !important; color: #111827 !important; }
+ body:not(.dark) .capacity-card h3, body:not(.dark) .capacity-card h2 { color: #111827 !important; }
+ body:not(.dark) .capacity-card .detailed-results > div { background: #fafbfb !important; color: #1f2937 !important; }
+ body:not(.dark) .capacity-card .bg-gray-50 { background: #f9fafb !important; color: #111827 !important; }
+ body:not(.dark) .capacity-card .bg-gray-100 { background: #f3f4f6 !important; color: #111827 !important; }
+ body:not(.dark) .capacity-card .text-gray-700, body:not(.dark) .capacity-card .text-gray-800 { color: #111827 !important; }
+ body:not(.dark) .capacity-card .text-gray-900 { color: #0f172a !important; }
+ body:not(.dark) .capacity-card .text-emerald-600, body:not(.dark) .capacity-card .text-emerald-400 { color: #064e3b !important; }
+ /* Force dark labels and helper text in light mode for input fields */
+ body:not(.dark) label { color: #111827 !important; }
+ body:not(.dark) .text-gray-500 { color: #6b7280 !important; }
+ /* Force capacity card headings and arrows to have proper contrast */
+ .capacity-title { color: #0369a1; }
+ body.dark .capacity-title { color: #38bdf8; }
+ .capacity-arrow { color: #374151; }
+ body.dark .capacity-arrow { color: #d1d5db; }
+ /* Override emerald text colors in results for proper contrast */
+ .text-emerald-600 { color: #064e3b !important; }
+ body.dark .text-emerald-600 { color: #34d399 !important; }
+ .text-emerald-400 { color: #064e3b !important; }
+ body.dark .text-emerald-400 { color: #34d399 !important; }
+ /* Override pink text colors in results */
+ .text-pink-600 { color: #db2777; }
+ body.dark .text-pink-600 { color: #f472b6; }
+ .text-pink-700 { color: #be185d; }
+ body.dark .text-pink-700 { color: #f9a8d4; }
+ /* Results cards for Cabin to Shaft section */
+ .results-card { border-left-width: 6px; }
+ body:not(.dark) .results-card { background: #f9fafb !important; color: #111827 !important; }
+ /* Themed result cards inside sections with visible borders */
+ #mainContainer.section-theme-blue .results-card { background: linear-gradient(135deg, #F0F7FF 0%, #F8FBFE 100%) !important; border-left-color: #007AFF !important; border: 1px solid rgba(0, 122, 255, 0.3) !important; border-left-width: 6px !important; box-shadow: 0 2px 12px rgba(0, 122, 255, 0.1), 0 1px 3px rgba(0, 122, 255, 0.06) !important; }
+ #mainContainer.section-theme-green .results-card { background: linear-gradient(135deg, #F0FDF6 0%, #F8FEF9 100%) !important; border-left-color: #34C759 !important; border: 1px solid rgba(52, 199, 89, 0.3) !important; border-left-width: 6px !important; box-shadow: 0 2px 12px rgba(52, 199, 89, 0.1), 0 1px 3px rgba(52, 199, 89, 0.06) !important; }
+ #mainContainer.section-theme-red .results-card { background: linear-gradient(135deg, #FFF5F5 0%, #FFFBFB 100%) !important; border-left-color: #FF3B30 !important; border: 1px solid rgba(255, 59, 48, 0.3) !important; border-left-width: 6px !important; box-shadow: 0 2px 12px rgba(255, 59, 48, 0.1), 0 1px 3px rgba(255, 59, 48, 0.06) !important; }
+ #mainContainer.section-theme-purple .results-card { background: linear-gradient(135deg, #F5F3FF 0%, #FAF9FF 100%) !important; border-left-color: #5E5CE6 !important; border: 1px solid rgba(94, 92, 230, 0.3) !important; border-left-width: 6px !important; box-shadow: 0 2px 12px rgba(94, 92, 230, 0.1), 0 1px 3px rgba(94, 92, 230, 0.06) !important; }
+body.dark #mainContainer.section-theme-blue .results-card { background: linear-gradient(135deg, #152033 0%, #1d2a3f 100%) !important; border-left-color: #0A84FF !important; border: 1px solid rgba(10,132,255,0.35) !important; box-shadow: 0 4px 20px rgba(10, 132, 255, 0.25) !important; }
+body.dark #mainContainer.section-theme-green .results-card { background: linear-gradient(135deg, #11241a 0%, #1a3325 100%) !important; border-left-color: #32D74B !important; border: 1px solid rgba(50,215,75,0.35) !important; box-shadow: 0 4px 20px rgba(50, 215, 75, 0.25) !important; }
+body.dark #mainContainer.section-theme-red .results-card { background: linear-gradient(135deg, #281617 0%, #311b1c 100%) !important; border-left-color: #FF453A !important; border: 1px solid rgba(255,69,58,0.35) !important; box-shadow: 0 4px 20px rgba(255, 69, 58, 0.25) !important; }
+body.dark #mainContainer.section-theme-purple .results-card { background: linear-gradient(135deg, #1a1b33 0%, #212444 100%) !important; border-left-color: #5E5CE6 !important; border: 1px solid rgba(94,92,230,0.35) !important; box-shadow: 0 4px 20px rgba(94, 92, 230, 0.25) !important; }
+ body:not(.dark) .results-card h2, body:not(.dark) .results-card h3, body:not(.dark) .results-card h4 { color: #111827 !important; }
+ body:not(.dark) .results-card .bg-white { background: #fafbfb !important; }
+body.dark .results-card .bg-white { background: rgba(44,44,46,0.85) !important; }
+body.dark .results-card .bg-gray-100 { background: rgba(44,44,46,0.65) !important; }
+ body:not(.dark) .results-card .text-gray-700, body:not(.dark) .results-card .text-gray-800 { color: #374151 !important; }
+ body:not(.dark) .results-card .text-gray-900 { color: #111827 !important; }
+ body:not(.dark) .results-card .text-pink-700 { color: #be185d !important; }
+ body:not(.dark) .results-card .text-emerald-600, body:not(.dark) .results-card .text-emerald-400 { color: #064e3b !important; }
+ /* Use same border utility colors in both themes (no dark overrides) */
+
+ /* General text contrast fixes */
+ /* Force result headings to have proper contrast */
+ #resultsShaft .text-gray-900, #resultsCabin .text-gray-900 { color: #111827 !important; }
+ body.dark #resultsShaft .text-gray-900, body.dark #resultsCabin .text-gray-900 { color: #e5e7eb !important; }
+ /* General dark mode text overrides */
+ body.dark .text-gray-900 { color: #e5e7eb !important; }
+ body.dark .text-gray-700 { color: #e5e7eb !important; }
+ body.dark .text-gray-600 { color: #cbd5e1 !important; }
+ body.dark .text-gray-500 { color: #94a3b8 !important; }
+
+ /* Theme switch - Enhanced iOS Style */
+ .theme-switch { position: relative; width: 56px; height: 32px; border-radius: 9999px; background: rgba(142, 142, 147, 0.16); border: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; flex-shrink: 0; box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); }
+ .theme-switch.on { background: #34C759; box-shadow: inset 0 1px 3px rgba(0,0,0,0.15), 0 0 0 0.5px rgba(52, 199, 89, 0.2); }
+ .theme-switch-thumb { position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 9999px; background: #f8f9fa; box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.2); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+ .theme-switch.on .theme-switch-thumb { left: 26px; box-shadow: 0 3px 8px rgba(0,0,0,0.2), 0 1px 3px rgba(0,0,0,0.25); }
+ .theme-switch:active .theme-switch-thumb { width: 32px; }
+ .theme-switch.on:active .theme-switch-thumb { left: 22px; }
+ body.dark .theme-switch { background: rgba(118, 118, 128, 0.24); box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
+ body.dark .theme-switch.on { background: #32D74B; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2), 0 0 0 0.5px rgba(50, 215, 75, 0.2); }
+ /* Settings menu hover effects */
+ .settings-item-hover { transition: all 0.2s ease; }
+ .settings-item-hover:hover { background: rgba(255,255,255,0.6) !important; backdrop-filter: blur(8px); }
+ body.dark .settings-item-hover:hover { background: rgba(55,65,81,0.7) !important; }
+
+/* Modern glass modal content (applies to About and Settings) - iOS Style */
+.glass-card { background: rgba(249, 249, 249, 0.94); border: 0.5px solid rgba(0,0,0,0.04); backdrop-filter: blur(40px) saturate(180%); border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); color: #1c1c1e; }
+body.dark .glass-card { background: rgba(28, 28, 30, 0.94); border: 0.5px solid rgba(255,255,255,0.1); box-shadow: 0 10px 40px rgba(0,0,0,0.7); color: #f2f2f7; }
+.glass-card * { color: inherit; }
+.converter-note { color: #111827 !important; }
+body.dark .converter-note { color: #d1d5db !important; }
+.converter-heading { color: #0b3b8c !important; }
+body.dark .converter-heading { color: #38bdf8 !important; }
+.converter-toggle[data-active="true"] { opacity: 1; cursor: default; }
+.converter-toggle[data-active="false"] { opacity: 0.75; }
+.tech-speed-toggle { border-radius: 9999px; transition: all 0.25s ease; border: 1px solid transparent; }
+.tech-speed-toggle[data-speed="1.0"] { background: rgba(34,197,94,0.14); color: #047857; border-color: rgba(34,197,94,0.35); }
+.tech-speed-toggle[data-speed="1.5"] { background: rgba(129,140,248,0.15); color: #4338ca; border-color: rgba(129,140,248,0.35); }
+.tech-speed-toggle.active[data-speed="1.0"] { background: linear-gradient(135deg,#059669,#22c55e); color: #ffffff; box-shadow: 0 8px 20px rgba(34,197,94,0.35); border-color: transparent; }
+.tech-speed-toggle.active[data-speed="1.5"] { background: linear-gradient(135deg,#7c3aed,#a855f7); color: #ffffff; box-shadow: 0 8px 20px rgba(129,140,248,0.35); border-color: transparent; }
+.tech-speed-toggle:not(.active):hover { box-shadow: 0 4px 14px rgba(129,140,248,0.18); }
+body.dark .tech-speed-toggle { color: #f8fafc !important; }
+.modal-close { position: absolute; top: 10px; right: 10px; background: transparent; border-radius: 9999px; padding: 6px; }
+ .modal-close:hover { background: rgba(0,0,0,0.06); }
+ body.dark .modal-close:hover { background: rgba(255,255,255,0.08); }
+
+/* Offline enforcement fallback (works without Tailwind) */
+body.offline-blocked { overflow: hidden; }
+body.offline-blocked > :not(#offlineModal):not(script) { display: none !important; }
+#offlineModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 130;
+  backdrop-filter: blur(12px);
+}
+body.offline-blocked #offlineModal { display: flex !important; }
+#offlineModal .glass-card { width: 100%; max-width: 360px; }
+#offlineModal .glass-card button { width: 100%; }
+body.offline-blocked #offlineModal h3 { color: #dc2626; }
+body.offline-blocked #offlineModal p { color: #1c1c1e; }
+
+/* Inputs - iOS Style */
+.form-input-light { background-color: rgba(142, 142, 147, 0.12); border: none; border-radius: 10px; padding: 0.65rem 0.8rem; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); font-size: 1rem; color: #1c1c1e; font-weight: 400; }
+.form-input-light:focus { outline: none; background-color: rgba(142, 142, 147, 0.18); box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.3); }
+body.dark .form-input-light { background-color: rgba(248, 250, 252, 0.85); color: #111827; border: 1px solid rgba(148, 163, 184, 0.4); }
+body.dark .form-input-light:focus { background-color: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.45); border-color: rgba(148, 163, 184, 0.65); }
+body.dark .form-input-light::placeholder { color: rgba(71, 85, 105, 0.65); }
+body:not(.dark) #shaftToCabinSection .form-input-light,
+body:not(.dark) #cabinToShaftSection .form-input-light,
+body:not(.dark) #shaftToCabinSection .form-select-light,
+body:not(.dark) #cabinToShaftSection .form-select-light { border: 1px solid rgba(15, 23, 42, 0.12); }
+body:not(.dark) #shaftToCabinSection .form-input-light:focus,
+body:not(.dark) #cabinToShaftSection .form-input-light:focus,
+body:not(.dark) #shaftToCabinSection .form-select-light:focus,
+body:not(.dark) #cabinToShaftSection .form-select-light:focus { box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.2); }
+.form-select-light { appearance: none; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23007AFF' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); background-position: right 0.6rem center; background-repeat: no-repeat; background-size: 1.2em 1.2em; padding-right: 2.5rem; }
+body.dark .form-select-light { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%230A84FF' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); }
+/* Improve dark mode visibility for select dropdown options */
+body.dark select.form-select-light option { background-color: #1c1c1e; color: #ffffff; }
+body.dark select.form-select-light optgroup { background-color: #1c1c1e; color: #ffffff; }
+body.dark select.form-select-light option:disabled { color: rgba(235,235,245,0.5); }
+ body.dark select.form-select-light optgroup { background-color: #1c1c1e; color: #ffffff; }
+ body.dark select.form-select-light option:disabled { color: rgba(235,235,245,0.5); }
+
+ /* Views */
+.view-transition { transition: opacity 0.35s ease, transform 0.35s ease; opacity: 0; transform: translateY(12px); }
+.view-ready { opacity: 1; transform: translateY(0); }
+
+/* iOS-style floating back icon */
+#frostyBackButton { display: none !important; }
+#floatingBackButton { position: fixed; bottom: 22px; right: 22px; z-index: 60; width: 58px; height: 58px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(24px) saturate(180%); background: linear-gradient(150deg, rgba(255,255,255,0.88), rgba(235,238,245,0.8)); border: 1px solid rgba(0,0,0,0.12); box-shadow: 0 12px 30px rgba(0,0,0,0.16); transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease; }
+#floatingBackButton.hidden { display: none !important; }
+@media (min-width: 640px) { #floatingBackButton { bottom: 30px; right: 30px; width: 62px; height: 62px; } }
+#floatingBackButton:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0,0,0,0.2); }
+#floatingBackButton:active { transform: translateY(0); box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+#floatingBackButton svg { width: 26px; height: 26px; stroke-width: 2.4; transition: color 0.25s ease; }
+#floatingBackButton.theme-sky svg { color: #007AFF; filter: drop-shadow(0 0 8px rgba(0,122,255,0.28)); }
+#floatingBackButton.theme-green svg { color: #34C759; filter: drop-shadow(0 0 8px rgba(52,199,89,0.28)); }
+#floatingBackButton.theme-indigo svg { color: #5E5CE6; filter: drop-shadow(0 0 8px rgba(94,92,230,0.28)); }
+#floatingBackButton.theme-red svg { color: #FF3B30; filter: drop-shadow(0 0 8px rgba(255,59,48,0.28)); }
+body.dark #floatingBackButton { background: linear-gradient(150deg, rgba(36,36,38,0.92), rgba(28,28,30,0.88)); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+body.dark #floatingBackButton:hover { box-shadow: 0 18px 36px rgba(0,0,0,0.55); }
+body.dark #floatingBackButton.theme-sky svg { color: #0A84FF; filter: drop-shadow(0 0 10px rgba(10,132,255,0.4)); }
+body.dark #floatingBackButton.theme-green svg { color: #32D74B; filter: drop-shadow(0 0 10px rgba(50,215,75,0.4)); }
+body.dark #floatingBackButton.theme-indigo svg { color: #5E5CE6; filter: drop-shadow(0 0 10px rgba(94,92,230,0.4)); }
+body.dark #floatingBackButton.theme-red svg { color: #FF453A; filter: drop-shadow(0 0 10px rgba(255,69,58,0.4)); }
+
+/* Dashboard grid - full screen width */
+.dashboard-grid { display: grid; gap: 12px; grid-template-columns: 1fr; width: 100%; }
+/* Responsive: 2 columns when there's enough space */
+@media (min-width: 640px) {
+  .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+   .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+ }
+ /* Dashboard container enhancement */
+ #initialSelection { position: relative; }
+ /* Dashboard typography */
+ #homeTitle { font-size: 2rem; line-height: 1.15; letter-spacing: -0.025em; margin-bottom: 0.25rem; }
+ @media (min-width: 640px) { #homeTitle { font-size: 2.75rem; } }
+ #homeSpecs { font-size: 0.875rem; color: #8e8e93; font-weight: 500; }
+ body.dark #homeSpecs { color: #8e8e93; }
+ #initialSelection h2 { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 1rem; color: #1c1c1e; }
+ body.dark #initialSelection h2 { color: #f2f2f7; }
+ @media (min-width: 640px) { #initialSelection h2 { font-size: 1.75rem; } }
+ /* Light mode gradient background */
+
+html {
+  background-color: #eef1f6;
+}
+
+body:not(.dark) {
+  background: linear-gradient(155deg, #f6f7fb 0%, #edf0f6 45%, #e6e9f1 100%) !important;
+  background-attachment: fixed;
+}
+
+#techSpecsSection {
+  padding-top: 10px;
+}
+
+body:not(.dark) #initialSelection,
+body:not(.dark) .w-full.flex.justify-center.py-8,
+body:not(.dark) .w-full.flex.justify-center.py-8.px-4.flex-grow,
+body:not(.dark) .flex-grow {
+  background: transparent !important;
+}
+
+body:not(.dark) #footer2 {
+  background: linear-gradient(to top, rgba(248,249,249,0.98), rgba(245,246,246,0.95)) !important;
+}
+ /* Ensure proper scrolling in mobile landscape */
+ @media screen and (orientation: landscape) {
+  body:has(#initialSelection:not(.hidden)) {
+    overflow-y: auto;
+  }
+  #initialSelection {
+    padding-bottom: 120px;
+  }
+}
+ html, body { overscroll-behavior: none; touch-action: manipulation; }
+ /* Ensure dark mode background shows through wrapper divs - ONLY for dashboard */
+ body.dark #mainContentWrapper { background: transparent !important; }
+ body.dark #initialSelection { background: transparent !important; }
+ body.dark .flex-grow { background: transparent !important; }
+ body.dark .w-full.flex.justify-center.py-8.px-4.flex-grow { background: transparent !important; }
+ /* Dashboard icon containers - separate backgrounds for dark mode */
+ body.dark .ios-card-group .w-9 { opacity: 0.9; }
+ /* Dashboard card titles - ensure proper colors */
+ .ios-card-group p.text-base { color: #1c1c1e !important; }
+ body.dark .ios-card-group p.text-base { color: #ffffff !important; }
+ .ios-card-group p.text-xs { color: #8e8e93 !important; }
+ body.dark .ios-card-group p.text-xs { color: #8e8e93 !important; }
+ /* Chevron indicator */
+ .ios-card-group svg.text-gray-400 { color: #c7c7cc !important; transition: transform 0.2s ease; }
+ body.dark .ios-card-group svg.text-gray-400 { color: #636366 !important; }
+ .selection-button:hover svg.text-gray-400 { transform: translateX(2px); }
+
+ /* Menu button iOS style */
+ #menuButton { backdrop-filter: blur(20px); background: rgba(255,255,255,0.92); border: 0.5px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.12); transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.35s ease; transform-origin: center right; }
+body.dark #menuButton { background: rgba(44,44,46,0.92); border: 0.5px solid rgba(255,255,255,0.18); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+#menuButton svg { color: #1c1c1e; stroke-width: 2.5; }
+body.dark #menuButton svg { color: #f2f2f7; stroke-width: 2.5; }
+#menuButton.menu-button-exit { transform: translateX(32px) scale(0.92); opacity: 0; pointer-events: none; }
+ /* Cordova fallback: ensure dashboard header layout without Tailwind */
+ #dashboardHeader { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 60 !important; padding: 8px 16px !important; display: flex !important; justify-content: flex-end !important; align-items: center !important; max-width: 64rem; margin: 0 auto !important; pointer-events: none !important; }
+ #dashboardHeader #menuButton { pointer-events: auto !important; display: block !important; }
+ /* Hide dashboard header when inside tool sections */
+ #dashboardHeader.hidden { display: none !important; }
+</style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Floating menu button header (fixed) -->
+  <div id="dashboardHeader" class="fixed top-0 left-0 right-0 z-[60] py-2 sm:py-4 px-4 sm:px-6 flex justify-end items-center max-w-4xl mx-auto pointer-events-none" style="display: flex;">
+    <button id="menuButton" aria-label="Open settings" onclick="openMenu()" class="p-2.5 rounded-full shadow-lg transition-all duration-300 z-50 pointer-events-auto" onmousedown="this.style.transform='scale(0.92)'" onmouseup="this.style.transform='scale(1)'" onmouseleave="this.style.transform='scale(1)'">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 transition-colors duration-400">
+        <line x1="3" x2="21" y1="12" y2="12" /><line x1="3" x2="21" y1="6" y2="6" /><line x1="3" x2="21" y1="18" y2="18" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Sticky header when inside a tool -->
+  <header id="stickyHeader" class="w-full flex justify-between text-white px-4 sm:px-6" aria-label="Calculator navigation header">
+    <button id="headerBackButton" aria-label="Back to selection" onclick="backToSelection()" class="p-1 rounded-full hover:bg-white hover:bg-opacity-20 transition-colors duration-200">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <h1 id="stickyHeaderTitle" class="text-lg sm:text-xl font-bold flex-grow text-center">Walton Lift Calculator</h1>
+    <div class="flex items-center">
+      <button id="menuButtonSticky" aria-label="Open settings" onclick="openMenu()" class="p-1 rounded-full text-white hover:bg-white hover:bg-opacity-20 transition-colors duration-200">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white"><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Settings overlay -->
+  <div id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" class="fixed inset-0 bg-black bg-opacity-60 z-[100] hidden flex justify-center items-center backdrop-blur-md" onclick="closeMenu()">
+    <div class="glass-card w-full max-w-xs m-4 p-5 relative" onclick="event.stopPropagation()">
+      <h3 id="settingsTitle" class="text-xl font-bold mb-4 border-b pb-2">Settings</h3>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between w-full p-3 rounded-lg settings-item-hover">
+          <div class="flex items-center gap-2.5 font-semibold">
+              <svg id="themeModeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"></svg>
+              <span id="themeModeText">Light</span>
+            </div>
+          <button id="themeSwitch" class="theme-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode" onclick="toggleTheme()">
+            <span class="theme-switch-thumb"></span>
+          </button>
+        </div>
+        <button onclick="openConverterOverlay()" class="flex items-center justify-between w-full p-3 rounded-lg settings-item-hover">
+          <div class="flex items-center gap-2 font-semibold">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-sky-500">
+              <path d="M7 7h6"/>
+              <path d="M12.5 4.5l2.5 2.5-2.5 2.5"/>
+              <path d="M17 17h-6"/>
+              <path d="M11.5 19.5l-2.5-2.5 2.5-2.5"/>
+            </svg>
+            <span>Unit Converter</span>
+          </div>
+        </button>
+        <button onclick="showAboutModal(); closeMenu();" class="flex items-center justify-between w-full p-3 rounded-lg settings-item-hover">
+          <div class="flex items-center gap-2 font-semibold">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-purple-500"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span>About</span>
+          </div>
+        </button>
+        <button onclick="closeMenu()" class="w-full mt-4 btn-secondary-neutral py-2.5 px-4">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About modal -->
+  <div id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" class="fixed inset-0 bg-black bg-opacity-60 z-[110] hidden flex justify-center items-center backdrop-blur-md" onclick="hideAboutModal()">
+    <div class="glass-card w-full max-w-md m-4 p-5 relative" onclick="event.stopPropagation()">
+      <button class="modal-close" aria-label="Close" onclick="hideAboutModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <h3 id="aboutTitle" class="text-xl font-bold mb-4 border-b pb-2 text-center">About This Calculator</h3>
+      <p class="mb-4 text-base leading-relaxed text-center">
+        The outcome generated from this calculator is <strong class="font-semibold">only valid for Walton lifts</strong>. These data will not be applicable for other brands.
+      </p>
+      <p class="mb-6 text-sm leading-relaxed font-semibold text-center">Developer : Maruf Ar Rusafi (44305)</p>
+      <button onclick="hideAboutModal()" class="w-full btn-primary-sky font-bold py-2.5 px-4">Got It!</button>
+    </div>
+  </div>
+
+  <!-- Offline connectivity modal -->
+  <div id="offlineModal" role="alertdialog" aria-modal="true" aria-labelledby="offlineTitle" aria-describedby="offlineStatusMessage" class="fixed inset-0 bg-black bg-opacity-70 z-[130] hidden flex justify-center items-center backdrop-blur-md">
+    <div class="glass-card w-full max-w-sm m-4 p-5 text-center">
+      <h3 id="offlineTitle" class="text-xl font-bold mb-3 text-red-600 dark:text-red-400">Connection Required</h3>
+      <p id="offlineStatusMessage" class="text-sm text-black dark:text-gray-300 mb-4" style="color: #000000;">Internet access is needed to continue. Please enable your connection and reopen the app.</p>
+      <button onclick="retryConnection()" class="w-full btn-primary-sky font-semibold py-2.5">Retry Connection</button>
+    </div>
+  </div>
+
+  <!-- Converter modal -->
+  <div id="converterOverlay" role="dialog" aria-modal="true" aria-labelledby="converterTitle" class="fixed inset-0 bg-black bg-opacity-60 z-[120] hidden flex justify-center items-center backdrop-blur-md" onclick="closeConverterOverlay()">
+    <div class="glass-card w-full max-w-sm m-4 p-5 relative" onclick="event.stopPropagation()">
+      <button class="modal-close" aria-label="Close" onclick="closeConverterOverlay()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <h3 id="converterTitle" class="text-xl font-bold mb-4 border-b pb-2 text-center">Unit Converter</h3>
+      <div class="flex items-center justify-center gap-2 mb-3">
+        <button id="toggleToInches" class="converter-toggle btn-secondary-neutral px-3 py-1.5 text-xs font-semibold uppercase tracking-wide" data-active="false">mm → in</button>
+        <span class="text-gray-400 text-sm">|</span>
+        <button id="toggleToMillimeters" class="converter-toggle btn-primary-sky px-3 py-1.5 text-xs font-semibold uppercase tracking-wide" data-active="true">in → mm</button>
+      </div>
+      <p id="converterSubheading" class="text-sm font-semibold text-center converter-heading mb-3">Inches → Millimeters</p>
+      <div class="space-y-4 text-center">
+        <div class="flex flex-col items-center">
+          <label id="converterInputLabel" for="converterInput" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Enter value (inches)</label>
+          <input type="number" step="0.01" min="0" id="converterInput" placeholder="e.g., 72" class="form-input-light w-full mt-1 text-center" />
+        </div>
+        <button id="convertButton" class="w-full btn-primary-sky py-2.5 font-semibold">Convert</button>
+        <p class="text-sm converter-note" id="converterHint">
+          All calculator fields require millimeters (mm). Use this converter when you receive inch measurements.
+        </p>
+        <p id="converterResult" class="text-base font-semibold text-center text-emerald-600 dark:text-emerald-400"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Home -->
+  <div class="w-full flex justify-center py-8 px-4 flex-grow">
+    <div id="mainContentWrapper" class="max-w-4xl w-full relative">
+      <div id="initialSelection" class="flex flex-col items-center justify-center p-4 sm:p-6 pt-8 view-transition">
+        <div class="flex flex-col items-center justify-center w-full max-w-4xl mb-2">
+          <h1 id="homeTitle" class="header-gradient-text text-center">
+            Walton Lift Calculator
+          </h1>
+          <p id="homeSpecs" class="text-center">MR • 300-1600kg • Max 1.5 m/s • EN81-20</p>
+          <p class="text-xs text-gray-400 dark:text-gray-500 mt-2" style="font-weight: 500;">Version 2.6</p>
+        </div>
+        <h2 class="text-center mt-6 mb-3">Select a Tool</h2>
+
+        <div class="dashboard-grid mx-auto">
+          <div class="ios-card-group theme-blue">
+            <button onclick="startCalculation('shaftToCabin', this)" class="selection-button">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: #007AFF; box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-base font-semibold text-gray-900 dark:text-white" style="letter-spacing: -0.01em;">Shaft to Cabin Size</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Calculate cabin width & depth from shaft size</p>
+                  </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </button>
+          </div>
+
+          <div class="ios-card-group theme-green">
+            <button onclick="startCalculation('cabinToShaft', this)" class="selection-button">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: #34C759; box-shadow: 0 2px 8px rgba(52, 199, 89, 0.3);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4V7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10z"/><path d="M12 7h.01"/><path d="M12 11h.01"/><path d="M12 15h.01"/><path d="M16 7h.01"/><path d="M16 11h.01"/><path d="M16 15h.01"/><path d="M8 7h.01"/><path d="M8 11h.01"/><path d="M8 15h.01"/></svg>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-base font-semibold text-gray-900 dark:text-white" style="letter-spacing: -0.01em;">Cabin to Required Shaft</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Determine required shaft width & depth</p>
+                  </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </button>
+          </div>
+
+          <div class="ios-card-group theme-red">
+            <button onclick="startCalculation('techSpecs', this)" class="selection-button">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: #FF3B30; box-shadow: 0 2px 8px rgba(255, 59, 48, 0.3);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14H12L11 22L21 10H12L13 2Z"/></svg>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-base font-semibold text-gray-900 dark:text-white" style="letter-spacing: -0.01em;">Motor & Tech Specs</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">View motor power, current & rope specs</p>
+                  </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </button>
+          </div>
+
+          <div class="ios-card-group theme-purple">
+            <button onclick="startCalculation('en81Standard', this)" class="selection-button">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: #5E5CE6; box-shadow: 0 2px 8px rgba(94, 92, 230, 0.3);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M10 12h4"/><path d="M10 16h4"/></svg>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-base font-semibold text-gray-900 dark:text-white" style="letter-spacing: -0.01em;">EN81-20 Area Standard</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Verify cabin area & passenger capacity</p>
+                  </div>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main container (tool content) -->
+      <div id="mainContainer" class="max-w-4xl w-full main-card-shadow rounded-3xl p-4 sm:p-6 md:p-8 pt-4 sm:pt-6 md:pt-8 relative hidden view-transition">
+        <!-- Shaft to Cabin -->
+        <div id="shaftToCabinSection" class="w-full view-transition">
+          <h3 class="text-2xl font-bold mb-4 text-sky-700 dark:text-sky-400 border-b pb-2 border-gray-200 dark:border-gray-600 transition-all duration-400">Shaft to Cabin Size</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 md:gap-4 mb-6">
+            <div>
+              <label for="shaftWidth" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Shaft Width (mm)</label>
+              <input type="number" inputmode="numeric" id="shaftWidth" class="form-input-light w-full" placeholder="e.g., 1800" min="1200" max="3000" step="10" />
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Typical: 1500–2800 mm</p>
+            </div>
+            <div>
+              <label for="shaftDepth" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Shaft Depth (mm)</label>
+              <input type="number" inputmode="numeric" id="shaftDepth" class="form-input-light w-full" placeholder="e.g., 1600" min="1000" max="3000" step="10" />
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Minimum: 1200 mm</p>
+            </div>
+            <div>
+              <label for="floorCount" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Number of Floors</label>
+              <input type="number" inputmode="numeric" id="floorCount" class="form-input-light w-full" placeholder="e.g., 7" min="2" max="40" step="1" />
+            </div>
+            <div>
+              <label for="speed" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Speed (m/s)</label>
+              <select id="speed" class="form-input-light form-select-light w-full">
+                <option value="" class="text-gray-400">Select a Speed</option>
+                <option value="1.0">1.0 m/s</option>
+                <option value="1.5">1.5 m/s</option>
+              </select>
+            </div>
+            <div>
+              <label for="brand" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Motor Brand</label>
+              <select id="brand" class="form-input-light form-select-light w-full">
+                <option value="" class="text-gray-400">Select a Brand</option>
+                <option value="WALTON DRIVE">Walton Drive</option>
+                <option value="ZIEHL ABEGG">Ziehl Abegg</option>
+                <option value="MONTANARI">Montanari</option>
+              </select>
+            </div>
+            <div>
+              <label for="doorType" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Door Type</label>
+              <select id="doorType" class="form-input-light form-select-light w-full">
+                <option value="" class="text-gray-400">Select Door Type</option>
+                <option value="Regular">Regular</option>
+                <option value="Glass">Glass</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row md:grid md:grid-cols-2 gap-3">
+            <button onclick="calculateCabinSize()" class="w-full btn-primary-sky font-bold py-2.5 px-6">Calculate Cabin Size</button>
+            <button onclick="resetSectionInputs('shaftToCabinSection')" class="w-full btn-secondary-neutral font-bold py-2.5 px-6">&#x21BA; Reset Inputs</button>
+          </div>
+          <div id="errorMessageCabin" class="hidden mt-4 p-3 bg-red-100 dark:bg-red-900 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 rounded-xl shadow-md text-center transition-all duration-400" role="alert">
+            <p class="font-bold">Error!</p>
+            <p id="errorTextCabin" class="text-sm mt-1"></p>
+            <button id="copyAskCabin" type="button" onclick="handleCopyAsk('Cabin')" class="btn-primary-sky hidden mt-3 px-4 py-2 font-semibold">Copy &amp; Ask Walton Lift R&amp;I</button>
+          </div>
+          <div id="resultsCabin" class="mt-4 grid gap-4" style="display:none;"></div>
+        </div>
+
+        <!-- Cabin to Shaft -->
+        <div id="cabinToShaftSection" class="w-full view-transition">
+          <h3 class="text-2xl font-bold mb-4 text-emerald-700 dark:text-emerald-400 border-b pb-2 border-gray-200 dark:border-gray-600 transition-all duration-400">Cabin to Required Shaft</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 md:gap-4 mb-6">
+            <div>
+              <label for="cabinWidth" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Cabin Width (mm)</label>
+              <input type="number" inputmode="numeric" id="cabinWidth" class="form-input-light w-full" placeholder="e.g., 1400" min="800" max="1600" step="10" />
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Typical: 800–1600 mm</p>
+            </div>
+            <div>
+              <label for="cabinDepth" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Cabin Depth (mm)</label>
+              <input type="number" inputmode="numeric" id="cabinDepth" class="form-input-light w-full" placeholder="e.g., 1050" min="800" max="2350" step="10" />
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Typical: 800–2350 mm</p>
+            </div>
+            <div>
+              <label for="floorCount2" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Number of Floors</label>
+              <input type="number" inputmode="numeric" id="floorCount2" class="form-input-light w-full" placeholder="e.g., 7" min="2" max="40" step="1" />
+            </div>
+            <div>
+              <label for="speed2" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Speed (m/s)</label>
+              <select id="speed2" class="form-input-light form-select-light w-full">
+                <option value="" class="text-gray-400">Select a Speed</option>
+                <option value="1.0">1.0 m/s</option>
+                <option value="1.5">1.5 m/s</option>
+              </select>
+            </div>
+            <div>
+              <label for="brand2" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Motor Brand</label>
+              <select id="brand2" class="form-input-light form-select-light w-full">
+                <option value="" class="text-gray-400">Select a Brand</option>
+                <option value="WALTON DRIVE">Walton Drive</option>
+                <option value="ZIEHL ABEGG">Ziehl Abegg</option>
+                <option value="MONTANARI">Montanari</option>
+              </select>
+            </div>
+            <div>
+              <label for="doorType2" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Door Type</label>
+              <select id="doorType2" class="form-input-light form-select-light w-full">
+                <option value="" class="text-gray-400">Select Door Type</option>
+                <option value="Regular">Regular</option>
+                <option value="Glass">Glass</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row md:grid md:grid-cols-2 gap-3 mb-6">
+            <button onclick="calculateShaftSize()" class="w-full btn-primary-green font-bold py-2.5 px-6">Calculate Required Shaft</button>
+            <button onclick="resetSectionInputs('cabinToShaftSection')" class="w-full btn-secondary-neutral font-bold py-2.5 px-6">&#x21BA; Reset Inputs</button>
+          </div>
+          <div id="errorMessageShaft" class="hidden mt-4 p-3 bg-red-100 dark:bg-red-900 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 rounded-xl shadow-md text-center transition-all duration-400" role="alert">
+            <p class="font-bold">Error!</p>
+            <p id="errorTextShaft" class="text-sm mt-1"></p>
+            <button id="copyAskShaft" type="button" onclick="handleCopyAsk('Shaft')" class="btn-primary-green hidden mt-3 px-4 py-2 font-semibold">Copy &amp; Ask Walton Lift R&amp;I</button>
+          </div>
+          <div id="resultsShaft" class="mt-4 grid gap-4" style="display:none;"></div>
+        </div>
+
+        <!-- Tech Specs -->
+        <div id="techSpecsSection" class="w-full view-transition">
+          <div class="text-center">
+            <h3 class="text-2xl font-bold mb-3 text-red-700 dark:text-red-400 border-b pb-2 border-gray-200 dark:border-gray-600 inline-block px-4 transition-all duration-400">Motor & Tech Specs</h3>
+            <p class="mb-2 text-sm dark:text-gray-400" style="color: #1c1c1e;">Quick reference for Power (KW), Rated Current (A), Rope Configuration, and Required AVR.</p>
+            <div class="flex items-center justify-center gap-2 mb-3" role="tablist" aria-label="Motor speed">
+              <button id="techTab10" role="tab" aria-selected="true" class="tech-speed-toggle active py-1.5 px-3 text-sm" data-speed="1.0" onclick="setTechSpeed('1.0')">1.0 m/s</button>
+              <button id="techTab15" role="tab" aria-selected="false" class="tech-speed-toggle py-1.5 px-3 text-sm" data-speed="1.5" onclick="setTechSpeed('1.5')">1.5 m/s</button>
+            </div>
+          </div>
+          <div id="techSpecsTableContainer" class="overflow-x-auto mb-4"></div>
+        </div>
+
+        <!-- EN81 Standard -->
+        <div id="en81StandardSection" class="w-full view-transition">
+          <div class="text-center">
+            <h3 class="text-2xl font-bold mb-3 text-indigo-700 dark:text-indigo-400 border-b pb-2 border-gray-200 dark:border-gray-600 inline-block px-4 transition-all duration-400">EN81-20 Area Limits</h3>
+            <p class="mb-2 text-sm text-gray-900 dark:text-gray-400">This table shows the <strong>Minimum</strong> and <strong>Maximum</strong> allowed car floor area (in m&sup2;) according to the EN81-20 safety standard for various rated loads.</p>
+          </div>
+          <div id="en81TableContainer" class="overflow-x-auto mb-4"></div>
+        </div>
+
+        <p id="footer1" class="mt-2 text-center text-xs footer text-red-600 font-semibold hidden dark:text-red-400">The technical specifications provided may be subject to change due to future motor updates.</p>
+      </div>
+    </div>
+  </div>
+
+  <p id="footer2" class="w-full text-center text-xs text-gray-500 dark:text-gray-400 py-4 mt-8">Developed by Walton Lift R&I Department</p>
+
+  <button id="frostyBackButton" aria-label="Back to selection" onclick="backToSelection()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    <span>Back</span>
+  </button>
+
+  <button id="floatingBackButton" class="hidden" aria-label="Back to selection" onclick="backToSelection()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+
+<script>
+let globalAllSolutions = [];
+let currentTheme = localStorage.getItem('theme') || 'light';
+const sunIcon = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>';
+const moonIcon = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+const capacityColors = {"300":"border-emerald-400","450":"border-cyan-400","630":"border-violet-400","800":"border-rose-400","1000":"border-amber-400","1150":"border-sky-400","1250":"border-pink-400","1350":"border-indigo-400","1600":"border-gray-400"};
+const capacityData = {"300":[{minArea:0.79,maxArea:0.97,persons:4}],"450":[{minArea:0.98,maxArea:1.16,persons:5},{minArea:1.17,maxArea:1.30,persons:6}],"630":[{minArea:1.31,maxArea:1.44,persons:7},{minArea:1.45,maxArea:1.66,persons:8}],"800":[{minArea:1.73,maxArea:2.00,persons:10}],"1000":[{minArea:2.15,maxArea:2.40,persons:13}],"1150":[{minArea:2.43,maxArea:2.70,persons:15}],"1250":[{minArea:2.57,maxArea:2.90,persons:16}],"1350":[{minArea:2.85,maxArea:3.10,persons:18}],"1600":[{minArea:3.245,maxArea:3.56,persons:21}]};
+const dimensionRules = {"300_450":{minW:800,maxW:1600,minD:800,maxD:1600},"630_800":{minW:1000,maxW:1600,minD:1000,maxD:2000},"1000_1600":{minW:1200,maxW:1600,minD:1400,maxD:2350}};
+const shaftSpaceRules = {"300_800":{side:{position:'Left or Right Side',extraW:{min:700,max:900},extraD:{min:400,max:99999}},rear:{position:'Rear Side',extraW:{min:400,max:700},extraD:{min:550,max:700}}},"1000_1600":{side:{position:'Left or Right Side',extraW:{min:800,max:1200},extraD:{min:400,max:99999}},rear:{position:'Rear Side',extraW:{min:450,max:1050},extraD:{min:680,max:770}}}};
+let reloadQueued=false;
+const CONNECTIVITY_PING_URL='https://www.gstatic.com/generate_204';
+const CONNECTIVITY_TIMEOUT_MS=4500;
+const TAILWIND_CDN_URL='https://cdn.tailwindcss.com';
+let tailwindInjectionPromise=null;
+
+function waitForTailwind(timeoutMs=2200){
+  return new Promise(resolve=>{
+    if(window.__tailwindLoaded){ resolve(true); return; }
+    if(window.__tailwindFailed){ resolve(false); return; }
+    const started=Date.now();
+    const timer=setInterval(()=>{
+      if(window.__tailwindLoaded){ clearInterval(timer); resolve(true); }
+      else if(window.__tailwindFailed){ clearInterval(timer); resolve(false); }
+      else if(Date.now()-started>=timeoutMs){ clearInterval(timer); resolve(!!window.__tailwindLoaded); }
+    },100);
+  });
+}
+
+function ensureTailwindActive(){
+  if(window.__tailwindLoaded){ return Promise.resolve(true); }
+  if(tailwindInjectionPromise){ return tailwindInjectionPromise; }
+  tailwindInjectionPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=`${TAILWIND_CDN_URL}?reload=${Date.now()}`;
+    script.async=false;
+    script.setAttribute('data-tailwind-runtime','dynamic');
+    script.onload=()=>{ tailwindInjectionPromise=null; markTailwindLoaded(); resolve(true); };
+    script.onerror=()=>{ tailwindInjectionPromise=null; markTailwindFailed(); reject(); };
+    document.head.appendChild(script);
+  });
+  return tailwindInjectionPromise;
+}
+
+function restoreOnlineUI(){
+  const statusEl=document.getElementById('offlineStatusMessage');
+  if(statusEl){ statusEl.textContent='Internet connection restored. Finalizing UI…'; }
+  ensureTailwindActive().then(()=>{
+    if(statusEl){ statusEl.textContent='Internet connection restored. You can continue using the app.'; }
+    hideOfflineModal();
+    reloadQueued=false;
+  }).catch(()=>{
+    showOfflineModal('Connection is back but resources are still loading. Stay online and tap retry.');
+  });
+}
+
+function showOfflineModal(message){
+  const modal=document.getElementById('offlineModal');
+  const statusEl=document.getElementById('offlineStatusMessage');
+  if(message && statusEl){ statusEl.textContent=message; }
+  if(document.body){
+    document.body.classList.remove('offline-check-pending');
+    document.body.classList.add('offline-blocked');
+  }
+  if(modal){
+    modal.classList.remove('hidden');
+  }
+}
+
+function hideOfflineModal(){
+  const modal=document.getElementById('offlineModal');
+  if(modal){
+    modal.classList.add('hidden');
+  }
+  if(document.body){
+    document.body.classList.remove('offline-blocked');
+    document.body.classList.remove('offline-check-pending');
+  }
+}
+
+function performConnectivityCheck(triggeredByRetry=false){
+  const statusEl=document.getElementById('offlineStatusMessage');
+  if(statusEl){ statusEl.textContent='Checking connection…'; }
+  const attemptRestore=()=>{
+    if(navigator.onLine){
+      restoreOnlineUI();
+    } else {
+      const message=triggeredByRetry ? 'Still offline. Please enable internet and try again.' : 'Internet access is needed to continue. Please enable your connection and reopen the app.';
+      showOfflineModal(message);
+    }
+  };
+  const fetchSupported=typeof fetch==='function';
+  if(!fetchSupported){
+    attemptRestore();
+    return;
+  }
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  const opts={ method:'HEAD', cache:'no-store' };
+  if(controller){ opts.signal=controller.signal; }
+  const timeout=setTimeout(()=>{ if(controller){ controller.abort(); } }, CONNECTIVITY_TIMEOUT_MS);
+  fetch(`${CONNECTIVITY_PING_URL}?_=${Date.now()}`, opts).then(()=>{
+    clearTimeout(timeout);
+    restoreOnlineUI();
+  }).catch(()=>{
+    clearTimeout(timeout);
+    attemptRestore();
+  });
+}
+
+function guardInitialState(){
+  if(!document.body) return;
+  document.body.classList.add('offline-check-pending');
+  const offlineNow = !navigator.onLine;
+  if(offlineNow){
+    showOfflineModal('Internet access is needed to continue. Please enable your connection and reopen the app.');
+    return;
+  }
+  waitForTailwind().then(loaded=>{
+    if(loaded){
+      hideOfflineModal();
+    } else {
+      ensureTailwindActive().then(()=>hideOfflineModal()).catch(()=>{
+        showOfflineModal('Required resources failed to load. Please connect to the internet and retry.');
+      });
+    }
+  });
+}
+
+function retryConnection(){
+  performConnectivityCheck(true);
+}
+
+window.addEventListener('online', ()=>{
+  reloadQueued=false;
+  performConnectivityCheck();
+});
+
+window.addEventListener('offline', ()=>{
+  reloadQueued=false;
+  showOfflineModal('Internet access is needed to continue. Please enable your connection and reopen the app.');
+});
+
+const converterConfigs={
+  in_to_mm:{
+    subheading:'Inches → Millimeters',
+    label:'Enter value (inches)',
+    placeholder:'e.g., 72',
+    hint:'All calculator fields require millimeters (mm). Use this converter when you receive inch measurements.',
+    outputUnit:'mm',
+    precision:2
+  },
+  mm_to_in:{
+    subheading:'Millimeters → Inches',
+    label:'Enter value (millimeters)',
+    placeholder:'e.g., 1800',
+    hint:'Use this converter when you need inch measurements from millimeter data.',
+    outputUnit:'in',
+    precision:3
+  }
+};
+let converterMode='in_to_mm';
+
+document.addEventListener('DOMContentLoaded', () => {
+  guardInitialState();
+  const convertBtn=document.getElementById('convertButton');
+  const toggleToInches=document.getElementById('toggleToInches');
+  const toggleToMillimeters=document.getElementById('toggleToMillimeters');
+  const converterInput=document.getElementById('converterInput');
+  if(convertBtn){
+    convertBtn.addEventListener('click', convertUnits);
+  }
+  if(toggleToInches){
+    toggleToInches.addEventListener('click', ()=>{
+      if(converterMode!=='mm_to_in'){
+        converterMode='mm_to_in';
+        updateConverterUI(true);
+      }
+    });
+  }
+  if(toggleToMillimeters){
+    toggleToMillimeters.addEventListener('click', ()=>{
+      if(converterMode!=='in_to_mm'){
+        converterMode='in_to_mm';
+        updateConverterUI(true);
+      }
+    });
+  }
+  if(converterInput){
+    converterInput.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        convertUnits();
+      }
+    });
+  }
+  updateConverterUI();
+});
+
+document.addEventListener('deviceready', () => {
+  guardInitialState();
+  document.addEventListener('pause', ()=>{
+    reloadQueued=false;
+  }, false);
+});
+const techData = {"1.0":{"ZIEHL ABEGG":{"300":{"current":"11A","power":"3.3 KW/ 4.4KW","avr":"15KVA","rope":"5R X 6.5mm"},"450":{"current":"11A","power":"3.3 KW/ 4.4KW","avr":"15KVA","rope":"5R X 6.5mm"},"630":{"current":"13A","power":"4.4 KW","avr":"15KVA","rope":"6R X 6.5mm"},"800":{"current":"12A","power":"5.1 KW","avr":"20KVA","rope":"5R X 10mm"},"1000":{"current":"15A","power":"6.4KW","avr":"30KVA","rope":"5R X 10mm"},"1150":{"current":"15A","power":"6.4KW","avr":"30KVA","rope":"5R X 10mm"},"1250":{"current":"24A","power":"8.9KW","avr":"40KVA","rope":"8R X 8mm"},"1350":{"current":"24A","power":"8.9KW","avr":"40KVA","rope":"8R X 8mm"},"1600":{"current":"29A","power":"10.7KW","avr":"40KVA","rope":"10R X 8mm"}},"MONTANARI":{"300":{"current":"10A","power":"4.1 KW","avr":"15KVA","rope":"4R X 8mm"},"450":{"current":"10A","power":"4.1 KW","avr":"15KVA","rope":"4R X 8mm"},"630":{"current":"10A","power":"4.1 KW","avr":"15KVA","rope":"5R X 8mm"},"800":{"current":"15A","power":"6.7 KW","avr":"20KVA","rope":"5R X 10mm"},"1000":{"current":"15A","power":"6.7KW","avr":"30KVA","rope":"5R X 10mm"},"1150":{"current":"23.5A","power":"10.4KW","avr":"40KVA","rope":"5R X 10mm"},"1250":null,"1350":null,"1600":{"current":"28A","power":"10.6KW","avr":"40KVA","rope":"10R X 8mm"}},"WALTON DRIVE":{"300":{"current":"10A","power":"3.9 KW","avr":"15KVA","rope":"4R X 8mm"},"450":{"current":"10A","power":"3.9 KW","avr":"15KVA","rope":"4R X 8mm"},"630":{"current":"10A","power":"3.9 KW","avr":"15KVA","rope":"5R X 8mm"},"800":{"current":"12A","power":"5.2 KW","avr":"20KVA","rope":"5R X 10mm"},"1000":{"current":"15 / 14.7A","power":"6.5 / 6.4KW","avr":"30KVA","rope":"5R X 10mm"},"1150":{"current":"17 / 17.2A","power":"7.5 / 7.6KW","avr":"30KVA","rope":"5R X 10mm"},"1250":{"current":"22 / 19.3A","power":"8.6 / 8.9KW","avr":"40KVA","rope":"7R X 10mm"},"1350":{"current":"22 / 19.3A","power":"8.6 / 8.9KW","avr":"40KVA","rope":"7R X 10mm"},"1600":{"current":"24 / 22.8A","power":"10.4 / 10.5KW","avr":"40KVA","rope":"8R X 10mm"}}},"1.5":{"ZIEHL ABEGG":{"300":{"current":"19.5A","power":"6.8 KW","avr":"20KVA","rope":"5R X 6.5mm"},"450":{"current":"19.5A","power":"6.8 KW","avr":"20KVA","rope":"5R X 6.5mm"},"630":{"current":"19.5A","power":"6.8 KW","avr":"20KVA","rope":"6R X 6.5mm"},"800":{"current":"24.5A","power":"9.6 KW","avr":"40KVA","rope":"6R X 8mm"},"1000":{"current":"26A","power":"11KW","avr":"40KVA","rope":"5R X 10mm"},"1150":{"current":"26A","power":"11KW","avr":"40KVA","rope":"5R X 10mm"},"1250":{"current":"36A","power":"14.3KW","avr":"60KVA","rope":"8R X 8mm"},"1350":{"current":"36A","power":"14.3KW","avr":"60KVA","rope":"8R X 8mm"},"1600":{"current":"44A","power":"17.1KW","avr":"60KVA","rope":"10R X 8mm"}},"MONTANARI":{"300":{"current":"14.5A","power":"6.1 KW","avr":"20KVA","rope":"4R X 8mm"},"450":{"current":"14.5A","power":"6.1 KW","avr":"20KVA","rope":"4R X 8mm"},"630":{"current":"14.5A","power":"6.1 KW","avr":"20KVA","rope":"5R X 8mm"},"800":{"current":"23A","power":"10.7KW","avr":"40KVA","rope":"5R X 10mm"},"1000":{"current":"23A","power":"10.7KW","avr":"40KVA","rope":"5R X 10mm"},"1150":{"current":"33A","power":"14.7KW","avr":"60KVA","rope":"5R X 10mm"},"1250":null,"1350":null,"1600":{"current":"43A","power":"18.6KW","avr":"60KVA","rope":"10R X 8mm"}},"WALTON DRIVE":{"300":{"current":"16A","power":"5.8 KW","avr":"20KVA","rope":"4R X 8mm"},"450":{"current":"16A","power":"5.8 KW","avr":"20KVA","rope":"4R X 8mm"},"630":{"current":"16A","power":"5.8 KW","avr":"20KVA","rope":"5R X 8mm"},"800":{"current":"18A","power":"7.8 KW","avr":"40KVA","rope":"5R X 10mm"},"1000":{"current":"23 / 22.9A","power":"9.7 / 9.8KW","avr":"40KVA","rope":"5R X 10mm"},"1150":{"current":"25 / 26.3A","power":"11.2 / 11.4KW","avr":"40KVA","rope":"5R X 10mm"},"1250":{"current":"30 / 29.5A","power":"12.9 / 13.2KW","avr":"40KVA","rope":"7R X 10mm"},"1350":{"current":"30 / 29.5A","power":"12.9 / 13.2KW","avr":"40KVA","rope":"7R X 10mm"},"1600":{"current":"35 / 35.6A","power":"15.6 / 15.7KW","avr":"60KVA","rope":"8R X 10mm"}}}};
+
+function toggleTheme() {
+  if (document.body.classList.contains('dark')) { 
+    document.body.classList.remove('dark'); 
+    localStorage.setItem('theme', 'light'); 
+    currentTheme='light';
+    // Restore light background
+    document.documentElement.style.background = '';
+    document.body.style.background = 'linear-gradient(to bottom, #f8f9f9 0%, #f5f6f6 50%, #f0f1f2 100%)';
+    console.log('Light mode restored');
+  }
+  else { 
+    document.body.classList.add('dark'); 
+    localStorage.setItem('theme', 'dark'); 
+    currentTheme='dark';
+    // Force HTML and body background directly
+    document.documentElement.style.background = '#000000';
+    document.body.style.background = 'linear-gradient(to bottom, #000000 0%, #0a0a0a 50%, #1a1a1a 100%)';
+    console.log('Dark mode toggled ON');
+    // Force transparent backgrounds for dashboard wrappers
+    setTimeout(() => {
+      document.documentElement.style.background = '#000000';
+      document.body.style.background = 'linear-gradient(to bottom, #000000 0%, #0a0a0a 50%, #1a1a1a 100%)';
+      console.log('Dark mode backgrounds forced');
+      const wrappers = document.querySelectorAll('#mainContentWrapper, #initialSelection, .flex-grow');
+      wrappers.forEach(el => {
+        el.style.removeProperty('background');
+        el.style.removeProperty('background-color');
+      });
+      const dashWrapper = document.querySelector('.w-full.flex.justify-center.py-8');
+      if (dashWrapper) {
+        dashWrapper.style.removeProperty('background');
+        dashWrapper.style.removeProperty('background-color');
+      }
+    }, 50);
+  }
+  updateMenuThemeText();
+}
+function updateMenuThemeText() {
+  const sw = document.getElementById('themeSwitch');
+  const modeText = document.getElementById('themeModeText');
+  const modeIcon = document.getElementById('themeModeIcon');
+  if (!sw) return;
+  const isDark = document.body.classList.contains('dark');
+  sw.setAttribute('aria-checked', isDark ? 'true' : 'false');
+  if (isDark) sw.classList.add('on'); else sw.classList.remove('on');
+  if (modeText) modeText.textContent = isDark ? 'Dark' : 'Light';
+  if (modeIcon) modeIcon.innerHTML = isDark ? moonIcon : sunIcon;
+}
+
+// Modal helpers with Esc and simple focus trap
+let lastActiveEl=null;
+function openMenu(){
+  lastActiveEl=document.activeElement; const overlay=document.getElementById('menuOverlay'); overlay.classList.remove('hidden'); updateMenuThemeText(); trapFocus(overlay);
+}
+function closeMenu(){
+  const overlay=document.getElementById('menuOverlay'); overlay.classList.add('hidden'); releaseFocus();
+}
+function showAboutModal(){ lastActiveEl=document.activeElement; const m=document.getElementById('aboutModal'); m.classList.remove('hidden'); trapFocus(m); }
+function hideAboutModal(){ const m=document.getElementById('aboutModal'); m.classList.add('hidden'); releaseFocus(); }
+function openConverterOverlay(){
+  closeMenu();
+  lastActiveEl=document.activeElement;
+  const c=document.getElementById('converterOverlay');
+  if(!c) return;
+  c.classList.remove('hidden');
+  converterMode='in_to_mm';
+  updateConverterUI(true);
+  trapFocus(c);
+  const input=document.getElementById('converterInput');
+  if(input){ input.focus(); input.select(); }
+}
+function closeConverterOverlay(){
+  const c=document.getElementById('converterOverlay');
+  if(c){ c.classList.add('hidden'); }
+  releaseFocus();
+  const input=document.getElementById('converterInput');
+  if(input){ input.value=''; }
+  const result=document.getElementById('converterResult');
+  if(result){
+    result.textContent='';
+    result.classList.remove('text-red-500');
+    result.classList.add('text-emerald-600','dark:text-emerald-400');
+  }
+}
+function updateConverterUI(resetFields=false){
+  const toggleToInches=document.getElementById('toggleToInches');
+  const toggleToMillimeters=document.getElementById('toggleToMillimeters');
+  const subheading=document.getElementById('converterSubheading');
+  const inputLabel=document.getElementById('converterInputLabel');
+  const inputField=document.getElementById('converterInput');
+  const hint=document.getElementById('converterHint');
+  const result=document.getElementById('converterResult');
+  const config=converterConfigs[converterMode] || converterConfigs.in_to_mm;
+  if(toggleToInches && toggleToMillimeters){
+    if(converterMode==='in_to_mm'){
+      toggleToMillimeters.dataset.active='true';
+      toggleToInches.dataset.active='false';
+      toggleToMillimeters.classList.add('btn-primary-sky');
+      toggleToMillimeters.classList.remove('btn-secondary-neutral');
+      toggleToInches.classList.add('btn-secondary-neutral');
+      toggleToInches.classList.remove('btn-primary-sky');
+    } else {
+      toggleToMillimeters.dataset.active='false';
+      toggleToInches.dataset.active='true';
+      toggleToInches.classList.add('btn-primary-sky');
+      toggleToInches.classList.remove('btn-secondary-neutral');
+      toggleToMillimeters.classList.add('btn-secondary-neutral');
+      toggleToMillimeters.classList.remove('btn-primary-sky');
+    }
+  }
+  if(subheading){ subheading.textContent=config.subheading; }
+  if(inputLabel){ inputLabel.textContent=config.label; }
+  if(inputField){
+    inputField.placeholder=config.placeholder;
+    if(resetFields){ inputField.value=''; }
+  }
+  if(hint){ hint.textContent=config.hint; }
+  if(resetFields && result){
+    result.textContent='';
+    result.classList.remove('text-red-500');
+    result.classList.add('text-emerald-600','dark:text-emerald-400');
+  }
+}
+
+function convertUnits(){
+  const inputField=document.getElementById('converterInput');
+  const result=document.getElementById('converterResult');
+  const config=converterConfigs[converterMode] || converterConfigs.in_to_mm;
+  if(!inputField || !result) return;
+  const rawValue=parseFloat(inputField.value);
+  if(isNaN(rawValue) || rawValue<=0){
+    result.textContent='Enter a valid value';
+    result.classList.remove('text-emerald-600','dark:text-emerald-400');
+    result.classList.add('text-red-500');
+    return;
+  }
+  let converted=0;
+  if(converterMode==='in_to_mm'){
+    converted=rawValue*25.4;
+  } else {
+    converted=rawValue/25.4;
+  }
+  const rounded=converted.toFixed(config.precision);
+  result.classList.remove('text-red-500');
+  result.classList.add('text-emerald-600','dark:text-emerald-400');
+  result.textContent=`${rounded} ${config.outputUnit}`;
+}
+
+function trapFocus(container){
+  const focusables=container.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
+  const first=focusables[0]; const last=focusables[focusables.length-1];
+  if(first) first.focus();
+  function handle(e){
+    if(e.key==='Escape'){
+      e.preventDefault();
+      if(container.id==='menuOverlay') closeMenu();
+      else if(container.id==='aboutModal') hideAboutModal();
+      else if(container.id==='converterOverlay') closeConverterOverlay();
+    }
+    if(e.key==='Tab'){
+      if(focusables.length===0) { e.preventDefault(); return; }
+      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  }
+  container.addEventListener('keydown', handle);
+  container._focusHandler=handle;
+}
+function releaseFocus(){
+  const overlays=[document.getElementById('menuOverlay'), document.getElementById('aboutModal'), document.getElementById('converterOverlay')];
+  overlays.forEach(o=>{ if(o && o._focusHandler){ o.removeEventListener('keydown', o._focusHandler); delete o._focusHandler; }});
+  if(lastActiveEl) { try{ lastActiveEl.focus(); }catch(_){} }
+}
+
+function applyTheme(theme){
+  const header=document.getElementById('stickyHeader');
+  const headerTitle=document.getElementById('stickyHeaderTitle');
+  const mainContainer=document.getElementById('mainContainer');
+  const frostyBackButton=document.getElementById('frostyBackButton');
+  const floatingBackButton=document.getElementById('floatingBackButton');
+  header.classList.remove('bg-cyan-700','bg-emerald-800','bg-indigo-700','bg-red-700');
+  mainContainer.classList.remove('bg-sky-vibrant','bg-green-vibrant','bg-red-vibrant','bg-indigo-vibrant');
+  frostyBackButton.classList.remove('theme-sky','theme-green','theme-indigo','theme-red');
+  floatingBackButton.classList.remove('theme-sky','theme-green','theme-indigo','theme-red');
+  headerTitle.innerHTML = ` Walton Lift Calculator <span class="text-xs sm:text-sm font-medium text-white align-top ml-1">v2.6</span> `;
+  if(theme==='sky'){ header.classList.add('bg-cyan-700'); mainContainer.classList.add('bg-sky-vibrant'); frostyBackButton.classList.add('theme-sky'); floatingBackButton.classList.add('theme-sky'); }
+  else if(theme==='green'){ header.classList.add('bg-emerald-800'); mainContainer.classList.add('bg-green-vibrant'); frostyBackButton.classList.add('theme-green'); floatingBackButton.classList.add('theme-green'); }
+  else if(theme==='indigo'){ header.classList.add('bg-indigo-700'); mainContainer.classList.add('bg-indigo-vibrant'); frostyBackButton.classList.add('theme-indigo'); floatingBackButton.classList.add('theme-indigo'); }
+  else if(theme==='red'){ header.classList.add('bg-red-700'); mainContainer.classList.add('bg-red-vibrant'); frostyBackButton.classList.add('theme-red'); floatingBackButton.classList.add('theme-red'); }
+}
+
+function getActiveSection(){ const ids=['initialSelection','shaftToCabinSection','cabinToShaftSection','en81StandardSection','techSpecsSection']; for(const id of ids){ const el=document.getElementById(id); if(el.style.display!=='none' && !el.classList.contains('hidden')) return el; } return document.getElementById('initialSelection'); }
+
+function startCalculation(view, triggerBtn){
+  const initialSelection=document.getElementById('initialSelection');
+  const mainContainer=document.getElementById('mainContainer');
+  const stickyHeader=document.getElementById('stickyHeader');
+  const stickyHeaderTitle=document.getElementById('stickyHeaderTitle');
+  const dashboardHeader=document.getElementById('dashboardHeader');
+  const frostyBackButton=document.getElementById('frostyBackButton');
+  const floatingBackButton=document.getElementById('floatingBackButton');
+  const footer1=document.getElementById('footer1');
+  const footer2=document.getElementById('footer2');
+  const menuButton=document.getElementById('menuButton');
+  const cardGroups=document.querySelectorAll('.ios-card-group');
+  let targetSection, headerText, theme, sectionTheme;
+  if(view==='shaftToCabin'){ targetSection=document.getElementById('shaftToCabinSection'); headerText='Shaft to Cabin Size'; theme='sky'; sectionTheme='blue'; }
+  else if(view==='cabinToShaft'){ targetSection=document.getElementById('cabinToShaftSection'); headerText='Cabin to Required Shaft'; theme='green'; sectionTheme='green'; }
+  else if(view==='techSpecs'){ targetSection=document.getElementById('techSpecsSection'); headerText='Motor & Tech Specs'; theme='red'; sectionTheme='red'; }
+  else if(view==='en81Standard'){ targetSection=document.getElementById('en81StandardSection'); headerText='EN81-20 Area Standard'; theme='indigo'; sectionTheme='purple'; }
+  stickyHeaderTitle.textContent=headerText;
+  // Apply section theme to mainContainer
+  mainContainer.classList.remove('section-theme-blue', 'section-theme-green', 'section-theme-red', 'section-theme-purple');
+  if(sectionTheme) mainContainer.classList.add('section-theme-' + sectionTheme);
+  if(footer2) footer2.classList.add('hidden');
+  if(footer1) footer1.classList.add('hidden');
+  if(menuButton) menuButton.classList.add('menu-button-exit');
+  if(footer2) footer2.classList.add('footer-exit');
+  cardGroups.forEach(group=>{
+    if(triggerBtn && group.contains(triggerBtn)) {
+      group.classList.add('card-zoom-in');
+    } else {
+      group.classList.add('card-fade-out');
+    }
+  });
+  document.body.classList.remove('no-scroll');
+  setTimeout(()=>{
+    initialSelection.classList.add('hidden'); mainContainer.classList.remove('hidden'); mainContainer.classList.remove('view-ready');
+    ['shaftToCabinSection','cabinToShaftSection','en81StandardSection','techSpecsSection'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+    targetSection.classList.remove('hidden'); stickyHeader.style.display='flex'; frostyBackButton.classList.remove('hidden'); floatingBackButton.classList.remove('hidden');
+    // Hide floating menu button when inside tool sections
+    dashboardHeader.classList.add('hidden'); dashboardHeader.style.display='none';
+    if(footer2) footer2.classList.add('hidden');
+    if(footer1) footer1.classList.add('hidden');
+    if(view==='shaftToCabin' || view==='cabinToShaft' || view==='techSpecs'){ footer1.classList.remove('hidden'); }
+    if(view==='shaftToCabin'){ applyTheme('sky'); }
+    else if(view==='cabinToShaft'){ applyTheme('green'); }
+    else if(view==='en81Standard'){ applyTheme('indigo'); generateEn81Table(); }
+    else if(view==='techSpecs'){ applyTheme('red'); setTechSpeed('1.0'); }
+    setTimeout(()=>{ mainContainer.classList.add('view-ready'); targetSection.classList.add('view-ready'); const y=mainContainer.getBoundingClientRect().top + window.pageYOffset; const headerOffset=80; window.scrollTo({ top: y - headerOffset, behavior: 'smooth' }); }, 50);
+    setTimeout(()=>{
+      cardGroups.forEach(group=>group.classList.remove('card-zoom-in','card-fade-out'));
+    }, 400);
+  }, 300);
+}
+
+function backToSelection(){
+  const currentSection=getActiveSection(); const initialSelection=document.getElementById('initialSelection'); const mainContainer=document.getElementById('mainContainer'); const stickyHeader=document.getElementById('stickyHeader'); const dashboardHeader=document.getElementById('dashboardHeader'); const frostyBackButton=document.getElementById('frostyBackButton'); const floatingBackButton=document.getElementById('floatingBackButton'); if(!initialSelection) return;
+  mainContainer.classList.remove('bg-sky-vibrant','bg-green-vibrant','bg-red-vibrant','bg-indigo-vibrant');
+  frostyBackButton.classList.remove('theme-sky','theme-green','theme-indigo','theme-red');
+  floatingBackButton.classList.remove('theme-sky','theme-green','theme-indigo','theme-red');
+  currentSection.classList.remove('view-ready'); mainContainer.classList.remove('view-ready'); stickyHeader.style.display='none'; frostyBackButton.classList.add('hidden'); floatingBackButton.classList.add('hidden');
+  setTimeout(()=>{
+    currentSection.classList.add('hidden'); mainContainer.classList.add('hidden'); initialSelection.classList.remove('hidden'); initialSelection.classList.remove('view-ready'); dashboardHeader.classList.remove('hidden'); dashboardHeader.style.display='flex'; document.getElementById('footer2').classList.remove('hidden'); document.getElementById('footer1').classList.add('hidden');
+    setTimeout(()=>{ initialSelection.classList.add('view-ready'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 50);
+    const menuButton=document.getElementById('menuButton');
+    const footer2=document.getElementById('footer2');
+    const cardGroups=document.querySelectorAll('.ios-card-group');
+    if(menuButton) menuButton.classList.remove('menu-button-exit');
+    if(footer2) footer2.classList.remove('footer-exit');
+    cardGroups.forEach(group=>{
+      group.classList.remove('card-zoom-in','card-fade-out');
+      group.classList.add('card-return');
+      setTimeout(()=>group.classList.remove('card-return'), 450);
+    });
+  }, 300);
+}
+
+function resetSectionInputs(sectionId){
+  const section=document.getElementById(sectionId); if(!section) return;
+  section.querySelectorAll('input[type="number"], select').forEach(el=>{ if(el.type==='number'){ el.value=''; } else { el.selectedIndex=0; } });
+  const resultsId = sectionId.includes('Cabin') ? 'resultsCabin' : 'resultsShaft';
+  const errorId = sectionId.includes('Cabin') ? 'errorMessageCabin' : 'errorMessageShaft';
+  document.getElementById(resultsId).style.display='none';
+  document.getElementById(resultsId).innerHTML='';
+  document.getElementById(errorId).classList.add('hidden');
+  clearErrorStyles(sectionId);
+}
+
+// -------- Tech Specs (Speed tabs) --------
+function generateTechSpecsTable(speed){
+  const container=document.getElementById('techSpecsTableContainer');
+  const brandOrder=["ZIEHL ABEGG","MONTANARI","WALTON DRIVE"];
+  const speedClass = speed === '1.0' ? 'speed-group-card-10' : 'speed-group-card-15';
+  const brands=brandOrder.filter(b=>techData[speed] && techData[speed].hasOwnProperty(b));
+  const capacities=Object.keys(capacityData).map(Number).sort((a,b)=>a-b);
+  let html = `<div class="speed-group-card ${speedClass}"><div class="space-y-2">`;
+  brands.forEach((brand, index)=>{
+    const separator = index === 0 ? '' : 'border-t-2 border-gray-300 dark:border-gray-600 pt-6 mt-6';
+    html += `<h5 class="text-base sm:text-lg font-semibold mb-3 ${separator}">${brand} Motor</h5>`;
+    html += `<table class="tech-table text-gray-800 dark:text-gray-200 mb-6"><thead><tr><th class="text-center">Capacity (kg)</th><th class="text-center">Power (KW)</th><th class="text-center">Current (A)</th><th class="text-center">Rope Config</th><th class="text-center">AVR (KVA)</th></tr></thead><tbody>`;
+    capacities.forEach(cap=>{
+      const key=String(cap); const details=techData[speed][brand][key];
+      if(details){ const ropeShort=details.rope.replace('R X ','/'); html += `<tr><td class="text-center font-semibold">${key}</td><td class="text-center">${details.power.replace('KW','').replace('/','/')}</td><td class="text-center">${details.current.replace('A','')}</td><td class="text-center">${ropeShort}</td><td class="text-center">${details.avr.replace('KVA','')}</td></tr>`; }
+      else { html += `<tr class="no-data-available"><td class="text-center font-semibold">${key}</td><td class="text-center" colspan="4">Data Not Available / N/A</td></tr>`; }
+    });
+    html += `</tbody></table>`;
+  });
+  html += `</div></div>`;
+  container.innerHTML=html;
+}
+
+function setTechSpeed(speed){
+  const tab10=document.getElementById('techTab10');
+  const tab15=document.getElementById('techTab15');
+  if(tab10 && tab15){
+    if(speed==='1.0'){
+      tab10.setAttribute('aria-selected','true');
+      tab15.setAttribute('aria-selected','false');
+      tab10.classList.add('active');
+      tab15.classList.remove('active');
+    } else {
+      tab15.setAttribute('aria-selected','true');
+      tab10.setAttribute('aria-selected','false');
+      tab15.classList.add('active');
+      tab10.classList.remove('active');
+    }
+  }
+  generateTechSpecsTable(speed);
+}
+
+// -------- EN81 (Table view) --------
+function generateEn81Table(){
+  const container=document.getElementById('en81TableContainer');
+  let html = `<table class="en81-table text-gray-800 dark:text-gray-200"><thead><tr><th class="text-center">Capacity (kg)</th><th class="text-center">Persons</th><th class="text-center">Min Area (m&sup2;)</th><th class="text-center">Max Area (m&sup2;)</th></tr></thead><tbody>`;
+  const capacities=Object.keys(capacityData).map(Number).sort((a,b)=>a-b);
+  capacities.forEach(cap=>{
+    const key=String(cap); const options=capacityData[key];
+    options.forEach(opt=>{ html += `<tr><td class="text-center">${key}</td><td class="text-center">${opt.persons}</td><td class="text-center">${opt.minArea.toFixed(2)}</td><td class="text-center">${opt.maxArea.toFixed(2)}</td></tr>`; });
+  });
+  html += `</tbody></table>`;
+  container.innerHTML=html;
+}
+
+function clearErrorStyles(sectionId){ document.querySelectorAll(`#${sectionId} input, #${sectionId} select`).forEach(el=>el.classList.remove('border-red-500','ring-2','ring-red-300')); }
+function setErrorStyle(id){ const el=document.getElementById(id); el.classList.add('border-red-500','ring-2','ring-red-300'); }
+
+function toggleSupportPrompt(section, show){
+  const supportText=document.getElementById(`errorSupport${section}`);
+  const copyBtn=document.getElementById(`copyAsk${section}`);
+  if(copyBtn){
+    copyBtn.classList.toggle('hidden', !show);
+  }
+  if(supportText){
+    supportText.classList.toggle('hidden', !show);
+  }
+}
+
+function legacyCopyToClipboard(text){
+  const textArea=document.createElement('textarea');
+  textArea.value=text;
+  textArea.setAttribute('readonly','');
+  textArea.style.position='absolute';
+  textArea.style.left='-9999px';
+  document.body.appendChild(textArea);
+  const selection=document.getSelection();
+  const storedRange=selection && selection.rangeCount>0 ? selection.getRangeAt(0) : null;
+  textArea.select();
+  textArea.setSelectionRange(0,textArea.value.length);
+  let succeeded=false;
+  try {
+    succeeded=document.execCommand('copy');
+  } catch(e){
+    succeeded=false;
+  }
+  document.body.removeChild(textArea);
+  if(storedRange){
+    selection.removeAllRanges();
+    selection.addRange(storedRange);
+  }
+  return succeeded;
+}
+
+function handleCopyAsk(section){
+  const summary=getInputSummary(section);
+  if(!summary) return;
+  const button=document.getElementById(`copyAsk${section}`);
+  const handleSuccess=()=>{
+    if(!button) return;
+    const originalText=button.textContent;
+    button.textContent='Copied to clipboard!';
+    button.disabled=true;
+    setTimeout(()=>{
+      button.textContent=originalText;
+      button.disabled=false;
+    }, 2000);
+  };
+  const handleFailure=()=>{
+    alert('Unable to copy automatically. Please copy manually.');
+  };
+  const fallbackCopy=()=>{
+    if(legacyCopyToClipboard(summary)){
+      handleSuccess();
+      return true;
+    }
+    return false;
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(summary).then(()=>{
+      handleSuccess();
+    }).catch(()=>{
+      if(!fallbackCopy()) handleFailure();
+    });
+  } else {
+    if(!fallbackCopy()) handleFailure();
+  }
+}
+
+function getInputSummary(section){
+  if(section==='Cabin'){
+    const width=document.getElementById('shaftWidth')?.value || 'N/A';
+    const depth=document.getElementById('shaftDepth')?.value || 'N/A';
+    const floors=document.getElementById('floorCount')?.value || 'N/A';
+    const speed=document.getElementById('speed')?.value || 'N/A';
+    const brand=document.getElementById('brand')?.value || 'N/A';
+    const door=document.getElementById('doorType')?.value || 'N/A';
+    let summary=`Shaft to Cabin request:\nShaft Width: ${width} mm\nShaft Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
+    const notes=[];
+    const widthNum=parseInt(width,10);
+    const depthNum=parseInt(depth,10);
+    const MIN_WIDTH=1500;
+    const MAX_WIDTH=2800;
+    const MIN_DEPTH=1200;
+    if(Number.isFinite(widthNum)){
+      if(widthNum<MIN_WIDTH){ notes.push(`Shaft Width is below the standard minimum (${MIN_WIDTH} mm) — treat this as a non-standard requirement.`); }
+      if(widthNum>MAX_WIDTH){ notes.push(`Shaft Width exceeds the standard maximum (${MAX_WIDTH} mm) — request guidance for a larger solution.`); }
+    }
+    if(Number.isFinite(depthNum)){
+      if(depthNum<MIN_DEPTH){ notes.push(`Shaft Depth is below the standard minimum (${MIN_DEPTH} mm) — treat this as a non-standard requirement.`); }
+    }
+    if(notes.length){ summary += `\n\nNotes:\n${notes.map(note=>`- ${note}`).join('\n')}`; }
+    return summary;
+  }
+  if(section==='Shaft'){
+    const width=document.getElementById('cabinWidth')?.value || 'N/A';
+    const depth=document.getElementById('cabinDepth')?.value || 'N/A';
+    const floors=document.getElementById('floorCount2')?.value || 'N/A';
+    const speed=document.getElementById('speed2')?.value || 'N/A';
+    const brand=document.getElementById('brand2')?.value || 'N/A';
+    const door=document.getElementById('doorType2')?.value || 'N/A';
+    let summary=`Cabin to Shaft request:\nCabin Width: ${width} mm\nCabin Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
+    const notes=[];
+    const widthNum=parseInt(width,10);
+    const depthNum=parseInt(depth,10);
+    const MIN_WIDTH=800;
+    const MAX_WIDTH=1600;
+    const MIN_DEPTH=800;
+    const MAX_DEPTH=2350;
+    if(Number.isFinite(widthNum)){
+      if(widthNum<MIN_WIDTH){ notes.push(`Cabin Width is below the standard minimum (${MIN_WIDTH} mm) — treat this as a non-standard requirement.`); }
+      if(widthNum>MAX_WIDTH){ notes.push(`Cabin Width exceeds the standard maximum (${MAX_WIDTH} mm) — request guidance for a larger solution.`); }
+    }
+    if(Number.isFinite(depthNum)){
+      if(depthNum<MIN_DEPTH){ notes.push(`Cabin Depth is below the standard minimum (${MIN_DEPTH} mm) — treat this as a non-standard requirement.`); }
+      if(depthNum>MAX_DEPTH){ notes.push(`Cabin Depth exceeds the standard maximum (${MAX_DEPTH} mm) — request guidance for a larger solution.`); }
+    }
+    if(notes.length){ summary += `\n\nNotes:\n${notes.map(note=>`- ${note}`).join('\n')}`; }
+    return summary;
+  }
+  return '';
+}
+
+function findMaxDoorOpening(shaftWidth, doorType, floorCount){
+  let clearance=0;
+  if(floorCount>9){ clearance = (doorType==='Regular') ? 140 : 200; }
+  else { clearance = (doorType==='Regular') ? 100 : 175; }
+  let maxDoor=0;
+  for(let door=1200; door>=600; door-=100){ if((door*2)+clearance <= shaftWidth){ maxDoor=door; break; } }
+  return maxDoor;
+}
+
+function getCapacityDetails(width, depth){
+  const currentArea=(width*depth)/1000000; let foundCapacity=null; let foundPersons=null;
+  for(const [capKey, arr] of Object.entries(capacityData)){
+    for(const data of arr){ if(currentArea>=data.minArea && currentArea<=data.maxArea){ foundCapacity=capKey; foundPersons=data.persons; break; } }
+    if(foundCapacity) break;
+  }
+  return { foundCapacity, foundPersons, currentArea };
+}
+
+function getShaftRules(capacityKey){
+  let dimRulesKey=""; let shaftRulesKey="";
+  if(capacityKey==='300' || capacityKey==='450'){ dimRulesKey='300_450'; shaftRulesKey='300_800'; }
+  else if(capacityKey==='630' || capacityKey==='800'){ dimRulesKey='630_800'; shaftRulesKey='300_800'; }
+  else if(['1000','1150','1250','1350','1600'].includes(capacityKey)){ dimRulesKey='1000_1600'; shaftRulesKey='1000_1600'; }
+  else { return { dimRules:null, shaftRules:null }; }
+  return { dimRules: dimensionRules[dimRulesKey], shaftRules: shaftSpaceRules[shaftRulesKey] };
+}
+
+function calculateCabinSize(){
+  const shaftWidth=document.getElementById('shaftWidth').value;
+  const shaftDepth=document.getElementById('shaftDepth').value;
+  const floorCount=document.getElementById('floorCount').value;
+  const speed=document.getElementById('speed').value;
+  const brand=document.getElementById('brand').value;
+  const doorType=document.getElementById('doorType').value;
+  const resultsDiv=document.getElementById('resultsCabin');
+  const errorMessageDiv=document.getElementById('errorMessageCabin');
+  const errorText=document.getElementById('errorTextCabin');
+  resultsDiv.style.display='none'; errorMessageDiv.classList.add('hidden'); resultsDiv.innerHTML=''; clearErrorStyles('shaftToCabinSection'); toggleSupportPrompt('Cabin', false);
+  let hasError=false; let errorMessages=[];
+  const flag=(id,msg)=>{ setErrorStyle(id); hasError=true; if(msg) errorMessages.push(msg); };
+  if(!shaftWidth || isNaN(shaftWidth) || parseInt(shaftWidth)<=0){ flag('shaftWidth','Shaft Width must be a positive number.'); }
+  if(!shaftDepth || isNaN(shaftDepth) || parseInt(shaftDepth)<=0){ flag('shaftDepth','Shaft Depth must be a positive number.'); }
+  if(!floorCount || isNaN(floorCount) || parseInt(floorCount)<=0){ flag('floorCount','Number of Floors must be a positive number.'); }
+  if(!speed){ flag('speed','Please select a Speed.'); }
+  if(!brand){ flag('brand','Please select a Motor Brand.'); }
+  if(!doorType){ flag('doorType','Please select a Door Type.'); }
+  if(hasError){ errorText.innerHTML=errorMessages.join('<br>'); errorMessageDiv.classList.remove('hidden'); return; }
+
+  const width=parseInt(shaftWidth), depth=parseInt(shaftDepth), floors=parseInt(floorCount);
+  const allSolutions=[];
+  for(const capacityKey of Object.keys(capacityData)){
+    let dimRulesKey="", shaftRulesKey="";
+    if(capacityKey==='300' || capacityKey==='450'){ dimRulesKey='300_450'; shaftRulesKey='300_800'; }
+    else if(capacityKey==='630' || capacityKey==='800'){ dimRulesKey='630_800'; shaftRulesKey='300_800'; }
+    else if(['1000','1150','1250','1350','1600'].includes(capacityKey)){ dimRulesKey='1000_1600'; shaftRulesKey='1000_1600'; }
+    else continue;
+    const dimRules=dimensionRules[dimRulesKey];
+    const baseShaftRules=shaftSpaceRules[shaftRulesKey];
+    const shaftRules=JSON.parse(JSON.stringify(baseShaftRules));
+    if(floors>9 && shaftRulesKey==='300_800'){
+      shaftRules.side.extraW.min=730;
+      shaftRules.rear.extraW.min=450;
+    }
+    const techDetails=techData[speed][brand][capacityKey];
+    const isMotorAvailable=!!techDetails;
+
+    const capacityOptions=capacityData[capacityKey];
+    for(const data of capacityOptions){
+      for(let cabinWidth=dimRules.maxW; cabinWidth>=dimRules.minW; cabinWidth-=50){
+        for(let cabinDepth=dimRules.maxD; cabinDepth>=dimRules.minD; cabinDepth-=50){
+          const currentArea=(cabinWidth*cabinDepth)/1000000;
+          if(currentArea>=data.minArea && currentArea<=data.maxArea){
+            const base={ width:cabinWidth, depth:cabinDepth, capacity:capacityKey, persons:data.persons, area:currentArea, techDetails, isMotorAvailable, doorType, floorCount:floors };
+            const sideRules=shaftRules.side;
+            const reqSideWMin=cabinWidth + sideRules.extraW.min; const reqSideWMax=cabinWidth + sideRules.extraW.max; const reqSideDMin=cabinDepth + sideRules.extraD.min;
+            if(width>=reqSideWMin && width<=reqSideWMax && depth>=reqSideDMin){
+              let sideMaxDoor=findMaxDoorOpening(width, doorType, floors);
+              const parsedCap=parseInt(capacityKey);
+              if(((parsedCap>=300 && parsedCap<=800) && width<=2000) || ((parsedCap>=1000 && parsedCap<=1600) && width<=2200)){
+                if(sideMaxDoor>=700){ sideMaxDoor-=100; }
+              }
+              if(sideMaxDoor>0){ allSolutions.push({ ...base, position: sideRules.position, door: sideMaxDoor }); }
+            }
+            const rearRules=shaftRules.rear;
+            const reqRearWMin=cabinWidth + rearRules.extraW.min; const reqRearWMax=cabinWidth + rearRules.extraW.max; const reqRearDMin=cabinDepth + rearRules.extraD.min; const reqRearDMax=cabinDepth + rearRules.extraD.max;
+            if(width>=reqRearWMin && width<=reqRearWMax && depth>=reqRearDMin && depth<=reqRearDMax){
+              const rearMaxDoor=findMaxDoorOpening(width, doorType, floors);
+              if(rearMaxDoor>0){ allSolutions.push({ ...base, position: rearRules.position, door: rearMaxDoor }); }
+            }
+          }
+        }
+      }
+    }
+  }
+  globalAllSolutions=allSolutions;
+  if(globalAllSolutions.length===0){
+    const ABS_MIN_W=1500, ABS_MAX_W=2800, ABS_MIN_D=1200;
+    const widthBelowMin=width<ABS_MIN_W;
+    const widthAboveMax=width>ABS_MAX_W;
+    const depthBelowMin=depth<ABS_MIN_D;
+    if(widthBelowMin || depthBelowMin){
+      errorText.textContent=`These shaft dimensions fall below the standard range (min ${ABS_MIN_W}mm width and ${ABS_MIN_D}mm depth). This requirement is non-standard—copy your inputs and ask Walton Lift R&I for guidance.`;
+      if(widthBelowMin) setErrorStyle('shaftWidth');
+      if(depthBelowMin) setErrorStyle('shaftDepth');
+    } else if(widthAboveMax){
+      errorText.textContent=`The requested shaft width (${width}mm) exceeds the standard maximum (~${ABS_MAX_W}mm). Copy your inputs and ask Walton Lift R&I for a larger solution.`;
+      setErrorStyle('shaftWidth');
+    } else {
+      errorText.textContent='No standard lift configuration matches these inputs. Copy your details and consult Walton Lift R&I.';
+      setErrorStyle('shaftWidth');
+      setErrorStyle('shaftDepth');
+      setErrorStyle('floorCount');
+    }
+    toggleSupportPrompt('Cabin', true);
+    errorMessageDiv.classList.remove('hidden'); return;
+  }
+  const keySet=new Set(); globalAllSolutions.forEach(sol=>keySet.add(`${sol.capacity}kg (${sol.persons} persons)`));
+  const sortedKeys=Array.from(keySet).sort((a,b)=>{ const [capA]=a.match(/(\d+)kg/).slice(1).map(Number); const [capB]=b.match(/(\d+)kg/).slice(1).map(Number); return capB-capA; });
+  let summaryHTML = `<h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-gray-200">Possible Lift Configurations (${doorType} Door):</h2>`;
+  sortedKeys.forEach(key=>{ const capMatch=key.match(/(\d+)kg/); const cap=capMatch?capMatch[1]:'300'; const detailedHTML=getDetailedHTML(key);
+    summaryHTML += `<div class="capacity-card p-3 sm:p-4 mb-3" data-solution-key="${key}" data-capacity="${cap}">`
+      + `<div class="flex items-center justify-between"><h3 class="text-lg font-bold"><span class="capacity-title">${key}</span></h3>`
+      + `<svg class="w-6 h-6 transform transition-transform duration-300 rotate-0 capacity-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></div>`
+      + `<div class="detailed-results hidden mt-3 transition-all duration-300 ease-in-out overflow-hidden" data-solution-content="${key}">${detailedHTML}</div>`
+      + `</div>`; });
+  resultsDiv.innerHTML=summaryHTML; resultsDiv.style.display='block'; resultsDiv.scrollIntoView({ behavior:'smooth', block:'start' });
+  document.querySelectorAll('.capacity-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      const key=card.getAttribute('data-solution-key'); const content=document.querySelector(`[data-solution-content="${key}"]`); const arrow=card.querySelector('svg'); if(!content||!arrow) return; const isHidden=content.classList.contains('hidden');
+      document.querySelectorAll('.detailed-results').forEach(c=>{ if(c!==content) c.classList.add('hidden'); });
+      document.querySelectorAll('.capacity-card svg').forEach(a=>{ if(a!==arrow) a.classList.remove('rotate-180'); });
+      if(isHidden){ content.classList.remove('hidden'); arrow.classList.add('rotate-180'); } else { content.classList.add('hidden'); arrow.classList.remove('rotate-180'); }
+    });
+  });
+}
+
+function calculateShaftSize(){
+  const cabinWidthInput=document.getElementById('cabinWidth').value;
+  const cabinDepthInput=document.getElementById('cabinDepth').value;
+  const floorCount=document.getElementById('floorCount2').value;
+  const speed=document.getElementById('speed2').value;
+  const brand=document.getElementById('brand2').value;
+  const doorType=document.getElementById('doorType2').value;
+  const resultsDiv=document.getElementById('resultsShaft');
+  const errorMessageDiv=document.getElementById('errorMessageShaft');
+  const errorText=document.getElementById('errorTextShaft');
+  resultsDiv.style.display='none'; errorMessageDiv.classList.add('hidden'); resultsDiv.innerHTML=''; clearErrorStyles('cabinToShaftSection'); toggleSupportPrompt('Shaft', false);
+  let hasError=false; let errorMessages=[]; const flag=(id,msg)=>{ setErrorStyle(id); hasError=true; if(msg) errorMessages.push(msg); };
+  if(!cabinWidthInput || isNaN(cabinWidthInput) || parseInt(cabinWidthInput)<=0){ flag('cabinWidth','Cabin Width must be a positive number.'); }
+  if(!cabinDepthInput || isNaN(cabinDepthInput) || parseInt(cabinDepthInput)<=0){ flag('cabinDepth','Cabin Depth must be a positive number.'); }
+  if(!floorCount || isNaN(floorCount) || parseInt(floorCount)<=0){ flag('floorCount2','Number of Floors must be a positive number.'); }
+  if(!speed){ flag('speed2','Please select a Speed.'); }
+  if(!brand){ flag('brand2','Please select a Motor Brand.'); }
+  if(!doorType){ flag('doorType2','Please select a Door Type.'); }
+  if(hasError){ errorText.innerHTML=errorMessages.join('<br>'); errorMessageDiv.classList.remove('hidden'); return; }
+
+  const width=parseInt(cabinWidthInput), depth=parseInt(cabinDepthInput), floors=parseInt(floorCount);
+  const { foundCapacity, foundPersons }=getCapacityDetails(width, depth);
+  if(!foundCapacity){
+    const ABS_MIN_W=800, ABS_MAX_W=1600, ABS_MIN_D=800, ABS_MAX_D=2350;
+    const widthBelowMin=width<ABS_MIN_W;
+    const widthAboveMax=width>ABS_MAX_W;
+    const depthBelowMin=depth<ABS_MIN_D;
+    const depthAboveMax=depth>ABS_MAX_D;
+    if(widthBelowMin || depthBelowMin){
+      errorText.textContent=`These cabin dimensions fall below the standard minimums (width ${ABS_MIN_W}mm, depth ${ABS_MIN_D}mm). This requirement is non-standard—copy your inputs and ask Walton Lift R&I for guidance.`;
+      if(widthBelowMin) setErrorStyle('cabinWidth');
+      if(depthBelowMin) setErrorStyle('cabinDepth');
+    } else if(widthAboveMax || depthAboveMax){
+      errorText.textContent=`These cabin dimensions exceed the standard envelope (max width ${ABS_MAX_W}mm, max depth ${ABS_MAX_D}mm). Copy your inputs and ask Walton Lift R&I for a larger solution.`;
+      if(widthAboveMax) setErrorStyle('cabinWidth');
+      if(depthAboveMax) setErrorStyle('cabinDepth');
+    } else {
+      errorText.textContent='The provided cabin dimensions do not match a standard capacity area (EN81-20). Copy your inputs and consult Walton Lift R&I.';
+      setErrorStyle('cabinWidth');
+      setErrorStyle('cabinDepth');
+    }
+    toggleSupportPrompt('Shaft', true);
+    errorMessageDiv.classList.remove('hidden'); return;
+  }
+  const { dimRules, shaftRules: baseShaftRules }=getShaftRules(foundCapacity);
+  const shaftRules=JSON.parse(JSON.stringify(baseShaftRules));
+  if(floors>9 && ['300','450','630','800'].includes(foundCapacity)){
+    shaftRules.side.extraW.min=730;
+    shaftRules.rear.extraW.min=450;
+  }
+  const isW=(width>=dimRules.minW && width<=dimRules.maxW), isD=(depth>=dimRules.minD && depth<=dimRules.maxD);
+  if(!isW || !isD){
+    const widthBelowMin=width<dimRules.minW;
+    const widthAboveMax=width>dimRules.maxW;
+    const depthBelowMin=depth<dimRules.minD;
+    const depthAboveMax=depth>dimRules.maxD;
+    if(widthBelowMin || depthBelowMin){
+      errorText.textContent=`These cabin dimensions fall below the standard range for ${foundCapacity}kg (width ${dimRules.minW}-${dimRules.maxW}mm, depth ${dimRules.minD}-${dimRules.maxD}mm). This requirement is non-standard—copy your inputs and ask Walton Lift R&I for guidance.`;
+      if(widthBelowMin) setErrorStyle('cabinWidth');
+      if(depthBelowMin) setErrorStyle('cabinDepth');
+    } else if(widthAboveMax || depthAboveMax){
+      errorText.textContent=`These cabin dimensions exceed the standard range for ${foundCapacity}kg (width ${dimRules.minW}-${dimRules.maxW}mm, depth ${dimRules.minD}-${dimRules.maxD}mm). Copy your inputs and ask Walton Lift R&I for a larger solution.`;
+      if(widthAboveMax) setErrorStyle('cabinWidth');
+      if(depthAboveMax) setErrorStyle('cabinDepth');
+    } else {
+      errorText.textContent=`The provided cabin dimensions are outside the standard range for a ${foundCapacity}kg lift. Copy your inputs and consult Walton Lift R&I.`;
+      setErrorStyle('cabinWidth');
+      setErrorStyle('cabinDepth');
+    }
+    toggleSupportPrompt('Shaft', true);
+    errorMessageDiv.classList.remove('hidden'); return;
+  }
+  const allSolutions=[];
+  const side=shaftRules.side; const sideMinW=width+side.extraW.min; const sideMaxW=width+side.extraW.max; const sideMinD=depth+side.extraD.min; const sideMaxD=depth+side.extraD.max;
+  let sideMaxDoor=findMaxDoorOpening(sideMinW, doorType, floors); const parsedCap=parseInt(foundCapacity);
+  if(((parsedCap>=300 && parsedCap<=800) && sideMinW<=2000) || ((parsedCap>=1000 && parsedCap<=1600) && sideMinW<=2200)){ if(sideMaxDoor>=700){ sideMaxDoor-=100; } }
+  allSolutions.push({ position: side.position, minShaftW: sideMinW, maxShaftW: sideMaxW, minShaftD: sideMinD, maxShaftD: sideMaxD, door: sideMaxDoor, doorType });
+  const rear=shaftRules.rear; const rearMinW=width+rear.extraW.min; const rearMaxW=width+rear.extraW.max; const rearMinD=depth+rear.extraD.min; const rearMaxD=depth+rear.extraD.max; const rearMaxDoor=findMaxDoorOpening(rearMinW, doorType, floors);
+  allSolutions.push({ position: rear.position, minShaftW: rearMinW, maxShaftW: rearMaxW, minShaftD: rearMinD, maxShaftD: rearMaxD, door: rearMaxDoor, doorType });
+  const tech=techData[speed][brand][foundCapacity]; const isMotorAvailable=!!tech;
+  const displayDepth=(s)=>{ if(s.maxShaftD>50000 || s.minShaftD===s.maxShaftD) return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm</span>`; return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm to ${s.maxShaftD}mm</span>`; };
+  let resultsHTML = `<div class="results-card bg-gray-100 dark:bg-gray-700 rounded-xl p-3 sm:p-4 mb-4 shadow-lg border-l-4" data-capacity="${foundCapacity}">`
+    + `<h2 class="text-xl font-bold mb-3 text-gray-900 dark:text-gray-100">Required Shaft Dimensions (${doorType} Door)</h2>`
+    + `<h3 class="text-lg font-bold mb-3 text-pink-700 dark:text-pink-400">${foundCapacity}kg Capacity (${foundPersons} persons)</h3>`
+    + `<div class="mb-4 p-3 rounded-lg bg-white dark:bg-gray-800 shadow-md">`
+    + `<h4 class="text-md font-bold text-emerald-600 dark:text-emerald-400 mb-2">Technical Summary (${brand} - ${speed} m/s)</h4>`;
+  if(isMotorAvailable){
+    resultsHTML += `<ul class="space-y-1 text-sm text-gray-700 dark:text-gray-300">`
+      + `<li><span class="font-semibold">Motor KW:</span> ${tech.power}</li>`
+      + `<li><span class="font-semibold">Rated Ampere:</span> ${tech.current}</li>`
+      + `<li><span class="font-semibold">Rope Config:</span> ${tech.rope}</li>`
+      + `<li><span class="font-semibold">Possible AVR:</span> ${tech.avr}</li>`
+      + `</ul>`;
+  } else { resultsHTML += `<p class="text-red-500 font-semibold text-sm">No motor data available for this combination.</p>`; }
+  resultsHTML += `</div>`;
+  allSolutions.forEach(s=>{
+    const rangeW = (s.minShaftW===s.maxShaftW) ? `${s.minShaftW}mm` : `${s.minShaftW}mm to ${s.maxShaftW}mm`;
+    resultsHTML += `<div class="mt-4 p-3 rounded-xl shadow-inner bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">`
+      + `<h4 class="text-md font-bold mb-2 text-pink-600 dark:text-pink-400">Counter Position: ${s.position}</h4>`
+      + `<ul class="space-y-2 text-gray-700 dark:text-gray-300 text-sm">`
+      + `<li><span class="font-semibold">Required Shaft Width:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${rangeW}</span>`
+      + `<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car W ${width}mm + Extra ${ (s.position.includes('Left')?shaftRules.side.extraW.min:shaftRules.rear.extraW.min) }mm to ${ (s.position.includes('Left')?shaftRules.side.extraW.max:shaftRules.rear.extraW.max) }mm)</p></li>`
+      + `<li><span class="font-semibold">Required Shaft Depth:</span> ${displayDepth(s)}<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car D ${depth}mm + Min Extra ${ (s.position.includes('Left')?shaftRules.side.extraD.min:shaftRules.rear.extraD.min) }mm)</p></li>`
+      + `<li><span class="font-semibold">Max Door Opening Possible:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.door}mm</span><p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Clearance required for ${s.doorType} door)</p></li>`
+      + `</ul></div>`;
+  });
+  resultsHTML += `</div>`;
+  resultsDiv.innerHTML=resultsHTML; resultsDiv.style.display='block'; resultsDiv.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function getDetailedHTML(selectedCapacityKey){
+  const filtered=globalAllSolutions.filter(sol=>`${sol.capacity}kg (${sol.persons} persons)`===selectedCapacityKey);
+  if(filtered.length===0) return `<p class="text-red-500">No detailed solutions found for this configuration.</p>`;
+  const sample=filtered[0]; const tech=sample.techDetails; const isMotorAvailable=sample.isMotorAvailable;
+  const grouped=new Map();
+  filtered.forEach(sol=>{ const pos=sol.position; const door=sol.door; const size=`${sol.width}mm x ${sol.depth}mm`; if(!grouped.has(pos)) grouped.set(pos,new Map()); const grp=grouped.get(pos); if(!grp.has(door)) grp.set(door,new Set()); grp.get(door).add(size); });
+  const cardCls='bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200'; const subCard='bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600'; const subSub='bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-500';
+  let html = `<div class="rounded-xl shadow-lg p-3 sm:p-4 mb-4 ${cardCls}"><div class="mb-3"><h3 class="text-lg font-bold mb-1">Technical Specifications:</h3>`;
+  if(isMotorAvailable){ html += `<ul class="text-xs space-y-0.5 font-medium"><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Motor KW:</strong> ${tech.power}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Rated Ampere:</strong> ${tech.current}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Rope Configuration:</strong> ${tech.rope}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Possible AVR:</strong> ${tech.avr}</li></ul>`; }
+  else { html += `<p class="text-red-500 font-semibold text-center mt-2 text-sm">No motor available for this configuration.</p>`; }
+  html += `</div>`;
+  const positions=Array.from(grouped.keys()).sort();
+  positions.forEach(position=>{
+    html += `<div class="rounded-lg p-3 sm:p-3 mb-3 border ${subCard}"><h3 class="text-md font-bold mb-2">Counter Position: <span class="text-pink-600 dark:text-pink-400">${position}</span></h3>`;
+    const doorGroup=grouped.get(position); const doors=Array.from(doorGroup.keys()).sort((a,b)=>parseInt(b)-parseInt(a));
+    doors.forEach(doorOpening=>{
+      html += `<div class="rounded-lg p-2 mt-2 shadow-sm border ${subSub}"><p class="text-sm font-bold mb-1"><span class="text-emerald-400">Max door opening possible ${doorOpening}mm</span> 2 panel center opening</p><p class="text-sm font-bold mt-1">Possible Car Sizes (W x D):</p><ul class="list-disc list-inside ml-4 mt-0.5 space-y-0.5 text-sm">`;
+      const sizes=Array.from(doorGroup.get(doorOpening)).sort((a,b)=>{ const [wA,dA]=a.split('x').map(s=>parseInt(s)); const [wB,dB]=b.split('x').map(s=>parseInt(s)); return (wB-wA) || (dB-dA); });
+      sizes.forEach(s=>{ html += `<li><span class="text-gray-900 dark:text-gray-100">${s}</span></li>`; });
+      html += `</ul></div>`;
+    });
+    html += `</div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+window.addEventListener('load',()=>{
+  const initialSelection=document.getElementById('initialSelection');
+  const mainContainer=document.getElementById('mainContainer');
+  const dashboardHeader=document.getElementById('dashboardHeader');
+  const frostyBackButton=document.getElementById('frostyBackButton');
+  const floatingBackButton=document.getElementById('floatingBackButton');
+  if(currentTheme==='dark'){ 
+    document.body.classList.add('dark');
+    document.documentElement.style.background = '#000000';
+    document.body.style.background = 'linear-gradient(to bottom, #000000 0%, #0a0a0a 50%, #1a1a1a 100%)';
+    console.log('Dark mode applied on load');
+    setTimeout(() => {
+      document.documentElement.style.background = '#000000';
+      document.body.style.background = 'linear-gradient(to bottom, #000000 0%, #0a0a0a 50%, #1a1a1a 100%)';
+      console.log('Dark mode forced after delay');
+      const wrappers = document.querySelectorAll('#mainContentWrapper, #initialSelection, .flex-grow');
+      wrappers.forEach(el => {
+        el.style.removeProperty('background');
+        el.style.removeProperty('background-color');
+      });
+      const dashWrapper = document.querySelector('.w-full.flex.justify-center.py-8');
+      if (dashWrapper) {
+        dashWrapper.style.removeProperty('background');
+        dashWrapper.style.removeProperty('background-color');
+      }
+    }, 200);
+  } else {
+    // Apply light mode gradient immediately
+    document.documentElement.style.background = '';
+    document.body.style.background = 'linear-gradient(to bottom, #f8f9f9 0%, #f5f6f6 50%, #f0f1f2 100%)';
+    console.log('Light mode gradient applied on load');
+  }
+  updateMenuThemeText();
+  mainContainer.classList.add('hidden'); mainContainer.classList.remove('view-ready');
+  ['shaftToCabinSection','cabinToShaftSection','en81StandardSection','techSpecsSection'].forEach(id=>{ const el=document.getElementById(id); el.classList.add('hidden'); el.classList.remove('view-ready'); });
+  initialSelection.classList.remove('hidden'); initialSelection.classList.add('view-ready'); dashboardHeader.classList.remove('hidden'); frostyBackButton.classList.add('hidden'); floatingBackButton.classList.add('hidden'); frostyBackButton.classList.remove('theme-sky','theme-green','theme-indigo','theme-red'); floatingBackButton.classList.remove('theme-sky','theme-green','theme-indigo','theme-red');
+  dashboardHeader.style.display='flex';
+  document.getElementById('stickyHeader').style.display='none';
+});
+</script>
+
+</body>
+</html>
+
+
+
+
