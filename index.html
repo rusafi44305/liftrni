@@ -4139,6 +4139,7 @@
   <form class="wlf-auth" onsubmit="event.preventDefault(); wlfSaveNewPassword();">
     <div class="wlf-title">Choose a new password</div>
     <div class="wlf-sub">At least 6 characters, with a number and a sign.</div>
+    <input id="oldPassword" type="password" autocomplete="current-password" placeholder="Current password">
     <input id="newPassword" type="password" autocomplete="new-password" placeholder="New password">
     <input id="newPassword2" type="password" autocomplete="new-password" placeholder="Repeat new password">
     <div class="wlf-error" id="passwordError" role="alert"></div>
@@ -4146,6 +4147,13 @@
     <button class="wlf-link" type="button" onclick="boot()">Cancel</button>
     <button class="wlf-link" type="button" onclick="signOutUser()">Sign out</button>
   </form>
+</div>
+<div id="authSubmitted" style="display:none; position:fixed; inset:0; z-index:999; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px;">
+  <div style="width:64px; height:64px; border-radius:50%; background:var(--green); color:#fff; font-size:32px; display:flex; align-items:center; justify-content:center; margin-bottom:16px;">&#10003;</div>
+  <div style="font-weight:700; font-size:21px; margin-bottom:8px; color:var(--text);">Submitted for approval</div>
+  <div style="color:var(--text-dim); margin-bottom:8px; max-width:360px;">Your information has been submitted to the Super Admin for approval.</div>
+  <div style="color:var(--text-dim); margin-bottom:24px; max-width:360px;">After approval, sign in with Employee ID <b id="submittedId"></b> and your password.</div>
+  <button onclick="showAuthScreen('login')" style="padding:10px 18px; border-radius:9px; border:1.5px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer;">Back to sign in</button>
 </div>
 <div id="authPending" style="display:none; position:fixed; inset:0; z-index:999; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px;">
   <div style="font-family:'Space Grotesk'; font-weight:700; font-size:20px; margin-bottom:6px; color:var(--text);">Waiting for approval</div>
@@ -4237,10 +4245,18 @@
       <button data-view="queries" title="Sales Queries" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.5 8.5a2.5 2.5 0 0 1 4.8 1c0 1.5-2.3 2-2.3 2"/><path d="M12 14h.01"/></svg>
       </button>
+      <button data-view="installfb" title="Installation Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
+      <button data-view="prodlog" title="Production Log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l6 4V9l6 4V4h6v17z"/></svg></button>
       <button data-view="admin" title="Admin">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4.5" stroke-width="1.8"/></svg>
       </button>
-    <button data-view="status" title="Database Status" style="display:none;">
+    <button data-view="formbuilder" title="Query Form" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
+      </button>
+      <button data-view="access" title="Access Control" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>
+      </button>
+      <button data-view="status" title="Database Status" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
       </button>
     </nav>
@@ -4348,7 +4364,7 @@
 <main>
  
   <!-- ============ HOME ============ -->
-  <div id="wlfLive" style="display:none;" title="Open Sales Queries" onclick="showView('queries'); onViewShown('queries');">
+  <div id="wlfLive" style="display:none;" title="Live R&amp;I status" onclick="showView('queries'); onViewShown('queries');">
     <span class="wl-head"><i></i>LIVE R&amp;I</span>
     <div class="wl-window"><div id="wlfLiveTrack"></div></div>
   </div>
@@ -5339,7 +5355,7 @@
     </div>
     </div>
  
-    <div class="block-head"><div><div class="block-title">Pending sign-ins</div><div class="block-sub">Anyone can register with Gmail — choose a role, then approve to grant access</div></div></div>
+    <div class="block-head"><div><div class="block-title">Pending sign-ins</div><div class="block-sub">Anyone can register with an Employee ID — choose a role, then approve to grant access</div></div></div>
     <div class="panel" id="pendingSigninsPanel" style="padding:6px 14px; margin-bottom:14px;"><div class="placeholder-note">Loading…</div></div>
  
     <div class="admin-section-card">
@@ -5366,12 +5382,40 @@
   </div>
  
   <!-- ============ PRE-SALES QUERIES ============ -->
+  <div class="view" id="view-formbuilder">
+    <div class="panel wfb">
+      <div class="block-title">Sales query form</div>
+      <div class="wst-dim">These are the boxes a sales person fills in. "Client / Project name" is always first. "Sales Wing" and "Your question" must stay.</div>
+      <div id="wfbList"></div>
+      <div class="wfb-actions"><button type="button" class="queue-btn" id="wfbAdd">+ Add field</button><button type="button" class="wfb-save" id="wfbSave">Save form</button></div>
+      <div class="wst-dim" id="wfbMsg" role="status"></div>
+    </div>
+  </div>
+
+  <div class="view" id="view-access">
+    <div class="panel" style="margin-bottom:12px;">
+      <div class="block-title">Workspace permission</div>
+      <div class="wst-dim">Untick to remove a page from that person's menu. It applies when they next open the site. This controls the menu; it is not a data lock.</div>
+      <select id="wacUser" class="wfb-input" aria-label="Person"></select>
+      <div id="wacBoxes"></div>
+    </div>
+    <div class="panel"><div class="block-title">Permission log</div><div id="wacLog"></div></div>
+  </div>
+
   <div class="view" id="view-status">
     <div class="wst-head"><div><h2>Database status</h2><div class="wst-dim" id="wstTime">Not checked yet</div></div>
       <div class="wst-actions"><label class="wst-dim">Plan <select id="wstPlan"><option value="free">Free</option><option value="pro">Pro</option></select></label><button type="button" class="queue-btn" id="wstRefresh">Refresh</button></div></div>
     <div id="wstBody"></div>
   </div>
 
+  <div class="view" id="view-installfb">
+    <div class="block-head"><div><div class="block-title">Installation Feedback</div><div class="block-sub">Coming in the next update.</div></div></div>
+    <div class="panel"><div class="placeholder-note">Nothing to show here yet.</div></div>
+  </div>
+  <div class="view" id="view-prodlog">
+    <div class="block-head"><div><div class="block-title">Production Log</div><div class="block-sub">Coming in the next update.</div></div></div>
+    <div class="panel"><div class="placeholder-note">Nothing to show here yet.</div></div>
+  </div>
   <div class="view" id="view-calc">
     <div class="wlf-calc-note">Calculator results are preliminary. Confirm with Mechanical R&amp;I before quoting a client.</div>
     <iframe id="wlfCalcFrame" title="Lift calculator"></iframe>
@@ -5596,6 +5640,8 @@
     if(name === 'queries') pqOpen();
     if(name === 'calc'){ const f = document.getElementById('wlfCalcFrame'); if(!f.getAttribute('src')) f.src = 'calculator.html'; }
     if(name === 'status') wstLoad();
+    if(name === 'formbuilder') wfbLoad();
+    if(name === 'access') wacLoad();
   }
  
   // ---- Category Log: per-category metadata, mock entries, search-by-Lift-ID ----
@@ -6548,7 +6594,7 @@
       return `<div class="form-field"><div class="field-label">${f.l}${reqStar(f)}</div><input type="date" class="ti"></div>`;
     }
     if(f.t==='select'){
-      const opts = (dynamicFieldOptions[f.source] || []).map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+      const opts = (dynamicFieldOptions[f.source] || []).map(o => `<option value="${o.id}">${escapeHtml(o.name)}</option>`).join('');
       const hasOpts = (dynamicFieldOptions[f.source] || []).length > 0;
       return `<div class="form-field"><div class="field-label">${f.l}${reqStar(f)}</div><select class="ti">${f.placeholder ? `<option value="">${f.placeholder}</option>` : ''}${opts}</select>${!hasOpts ? `<div style="font-size:11px; color:var(--text-faint); margin-top:4px;">No options yet — a Superadmin can add some from the Admin panel.</div>` : ''}</div>`;
     }
@@ -6558,7 +6604,7 @@
       // options need to be admin-editable but only one choice makes sense
       // (e.g. Control System, or a long Problem Category list with "Other").
       const chipRows = dynamicFieldOptions.chips[f.source] || [];
-      const opts = chipRows.map(o => `<option value="${o.label}">${o.label}</option>`).join('');
+      const opts = chipRows.map(o => `<option value="${escapeHtml(o.label)}">${escapeHtml(o.label)}</option>`).join('');
       const otherOpt = f.hasOther ? `<option value="Other">Other</option>` : '';
       const hasOpts = chipRows.length > 0;
       return `<div class="form-field"><div class="field-label">${f.l}${reqStar(f)}</div><select class="ti" onchange="updateConditionals()">${f.placeholder ? `<option value="">${f.placeholder}</option>` : ''}${opts}${otherOpt}</select>${(!hasOpts && !f.hasOther) ? `<div style="font-size:11px; color:var(--text-faint); margin-top:4px;">No options yet — a Superadmin can add some from the Admin panel.</div>` : ''}</div>`;
@@ -6568,7 +6614,7 @@
       // which option should stay visually selected across a rebuild — without
       // it, every re-render silently snapped back to showing the first listed
       // option, even when a different one was actually in effect.
-      const opts = (f.opts || []).map(o => `<option value="${o}" ${o === f.currentValue ? 'selected' : ''}>${o}</option>`).join('');
+      const opts = (f.opts || []).map(o => `<option value="${escapeHtml(o)}" ${o === f.currentValue ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('');
       // The three sub-category selectors (Support Type, Report Type) each
       // belong to exactly one category, so the field's own id is enough
       // to know which color to use — no need to track "current category"
@@ -6611,7 +6657,7 @@
     if(f.t==='chips'){
       const grp = f.group || f.l;
       const chipRows = f.source ? (dynamicFieldOptions.chips[f.source] || []) : (f.opts || []);
-      const chips = chipRows.map(o=>`<div class="chip-opt" data-group="${grp}" data-opt="${typeof o === 'string' ? o : o.label}" ${f.single ? 'data-single="true"' : ''} onclick="pickChip(this)">${typeof o === 'string' ? o : o.label}</div>`).join('');
+      const chips = chipRows.map(o=>`<div class="chip-opt" data-group="${grp}" data-opt="${escapeHtml(typeof o === 'string' ? o : o.label)}" ${f.single ? 'data-single="true"' : ''} onclick="pickChip(this)">${escapeHtml(typeof o === 'string' ? o : o.label)}</div>`).join('');
       const emptyNote = (f.source && !chipRows.length) ? `<div style="font-size:11px; color:var(--text-faint); margin-top:4px;">No options yet — a Superadmin can add some from the Admin panel.</div>` : '';
       return `<div class="form-field"><div class="field-label">${f.l}${reqStar(f)}${f.hint?`<span class="chip-hint">(${f.hint})</span>`:''}</div><div class="chip-group">${chips}</div>${emptyNote}</div>`;
     }
@@ -7987,13 +8033,13 @@
       return `<div class="proj-gantt-task-row" style="display:flex; align-items:center; gap:10px; padding:10px 8px; flex-wrap:wrap; border-radius:10px; transition:background-color .15s ease;">
         <div class="gantt-task-name-block" style="width:170px; flex-shrink:0;">
           <div style="font-size:12.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:flex; align-items:center; gap:5px;">
-            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${t.task_name}</span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(t.task_name)}</span>
             ${t.remarks ? `<span title="${escapeHtml(t.remarks)}" style="flex-shrink:0; color:var(--text-faint); cursor:help;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>` : ''}
           </div>
-          <div style="font-size:11px; color:var(--text-faint); display:flex; align-items:center; gap:5px; margin-top:2px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:${color}; flex-shrink:0;"></span>${personLabel} · ${t.status} · ${t.progress_pct ?? 0}%</div>
+          <div style="font-size:11px; color:var(--text-faint); display:flex; align-items:center; gap:5px; margin-top:2px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:${color}; flex-shrink:0;"></span>${escapeHtml(personLabel)} · ${escapeHtml(t.status)} · ${t.progress_pct ?? 0}%</div>
         </div>
         <div class="gantt-task-bar-track" style="flex:1; position:relative; height:22px; background:var(--surface-alt); border-radius:999px; min-width:100px;">
-          <div style="position:absolute; left:${left}%; width:${width}%; height:100%; background:${color}; border-radius:999px; display:flex; align-items:center; padding:0 10px; font-size:10.5px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden;" title="${fmtShort(s)} → ${fmtShort(e)}">${t.task_name}</div>
+          <div style="position:absolute; left:${left}%; width:${width}%; height:100%; background:${color}; border-radius:999px; display:flex; align-items:center; padding:0 10px; font-size:10.5px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden;" title="${fmtShort(s)} → ${fmtShort(e)}">${escapeHtml(t.task_name)}</div>
         </div>
         ${canManageTasks ? `<div class="gantt-task-btns" style="display:flex; gap:6px; flex-shrink:0; min-width:60px; justify-content:flex-end;">
           <button class="btn edit" style="padding:6px; font-size:10.5px; border-radius:8px;" onclick="editProjectTask('${projectId}','${t.id}')" title="Edit" aria-label="Edit"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
@@ -8021,7 +8067,7 @@
       <div style="margin-bottom:14px; padding:16px; border-radius:14px; background:var(--surface-alt); border:1px solid var(--border);">
         <div class="form-row-2" style="margin-bottom:10px;">
           <input type="text" id="ptName" placeholder="Task name" style="padding:9px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px;">
-          <select id="ptAssigned" style="padding:9px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px;"><option value="">Unassigned</option>${devPeople.map(p => `<option value="${p.id}">${displayName(p)}</option>`).join('')}</select>
+          <select id="ptAssigned" style="padding:9px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px;"><option value="">Unassigned</option>${devPeople.map(p => `<option value="${p.id}">${escapeHtml(displayName(p))}</option>`).join('')}</select>
         </div>
         <div class="form-row-2" style="margin-bottom:10px;">
           <input type="date" id="ptStart" style="padding:9px 12px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px;">
@@ -8316,6 +8362,7 @@
   // why or how.
   // ============================================================
   const CHANGELOG = [
+    { date:'2026-12-24', summary:'Registration now ends on a Submitted for approval screen; added a Query Form builder and Access Control with a permission log for Superadmin.' },
     { date:'2026-12-24', summary:'New look: Barlow and IBM Plex Sans fonts, welcome banner with Bangladesh clock and daily tip, summary strip, coloured category cards and a light menu.' },
     { date:'2026-12-24', summary:'Added the Lift Calculator to the menu and a live strip showing what each Mechanical R&I person is working on.' },
     { date:'2026-12-24', summary:'Moved navigation to a left sidebar (slide-out menu on phones) and added a Superadmin Database Status page showing database size, file storage and the largest tables.' },
@@ -8515,7 +8562,7 @@
       el.style.background = '';
     }
     if(profile && profile.avatar_url){
-      el.innerHTML = `<img src="${profile.avatar_url}" alt="">` + (badgeHtml || '');
+      el.innerHTML = `<img src="${escapeHtml(profile.avatar_url)}" alt="">` + (badgeHtml || '');
     } else {
       el.innerHTML = fallback + (badgeHtml || '');
     }
@@ -9603,7 +9650,10 @@
   }
  
   function showAuthScreen(which){
-    const screens = { loading:'authLoading', login:'authLogin', register:'authRegister', password:'authPassword', pending:'authPending' };
+    const screens = { loading:'authLoading', login:'authLogin', register:'authRegister', password:'authPassword', pending:'authPending', submitted:'authSubmitted' };
+    // A temporary password was just typed at sign-in, so it is not asked again.
+    const oldBox = document.getElementById('oldPassword');
+    if(oldBox) oldBox.style.display = currentProfile && currentProfile.must_change_password ? 'none' : '';
     Object.entries(screens).forEach(([key,id]) => { document.getElementById(id).style.display = which===key ? 'flex' : 'none'; });
     document.getElementById('appShell').style.display = which==='app' ? 'block' : 'none';
     if(which === 'register' && !wlfSetupMode){
@@ -9777,14 +9827,16 @@
     clearInterval(pqTimer);
     pqLive();
     pqTimer = setInterval(() => {
-      if(!document.hidden && !document.getElementById('view-queries').classList.contains('active')) pqLive();
+      // every 60 seconds is enough for the strip and keeps Supabase usage low
+      if(!document.hidden && ++wlfLiveTick % 3 === 0 && !document.getElementById('view-queries').classList.contains('active')) pqLive();
       if(document.getElementById('view-queries').classList.contains('active') && !document.hidden) pqRefresh();
       if(pqIsSales() && !document.hidden) loadNotifications();
     }, 20000);
   }
   let wlfLiveLast = '';
+  let wlfLiveTick = 0;
   async function pqLive(){
-    if(!(pqIsSales() || pqIsMech())){ document.getElementById('wlfLive').style.display = 'none'; return; }
+    if(!currentProfile || currentProfile.status !== 'active'){ document.getElementById('wlfLive').style.display = 'none'; return; }
     wlfRenderLive(await sb.rpc('presales_board'));
   }
   function wlfRenderLive(res){
@@ -9997,6 +10049,14 @@
     btn.disabled = true;
     const res = await wlfAuth(wlfSetupMode ? 'complete' : 'register', d);
     if(!res.ok){ btn.disabled = false; err.textContent = res.error; return; }
+    if(!wlfSetupMode){
+      // New people wait for approval; they are not signed in yet.
+      btn.disabled = false;
+      ['regFullName','regNickname','regEmpId','regEmail','regPassword','regPassword2'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('submittedId').textContent = d.employee_id;
+      showAuthScreen('submitted');
+      return;
+    }
     // Signing in straight away also proves the new password works.
     const problem = await wlfSignInWith(d.employee_id, d.password);
     btn.disabled = false;
@@ -10010,10 +10070,11 @@
     err.textContent = wlfPasswordProblem(p, document.getElementById('newPassword2').value);
     if(err.textContent) return;
     btn.disabled = true;
-    const res = await wlfAuth('change_password', { password: p });
+    const old = document.getElementById('oldPassword').value;
+    const res = await wlfAuth('change_password', { password: p, current_password: old });
     btn.disabled = false;
     if(!res.ok){ err.textContent = res.error; return; }
-    document.getElementById('newPassword').value = document.getElementById('newPassword2').value = '';
+    document.getElementById('oldPassword').value = document.getElementById('newPassword').value = document.getElementById('newPassword2').value = '';
     alert('Password changed.');
     // Supabase may end the old session after a password change.
     const problem = await wlfSignInWith(currentProfile.employee_id, p);
@@ -10159,10 +10220,10 @@
       const pts = toPoints(s.values);
       const lineD = smoothPathD(pts);
       const areaD = `${lineD} L ${w},${h} L 0,${h} Z`;
-      const dotsHtml = pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.1" fill="${s.color}" fill-opacity="0.9"><title>${s.label} — ${weekLabels[i] || ''}: ${p.v}</title></circle>`).join('');
+      const dotsHtml = pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.1" fill="${s.color}" fill-opacity="0.9"><title>${escapeHtml(s.label)} — ${weekLabels[i] || ''}: ${p.v}</title></circle>`).join('');
       return `<path d="${areaD}" fill="${s.color}" fill-opacity="0.16"></path><path d="${lineD}" fill="none" stroke="${s.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>${dotsHtml}`;
     }).join('');
-    const legendHtml = series.map(s => `<span style="display:inline-flex; align-items:center; gap:4px; margin:0 10px 4px 0;"><span style="width:7px; height:7px; border-radius:2px; background:${s.color}; flex-shrink:0;"></span><span style="font-size:10.5px; color:var(--text-faint);">${s.label}</span></span>`).join('');
+    const legendHtml = series.map(s => `<span style="display:inline-flex; align-items:center; gap:4px; margin:0 10px 4px 0;"><span style="width:7px; height:7px; border-radius:2px; background:${s.color}; flex-shrink:0;"></span><span style="font-size:10.5px; color:var(--text-faint);">${escapeHtml(s.label)}</span></span>`).join('');
     // 2026-09-10 second fix: the first fix (preserveAspectRatio="none" →
     // "xMidYMid meet") stopped the distortion, but height="${h}" was
     // still forcing the SVG's actual rendered height to a fixed pixel
@@ -10240,7 +10301,7 @@
     // useful to do there, so it's hidden for them entirely.
     const adminOnly = document.querySelectorAll('[data-view="admin"]');
     adminOnly.forEach(el => el.style.display = (role === 'superadmin') ? '' : 'none');
-    document.querySelectorAll('nav.tabs [data-view="status"]').forEach(el => el.style.display = (role === 'superadmin') ? '' : 'none');
+    document.querySelectorAll('nav.tabs [data-view="status"], nav.tabs [data-view="formbuilder"], nav.tabs [data-view="access"]').forEach(el => el.style.display = (role === 'superadmin') ? '' : 'none');
     // Team Dashboard is available to every approved signed-in user.
     // Privileged dashboard actions (such as team Score recalculation) keep
     // their existing permission checks inside the dashboard itself.
@@ -10475,7 +10536,7 @@
     const engineersPresent = new Map();
     currentCatRows.forEach(r => { if(r.employee_id && !engineersPresent.has(r.employee_id)) engineersPresent.set(r.employee_id, r.profiles ? displayName(r.profiles) : '—'); });
     document.getElementById('catFilterEngineer').innerHTML = '<option value="">All engineers</option>' +
-      [...engineersPresent.entries()].sort((a,b) => a[1].localeCompare(b[1])).map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+      [...engineersPresent.entries()].sort((a,b) => a[1].localeCompare(b[1])).map(([id, name]) => `<option value="${id}">${escapeHtml(name)}</option>`).join('');
 
     // Sub-category filter only shows up if this category actually has
     // one AND at least one loaded row has a real value for it — no point
@@ -11236,7 +11297,7 @@
       // the exact same field a second time.
       if(k === 'Lift ID') return;
       const val = Array.isArray(v) ? v.join(', ') : (v ?? '');
-      fieldsHtml.push(`<div style="margin-bottom:12px;"><div class="field-label">${k}</div><input type="text" class="edit-detail-field" data-key="${k}" value="${String(val).replace(/"/g,'&quot;')}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); background:var(--surface); color:var(--text);"></div>`);
+      fieldsHtml.push(`<div style="margin-bottom:12px;"><div class="field-label">${escapeHtml(k)}</div><input type="text" class="edit-detail-field" data-key="${escapeHtml(k)}" value="${String(val).replace(/"/g,'&quot;')}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); background:var(--surface); color:var(--text);"></div>`);
     });
     document.getElementById('editModalFields').innerHTML = fieldsHtml.join('');
  
@@ -11363,7 +11424,7 @@
   function escapeHtml(str){
     const div = document.createElement('div');
     div.textContent = str ?? '';
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
 
   function taskDisplayTitle(row){
@@ -11697,7 +11758,7 @@
   function chatAvatarHtml(sender, senderName){
     const size = '34px';
     if(sender && sender.avatar_url){
-      return `<img src="${sender.avatar_url}" alt="" style="width:${size}; height:${size}; border-radius:50%; object-fit:cover; flex-shrink:0;">`;
+      return `<img src="${escapeHtml(sender.avatar_url)}" alt="" style="width:${size}; height:${size}; border-radius:50%; object-fit:cover; flex-shrink:0;">`;
     }
     const color = chatAvatarColor(sender?.id || senderName);
     return `<div style="width:${size}; height:${size}; border-radius:50%; background:${color}; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0;">${initials(senderName)}</div>`;
@@ -11725,7 +11786,7 @@
         <div style="font-size:11px; color:var(--text-faint); margin-bottom:3px; ${isMine ? 'text-align:right;' : ''}">${escapeHtml(senderName)} · ${time}${editedLabel}</div>
         <div style="background:${isMine ? 'var(--accent)' : 'var(--surface-alt)'}; color:${isMine ? '#fff' : 'var(--text)'}; padding:9px 13px; border-radius:16px; ${isMine ? 'border-bottom-right-radius:4px;' : 'border-bottom-left-radius:4px;'} font-size:13.5px; line-height:1.45; word-break:break-word; white-space:pre-wrap; box-shadow:0 1px 2px rgba(10,14,23,0.06);">${escaped}</div>
         ${isMine ? `<div style="text-align:right; margin-top:3px; display:flex; gap:10px; justify-content:flex-end;">
-          <span style="font-size:10.5px; color:var(--text-faint); cursor:pointer;" onclick='editChatMessage("${m.id}", ${JSON.stringify(m.message)})'>Edit</span>
+          <span style="font-size:10.5px; color:var(--text-faint); cursor:pointer;" onclick='editChatMessage("${m.id}", ${escapeHtml(JSON.stringify(m.message))})'>Edit</span>
           <span style="font-size:10.5px; color:var(--red); cursor:pointer;" onclick="deleteChatMessage('${m.id}')">Delete</span>
         </div>` : ''}
       </div>`;
@@ -11945,7 +12006,7 @@
           <div style="font-size:13.5px; ${t.done ? 'text-decoration:line-through; color:var(--text-faint);' : ''}">${escapeHtml(t.text)}</div>
           ${dueLabel ? `<div style="font-size:11px; margin-top:2px; ${overdue ? 'color:var(--red); font-weight:600;' : 'color:var(--text-faint);'}">${overdue ? 'Overdue · ' : 'Due '}${dueLabel}</div>` : ''}
         </div>
-        <button class="btn edit" style="padding:6px; font-size:11px; flex-shrink:0;" onclick='editNotebookTask("${t.id}", ${JSON.stringify(t.text)}, ${JSON.stringify(t.due_at)})' title="Edit" aria-label="Edit"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
+        <button class="btn edit" style="padding:6px; font-size:11px; flex-shrink:0;" onclick='editNotebookTask("${t.id}", ${escapeHtml(JSON.stringify(t.text))}, ${JSON.stringify(t.due_at)})' title="Edit" aria-label="Edit"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
         <button class="btn remove" style="padding:6px; font-size:11px; flex-shrink:0;" onclick="deleteNotebookTask('${t.id}')" title="Delete" aria-label="Delete"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>
       </div>
       ${subtasksHtml}
@@ -12348,7 +12409,7 @@
   function renderQueue(){
     const el = document.getElementById('taskQueue');
     el.innerHTML = queuedTasks.map((q,i)=>
-      `<div class="queued-item"><span><b>${q.label}</b> — ${q.preview}</span><span class="qi-remove" onclick="removeQueued(${i})">✕</span></div>`
+      `<div class="queued-item"><span><b>${escapeHtml(q.label)}</b> — ${escapeHtml(q.preview)}</span><span class="qi-remove" onclick="removeQueued(${i})">✕</span></div>`
     ).join('');
     const countEl = document.getElementById('submitCount');
     if(countEl) countEl.textContent = queuedTasks.length ? `(${queuedTasks.length + 1})` : '';
@@ -13271,7 +13332,7 @@ for a competing inline style first.`;
     const rows = data.map(b => `
       <div style="padding:12px 14px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
         <div>
-          <div style="font-weight:600; font-size:13.5px;">${b.label || new Date(b.created_at).toLocaleString()}</div>
+          <div style="font-weight:600; font-size:13.5px;">${escapeHtml(b.label || new Date(b.created_at).toLocaleString())}</div>
           <div style="font-size:11px; color:var(--text-faint);">${timeAgo(b.created_at)}</div>
         </div>
         <div style="display:flex; gap:8px;">
@@ -13810,7 +13871,7 @@ for a competing inline style first.`;
           <div class="announcement-field full" id="announcementCalendarDatesField"><label>Select exact calendar dates</label><div class="announcement-calendar-picker"><input class="announcement-input" type="date" id="announcementCalendarPicker"><button type="button" class="announcement-admin-btn" onclick="addAnnouncementCalendarDate()">+ Add date</button></div><div class="announcement-selected-dates" id="announcementSelectedDates"></div><textarea style="display:none" id="announcementCalendarDates">${escapeHtml(announcementArray(row?.repeat_calendar_dates).join('\n'))}</textarea><div class="announcement-admin-sub">Choose a date and click Add date. Each selection triggers at the configured start time on that day.</div></div>
           <div class="announcement-field full"><label>Popup frequency</label><select class="announcement-select" id="announcementDisplayFrequency"><option value="opening" ${(row?.display_frequency||'opening')==='opening'?'selected':''}>Every opening</option><option value="daily" ${row?.display_frequency==='daily'?'selected':''}>Once per day</option></select></div>
           <div class="announcement-field" id="announcementRepeatUntilField"><label>Repeat until (optional)</label><input class="announcement-input" type="datetime-local" id="announcementRepeatUntilInput" value="${announcementLocalInputValue(row?.repeat_until)}"></div>
-          <div class="announcement-field full" id="announcementAudienceUsers"><div class="announcement-split-card"><div class="announcement-card-title">Specific users</div><input class="announcement-input" style="margin-bottom:7px" type="search" placeholder="Search name or employee ID..." oninput="filterAnnouncementUserTargets(this.value)"><div class="announcement-target-users" id="announcementTargetUsersList">${announcementAdminUsers.map(u=>`<label class="announcement-target-user" data-user-search="${escapeHtml(`${u.full_name||''} ${u.nickname||''} ${u.email||''}`.toLowerCase())}"><input type="checkbox" name="announcementTargetUser" value="${u.id}" ${selectedUsers.has(u.id)?'checked':''}><span>${escapeHtml(u.full_name || u.email || 'Unnamed')} ${u.nickname?`(${escapeHtml(u.nickname)})`:''}</span></label>`).join('')}</div></div></div>
+          <div class="announcement-field full" id="announcementAudienceUsers"><div class="announcement-split-card"><div class="announcement-card-title">Specific users</div><input class="announcement-input" style="margin-bottom:7px" type="search" placeholder="Search name or employee ID..." oninput="filterAnnouncementUserTargets(this.value)"><div class="announcement-target-users" id="announcementTargetUsersList">${announcementAdminUsers.map(u=>`<label class="announcement-target-user" data-user-search="${escapeHtml(`${escapeHtml(u.full_name||'')} ${escapeHtml(u.nickname||'')} ${escapeHtml(u.email||'')}`.toLowerCase())}"><input type="checkbox" name="announcementTargetUser" value="${u.id}" ${selectedUsers.has(u.id)?'checked':''}><span>${escapeHtml(u.full_name || u.email || 'Unnamed')} ${u.nickname?`(${escapeHtml(u.nickname)})`:''}</span></label>`).join('')}</div></div></div>
           <div class="announcement-field full" id="announcementAudienceRoles"><div class="announcement-split-card"><div class="announcement-card-title">Roles</div><div class="announcement-check-row">${[['engineer','Engineer'],['admin','Admin'],['superadmin','Superadmin']].map(([v,n])=>`<label class="announcement-check"><input type="checkbox" name="announcementTargetRole" value="${v}" ${selectedRoles.has(v)?'checked':''}> ${n}</label>`).join('')}</div></div></div>
           <div class="announcement-field full" id="announcementAudienceDisciplines"><div class="announcement-split-card"><div class="announcement-card-title">Disciplines</div><div class="announcement-check-row">${[['mechanical','Mechanical'],['electrical','Electrical']].map(([v,n])=>`<label class="announcement-check"><input type="checkbox" name="announcementTargetDiscipline" value="${v}" ${selectedDisc.has(v)?'checked':''}> ${n}</label>`).join('')}</div></div></div>
           <div class="announcement-field full"><div class="announcement-split-card"><label class="announcement-check"><input type="checkbox" id="announcementEnabledInput" ${row ? (row.is_enabled?'checked':'') : 'checked'}> Enabled - publish this notice when its schedule is active</label></div></div>
@@ -16819,7 +16880,7 @@ for a competing inline style first.`;
 
     if(pointLayer){
       pointLayer.innerHTML = series.map(s => built[s.key].pts.map(p => `
-        <span class="trend-point-dot" title="${s.label}: ${p.v}" style="left:${(p.x/w*100).toFixed(3)}%;top:${(p.y/h*100).toFixed(3)}%;background:${s.color};"></span>`).join('')).join('');
+        <span class="trend-point-dot" title="${escapeHtml(s.label)}: ${p.v}" style="left:${(p.x/w*100).toFixed(3)}%;top:${(p.y/h*100).toFixed(3)}%;background:${s.color};"></span>`).join('')).join('');
     }
     const oldEndDot = document.getElementById('trendEndDot');
     if(oldEndDot) oldEndDot.style.display='none';
@@ -16844,7 +16905,7 @@ for a competing inline style first.`;
       const details = t.details || {};
       const fieldsHtml = Object.entries(details)
         .filter(([k,v]) => v !== '' && v !== null && !(Array.isArray(v) && v.length===0))
-        .map(([k,v]) => `<div class="detail-field"><span class="detail-k">${k}</span><span class="detail-v">${Array.isArray(v) ? v.join(', ') : v}</span></div>`)
+        .map(([k,v]) => `<div class="detail-field"><span class="detail-k">${escapeHtml(k)}</span><span class="detail-v">${escapeHtml(Array.isArray(v) ? v.join(', ') : String(v))}</span></div>`)
         .join('');
       const hist = t.edit_history || [];
       const historyHtml = hist.length
@@ -16852,7 +16913,7 @@ for a competing inline style first.`;
             <summary style="cursor:pointer; color:var(--text-faint); font-size:12px;">${hist.length} previous version${hist.length>1?'s':''}</summary>
             <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
               ${hist.slice().reverse().map(h => `<div style="border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12px;">
-                <div class="mono" style="color:var(--text-faint); margin-bottom:4px;">${new Date(h.at).toLocaleString('en-GB')} — edited by ${h.by || 'someone'}</div>
+                <div class="mono" style="color:var(--text-faint); margin-bottom:4px;">${new Date(h.at).toLocaleString('en-GB')} — edited by ${escapeHtml(h.by || 'someone')}</div>
                 <div>${escapeHtml(taskDisplayTitle({ project_name:h.previous.project_name, lift_id:h.previous.lift_id, details:h.previous.details, category:t.category }))}${h.previous.lift_id ? ' — Lift '+escapeHtml(h.previous.lift_id) : ''}</div>
               </div>`).join('')}
             </div>
@@ -16860,9 +16921,9 @@ for a competing inline style first.`;
         : '';
       return `
       <div class="mytask-item">
-        <div class="mt-top"><div style="display:flex; align-items:center; flex-wrap:wrap;"><span class="tag c-${t.category}">${catMeta[t.category]?.name || t.category}</span>${subLabelsHtml(t.details)}</div><span class="t-date">${new Date(t.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}${hist.length ? ' · edited' : ''}</span></div>
+        <div class="mt-top"><div style="display:flex; align-items:center; flex-wrap:wrap;"><span class="tag c-${escapeHtml(t.category)}">${escapeHtml(catMeta[t.category]?.name || t.category)}</span>${subLabelsHtml(t.details)}</div><span class="t-date">${new Date(t.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}${hist.length ? ' · edited' : ''}</span></div>
         <div class="mt-title">${escapeHtml(taskDisplayTitle(t))}${t.lift_id ? ' — Lift <span class="mono">'+escapeHtml(t.lift_id)+'</span>' : ''}</div>
-        <div class="mt-desc">${t.notes || ''}</div>
+        <div class="mt-desc">${escapeHtml(t.notes || '')}</div>
         <div style="display:flex; gap:8px; margin-top:6px;">
           <button class="btn edit" style="padding:6px; font-size:11px;" onclick="openEditTask('${t.id}')" title="Edit" aria-label="Edit"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>
           <button class="btn view-details" style="padding:6px; font-size:11px;" onclick="toggleSearchResultDetails(this)" title="View details" aria-label="View details"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -17950,7 +18011,7 @@ for a competing inline style first.`;
         : '';
       const avColor = avatarColors[i % avatarColors.length];
       return `<tr data-leaderboard-row="1" data-discipline="${escapeHtml(e.discipline || '')}" style="cursor:pointer;" onclick="document.getElementById('dashEngineerSelect').value='${id}'; loadDashboard();">
-        <td><div class="rank-name" style="display:flex; align-items:center; gap:9px;"><span class="dash-lb-rank-slot">${dashboardLeaderboardRankBadge(i)}</span><span style="width:24px; height:24px; border-radius:50%; background:${avColor}22; color:${avColor}; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${initials(e.name)}</span>${e.name}</div></td><td>${topCat ? (catMeta[topCat[0]]?.name || topCat[0]) : '—'}</td><td>${e.total}</td><td title="${formatDurationLong(e.duration)}">${e.duration > 0 ? formatDurationShort(e.duration) : '—'}</td>${kpiCell}${errorCell}
+        <td><div class="rank-name" style="display:flex; align-items:center; gap:9px;"><span class="dash-lb-rank-slot">${dashboardLeaderboardRankBadge(i)}</span><span style="width:24px; height:24px; border-radius:50%; background:${avColor}22; color:${avColor}; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${initials(e.name)}</span>${escapeHtml(e.name)}</div></td><td>${topCat ? (catMeta[topCat[0]]?.name || topCat[0]) : '—'}</td><td>${e.total}</td><td title="${formatDurationLong(e.duration)}">${e.duration > 0 ? formatDurationShort(e.duration) : '—'}</td>${kpiCell}${errorCell}
         <td><button class="btn inspect" style="padding:4px 12px; font-size:11.5px;" onclick="event.stopPropagation(); document.getElementById('dashEngineerSelect').value='${id}'; loadDashboard();">Inspect</button></td>
       </tr>`;
     }).join('') : `<tr><td colspan="${visibleColCount}" style="color:var(--text-faint); padding:14px;">No activity in this range.</td></tr>`;
@@ -18003,7 +18064,7 @@ for a competing inline style first.`;
         const details = r.details || {};
         const fieldsHtml = Object.entries(details)
           .filter(([k,v]) => v !== '' && v !== null && !(Array.isArray(v) && v.length===0))
-          .map(([k,v]) => `<div class="detail-field"><span class="detail-k">${k}</span><span class="detail-v">${Array.isArray(v) ? v.join(', ') : v}</span></div>`)
+          .map(([k,v]) => `<div class="detail-field"><span class="detail-k">${escapeHtml(k)}</span><span class="detail-v">${escapeHtml(Array.isArray(v) ? v.join(', ') : String(v))}</span></div>`)
           .join('');
         const hist = r.edit_history || [];
         const historyHtml = hist.length
@@ -18011,7 +18072,7 @@ for a competing inline style first.`;
               <summary style="cursor:pointer; color:var(--text-faint); font-size:12px;">${hist.length} previous version${hist.length>1?'s':''}</summary>
               <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
                 ${hist.slice().reverse().map(h => `<div style="border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12px;">
-                  <div class="mono" style="color:var(--text-faint); margin-bottom:4px;">${new Date(h.at).toLocaleString('en-GB')} — edited by ${h.by || 'someone'}</div>
+                  <div class="mono" style="color:var(--text-faint); margin-bottom:4px;">${new Date(h.at).toLocaleString('en-GB')} — edited by ${escapeHtml(h.by || 'someone')}</div>
                   <div>${escapeHtml(taskDisplayTitle({ project_name:h.previous.project_name, lift_id:h.previous.lift_id, details:h.previous.details, category:r.category }))}${h.previous.lift_id ? ' — Lift '+escapeHtml(h.previous.lift_id) : ''}</div>
                 </div>`).join('')}
               </div>
@@ -18020,7 +18081,7 @@ for a competing inline style first.`;
         return `<div class="panel cat-log-row" style="padding:14px 20px;">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
             <div class="cat-log-title-block">
-              <span class="tag c-${r.category}">${catMeta[r.category]?.name || r.category}</span>${subLabelsHtml(r.details)}
+              <span class="tag c-${escapeHtml(r.category)}">${escapeHtml(catMeta[r.category]?.name || r.category)}</span>${subLabelsHtml(r.details)}
               <div style="font-weight:600; margin-top:6px;">${escapeHtml(taskDisplayTitle(r))}${r.lift_id ? ' — Lift <span class="mono">'+escapeHtml(r.lift_id)+'</span>' : ''}</div>
             </div>
             <div class="cat-log-meta-block" style="text-align:right; font-size:12px; color:var(--text-faint); margin-left:auto;">
@@ -18192,7 +18253,7 @@ for a competing inline style first.`;
 (function(){
   const shell=document.getElementById('appShell'), nav=document.getElementById('tabs'), header=document.querySelector('header.topnav');
   if(!shell||!nav||!header) return;
-  const labels={home:'Home',search:'Lift Trace',mytasks:'My Tasks',chat:'Team Chat',dashboard:'Dashboard',notebook:'Notebook',gantt:'Project Manager',calc:'Calculator',queries:'Sales Queries',admin:'Admin',status:'Database Status'};
+  const labels={home:'Home',search:'Lift Trace',mytasks:'My Tasks',chat:'Team Chat',dashboard:'Dashboard',notebook:'Notebook',gantt:'Project Manager',calc:'Calculator',queries:'Sales Queries',installfb:'Installation Feedback',prodlog:'Production Log',admin:'Admin',formbuilder:'Query Form',access:'Access Control',status:'Database Status'};
   nav.querySelectorAll('button[data-view]').forEach(b=>{ const t=document.createElement('span'); t.className='ws-label'; t.textContent=labels[b.dataset.view]||b.title; const badge=b.querySelector('#chatUnreadBadge'); badge?b.insertBefore(t,badge):b.appendChild(t); });
   const group=(text,view)=>{ const d=document.createElement('div'); d.className='ws-group'; d.textContent=text; nav.insertBefore(d,nav.querySelector('[data-view="'+view+'"]')); return d; };
   group('WORKSPACE','home'); const adminGroup=group('ADMINISTRATION','admin');
@@ -18414,6 +18475,352 @@ for a competing inline style first.`;
     else if(live.parentElement===home) home.before(live);
   }
   new MutationObserver(place).observe(home,{attributes:true,attributeFilter:['class']}); place();
+})();
+</script>
+
+<style id="wlfAccessStyles">
+  .wfb-row{ display:grid; grid-template-columns:2fr 1.2fr auto auto; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+  .wfb-row .wfb-opts{ grid-column:1/-1; }
+  .wfb-input, .wfb-row input[type=text], .wfb-row select{ width:100%; box-sizing:border-box; padding:9px 11px; border-radius:9px; border:1px solid var(--border); background:var(--surface-alt); color:var(--text); font-size:13.5px; }
+  #wacUser{ margin:10px 0; }
+  .wfb-tools{ display:flex; gap:4px; } .wfb-tools button{ width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .wfb-actions{ display:flex; gap:10px; margin:12px 0 6px; flex-wrap:wrap; }
+  .wfb-save{ padding:9px 18px; border:0; border-radius:9px; background:#0B62B8; color:#fff; font-weight:700; cursor:pointer; }
+  #wacBoxes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; }
+  #wacBoxes label{ display:flex; gap:8px; align-items:center; padding:10px; border:1px solid var(--border); border-radius:10px; font-size:13px; cursor:pointer; }
+  .wac-line{ padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; } .wac-line small{ display:block; color:var(--text-faint); }
+  @media (max-width:600px){ .wfb-row{ grid-template-columns:1fr 1fr; } }
+</style>
+<style id="wlfPermCss">
+  .wpm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+  .wpm-chips button{padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;font-size:13px;cursor:pointer}
+  .wpm-chips button.on{background:#24509A;border-color:#24509A;color:#fff}
+  .wpm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+  .wpm-group{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface)}
+  .wpm-group label{display:flex;gap:9px;align-items:center;font-size:13px;padding:4px 0;cursor:pointer}
+  .wpm-group label.head{justify-content:space-between;font-weight:700;font-size:14px}
+  .wpm-group input{width:18px !important;height:18px;margin:0;flex:none;accent-color:#24509A}
+  #wpmShade{position:fixed;inset:0;z-index:998;background:rgba(10,14,23,.55);overflow:auto;padding:14px}
+  #wpmBox{max-width:760px;margin:0 auto;background:var(--bg);border-radius:16px;padding:16px}
+  .wpm-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .wpm-actions button{width:auto !important;margin:0 !important}
+</style>
+<script id="wlfAccessScript">
+(function(){
+  const $=id=>document.getElementById(id);
+  const el=(tag,cls,text)=>{ const d=document.createElement(tag); if(cls) d.className=cls; if(text!=null) d.textContent=text; return d; };
+  const FIXED=['Sales Wing','Your question'];
+
+  // ---- menus and their sections ----
+  const TREE=[
+    ['home','Home',[['today','Today at a glance','.home-today-card'],['summary','Summary cards','.home-stats'],['trend','Activity Trend','.home-trend-card'],['categories','Task Categories','.home-category-section'],['recent','Recent Activity','.home-recent-section']]],
+    ['search','Lift Trace',[['box','Search box','.search-command-card'],['filters','Filters','#liftTraceToolsShell'],['results','Search results','#liftSearchResult']]],
+    ['mytasks','My Tasks',[['log','Log a task','#taskFormPanel'],['list','Submitted by me','.my-tasks-list-panel']]],
+    ['chat','Team Chat',[['members','Team Members','.chat-status-panel'],['chat','Chat','.chat-conversation-panel']]],
+    ['dashboard','Dashboard',[['overview','Overview and charts','#dashToolsShell,#dashOverviewContainer'],['leaderboard','Engineer leaderboard','.dash-leaderboard-section'],['individual','Individual activity','#dashInspectDetailSection']]],
+    ['notebook','Notebook',[['add','Add a task','#view-notebook .panel > :not(#notebookTaskList)'],['list','My list','#notebookTaskList']]],
+    ['gantt','Project Manager',[['summary','Summary cards','.project-kpi-grid'],['add','Add a Project','#devTaskPanel'],['filters','Filters & Export','#devProjectToolsShell'],['portfolio','Project Portfolio / Timeline','.project-portfolio-shell']]],
+    ['calc','Calculator',[['s2c','Shaft to Cabin Size','.theme-blue'],['c2s','Cabin to Required Shaft','.theme-green'],['specs','Motor & Tech Specs','.theme-red'],['en81','EN81-20 Area Standard','.theme-purple'],['convert','Unit Converter','#wlfCalcConvert']]],
+    ['queries','Sales Queries',[['send','Send a query','#pqNew'],['list','Query list','#view-queries .pq > .panel:not(#pqNew):not(#pqSettings)']]],
+    ['installfb','Installation Feedback',[]],
+    ['prodlog','Production Log',[]]
+  ];
+  const WORK=Object.fromEntries(TREE.map(g=>[g[0],g[1]]));
+  const LABEL={}; TREE.forEach(([k,t,subs])=>{ LABEL[k]=t; subs.forEach(x=>LABEL[k+'.'+x[0]]=t+' › '+x[1]); });
+  const allKeys=()=>Object.keys(LABEL);
+  // The layers of the organisation. "show" is the starting tick list until the Superadmin saves their own.
+  const keysExcept=(show)=>allKeys().filter(k=>!show.includes(k.split('.')[0]));
+  const LAYERS={
+    mechanical:{label:'Mechanical Engineer',role:'engineer',discipline:'mechanical',hidden:()=>[]},
+    electrical:{label:'Electrical Engineer',role:'engineer',discipline:'electrical',hidden:()=>allKeys().filter(k=>k.startsWith('queries'))},
+    sales:{label:'Sales',role:'sales',discipline:'mechanical',hidden:()=>keysExcept(['calc','queries'])},
+    installation:{label:'Installation',role:'engineer',discipline:'mechanical',hidden:()=>keysExcept(['home','mytasks','notebook','calc','installfb'])},
+    production:{label:'Production',role:'engineer',discipline:'mechanical',hidden:()=>keysExcept(['home','mytasks','notebook','calc','prodlog'])},
+    supervisor:{label:'Supervisor',role:'engineer',discipline:'mechanical',hidden:()=>[]},
+    admin:{label:'Admin',role:'admin',discipline:'mechanical',hidden:()=>[]}
+  };
+  let saved={};   // layer -> hidden list saved by the Superadmin
+  const layerHidden=(k)=>saved[k]||LAYERS[k].hidden();
+  async function loadLayers(){
+    const res=await sb.from('wlf_layers').select('*');
+    saved=Object.fromEntries(((res&&res.data)||[]).filter(r=>LAYERS[r.layer]).map(r=>[r.layer,r.hidden]));
+    return res;
+  }
+  // Same rule as the database uses
+  const layerOf=(role,discipline,layer)=>role==='sales'||role==='admin'?role:
+    (layer&&layer!=='sales'&&layer!=='admin'&&LAYERS[layer]?layer:(discipline==='electrical'?'electrical':'mechanical'));
+
+  // The tick list. "hidden" is a Set that is edited in place.
+  function checklist(box,hidden,salesOnly){
+    box.textContent=''; box.className='wpm-grid';
+    TREE.filter(g=>!salesOnly||g[0]==='calc'||g[0]==='queries').forEach(([key,title,subs])=>{
+      const g=el('div','wpm-group'), head=el('label','head'), h=el('input'); h.type='checkbox'; h.dataset.key=key;
+      h.checked=!hidden.has(key); head.append(el('span','',title),h); g.appendChild(head);
+      const kids=subs.map(([sub,name])=>{
+        const l=el('label'), c=el('input'); c.type='checkbox'; c.dataset.key=key+'.'+sub; c.checked=!hidden.has(key)&&!hidden.has(key+'.'+sub);
+        c.onchange=()=>{ if(c.checked){ if(!h.checked){ subs.forEach(x=>hidden.add(key+'.'+x[0])); } hidden.delete(key+'.'+sub); hidden.delete(key); h.checked=true; } else hidden.add(key+'.'+sub); };
+        l.append(c,name); g.appendChild(l); return c;
+      });
+      h.onchange=()=>{ [key,...subs.map(x=>key+'.'+x[0])].forEach(k=>h.checked?hidden.delete(k):hidden.add(k)); kids.forEach(c=>c.checked=h.checked); };
+      box.appendChild(g);
+    });
+  }
+
+  // ---- apply my own permissions ----
+  let hidden=[];
+  const style=el('style'); document.head.appendChild(style);
+  const firstAllowed=()=>Object.keys(WORK).find(v=>{ const b=document.querySelector('nav.tabs button[data-view="'+v+'"]'); return !hidden.includes(v) && b && getComputedStyle(b).display!=='none'; });
+  const baseShow=window.showView;
+  window.showView=function(name){
+    if(hidden.includes(name)){ const to=firstAllowed()||'profile'; baseShow(to); if(to!==name) setTimeout(()=>onViewShown(to),0); return; }
+    baseShow(name);
+  };
+  const selector=(key)=>{ const [m,sub]=key.split('.'); const g=TREE.find(x=>x[0]===m); const s=g&&g[2].find(x=>x[0]===sub); return s&&s[2]; };
+  // The calculator sits in its own frame, so its tools are hidden inside it
+  function calcRules(frame){
+    const d=frame&&frame.contentDocument; if(!d||!d.head) return;
+    let st=d.getElementById('wlfPerm'); if(!st){ st=d.createElement('style'); st.id='wlfPerm'; d.head.appendChild(st); }
+    st.textContent=hidden.filter(k=>k.startsWith('calc.')&&k!=='calc.convert').map(k=>selector(k)).filter(Boolean).map(x=>'.ios-card-group'+x+'{display:none !important}').join('');
+  }
+  const calcFrames=['wlfCalcFrame','pqCalc'].map($).filter(Boolean);
+  calcFrames.forEach(f=>f.addEventListener('load',()=>calcRules(f)));
+  function applyRules(){
+    let css='';
+    hidden.forEach(k=>{
+      if(!LABEL[k]) return;
+      if(!k.includes('.')) css+='nav.tabs button[data-view="'+k+'"]{display:none !important}';
+      else if(!k.startsWith('calc.')||k==='calc.convert') css+=selector(k).split(',').map(x=>(x.startsWith('#view-')?'':'#appShell ')+x).join(',')+'{display:none !important}';
+    });
+    if(hidden.includes('queries')) css+='.wlh-chip{display:none !important}';
+    style.textContent=css;
+    calcFrames.forEach(calcRules);
+  }
+  async function applyMine(){
+    let mine=[];
+    if(currentProfile && currentProfile.role!=='superadmin'){
+      const { data }=await sb.from('wlf_workspace_access').select('hidden').eq('user_id',currentProfile.id).maybeSingle();
+      mine=(data&&data.hidden)||[];
+    }
+    hidden=mine; applyRules();
+    const active=document.querySelector('#appShell .view.active');
+    if(active && hidden.includes(active.id.replace('view-',''))) window.showView(active.id.replace('view-',''));
+    const live=$('wlfLive'); if(live) live.style.cursor=hidden.includes('queries')?'default':'';
+  }
+  const baseRole=window.applyRoleUI;
+  window.applyRoleUI=function(role){ baseRole(role); applyMine(); };
+  const live=$('wlfLive');
+  if(live) live.onclick=()=>{ const b=document.querySelector('nav.tabs button[data-view="queries"]'); if(b&&getComputedStyle(b).display!=='none'){ showView('queries'); onViewShown('queries'); } };
+
+  // ---- choose permissions while approving ----
+  const baseApprove=window.approveUser;
+  window.approveUser=async function(id){
+    await loadLayers();
+    const role=$('role-'+id), disc=$('discipline-'+id);
+    const row=role&&role.closest('.approve-row'), who=row?row.querySelector('.au-name').textContent:'';
+    let dept=role&&role.value==='superadmin'?'superadmin':layerOf(role?role.value:'engineer',disc?disc.value:'mechanical'), set=new Set(dept==='superadmin'?[]:layerHidden(dept));
+    const shade=el('div'); shade.id='wpmShade'; const box=el('div'); box.id='wpmBox'; shade.appendChild(box);
+    const chips=el('div','wpm-chips'), list=el('div'), note=el('div','wst-dim'), actions=el('div','wpm-actions');
+    const cancel=el('button','btn','Cancel'), ok=el('button','submit-btn','Approve with these permissions'); cancel.type=ok.type='button';
+    function paint(){
+      [...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.dept===dept));
+      if(dept==='superadmin'){ list.textContent=''; list.className=''; note.textContent='A Superadmin always sees everything.'; return; }
+      note.textContent=dept==='sales'?'Sales can only be given the Calculator and Sales Queries.':'';
+      checklist(list,set,dept==='sales');
+    }
+    [...Object.entries(LAYERS),['superadmin',{label:'Superadmin'}]].forEach(([k,d])=>{ const c=el('button','',d.label); c.type='button'; c.dataset.dept=k; c.onclick=()=>{ dept=k; set=new Set(k==='superadmin'?[]:layerHidden(k)); paint(); }; chips.appendChild(c); });
+    cancel.onclick=()=>shade.remove();
+    ok.onclick=async()=>{
+      ok.disabled=true;
+      if(dept!=='superadmin'){
+        // Permissions are saved first, so nobody is let in with more than was ticked
+        const { error }=await sb.rpc('wlf_set_permissions',{ p_user:id, p_hidden:[...set], p_layer:dept });
+        if(error){ alert('Could not save permissions, so the account was not approved: '+error.message); ok.disabled=false; return; }
+      }
+      const to=dept==='superadmin'?{role:'superadmin',discipline:'mechanical'}:LAYERS[dept];
+      role.value=to.role; if(disc) disc.value=to.discipline;
+      shade.remove(); baseApprove(id);
+    };
+    actions.append(cancel,ok);
+    box.append(el('div','block-title','Approve user'),el('div','block-sub',who),chips,note,list,actions);
+    document.body.appendChild(shade); paint();
+  };
+
+  // ---- query form builder ----
+  let fields=[];
+  function draw(){
+    const list=$('wfbList'); list.textContent='';
+    fields.forEach((f,i)=>{
+      const fixed=FIXED.includes(f.label)&&f.fixed;
+      const row=el('div','wfb-row');
+      const name=el('input'); name.type='text'; name.value=f.label; name.placeholder='Field name'; name.maxLength=80; name.disabled=fixed; name.oninput=()=>f.label=name.value;
+      const type=el('select'); [['text','Short text'],['number','Number'],['textarea','Long text'],['select','Choice list']].forEach(([v,t])=>{ const o=el('option','',t); o.value=v; type.appendChild(o); });
+      type.value=f.type; type.disabled=fixed; type.onchange=()=>{ f.type=type.value; draw(); };
+      const req=el('label','wst-dim'); const c=el('input'); c.type='checkbox'; c.checked=f.required||fixed; c.disabled=fixed; c.onchange=()=>f.required=c.checked; req.append(c,' Required');
+      const tools=el('div','wfb-tools');
+      const tool=(t,title,off,fn)=>{ const b=el('button','',t); b.type='button'; b.title=title; b.disabled=off; b.onclick=fn; tools.appendChild(b); };
+      tool('↑','Move up',i===0,()=>{ fields.splice(i-1,0,fields.splice(i,1)[0]); draw(); });
+      tool('↓','Move down',i===fields.length-1,()=>{ fields.splice(i+1,0,fields.splice(i,1)[0]); draw(); });
+      tool('✕','Remove',fixed,()=>{ fields.splice(i,1); draw(); });
+      row.append(name,type,req,tools);
+      if(f.type==='select'){ const o=el('input','wfb-opts'); o.type='text'; o.value=f.options.join(', '); o.placeholder='Choices, separated by commas'; o.oninput=()=>f.options=o.value.split(',').map(x=>x.trim()).filter(Boolean); row.appendChild(o); }
+      list.appendChild(row);
+    });
+  }
+  window.wfbLoad=async function(){
+    $('wfbMsg').textContent='';
+    const { data, error }=await sb.from('presales_form_fields').select('*').eq('is_active',true).order('sort_order');
+    if(error){ $('wfbMsg').textContent='Could not load the form: '+error.message; return; }
+    fields=(data||[]).map(f=>({label:f.label,type:f.field_type,options:f.options||[],required:f.required,fixed:FIXED.includes(f.label)}));
+    draw();
+  };
+  $('wfbAdd').onclick=()=>{ fields.push({label:'',type:'text',options:[],required:false}); draw(); };
+  $('wfbSave').onclick=async()=>{
+    $('wfbSave').disabled=true;
+    const { error }=await sb.rpc('presales_save_fields',{ p_fields: fields.map(f=>({label:f.label.trim(),type:f.type,options:f.options,required:f.required})) });
+    $('wfbSave').disabled=false;
+    $('wfbMsg').textContent=error?'Not saved: '+error.message:'Saved. Sales will see the new form when they open Sales Queries.';
+  };
+
+//ACCESS
+  // ---- access control ----
+  let people=[], access={}, draft=new Set(), layerDraft=new Set();
+  // Panel 1: one tick list for a whole layer
+  const personPanel=$('wacUser').closest('.panel');
+  const layerPanel=el('div','panel'), layerSel=el('select','wfb-input'), layerBox=el('div');
+  layerSel.id='wacLayer'; layerBox.id='wacLayerBoxes'; layerSel.setAttribute('aria-label','Layer');
+  Object.entries(LAYERS).forEach(([k,d])=>{ const o=el('option','',d.label); o.value=k; layerSel.appendChild(o); });
+  layerPanel.append(el('div','block-title','Permission by layer'),el('div','wst-dim','Set once for a layer. Saving applies it to everyone in that layer.'),layerSel,layerBox);
+  personPanel.parentNode.insertBefore(layerPanel,personPanel);
+  const membersOf=(k)=>people.filter(p=>layerOf(p.role,p.discipline,access[p.id]&&access[p.id].layer)===k);
+  function layerBoxes(){
+    const k=layerSel.value; layerBox.textContent='';
+    layerDraft=new Set(layerHidden(k));
+    const n=membersOf(k).length, who=el('div','wst-dim',n+(n===1?' person':' people')+' in this layer now.');
+    const list=el('div'), actions=el('div','wpm-actions'), save=el('button','submit-btn','Save for this layer'); save.type='button'; save.id='wacLayerSave';
+    checklist(list,layerDraft,k==='sales');
+    save.onclick=async()=>{
+      if(!confirm('Apply these ticks to '+n+(n===1?' person':' people')+' in '+LAYERS[k].label+'? Their individual ticks will be replaced.')) return;
+      save.disabled=true;
+      const { error }=await sb.rpc('wlf_set_layer',{ p_layer:k, p_hidden:[...layerDraft] });
+      if(error){ alert(error.message); save.disabled=false; return; }
+      await window.wacLoad();
+    };
+    actions.appendChild(save); layerBox.append(who,list,actions);
+  }
+  layerSel.onchange=layerBoxes;
+  function boxes(){
+    const box=$('wacBoxes'); box.textContent=''; box.className='';
+    const p=people.find(x=>x.id===$('wacUser').value); if(!p) return;
+    const mine=access[p.id]||{};
+    draft=new Set(mine.hidden||[]);
+    let layer=layerOf(p.role,p.discipline,mine.layer), changed=false;
+    const pick=el('select','wfb-input'); pick.id='wacPersonLayer'; pick.setAttribute('aria-label','Layer of this person');
+    Object.entries(LAYERS).forEach(([k,d])=>{ const o=el('option','',d.label); o.value=k; pick.appendChild(o); });
+    pick.value=layer;
+    pick.onchange=()=>{ layer=pick.value; changed=true; draft=new Set(layerHidden(layer)); checklist(list,draft,layer==='sales'); };
+    box.append(el('div','wst-dim','Layer'),pick);
+    const list=el('div'), actions=el('div','wpm-actions'), save=el('button','submit-btn','Save permissions'); save.type='button';
+    checklist(list,draft,layer==='sales');
+    save.onclick=async()=>{
+      save.disabled=true;
+      const { error }=await sb.rpc('wlf_set_permissions',{ p_user:p.id, p_hidden:[...draft], p_layer:changed?layer:null });
+      if(error){ alert(error.message); save.disabled=false; return; }
+      await window.wacLoad(p.id);
+    };
+    actions.appendChild(save); box.append(list,actions);
+  }
+  window.wacLoad=async function(keep){
+    const [u,a,g]=await Promise.all([
+      sb.from('profiles').select('id, nickname, full_name, employee_id, role, status, discipline').eq('status','active'),
+      sb.from('wlf_workspace_access').select('*'),
+      sb.from('wlf_access_log').select('*').order('created_at',{ascending:false}).limit(200),
+      loadLayers()
+    ]);
+    const problem=u.error||a.error||g.error;
+    if(problem){ $('wacLog').textContent='Could not load: '+problem.message+'. Run 5_access_and_form.sql once in Supabase.'; return; }
+    people=(u.data||[]).filter(p=>p.role!=='superadmin').sort((x,y)=>String(x.nickname||x.full_name).localeCompare(String(y.nickname||y.full_name)));
+    access=Object.fromEntries((a.data||[]).map(r=>[r.user_id,r]));
+    const sel=$('wacUser'), chosen=typeof keep==='string'?keep:sel.value; sel.textContent='';
+    people.forEach(p=>{ const o=el('option','',displayName(p)+' · '+p.role); o.value=p.id; sel.appendChild(o); });
+    if(people.some(p=>p.id===chosen)) sel.value=chosen;
+    boxes(); layerBoxes();
+    const log=$('wacLog'); log.textContent='';
+    const readable=t=>t.replace(/\b[a-z0-9]+(\.[a-z0-9]+)?\b/g,k=>LABEL[k]||k);
+    if(!(g.data||[]).length) log.appendChild(el('div','wst-dim','No changes yet.'));
+    (g.data||[]).forEach(r=>{ const line=el('div','wac-line',r.target+': '+(/^(Removed|Allowed) /.test(r.change)?readable(r.change):r.change));
+      line.appendChild(el('small','',new Date(r.created_at).toLocaleString('en-GB',{timeZone:'Asia/Dhaka'})+' · by '+r.changed_by)); log.appendChild(line); });
+  };
+  $('wacUser').onchange=boxes;
+})();
+</script>
+<style id="wlfCalcSkin">
+  #view-calc .wlf-calc-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  #wlfCalcFrame{ width:100% !important; height:640px; min-height:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; display:block; }
+</style>
+<script id="wlfCalcEmbed">
+(function(){
+  const frame=document.getElementById('wlfCalcFrame'), view=document.getElementById('view-calc');
+  if(!frame||!view) return;
+  const head=document.createElement('div'); head.className='wlf-calc-head';
+  head.innerHTML='<div class="block-sub">Shaft, cabin, motor and EN81-20 checks</div><button type="button" class="submit-btn" id="wlfCalcConvert" style="width:auto;margin:0;padding:9px 16px;font-size:13px;">Unit Converter</button>';
+  view.insertBefore(head, view.firstChild);
+  [...view.children].forEach(c=>{ if(c!==head && c!==frame && !c.contains(frame)) c.style.display='none'; });
+  document.getElementById('wlfCalcConvert').onclick=()=>frame.contentWindow.openConverterOverlay&&frame.contentWindow.openConverterOverlay();
+
+  // Look only: the calculator's own formulas and buttons are not touched.
+  const CSS=`
+    html,body{background:transparent !important;min-height:0 !important;height:auto !important;margin:0 !important;padding:0 !important;}
+    body, body *{font-family:'IBM Plex Sans',sans-serif !important;}
+    h1,h2,h3{font-family:'Barlow Semi Condensed',sans-serif !important;}
+    html #dashboardHeader,html #menuButtonSticky,#footer2,#homeTitle,#homeSpecs,#homeSpecs + p,footer{display:none !important;}
+    h2.text-center{display:none !important;}
+    div:has(> #homeTitle){margin:0 !important;padding:0 !important;min-height:0 !important;}
+    .min-h-screen{min-height:0 !important;}
+    #initialSelection{background:transparent !important;padding:0 !important;box-shadow:none !important;border:0 !important;}
+    div:has(> #mainContentWrapper){padding:0 !important;}
+    #mainContentWrapper,div:has(> #mainContentWrapper){background:transparent !important;}
+    #stickyHeader{position:static !important;border-radius:14px;background:linear-gradient(90deg,#24509A,#3A70C9) !important;box-shadow:none !important;margin-bottom:12px;}
+    #stickyHeader{background:transparent !important;padding:0 !important;justify-content:flex-start !important;}
+    #stickyHeaderTitle,#stickyHeader sup{display:none !important;}
+    #headerBackButton{background:#24509A !important;border-radius:10px !important;padding:8px 14px 8px 10px !important;display:inline-flex !important;align-items:center;gap:4px;}
+    #headerBackButton::after{content:'All tools';font-size:13px;font-weight:600;color:#fff;}
+    #mainContainer{max-width:none !important;box-shadow:none !important;border-radius:16px !important;margin:0 !important;}
+    .ios-card-group{border-radius:16px !important;box-shadow:none !important;border:1px solid #d7dfe4;margin-bottom:10px !important;}
+    body.dark .ios-card-group{border-color:#333;}
+    html body.flex,html body.dark.flex{background:transparent !important;}
+    #mainContentWrapper{max-width:none !important;width:100% !important;}
+    #initialSelection{padding:0 !important;align-items:stretch !important;}
+    html #initialSelection .dashboard-grid{max-width:none !important;width:100% !important;margin:0 !important;padding:0 !important;display:grid !important;grid-template-columns:repeat(auto-fit,minmax(280px,1fr)) !important;gap:12px !important;}
+    html body .ios-card-group[class*="theme-"]{background:#fff !important;border:1px solid #d7dfe4 !important;border-left:4px solid var(--tool) !important;margin:0 !important;box-shadow:0 1px 3px rgba(15,27,51,.06) !important;}
+    html body.dark .ios-card-group[class*="theme-"]{background:#151d2b !important;border-color:#2a3446 !important;border-left-color:var(--tool) !important;}
+    .theme-blue{--tool:#24509A}.theme-green{--tool:#0F7B6C}.theme-red{--tool:#C8102E}.theme-purple{--tool:#5B4FC4}
+    .ios-card-group .selection-button [style*="background"]{background:var(--tool) !important;box-shadow:none !important;}
+    .ios-card-group .selection-button{min-height:92px;width:100%;}
+    #floatingBackButton,#frostyBackButton{display:none !important;}
+    html body #mainContainer[class*="section-theme-"]{background:#fff !important;border:1px solid #d7dfe4 !important;box-shadow:none !important;}
+    html body.dark #mainContainer[class*="section-theme-"]{background:#151d2b !important;border-color:#2a3446 !important;}
+    html body:not(.dark) .form-input-light,html body:not(.dark) .form-select-light{background-color:#fff !important;border:1px solid #cbd5df !important;box-shadow:none !important;}
+    html body [class*="btn-primary-"]{background:#24509A !important;box-shadow:none !important;}
+  `;
+  function dark(){
+    const probe=getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+    return !!probe && (+probe[0]+ +probe[1]+ +probe[2])<300;
+  }
+  function fit(){
+    const d=frame.contentDocument; if(!d||!d.body||!view.classList.contains('active')) return;
+    const h=Math.ceil(d.body.getBoundingClientRect().height)+8;
+    if(h>200 && Math.abs(h-frame.offsetHeight)>4) frame.style.height=h+'px';
+  }
+  frame.addEventListener('load',()=>{
+    const d=frame.contentDocument; if(!d||!d.body) return;
+    const font=d.createElement('link'); font.rel='stylesheet';
+    font.href='https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap';
+    const st=d.createElement('style'); st.textContent=CSS; d.head.append(font,st);
+    d.body.classList.toggle('dark',dark());
+    new frame.contentWindow.ResizeObserver(fit).observe(d.body);
+    new MutationObserver(()=>d.body.classList.toggle('dark',dark())).observe(document.documentElement,{attributes:true,subtree:false});
+    setTimeout(fit,300); setTimeout(fit,1200);
+  });
 })();
 </script>
 </body>
