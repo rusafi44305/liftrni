@@ -18765,11 +18765,17 @@ for a competing inline style first.`;
   head.innerHTML='<div class="block-sub">Shaft, cabin, motor and EN81-20 checks</div><button type="button" class="submit-btn" id="wlfCalcConvert" style="width:auto;margin:0;padding:9px 16px;font-size:13px;">Unit Converter</button>';
   view.insertBefore(head, view.firstChild);
   [...view.children].forEach(c=>{ if(c!==head && c!==frame && !c.contains(frame)) c.style.display='none'; });
+  // the calculator inside Sales Queries: at its end, the swipe carries on to the page
+  const inQuery=document.getElementById('pqCalc');
+  if(inQuery) inQuery.addEventListener('load',()=>{ const d=inQuery.contentDocument; if(!d||!d.head) return;
+    const s=d.createElement('style'); s.textContent='html,body{overscroll-behavior:auto !important;}'; d.head.appendChild(s); });
   document.getElementById('wlfCalcConvert').onclick=()=>frame.contentWindow.openConverterOverlay&&frame.contentWindow.openConverterOverlay();
 
   // Look only: the calculator's own formulas and buttons are not touched.
   const CSS=`
     html,body{background:transparent !important;min-height:0 !important;height:auto !important;margin:0 !important;padding:0 !important;}
+    /* a finger swipe on the calculator must move the page */
+    html,body{overscroll-behavior:auto !important;touch-action:auto !important;overflow:visible !important;}
     body, body *{font-family:'IBM Plex Sans',sans-serif !important;}
     h1,h2,h3{font-family:'Barlow Semi Condensed',sans-serif !important;}
     html #dashboardHeader,html #menuButtonSticky,#footer2,#homeTitle,#homeSpecs,#homeSpecs + p,footer{display:none !important;}
