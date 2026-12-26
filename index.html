@@ -19506,6 +19506,17 @@ html body #appShell #view-admin .admin-hero-eyebrow:not(#_a):not(#_b) *{backgrou
 #view-access.active::first-line{font-size:inherit;}
 #view-access.active::before{font-size:17px !important;}
 html body #wlfHero .wlh-chip:not(#_a):not(#_b){display:none !important;}
+/* desktop Home: one themed action bar, Activity Trend below at full width */
+@media (min-width:901px){
+  html body #appShell #view-home .home-command-grid:not(#_a):not(#_b){display:flex !important;flex-direction:column !important;gap:14px !important;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;}
+  html body #appShell #view-home .home-command-copy:not(#_a):not(#_b){order:0;width:100%;box-sizing:border-box;min-height:0 !important;height:auto !important;display:block !important;padding:12px 14px !important;border:0 !important;border-left:5px solid #D71920 !important;border-radius:18px !important;background:linear-gradient(120deg,#0B1F45,#14477F 60%,#1C6DB8) !important;box-shadow:0 10px 22px rgba(6,41,85,.16) !important;}
+  html body #appShell #view-home .home-command-copy:not(#_a):not(#_b)::before,html body #appShell #view-home .home-command-copy:not(#_a):not(#_b)::after{display:none !important;}
+  html body #appShell #view-home .home-command-copy > :not(.home-command-actions):not(.home-trace-drawer):not(#_a){display:none !important;}
+  html body #appShell #view-home .home-command-actions:not(#_a):not(#_b){display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:stretch !important;gap:12px !important;margin:0 !important;padding:0 !important;width:100%;}
+  html body #appShell #view-home .home-command-actions .home-action-btn:not(#_a):not(#_b){flex:0 0 auto !important;width:auto !important;margin:0 !important;background:#fff !important;color:#0A4C9E !important;border:0 !important;border-radius:12px !important;padding:0 22px !important;min-height:48px;font-weight:700;}
+  html body #appShell #view-home .home-command-actions .home-trace-search:not(#_a):not(#_b){flex:1 1 auto !important;width:auto !important;max-width:none !important;margin:0 !important;min-height:48px;border-radius:12px !important;background:var(--surface,#fff) !important;border:0 !important;}
+  html body #appShell #view-home .home-trend-card:not(#_a):not(#_b){order:1;width:100% !important;max-width:none !important;box-sizing:border-box;border-radius:18px !important;}
+}
 </style>
 </body>
 </html>
