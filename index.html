@@ -4465,13 +4465,19 @@
         </div>
         <div class="link-more" onclick="showView('dashboard'); onViewShown('dashboard');">View breakdown →</div>
       </div>
-      <div class="cat-grid home-cat-grid">
-        <div class="cat-tile cc-rni" onclick="showCategoryLog('rni')"><button class="cat-search-btn" title="Search in this category" onclick="goToCategorySearch(event, 'rni')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><div class="cat-icon">01</div><div class="cat-bottom-row"><div><div class="cat-name">Team Activity</div><div class="cat-desc">Unplanned, no-prior-notice work: internal meetings, sudden issues, small development tasks.</div><div class="cat-count" id="catCount-rni">— logged</div></div><span class="cat-pct-badge" id="catPct-rni">—%</span></div><div class="home-cat-progress"><span id="catProgress-rni"></span></div></div>
+      <div class="wlf-groups">
+        <div class="wg wg-sales"><div class="wg-head"><div><div class="wg-title">Pre &amp; Post Sales</div><div class="wg-sub">Sales help, design and drawings</div></div><div class="wg-total"><b>–</b><span>logged</span></div></div>
         <div class="cat-tile cc-presales" onclick="showCategoryLog('presales')"><button class="cat-search-btn" title="Search in this category" onclick="goToCategorySearch(event, 'presales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><div class="cat-icon">02</div><div class="cat-bottom-row"><div><div class="cat-name">Pre-Sales Support</div><div class="cat-desc">Direct customer communication, client meetings, floor-visit assistance, critical technical Q&amp;A for sales.</div><div class="cat-count" id="catCount-presales">— logged</div></div><span class="cat-pct-badge" id="catPct-presales">—%</span></div><div class="home-cat-progress"><span id="catProgress-presales"></span></div></div>
         <div class="cat-tile cc-postsales" onclick="showCategoryLog('postsales')"><button class="cat-search-btn" title="Search in this category" onclick="goToCategorySearch(event, 'postsales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><div class="cat-icon">03</div><div class="cat-bottom-row"><div><div class="cat-name">Post-Sales Activity</div><div class="cat-desc">Design, DXF, drawings, BOM, packing lists and layout updates that keep production on target.</div><div class="cat-count" id="catCount-postsales">— logged</div></div><span class="cat-pct-badge" id="catPct-postsales">—%</span></div><div class="home-cat-progress"><span id="catProgress-postsales"></span></div></div>
+        </div>
+        <div class="wg wg-field"><div class="wg-head"><div><div class="wg-title">Site &amp; Department Support</div><div class="wg-sub">Installation and other departments</div></div><div class="wg-total"><b>–</b><span>logged</span></div></div>
         <div class="cat-tile cc-techsupport" onclick="showCategoryLog('techsupport')"><button class="cat-search-btn" title="Search in this category" onclick="goToCategorySearch(event, 'techsupport')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><div class="cat-icon">04</div><div class="cat-bottom-row"><div><div class="cat-name">Technical Support</div><div class="cat-desc">Guiding the installation team on-site and resolving issues that surface during installation.</div><div class="cat-count" id="catCount-techsupport">— logged</div></div><span class="cat-pct-badge" id="catPct-techsupport">—%</span></div><div class="home-cat-progress"><span id="catProgress-techsupport"></span></div></div>
         <div class="cat-tile cc-generalsupport" onclick="showCategoryLog('generalsupport')"><button class="cat-search-btn" title="Search in this category" onclick="goToCategorySearch(event, 'generalsupport')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><div class="cat-icon">05</div><div class="cat-bottom-row"><div><div class="cat-name">General Support</div><div class="cat-desc">Cross-department support for Production, QC, SCM, Branding, and Product Management.</div><div class="cat-count" id="catCount-generalsupport">— logged</div></div><span class="cat-pct-badge" id="catPct-generalsupport">—%</span></div><div class="home-cat-progress"><span id="catProgress-generalsupport"></span></div></div>
+        </div>
+        <div class="wg wg-team"><div class="wg-head"><div><div class="wg-title">Team &amp; Reports</div><div class="wg-sub">Internal work and issue records</div></div><div class="wg-total"><b>–</b><span>logged</span></div></div>
+        <div class="cat-tile cc-rni" onclick="showCategoryLog('rni')"><button class="cat-search-btn" title="Search in this category" onclick="goToCategorySearch(event, 'rni')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><div class="cat-icon">01</div><div class="cat-bottom-row"><div><div class="cat-name">Team Activity</div><div class="cat-desc">Unplanned, no-prior-notice work: internal meetings, sudden issues, small development tasks.</div><div class="cat-count" id="catCount-rni">— logged</div></div><span class="cat-pct-badge" id="catPct-rni">—%</span></div><div class="home-cat-progress"><span id="catProgress-rni"></span></div></div>
         <div class="cat-tile cc-surveyissues" onclick="showCategoryLog('surveyissues')"><button class="cat-search-btn" title="Search in this category" onclick="goToCategorySearch(event, 'surveyissues')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><div class="cat-icon">06</div><div class="cat-bottom-row"><div><div class="cat-name">Reports</div><div class="cat-desc">Recording issues from across departments and tracing error/root-cause accountability.</div><div class="cat-count" id="catCount-surveyissues">— logged</div></div><span class="cat-pct-badge" id="catPct-surveyissues">—%</span></div><div class="home-cat-progress"><span id="catProgress-surveyissues"></span></div></div>
+        </div>
       </div>
     </section>
 
@@ -19280,7 +19286,7 @@ for a competing inline style first.`;
 </script>
 <style id="wlfV3Css">
   /* headings and big numbers: the condensed face; everything else stays IBM Plex Sans */
-  html body :is(h1,h2,h3,.block-title,.home-kpi-copy .n,.home-today-metric strong,.wlh-hi,.wlh-time,.wlh-time *,.wlh-quote b,#wlfPageTitle,#wlfPageTitle *,.ws-brand b,.ws-brand b *,.wm-title,.wm-num,.wm-row b,.wb-title,.wlf-code,#ifCounts b,.pq .pq-item>b):not(#_a):not(#_b):not(#_c){font-family:'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;letter-spacing:.005em;}
+  html body :is(h1,h2,h3,.block-title,.home-kpi-copy .n,.home-today-metric strong,.wlh-hi,.wlh-time,.wlh-time *,.wlh-quote b,#wlfPageTitle,#wlfPageTitle *,.ws-brand b,.ws-brand b *,.wb-title,.wlf-code,#ifCounts b,.pq .pq-item>b):not(#_a):not(#_b):not(#_c){font-family:'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;letter-spacing:.005em;}
   html body .wlh-hi:not(#_a):not(#_b){font-size:38px;} html body .wlh-time:not(#_a):not(#_b){font-size:52px;}
   html body #wlfPageTitle:not(#_a):not(#_b){font-size:25px;}
   @media (max-width:600px){ html body #wlfPageTitle:not(#_a):not(#_b){font-size:21px;} }
@@ -19308,18 +19314,28 @@ for a competing inline style first.`;
   html body .pq .pq-item.wlf-hit:not(#_a):not(#_b){outline:3px solid #FFC93C;outline-offset:2px;animation:wlfHit 1s ease 3;}
   @keyframes wlfHit{50%{box-shadow:0 0 0 10px rgba(255,201,60,.35);}}
 
-  /* Home module cards */
-  #wlfMods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 14px;}
-  .wm{display:flex;flex-direction:column;border:1px solid var(--border,#d7dfe4);border-radius:18px;overflow:hidden;background:var(--surface,#fff);box-shadow:0 6px 16px rgba(10,42,85,.08);cursor:pointer;padding:0;text-align:left;color:var(--text,#14233D);transition:transform .16s ease,box-shadow .16s ease;}
-  .wm:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(10,42,85,.16);} .wm:active{transform:scale(.98);}
-  .wm-head{position:relative;color:#fff;padding:14px;min-height:134px;display:flex;flex-direction:column;background:var(--g);}
-  .wm-title{font-size:19px;font-weight:700;line-height:1.1;} .wm-desc{font-size:11.5px;opacity:.85;}
-  .wm-num{font-size:44px;font-weight:700;line-height:1;margin-top:auto;padding-top:8px;} .wm-unit{font-size:11.5px;opacity:.92;}
-  .wm-head svg{position:absolute;right:12px;top:50px;width:60px;height:60px;opacity:.26;}
-  .wm-row,.wm-go{margin:8px 8px 0;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,transparent);}
-  .wm-row{padding:8px 11px;font-size:11.5px;} .wm-row b{display:block;font-size:19px;color:var(--c);}
-  .wm-go{margin:auto 8px 8px;padding:9px;text-align:center;font-weight:700;font-size:12px;color:var(--c);}
-  .wm-row + .wm-go{margin-top:8px;}
+  /* Home: Task Categories in three groups */
+  .wlf-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  .wg{display:flex;flex-direction:column;gap:8px;padding:0 8px 8px;border:1px solid var(--border,#d7dfe4);border-radius:18px;overflow:hidden;background:var(--surface,#fff);box-shadow:0 6px 16px rgba(10,42,85,.08);}
+  .wg-sales{--c:#0C6E68;--g:linear-gradient(140deg,#0A3F4A,#0C6E68 60%,#0E9186);}
+  .wg-field{--c:#A8460A;--g:linear-gradient(140deg,#6A2E12,#A8460A 60%,#D9770B);}
+  .wg-team{--c:#3D34BE;--g:linear-gradient(140deg,#231F6B,#3D34BE 60%,#6356D9);}
+  .wg-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:0 -8px;padding:14px;background:var(--g);color:#fff;}
+  .wg-title{font:700 20px/1.15 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;} .wg-sub{font-size:11.5px;opacity:.88;}
+  .wg-total{text-align:right;line-height:1;} .wg-total b{display:block;font:700 34px/1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;} .wg-total span{font-size:11px;opacity:.9;}
+  html body #view-home .wg .cat-tile:not(#_a):not(#_b){--accent-c:var(--c);position:relative;flex:1;min-height:0;margin:0;padding:11px 12px !important;border:0 !important;border-radius:13px !important;background:color-mix(in srgb,var(--c) 9%,var(--surface,#fff)) !important;box-shadow:none !important;cursor:pointer;transform:none;}
+  html body #view-home .wg .cat-tile:not(#_a):not(#_b):hover{background:color-mix(in srgb,var(--c) 16%,var(--surface,#fff)) !important;}
+  html body #view-home .wg .cat-tile:not(#_a):not(#_b):active{transform:scale(.99);}
+  html body #view-home .wg .cat-icon:not(#_a):not(#_b){display:none !important;}
+  html body #view-home .wg .cat-bottom-row:not(#_a):not(#_b){display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:0;padding:0;}
+  html body #view-home .wg .cat-name:not(#_a):not(#_b){margin:0 36px 2px 0 !important;padding:0 !important;background:none !important;color:var(--text,#14233D) !important;font:700 16.5px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;min-height:0;}
+  html body #view-home .wg .cat-desc:not(#_a):not(#_b){display:block;margin:2px 0 0;min-height:0;font-size:11.5px;line-height:1.4;}
+  html body #view-home .wg .cat-count:not(#_a):not(#_b){margin-top:5px;font-size:11.5px;font-weight:600;color:var(--c) !important;}
+  html body #view-home .wg .cat-pct-badge:not(#_a):not(#_b){flex-shrink:0;color:var(--c) !important;font-weight:700;}
+  html body #view-home .wg .cat-search-btn:not(#_a):not(#_b){position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:9px;background:var(--surface,#fff) !important;border:1px solid var(--border,#d7dfe4) !important;color:var(--c) !important;}
+  html body #view-home .wg .home-cat-progress:not(#_a):not(#_b){margin:7px 0 0;height:5px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--c) 16%,transparent);}
+  html body #view-home .wg .home-cat-progress span{display:block;height:100%;background:var(--c) !important;}
+  @media (max-width:900px){ .wlf-groups{grid-template-columns:1fr;gap:12px;} html body #view-home .wg .cat-bottom-row:not(#_a):not(#_b){min-height:58px;} html body #view-home .wg .cat-desc:not(#_a):not(#_b){display:none;} }
 
   /* live strip: things that can be opened */
   #wlfLive .wl-go{cursor:pointer;} #wlfLive .wl-go:hover{filter:brightness(1.35);text-decoration:underline;}
@@ -19340,14 +19356,13 @@ for a competing inline style first.`;
     #wlfTabs i{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;border-radius:99px;background:#C8102E;color:#fff;font:700 10.5px 'IBM Plex Sans',sans-serif;font-style:normal;display:grid;place-items:center;padding:0 4px;}
     #wlfTabs i[hidden]{display:none;}
   }
-  @media (max-width:900px){ #wlfMods{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;} }
-  @media (max-width:600px){ html body .wlh-hi:not(#_a):not(#_b){font-size:30px;} .wm-title{font-size:16.5px;} .wm-head{min-height:124px;padding:12px;} .wm-head svg{width:44px;height:44px;} .wlf-banner .wb-title{font-size:25px;} }
+  @media (max-width:600px){ html body .wlh-hi:not(#_a):not(#_b){font-size:30px;} .wlf-banner .wb-title{font-size:25px;} }
 
   /* gentle movement */
   @keyframes wlfRise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
-  #appShell .view.active :is(.wlf-banner,#wlfHero,.wm,.pq>.panel){animation:wlfRise .38s ease both;}
-  #appShell .view.active .wm:nth-child(2){animation-delay:.05s}#appShell .view.active .wm:nth-child(3){animation-delay:.1s}#appShell .view.active .wm:nth-child(4){animation-delay:.15s}#appShell .view.active .wm:nth-child(5){animation-delay:.2s}#appShell .view.active .wm:nth-child(6){animation-delay:.25s}
-  @media (prefers-reduced-motion:reduce){ #appShell .view.active :is(.wlf-banner,#wlfHero,.wm,.pq>.panel){animation:none;} .wm{transition:none;} }
+  #appShell .view.active :is(.wlf-banner,#wlfHero,.wg,.pq>.panel){animation:wlfRise .38s ease both;}
+  #appShell .view.active .wg:nth-child(2){animation-delay:.07s}#appShell .view.active .wg:nth-child(3){animation-delay:.14s}
+  @media (prefers-reduced-motion:reduce){ #appShell .view.active :is(.wlf-banner,#wlfHero,.wg,.pq>.panel){animation:none;} }
 </style>
 <script id="wlfV3Js">
 (function(){
@@ -19362,49 +19377,19 @@ for a competing inline style first.`;
   const activeView=()=>{ const v=document.querySelector('#appShell .view.active'); return v?v.id.replace('view-',''):''; };
   let board=null, mine=null, mineFor=null;
 
-  // ---- Home cards ----
-  const MODS=[
-    ['queries','Sales Queries','From the sales team','#0C6E68','linear-gradient(150deg,#0C6E68,#0E9186)','waiting for R&I','Open queries'],
-    ['installfb','Installation Feedback','From site','#A8460A','linear-gradient(150deg,#A8460A,#D9770B)','waiting for R&I','Review now'],
-    ['mytasks','My Tasks','Your own work','#3D34BE','linear-gradient(150deg,#3D34BE,#6356D9)','entries logged by you','Open tasks'],
-    ['gantt','Project Manager','Development projects','#781478','linear-gradient(150deg,#781478,#A72AA7)','active projects','Open timeline'],
-    ['calc','Calculator','Shaft, cabin, motor','#0A4C9E','linear-gradient(150deg,#0A4C9E,#1673C4)','calculators ready','Calculate'],
-    ['search','Lift Trace','Find any lift','#27364D','linear-gradient(150deg,#27364D,#45566F)','lifts tracked','Search']];
-  const home=$('view-home'), mods=document.createElement('section'); mods.id='wlfMods';
-  MODS.forEach(([v,title,desc,c,g,unit,cta])=>{
-    const b=document.createElement('button'); b.type='button'; b.className='wm'; b.dataset.mod=v; b.style.setProperty('--c',c); b.style.setProperty('--g',g);
-    b.innerHTML='<span class="wm-head"><span class="wm-title">'+title+'</span><span class="wm-desc">'+desc+'</span>'+ICON[v]+'<span class="wm-num">–</span><span class="wm-unit">'+unit.replace('&','&amp;')+'</span></span><span class="wm-row" hidden><b></b><span></span></span><span class="wm-go">'+cta+' →</span>';
-    b.onclick=()=>go(v); mods.appendChild(b);
-  });
-  function placeMods(){
-    const live=$('wlfLive'), hero=$('wlfHero');
-    const after=live&&live.parentElement===home?live:hero; if(!after) return;
-    if(after.nextElementSibling!==mods) after.after(mods);
+  // ---- Home: Task Categories sits right under the live strip ----
+  const home=$('view-home');
+  function placeCats(){
+    const live=$('wlfLive'), hero=$('wlfHero'), sec=home&&home.querySelector('.home-category-section');
+    const after=live&&live.parentElement===home?live:hero; if(!after||!sec) return;
+    if(after.nextElementSibling!==sec) after.after(sec);
   }
-  function setNum(el,n){
-    if(n==null||n===''||n==='—'){ el.textContent='–'; delete el.dataset.n; return; }
-    const to=Number(n); if(!Number.isFinite(to)){ el.textContent=n; return; }
-    if(el.dataset.n===String(to)) return; el.dataset.n=to;
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches||!home.classList.contains('active')){ el.textContent=to; return; }
-    const t0=performance.now(); (function step(t){ if(el.dataset.n!==String(to)) return; const k=Math.min(1,(t-t0)/600); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); })(t0);
-  }
-  function paintMods(){
-    const solving=kind=>board?(board.people||[]).reduce((a,p)=>a+(p.jobs||[]).filter(j=>(j.kind||'sales')===kind).length,0):null;
-    const text=id=>{ const e=$(id); return e?e.textContent.trim():''; };
-    const due=text('homeStatDevDelta').match(/^(\d+) due this week/);
-    const data={queries:[board&&board.waiting,solving('sales'),'being solved now'],installfb:[board&&board.waiting_install,solving('install'),'being solved now'],
-      mytasks:[mine],gantt:[text('homeStatDevProjects'),due&&due[1],'due this week'],calc:[4],search:[text('homeStatLifts')]};
-    mods.querySelectorAll('.wm').forEach(b=>{
-      const v=b.dataset.mod, [n,extra,label]=data[v];
-      const show=can(v)?'':'none'; if(b.style.display!==show) b.style.display=show;
-      setNum(b.querySelector('.wm-num'),n);
-      const row=b.querySelector('.wm-row'); row.hidden=extra==null; if(extra!=null){ row.querySelector('b').textContent=extra; row.querySelector('span').textContent=label; }
+  function paintTotals(){
+    home.querySelectorAll('.wg').forEach(g=>{
+      let sum=0, known=false;
+      g.querySelectorAll('.cat-count').forEach(c=>{ const m=c.textContent.replace(/,/g,'').match(/\d+/); if(m){ sum+=Number(m[0]); known=true; } });
+      const el=g.querySelector('.wg-total b'), v=known?String(sum):'–'; if(el.textContent!==v) el.textContent=v;
     });
-  }
-  async function countMine(){
-    if(!currentUser||!can('mytasks')||mineFor===currentUser.id) return; mineFor=currentUser.id;
-    const { count, error }=await sb.from('tasks').select('id',{count:'exact',head:true}).eq('employee_id',currentUser.id);
-    mine=error?null:count; paintMods();
   }
 
   // ---- phone tabs ----
@@ -19422,12 +19407,12 @@ for a competing inline style first.`;
       const n=board?(v==='queries'?board.waiting:v==='installfb'?board.waiting_install:0):0, i=b.querySelector('i'); i.hidden=!Number(n); i.textContent=Number(n)||'';
     });
   }
-  const paint=()=>{ placeMods(); paintMods(); paintTabs(); countMine(); };
+  const paint=()=>{ placeCats(); paintTotals(); paintTabs(); };
   const baseLive=window.wlfRenderLive;
   window.wlfRenderLive=function(res){ baseLive(res); if(res&&res.data&&res.data.people){ board=res.data; paint(); } };
   const obs=new MutationObserver(()=>paint());
   document.querySelectorAll('#appShell .view').forEach(v=>obs.observe(v,{attributes:true,attributeFilter:['class']}));
-  ['homeStatDevProjects','homeStatDevDelta','homeStatLifts'].forEach(id=>{ const e=$(id); if(e) obs.observe(e,{childList:true,characterData:true,subtree:true}); });
+  home.querySelectorAll('.cat-count').forEach(e=>obs.observe(e,{childList:true,characterData:true,subtree:true}));
   document.querySelectorAll('#tabs button[data-view]').forEach(b=>obs.observe(b,{attributes:true,attributeFilter:['style']}));
   new MutationObserver(()=>setTimeout(paint,0)).observe(document.head,{childList:true,subtree:true,characterData:true});
   setTimeout(paint,0); setTimeout(paint,1500);
