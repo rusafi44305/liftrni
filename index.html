@@ -4250,9 +4250,7 @@
       <button data-view="admin" title="Admin">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4.5" stroke-width="1.8"/></svg>
       </button>
-    <button data-view="formbuilder" title="Query Form" style="display:none;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
-      </button>
+    
       <button data-view="access" title="Access Control" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>
       </button>
@@ -5174,6 +5172,8 @@
         <div class="admin-nav-list">
           <button class="admin-nav-item primary" onclick="adminJumpTo('adminCenterTop')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Admin Center</button>
           <button class="admin-nav-item" onclick="adminJumpTo('pendingSigninsPanel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Users &amp; Permissions <span class="admin-nav-count" id="adminNavPendingCount">0</span></button>
+          <button class="admin-nav-item" data-wlf-boss style="display:none;" onclick="adminJumpTo('wlfSchedulePanel')">Work Schedule</button>
+          <button class="admin-nav-item" data-wlf-boss style="display:none;" onclick="adminJumpTo('wlfFormsPanel')">Forms</button>
           <button class="admin-nav-item" onclick="adminJumpTo('customFieldsBlock')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5M2 16l10 5 10-5"/></svg>Task Fields</button>
           <button class="admin-nav-item" onclick="adminJumpTo('kpiWeightsBlock')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 16 4-5 4 3 5-7"/></svg>Score Settings</button>
           <button class="admin-nav-item" onclick="adminJumpTo('categoryLinksBlock')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg>Category Links</button>
@@ -5190,6 +5190,24 @@
             <div class="admin-hero-sub">Control users, task fields, scoring, links and data maintenance from one focused workspace.</div>
           </div>
 
+        </div>
+
+        <div class="panel pq-admin" id="wlfSchedulePanel" style="display:none;">
+          <div class="block-title">Work schedule</div>
+          <div class="wst-dim">Response time is counted only inside these hours.</div>
+          <label>Office opens<input type="time" id="pqStart" class="wfb-input"></label>
+          <label>Office closes<input type="time" id="pqEnd" class="wfb-input"></label>
+          <label>Weekly off</label><div id="pqDays" style="margin:6px 0 10px;"></div>
+          <label>Other holidays (YYYY-MM-DD, separated by commas)<input id="pqHolidays" class="wfb-input"></label>
+          <button type="button" class="wfb-save" onclick="pqSaveSettings()">Save schedule</button>
+        </div>
+        <div class="panel wfb pq-admin" id="wlfFormsPanel" style="display:none;">
+          <div class="block-title">Forms</div>
+          <div class="wfb-tabs"><button type="button" data-form="sales" class="on">Sales Query</button><button type="button" data-form="install">Installation Feedback</button></div>
+          <div class="wst-dim" id="wfbHelp"></div>
+          <div id="wfbList"></div>
+          <div class="wfb-actions"><button type="button" class="queue-btn" id="wfbAdd">+ Add field</button><button type="button" class="wfb-save" id="wfbSave">Save form</button></div>
+          <div class="wst-dim" id="wfbMsg" role="status"></div>
         </div>
 
         <div class="admin-overview-grid" aria-label="Admin overview">
@@ -5382,16 +5400,6 @@
   </div>
  
   <!-- ============ PRE-SALES QUERIES ============ -->
-  <div class="view" id="view-formbuilder">
-    <div class="panel wfb">
-      <div class="block-title">Sales query form</div>
-      <div class="wst-dim">These are the boxes a sales person fills in. "Client / Project name" is always first. "Sales Wing" and "Your question" must stay.</div>
-      <div id="wfbList"></div>
-      <div class="wfb-actions"><button type="button" class="queue-btn" id="wfbAdd">+ Add field</button><button type="button" class="wfb-save" id="wfbSave">Save form</button></div>
-      <div class="wst-dim" id="wfbMsg" role="status"></div>
-    </div>
-  </div>
-
   <div class="view" id="view-access">
     <div class="panel" style="margin-bottom:12px;">
       <div class="block-title">Workspace permission</div>
@@ -5409,8 +5417,19 @@
   </div>
 
   <div class="view" id="view-installfb">
-    <div class="block-head"><div><div class="block-title">Installation Feedback</div><div class="block-sub">Coming in the next update.</div></div></div>
-    <div class="panel"><div class="placeholder-note">Nothing to show here yet.</div></div>
+    <div class="pq">
+      <div id="ifCounts" style="display:none;">
+        <div class="panel"><b id="ifCountIn">–</b><span>waiting from Installation</span></div>
+        <div class="panel"><b id="ifCountSales">–</b><span>waiting from Sales</span></div>
+      </div>
+      <div class="panel" id="ifNew" style="display:none;">
+        <h3>New feedback</h3>
+        <form id="ifForm"><label>Lift ID / Project *<input id="ifProject" maxlength="150" required></label><div id="ifFields"></div>
+          <button class="pq-btn pq-main" id="ifSend">Send to R&amp;I</button></form>
+      </div>
+      <div class="panel" id="ifPreview" style="display:none;"><h3>Form that Installation sees</h3><div class="pq-meta">View only. Change it in Admin → Forms.</div><div id="ifPreviewFields"></div></div>
+      <div class="panel" id="ifListPanel"><h3 id="ifListTitle">Feedback list</h3><div id="ifList"></div></div>
+    </div>
   </div>
   <div class="view" id="view-prodlog">
     <div class="block-head"><div><div class="block-title">Production Log</div><div class="block-sub">Coming in the next update.</div></div></div>
@@ -5454,15 +5473,8 @@
           <div style="margin-top:10px;"><button class="pq-btn pq-main" id="pqSend">Send to R&amp;I</button></div>
         </form>
       </div>
+      <div class="panel" id="pqPreview" style="display:none;"><h3>Form that Sales sees</h3><div class="pq-meta">View only. Change it in Admin → Forms.</div><div id="pqPreviewFields"></div></div>
       <div class="panel"><h3 id="pqListTitle">Queries</h3><div id="pqList"></div></div>
-      <div class="panel" id="pqSettings" style="display:none;">
-        <h3>Office hours (Superadmin)</h3>
-        <label>Start<input type="time" id="pqStart"></label>
-        <label>End<input type="time" id="pqEnd"></label>
-        <label>Weekly holidays</label><div id="pqDays" class="pq-check" style="margin:6px 0 10px;"></div>
-        <label>Other holidays (YYYY-MM-DD, separated by commas)<input id="pqHolidays"></label>
-        <button class="pq-btn pq-main" type="button" onclick="pqSaveSettings()">Save office hours</button>
-      </div>
     </div>
   </div>
 </main>
@@ -5640,7 +5652,6 @@
     if(name === 'queries') pqOpen();
     if(name === 'calc'){ const f = document.getElementById('wlfCalcFrame'); if(!f.getAttribute('src')) f.src = 'calculator.html'; }
     if(name === 'status') wstLoad();
-    if(name === 'formbuilder') wfbLoad();
     if(name === 'access') wacLoad();
   }
  
@@ -9843,7 +9854,10 @@
     const bar = document.getElementById('wlfLive');
     if(!res || !res.data || !res.data.people){ return; }
     bar.style.display = 'flex';
-    const key = JSON.stringify(res.data);
+    // the running minutes are updated in place, so the strip does not jump
+    const key = JSON.stringify(res.data, (k,v) => k === 'minutes' ? undefined : v);
+    const spent = m => m == null ? '' : ` · ${Math.floor(m/60)}h ${m%60}m`;
+    (res.data.people || []).forEach(p => (p.jobs || []).forEach(j => document.querySelectorAll(`#wlfLiveTrack [data-job="${j.kind || 'sales'}-${Number(j.serial)}"]`).forEach(el => el.textContent = spent(j.minutes))));
     if(key === wlfLiveLast) return; // keep the strip moving smoothly when nothing changed
     wlfLiveLast = key;
     const today = new Date().toLocaleDateString('en-GB', { timeZone:'Asia/Dhaka', day:'2-digit', month:'short' });
@@ -9851,11 +9865,11 @@
       const d = new Date(t), day = d.toLocaleDateString('en-GB', { timeZone:'Asia/Dhaka', day:'2-digit', month:'short' });
       return (day === today ? '' : day + ' ') + d.toLocaleTimeString('en-GB', { timeZone:'Asia/Dhaka', hour:'2-digit', minute:'2-digit' });
     };
-    const items = [`<span class="wl-item"><b>${Number(res.data.waiting)}</b> waiting</span>`].concat(res.data.people.map(p => {
+    const items = [`<span class="wl-item"><b>${Number(res.data.waiting)}</b> sales waiting</span><span class="wl-item"><b>${Number(res.data.waiting_install || 0)}</b> installation waiting</span>`].concat(res.data.people.map(p => {
       const jobs = p.jobs || [];
       if(!jobs.length) return `<span class="wl-item"><b>${escapeHtml(p.name)}</b><span class="wl-tag free">Free</span></span>`;
       return `<span class="wl-item"><b>${escapeHtml(p.name)}</b>` + jobs.map(j =>
-        `<span class="wl-tag ${j.status === 'clarify' ? 'ask' : 'busy'}">#${Number(j.serial)} ${j.status === 'clarify' ? 'waiting for sales reply' : 'solving'} · since ${escapeHtml(when(j.since))}</span>`).join('') + '</span>';
+        `<span class="wl-tag ${j.status === 'clarify' ? 'ask' : 'busy'}">${j.kind === 'install' ? 'Install' : 'Sales'} #${Number(j.serial)} ${j.status === 'clarify' ? 'waiting for reply' : 'solving'}<span data-job="${j.kind === 'install' ? 'install' : 'sales'}-${Number(j.serial)}">${spent(j.minutes)}</span></span>`).join('') + '</span>';
     })).join('');
     const track = document.getElementById('wlfLiveTrack');
     track.innerHTML = `<div class="wl-set">${items}</div><div class="wl-set" aria-hidden="true">${items}</div>`;
@@ -9869,8 +9883,6 @@
   async function pqOpen(){
     document.getElementById('pqNew').style.display = pqIsSales() ? '' : 'none';
     document.getElementById('pqListTitle').textContent = pqIsSales() ? 'My requests and solutions' : 'Waiting list and queries';
-    const isBoss = currentProfile.role === 'superadmin';
-    document.getElementById('pqSettings').style.display = isBoss ? '' : 'none';
     if(pqIsSales()){
       const { data } = await sb.from('presales_form_fields').select('*').eq('is_active', true).order('sort_order');
       // Only rebuild when the form changed, so typed text is not lost
@@ -9883,15 +9895,6 @@
             : `<input type="${f.field_type === 'number' ? 'number' : 'text'}" ${attrs}>`;
           return `<label>${escapeHtml(f.label)}${f.required ? ' *' : ''}${input}</label>`;
         }).join('');
-      }
-    }
-    if(isBoss){
-      const { data: st } = await sb.from('presales_settings').select('*').maybeSingle();
-      if(st){
-        document.getElementById('pqStart').value = st.office_start.slice(0,5);
-        document.getElementById('pqEnd').value = st.office_end.slice(0,5);
-        document.getElementById('pqHolidays').value = (st.holidays || []).join(', ');
-        document.getElementById('pqDays').innerHTML = PQ_DAYS.map((d,i) => `<label style="margin-right:10px;"><input type="checkbox" value="${i}" ${st.weekly_off.includes(i)?'checked':''}>${d}</label>`).join('');
       }
     }
     pqLastList = '';
@@ -10301,7 +10304,7 @@
     // useful to do there, so it's hidden for them entirely.
     const adminOnly = document.querySelectorAll('[data-view="admin"]');
     adminOnly.forEach(el => el.style.display = (role === 'superadmin') ? '' : 'none');
-    document.querySelectorAll('nav.tabs [data-view="status"], nav.tabs [data-view="formbuilder"], nav.tabs [data-view="access"]').forEach(el => el.style.display = (role === 'superadmin') ? '' : 'none');
+    document.querySelectorAll('nav.tabs [data-view="status"], nav.tabs [data-view="access"]').forEach(el => el.style.display = (role === 'superadmin') ? '' : 'none');
     // Team Dashboard is available to every approved signed-in user.
     // Privileged dashboard actions (such as team Score recalculation) keep
     // their existing permission checks inside the dashboard itself.
@@ -14205,7 +14208,7 @@ for a competing inline style first.`;
   // The original accordion items, ID-bound panels, event handlers, RLS and save logic remain intact.
   const adminMinimalSections={
     announcements:'communications',push:'communications',users:'people',fields:'configuration',
-    score:'configuration',category:'configuration',quick:'configuration',archive:'data'
+    score:'configuration',category:'configuration',quick:'configuration',schedule:'configuration',forms:'configuration',archive:'data'
   };
   const adminMinimalDefaults={communications:'announcements',people:'users',configuration:'fields',data:'archive'};
   let adminMinimalCurrentTab='overview';
@@ -14228,7 +14231,7 @@ for a competing inline style first.`;
       data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'
     };
     const labels={overview:'Overview',communications:'Communications',people:'People',configuration:'Configuration',data:'Data'};
-    const desc={communications:'Opening announcements and targeted device messages',people:'Approve sign-ins, manage roles and team access',configuration:'Task fields, scoring, category links and quick links',data:'Archive data and use your existing backup tools'};
+    const desc={communications:'Opening announcements and targeted device messages',people:'Approve sign-ins, manage roles and team access',configuration:'Work schedule, forms, task fields, scoring, category links and quick links',data:'Archive data and use your existing backup tools'};
     root.innerHTML=`<nav class="admin-minimal-tabs" aria-label="Superadmin categories" role="tablist">${Object.keys(labels).map(k=>`<button type="button" role="tab" class="admin-minimal-tab" data-admin-minimal-tab="${k}" aria-selected="false" onclick="adminMinimalSelectTab('${k}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>${labels[k]}</button>`).join('')}</nav><div class="admin-minimal-panes"><section class="admin-minimal-pane" data-admin-minimal-pane="overview" role="tabpanel"><h2 class="admin-minimal-caption">System at a glance</h2><div id="adminMinimalStats"></div><h2 class="admin-minimal-caption">Management tools</h2><div class="admin-minimal-groupgrid" id="adminMinimalGroups"></div></section>${Object.keys(desc).map(k=>`<section class="admin-minimal-pane" data-admin-minimal-pane="${k}" role="tabpanel"><div class="admin-minimal-workspace"><div class="admin-minimal-workspace-head"><div><h2>${labels[k]}</h2><p>${desc[k]}</p></div></div><div class="admin-minimal-subnav" id="adminMinimalSubnav-${k}" role="group" aria-label="${labels[k]} tools"></div><div class="admin-minimal-items" id="adminMinimalItems-${k}"></div>${k==='data'?'<div class="admin-minimal-data-note">Backup, SQL Schema, index.html and Project Briefing downloads remain in the profile menu. The automatic Google Drive backup redesign is on hold.</div>':''}</div></section>`).join('')}</div>`;
     hero.after(root);
     const stats=main.querySelector('.admin-overview-grid');
@@ -14238,9 +14241,19 @@ for a competing inline style first.`;
     const groups=[
       {key:'communications',title:'Communications',items:['announcements','push']},
       {key:'people',title:'People',items:['users']},
-      {key:'configuration',title:'Configuration',items:['fields','score','category','quick']},
+      {key:'configuration',title:'Configuration',items:['schedule','forms','fields','score','category','quick']},
       {key:'data',title:'Data',items:['archive']}
     ];
+    // WLF: Work schedule and Forms live inside the Configuration tab.
+    [['schedule','wlfSchedulePanel','Work Schedule','Office hours, weekly off and holidays','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'],
+     ['forms','wlfFormsPanel','Forms','Sales Query and Installation Feedback forms','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>']
+    ].forEach(([key,panelId,name,about,icon])=>{
+      const panel=document.getElementById(panelId);if(!panel)return;
+      const item=document.createElement('section');item.className='admin-accordion-item';item.dataset.adminKey=key;
+      item.innerHTML=`<button type="button" class="admin-tool-card"><span class="admin-tool-icon">${icon}</span><span><div class="admin-tool-name">${name}</div><div class="admin-tool-desc">${about}</div></span></button><div class="admin-accordion-body" id="adminAccordionBody-${key}"></div>`;
+      item.querySelector('.admin-accordion-body').appendChild(panel);
+      originalCards.push(item);
+    });
     const launchGrid=root.querySelector('#adminMinimalGroups');
     groups.forEach(group=>{
       const groupNode=document.createElement('section');groupNode.className='admin-minimal-group';
@@ -14443,7 +14456,8 @@ for a competing inline style first.`;
       announcementsBlock:['announcements'],pushNotificationsBlock:['push'],
       pendingSigninsPanel:['users','pending'], approvedUsersPanel:['users','approved'],
       customFieldsBlock:['fields'], fieldGuideBlock:['fields'], kpiWeightsBlock:['score'],
-      categoryLinksBlock:['category'], quickLinksBlock:['quick'], dataArchiveBlock:['archive']
+      categoryLinksBlock:['category'], quickLinksBlock:['quick'], dataArchiveBlock:['archive'],
+      wlfSchedulePanel:['schedule'], wlfFormsPanel:['forms']
     };
     const mapped = targetMap[targetId];
     if(mapped){
@@ -18521,8 +18535,8 @@ for a competing inline style first.`;
     ['notebook','Notebook',[['add','Add a task','#view-notebook .panel > :not(#notebookTaskList)'],['list','My list','#notebookTaskList']]],
     ['gantt','Project Manager',[['summary','Summary cards','.project-kpi-grid'],['add','Add a Project','#devTaskPanel'],['filters','Filters & Export','#devProjectToolsShell'],['portfolio','Project Portfolio / Timeline','.project-portfolio-shell']]],
     ['calc','Calculator',[['s2c','Shaft to Cabin Size','.theme-blue'],['c2s','Cabin to Required Shaft','.theme-green'],['specs','Motor & Tech Specs','.theme-red'],['en81','EN81-20 Area Standard','.theme-purple'],['convert','Unit Converter','#wlfCalcConvert']]],
-    ['queries','Sales Queries',[['send','Send a query','#pqNew'],['list','Query list','#view-queries .pq > .panel:not(#pqNew):not(#pqSettings)']]],
-    ['installfb','Installation Feedback',[]],
+    ['queries','Sales Queries',[['send','Send a query','#pqNew'],['list','Query list','#view-queries .pq > .panel:not(#pqNew):not(#pqPreview)']]],
+    ['installfb','Installation Feedback',[['send','Send feedback','#ifNew'],['list','Feedback list','#ifListPanel']]],
     ['prodlog','Production Log',[]]
   ];
   const WORK=Object.fromEntries(TREE.map(g=>[g[0],g[1]]));
@@ -18646,11 +18660,15 @@ for a competing inline style first.`;
   };
 
   // ---- query form builder ----
-  let fields=[];
+  let fields=[], kind='sales';
+  const FORMS={
+    sales:{table:'presales_form_fields',rpc:'presales_save_fields',fixed:FIXED,help:'"Client / Project name" is always first. "Sales Wing" and "Your question" must stay.',saved:'Saved. Sales will see the new form when they open Sales Queries.'},
+    install:{table:'installfb_form_fields',rpc:'installfb_save_fields',fixed:['What happened?'],help:'"Lift ID / Project" is always first. "What happened?" must stay.',saved:'Saved. Installation will see the new form when they open Installation Feedback.'}
+  };
   function draw(){
     const list=$('wfbList'); list.textContent='';
     fields.forEach((f,i)=>{
-      const fixed=FIXED.includes(f.label)&&f.fixed;
+      const fixed=FORMS[kind].fixed.includes(f.label)&&f.fixed;
       const row=el('div','wfb-row');
       const name=el('input'); name.type='text'; name.value=f.label; name.placeholder='Field name'; name.maxLength=80; name.disabled=fixed; name.oninput=()=>f.label=name.value;
       const type=el('select'); [['text','Short text'],['number','Number'],['textarea','Long text'],['select','Choice list']].forEach(([v,t])=>{ const o=el('option','',t); o.value=v; type.appendChild(o); });
@@ -18667,19 +18685,20 @@ for a competing inline style first.`;
     });
   }
   window.wfbLoad=async function(){
-    $('wfbMsg').textContent='';
-    const { data, error }=await sb.from('presales_form_fields').select('*').eq('is_active',true).order('sort_order');
+    $('wfbMsg').textContent=''; $('wfbHelp').textContent=FORMS[kind].help;
+    const { data, error }=await sb.from(FORMS[kind].table).select('*').eq('is_active',true).order('sort_order');
     if(error){ $('wfbMsg').textContent='Could not load the form: '+error.message; return; }
-    fields=(data||[]).map(f=>({label:f.label,type:f.field_type,options:f.options||[],required:f.required,fixed:FIXED.includes(f.label)}));
+    fields=(data||[]).map(f=>({label:f.label,type:f.field_type,options:f.options||[],required:f.required,fixed:FORMS[kind].fixed.includes(f.label)}));
     draw();
   };
   $('wfbAdd').onclick=()=>{ fields.push({label:'',type:'text',options:[],required:false}); draw(); };
   $('wfbSave').onclick=async()=>{
     $('wfbSave').disabled=true;
-    const { error }=await sb.rpc('presales_save_fields',{ p_fields: fields.map(f=>({label:f.label.trim(),type:f.type,options:f.options,required:f.required})) });
+    const { error }=await sb.rpc(FORMS[kind].rpc,{ p_fields: fields.map(f=>({label:f.label.trim(),type:f.type,options:f.options,required:f.required})) });
     $('wfbSave').disabled=false;
-    $('wfbMsg').textContent=error?'Not saved: '+error.message:'Saved. Sales will see the new form when they open Sales Queries.';
+    $('wfbMsg').textContent=error?'Not saved: '+error.message:FORMS[kind].saved;
   };
+  document.querySelectorAll('.wfb-tabs button').forEach(b=>b.onclick=()=>{ kind=b.dataset.form; document.querySelectorAll('.wfb-tabs button').forEach(x=>x.classList.toggle('on',x===b)); window.wfbLoad(); });
 
 //ACCESS
   // ---- access control ----
@@ -18827,6 +18846,156 @@ for a competing inline style first.`;
     new MutationObserver(()=>d.body.classList.toggle('dark',dark())).observe(document.documentElement,{attributes:true,subtree:false});
     setTimeout(fit,300); setTimeout(fit,1200);
   });
+})();
+</script>
+<style id="wlfInstallCss">
+  #ifCounts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #ifCounts .panel{text-align:center;cursor:pointer}
+  #ifCounts b{display:block;font-size:30px;color:#24509A}
+  #ifCounts span{font-size:12.5px;color:var(--text-dim)}
+  .if-time{font-size:20px;font-weight:700;color:#C8102E;margin:4px 0}
+  .if-time small{font-size:11.5px;font-weight:500;color:var(--text-faint)}
+  .pq .pq-main,.pq-admin .wfb-save{background:#24509A !important;color:#fff !important}
+  .pq-admin{margin-bottom:12px}
+  .pq-admin label{display:block;font-size:12.5px;color:var(--text-dim);margin-top:8px}
+  .pq-admin #pqDays label{display:inline-block}
+  .pq-admin #pqDays input{width:auto;margin-right:5px}
+  .wfb-tabs{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+  .wfb-tabs button{padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;cursor:pointer}
+  .wfb-tabs button.on{background:#24509A;border-color:#24509A;color:#fff}
+</style>
+<script id="wlfInstallScript">
+(function(){
+  const $=id=>document.getElementById(id), esc=s=>escapeHtml(String(s==null?'':s));
+  let fields=[], layer=null, lastList='', timer=null;
+  const boss=()=>currentProfile?.role==='superadmin';
+  const installer=()=>currentProfile?.role==='engineer' && layer==='installation';
+  const rni=()=>!!currentProfile && currentProfile.role!=='sales' && !['installation','production'].includes(layer);
+  const mins=m=>m==null?'—':`${Math.floor(m/60)}h ${m%60}m`;
+  const when=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Dhaka',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+
+  // boxes of a form, used both for filling in and for the Superadmin preview
+  const inputs=(list,prefix,off)=>list.map((f,i)=>{
+    const a=`id="${prefix}${i}" ${f.required?'required':''} ${off?'disabled':''}`;
+    const box=f.field_type==='textarea'?`<textarea rows="3" ${a}></textarea>`
+      :f.field_type==='select'?`<select ${a}><option value="">Select…</option>${f.options.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`
+      :`<input type="${f.field_type==='number'?'number':'text'}" ${a}>`;
+    return `<label>${esc(f.label)}${f.required?' *':''}${box}</label>`;
+  }).join('');
+  const activeFields=async table=>{ const { data }=await sb.from(table).select('*').eq('is_active',true).order('sort_order'); return data||[]; };
+
+  function item(q,minutes){
+    const label={waiting:'Waiting',working:'R&amp;I working',clarify:'Question for installation',done:'Solved',cancelled:'Cancelled'}[q.status];
+    const mine=q.assigned_to===currentUser.id, open=q.status==='working'||q.status==='clarify';
+    const answers=Object.entries(q.answers||{}).filter(([,v])=>v).map(([k,v])=>`<div class="pq-pre"><b>${esc(k)}:</b> ${esc(v)}</div>`).join('');
+    const thread=[...(q.installfb_messages||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(m=>`<div class="pq-pre">💬 <b>${esc(m.sender_name)}:</b> ${esc(m.body)}</div>`).join('');
+    const btn=(text,fn,main)=>`<button type="button" class="pq-btn ${main?'pq-main':''}" data-fn="${fn}" data-id="${esc(q.id)}">${text}</button>`;
+    const box=hint=>`<textarea id="ifT${esc(q.id)}" rows="3" placeholder="${hint}"></textarea>`;
+    let actions='';
+    if(rni() && q.status==='waiting') actions=btn('Accept','installfb_receive',true);
+    else if(rni() && mine && open) actions=box('Your question, or the final solution')+btn('Ask back','installfb_message')+btn('Submit solution','installfb_finish',true);
+    else if(installer() && q.status==='clarify') actions=box('Your reply')+btn('Send reply','installfb_message',true);
+    else if(installer() && q.status==='waiting') actions=btn('Cancel','installfb_cancel');
+    if(boss() && open) actions+=btn('Return to waiting list','installfb_release');
+    const running=open && minutes!=null?`<div class="if-time">${mins(minutes)} <small>since accepted, office hours</small></div>`:'';
+    const times=q.status==='done'?`<div class="pq-meta">Waited ${mins(q.waiting_minutes)} · handled in ${mins(q.work_minutes)} (office hours)</div>`:'';
+    return `<div class="pq-item"><b>#${Number(q.serial)} ${esc(q.project_name)}</b> — ${label}
+      <div class="pq-meta">From ${esc(q.sender_name)} · ${when(q.created_at)}${q.assigned_name?' · R&amp;I: '+esc(q.assigned_name):''}</div>
+      ${running}${answers}${thread}${q.solution?`<div class="pq-pre"><b>✅ Solution:</b> ${esc(q.solution)}</div>`:''}${times}<div style="margin-top:8px;">${actions}</div></div>`;
+  }
+
+  async function refresh(){
+    const [board,list]=await Promise.all([
+      sb.rpc('presales_board'),
+      sb.from('installfb_items').select('*, installfb_messages(sender_name, body, created_at)').order('created_at',{ascending:false}).limit(50)
+    ]);
+    wlfRenderLive(board);
+    const b=board.data||{};
+    $('ifCountIn').textContent=b.waiting_install??'–'; $('ifCountSales').textContent=b.waiting??'–';
+    const listEl=$('ifList');
+    if(list.error){ listEl.textContent='Could not load: '+list.error.message; return; }
+    const minutes={}; (b.people||[]).forEach(p=>(p.jobs||[]).forEach(j=>{ if(j.kind==='install') minutes[j.serial]=j.minutes; }));
+    const snapshot=JSON.stringify([list.data,minutes,layer]);
+    if(snapshot===lastList) return;
+    lastList=snapshot;
+    const drafts={}; listEl.querySelectorAll('textarea').forEach(t=>drafts[t.id]=t.value);
+    const focused=document.activeElement?.id;
+    const order={waiting:0,clarify:1,working:1,done:2,cancelled:3};
+    const rows=[...(list.data||[])].sort((a,b)=>order[a.status]-order[b.status]);
+    listEl.innerHTML=rows.length?rows.map(q=>item(q,minutes[q.serial])).join(''):'<div class="pq-meta">Nothing yet.</div>';
+    Object.entries(drafts).forEach(([id,v])=>{ const e=$(id); if(e) e.value=v; });
+    if(focused&&focused.startsWith('ifT')) $(focused)?.focus();
+  }
+
+  $('ifList').onclick=async e=>{
+    const b=e.target.closest('button[data-fn]'); if(!b) return;
+    const fn=b.dataset.fn, id=b.dataset.id, args={p_id:id};
+    if(fn==='installfb_message'||fn==='installfb_finish'){
+      const text=$('ifT'+id).value.trim(); if(!text){ alert('Write something first.'); return; }
+      if(fn==='installfb_finish'){ if(!confirm('Submit this as the solution and close it?')) return; args.p_solution=text; } else args.p_body=text;
+    }
+    b.disabled=true;
+    const { error }=await sb.rpc(fn,args);
+    if(error){ alert(error.message); b.disabled=false; }
+    else { const box=$('ifT'+id); if(box) box.value=''; }
+    lastList=''; refresh();
+  };
+
+  $('ifForm').onsubmit=async e=>{
+    e.preventDefault();
+    const answers={}; fields.forEach((f,i)=>answers[f.label]=$('ifF'+i).value.trim());
+    $('ifSend').disabled=true;
+    const { error }=await sb.rpc('installfb_submit',{p_project:$('ifProject').value,p_answers:answers});
+    $('ifSend').disabled=false;
+    if(error){ alert(error.message); return; }
+    $('ifForm').reset(); alert('Sent to R&I.'); lastList=''; refresh();
+  };
+
+  async function open(){
+    const { data }=await sb.from('wlf_workspace_access').select('layer').eq('user_id',currentProfile.id).maybeSingle();
+    layer=(data&&data.layer)||null;
+    $('ifNew').style.display=installer()?'':'none';
+    $('ifCounts').style.display=rni()?'':'none';
+    $('ifPreview').style.display=boss()?'':'none';
+    $('ifListTitle').textContent=installer()?'My feedback':'Feedback list';
+    if(installer()||boss()){
+      const next=await activeFields('installfb_form_fields');
+      if(installer() && JSON.stringify(next)!==JSON.stringify(fields)){ fields=next; $('ifFields').innerHTML=inputs(fields,'ifF'); }
+      if(boss()) $('ifPreviewFields').innerHTML='<label>Lift ID / Project *<input disabled></label>'+inputs(next,'ifP',true);
+    }
+    lastList=''; refresh();
+  }
+  $('ifCountSales').parentElement.onclick=()=>{ const n=document.querySelector('nav.tabs button[data-view="queries"]'); if(n&&getComputedStyle(n).display!=='none'){ showView('queries'); onViewShown('queries'); } };
+
+  // ---- Superadmin: what Sales sees ----
+  async function salesPreview(){
+    $('pqPreview').style.display=boss()?'':'none';
+    if(!boss()) return;
+    $('pqPreviewFields').innerHTML='<label>Client / Project name *<input disabled></label>'+inputs(await activeFields('presales_form_fields'),'pqP',true);
+  }
+
+  // ---- Admin panel: work schedule and forms ----
+  async function adminTools(){
+    ['wlfSchedulePanel','wlfFormsPanel'].forEach(id=>$(id).style.display=boss()?'':'none');
+    document.querySelectorAll('[data-wlf-boss]').forEach(b=>b.style.display=boss()?'':'none');
+    if(!boss()) return;
+    const { data:st }=await sb.from('presales_settings').select('*').maybeSingle();
+    if(st){
+      $('pqStart').value=st.office_start.slice(0,5); $('pqEnd').value=st.office_end.slice(0,5);
+      $('pqHolidays').value=(st.holidays||[]).join(', ');
+      $('pqDays').innerHTML=PQ_DAYS.map((d,i)=>`<label style="margin-right:10px;"><input type="checkbox" value="${i}" ${st.weekly_off.includes(i)?'checked':''}>${d}</label>`).join('');
+    }
+    window.wfbLoad();
+  }
+
+  const base=window.onViewShown;
+  window.onViewShown=function(name){
+    base(name);
+    clearInterval(timer);
+    if(name==='installfb'){ open(); timer=setInterval(()=>{ if(!document.hidden && $('view-installfb').classList.contains('active')) refresh(); },20000); }
+    if(name==='queries') salesPreview();
+    if(name==='admin') adminTools();
+  };
 })();
 </script>
 </body>
