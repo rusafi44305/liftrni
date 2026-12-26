@@ -5402,8 +5402,8 @@
   <!-- ============ PRE-SALES QUERIES ============ -->
   <div class="view" id="view-access">
     <div class="panel" style="margin-bottom:12px;">
-      <div class="block-title">Workspace permission</div>
-      <div class="wst-dim">Untick to remove a page from that person's menu. It applies when they next open the site. This controls the menu; it is not a data lock.</div>
+      <div class="block-title">One person's permission</div>
+      <div class="wst-dim">Pick a person, give them a layer, and change ticks for that person only. It applies when they next open the site.</div>
       <select id="wacUser" class="wfb-input" aria-label="Person"></select>
       <div id="wacBoxes"></div>
     </div>
@@ -5462,18 +5462,30 @@
       
       <div class="panel" id="pqNew" style="display:none;">
         <h3>New query</h3>
-        <div class="pq-meta">Step 1: check the calculator first. Its results are preliminary.</div>
-        <button class="pq-btn" type="button" onclick="pqToggleCalc()" id="pqCalcBtn">Open calculator</button>
+        <div class="pq-meta">Step 1: enter the shaft data. The calculator checks it for you. Its results are preliminary.</div>
+        <div id="pqShaft" class="pqs-grid">
+          <label>Shaft width (mm)<input id="pqsW" type="number" inputmode="numeric" min="1"></label>
+          <label>Shaft depth (mm)<input id="pqsD" type="number" inputmode="numeric" min="1"></label>
+          <label>Number of floors<input id="pqsF" type="number" inputmode="numeric" min="1"></label>
+          <label>Speed<select id="pqsS"><option value="1.0">1.0 m/s</option><option value="1.5">1.5 m/s</option><option value="other">Other</option></select></label>
+          <label>Motor brand<select id="pqsB"><option value="WALTON DRIVE">Walton Drive</option><option value="ZIEHL ABEGG">Ziehl Abegg</option><option value="MONTANARI">Montanari</option></select></label>
+          <label>Door type<select id="pqsT"><option>Regular</option><option>Glass</option></select></label>
+        </div>
+        <div style="margin:10px 0;"><button class="pq-btn pq-main" type="button" id="pqsCheck">Check in calculator</button>
+          <button class="pq-btn" type="button" id="pqsSkip">My question is not about shaft size</button></div>
+        <div id="pqsResult" style="display:none;"></div>
+        <iframe id="pqEngine" title="Calculator check" style="display:none;"></iframe>
+        <button class="pq-btn" type="button" onclick="pqToggleCalc()" id="pqCalcBtn">Open full calculator</button>
         <iframe id="pqCalc" title="Lift calculator" style="display:none;"></iframe>
-        <div class="pq-meta">Step 2: if it did not solve your question, send it to R&amp;I.</div>
-        <form onsubmit="event.preventDefault(); pqSubmit();">
+        <form id="pqSendForm" style="display:none;" onsubmit="event.preventDefault(); pqSubmit();">
+        <div class="pq-meta">Step 2: tell R&amp;I what you still need.</div>
           <label>Client / Project name<input id="pqProject" maxlength="150" required></label>
           <div id="pqFields"></div>
-          <label class="pq-check"><input type="checkbox" id="pqChecked">I checked the calculator and it did not solve this.</label>
+          <label class="pq-check"><input type="checkbox" id="pqChecked">I have checked the data and the calculator. I need help from R&amp;I.</label>
           <div style="margin-top:10px;"><button class="pq-btn pq-main" id="pqSend">Send to R&amp;I</button></div>
         </form>
       </div>
-      <div class="panel" id="pqPreview" style="display:none;"><h3>Form that Sales sees</h3><div class="pq-meta">View only. Change it in Admin → Forms.</div><div id="pqPreviewFields"></div></div>
+      <div class="panel" id="pqPreview" style="display:none;"><h3>Form that Sales sees</h3><div class="pq-meta">View only. Change it in Admin → Forms.</div><div class="pq-meta">Before this form, Sales enters shaft width, depth, floors, speed, motor brand and door type, and the calculator checks them.</div><div id="pqPreviewFields"></div></div>
       <div class="panel"><h3 id="pqListTitle">Queries</h3><div id="pqList"></div></div>
     </div>
   </div>
@@ -9962,29 +9974,88 @@
     frame.style.display = show ? 'block' : 'none';
     document.getElementById('pqCalcBtn').textContent = show ? 'Hide calculator' : 'Open calculator';
   }
-  // What the salesperson tried in the calculator, attached to the query
-  function pqCalcSummary(){
-    try{
-      const w = document.getElementById('pqCalc').contentWindow, d = w.document;
-      return ['Cabin','Shaft'].map(k => {
-        const solved = d.getElementById('results' + k)?.style.display === 'block';
-        const failed = !d.getElementById('errorMessage' + k)?.classList.contains('hidden');
-        if(!solved && !failed) return '';
-        const text = d.getElementById(solved ? 'results' + k : 'errorText' + k)?.innerText || '';
-        return w.getInputSummary(k) + '\n' + (solved ? 'Calculator showed a result:\n' : 'Calculator found no solution:\n') + text.slice(0,600);
-      }).filter(Boolean).join('\n\n');
-    }catch(e){ return ''; }
+  // Calculator check: the shaft data is run through calculator.html itself, so the formulas stay in one place.
+  let pqsSummary = null;   // text attached to the query; null = not checked yet
+  const PQS = [['pqsW','Shaft width (mm)'],['pqsD','Shaft depth (mm)'],['pqsF','Number of floors'],['pqsS','Speed (m/s)'],['pqsB','Motor brand'],['pqsT','Door type']];
+  const pqsVal = id => document.getElementById(id).value.trim();
+  function pqsEngine(){
+    const f = document.getElementById('pqEngine');
+    return new Promise((done, fail) => {
+      const ready = () => { try{ return typeof f.contentWindow.calculateCabinSize === 'function'; }catch(e){ return false; } };
+      if(ready()) return done(f.contentWindow);
+      if(!f.getAttribute('src')) f.src = 'calculator.html';
+      let n = 0; const t = setInterval(() => { if(ready()){ clearInterval(t); done(f.contentWindow); } else if(++n > 100){ clearInterval(t); fail(new Error('timeout')); } }, 100);
+    });
   }
+  function pqsShow(title, lines, solved){
+    const box = document.getElementById('pqsResult'); box.textContent = ''; box.style.display = 'block';
+    box.className = solved ? 'pqs-ok' : 'pqs-no';
+    const h = document.createElement('b'); h.textContent = title; box.appendChild(h);
+    lines.forEach(t => { const d = document.createElement('div'); d.textContent = t; box.appendChild(d); });
+    const form = document.getElementById('pqSendForm'); form.style.display = solved ? 'none' : '';
+    if(!solved) return;
+    const yes = document.createElement('button'), more = document.createElement('button');
+    yes.type = more.type = 'button'; yes.className = 'pq-btn pq-main'; more.className = 'pq-btn';
+    yes.textContent = 'This solves it, no query needed'; more.textContent = 'I need something custom';
+    yes.onclick = () => { pqsReset(); const b = document.getElementById('pqsResult'); b.style.display = 'block'; b.className = 'pqs-ok'; b.textContent = 'Good. No query was sent.'; };
+    more.onclick = () => { form.style.display = ''; form.scrollIntoView({ behavior:'smooth', block:'nearest' }); };
+    const row = document.createElement('div'); row.style.marginTop = '8px'; row.append(yes, more); box.appendChild(row);
+  }
+  function pqsReset(){
+    pqsSummary = null;
+    ['pqsW','pqsD','pqsF'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('pqsResult').style.display = 'none';
+    document.getElementById('pqSendForm').style.display = 'none';
+    document.getElementById('pqSendForm').reset();
+  }
+  async function pqsCheck(){
+    const [w, d, f] = ['pqsW','pqsD','pqsF'].map(id => Number(pqsVal(id)));
+    if(![w, d, f].every(n => Number.isInteger(n) && n > 0)){ alert('Enter shaft width, shaft depth and number of floors as whole numbers.'); return; }
+    const input = PQS.map(([id, label]) => label + ': ' + pqsVal(id)).join(', ');
+    const tell = (title, lines, solved) => { pqsSummary = (input + '\n' + title + (lines.length ? '\n' + lines.join('\n') : '')).slice(0, 1900); pqsShow(title, lines, solved); };
+    if(pqsVal('pqsS') === 'other'){ tell('The calculator covers only 1.0 and 1.5 m/s. Please send this to R&I.', [], false); return; }
+    const btn = document.getElementById('pqsCheck'); btn.disabled = true;
+    try{
+      const c = await pqsEngine(), doc = c.document;
+      const set = (id, v) => doc.getElementById(id).value = v;
+      set('shaftWidth', w); set('shaftDepth', d); set('floorCount', f); set('speed', pqsVal('pqsS')); set('brand', pqsVal('pqsB')); set('doorType', pqsVal('pqsT'));
+      c.calculateCabinSize();
+      const failed = !doc.getElementById('errorMessageCabin').classList.contains('hidden');
+      const all = failed ? [] : c.eval('globalAllSolutions');
+      if(!all.length){ tell('No calculator solution for these sizes.', [doc.getElementById('errorTextCabin').textContent.trim()], false); return; }
+      // the largest cabin for each capacity and counterweight position
+      const best = new Map();
+      all.forEach(x => { const k = x.capacity + '|' + x.position, o = best.get(k); if(!o || x.area > o.area || (x.area === o.area && x.door > o.door)) best.set(k, x); });
+      const lines = [...best.values()].sort((a, b) => b.capacity - a.capacity).map(x =>
+        x.capacity + ' kg (' + x.persons + ' persons): cabin ' + x.width + ' x ' + x.depth + ' mm, door ' + x.door + ' mm, counter position: ' + x.position +
+        (x.isMotorAvailable ? '' : ', motor to be confirmed by R&I'));
+      tell('The calculator has a solution:', lines, true);
+    }catch(e){
+      tell('The calculator could not be run. You can still send this to R&I.', [], false);
+    }finally{ btn.disabled = false; }
+  }
+  document.getElementById('pqsCheck').onclick = pqsCheck;
+  document.getElementById('pqsSkip').onclick = () => {
+    pqsSummary = 'Not a shaft size question.';
+    document.getElementById('pqsResult').style.display = 'none';
+    document.getElementById('pqSendForm').style.display = '';
+  };
+  // changed data must be checked again
+  PQS.forEach(([id]) => document.getElementById(id).addEventListener('input', () => {
+    if(pqsSummary === null) return;
+    pqsSummary = null; document.getElementById('pqsResult').style.display = 'none'; document.getElementById('pqSendForm').style.display = 'none';
+  }));
   async function pqSubmit(){
-    if(!document.getElementById('pqCalc').getAttribute('src') || !document.getElementById('pqChecked').checked){
-      alert('Please check the calculator first, then tick the box.'); return;
-    }
-    const answers = {}; pqFields.forEach((f,i) => answers[f.label] = document.getElementById('pqF'+i).value.trim());
+    if(pqsSummary === null){ alert('Please check the calculator first.'); return; }
+    if(!document.getElementById('pqChecked').checked){ alert('Please tick the box to confirm you have checked.'); return; }
+    const answers = {};
+    if(pqsSummary !== 'Not a shaft size question.') PQS.forEach(([id, label]) => { if(pqsVal(id)) answers[label] = pqsVal(id); });
+    pqFields.forEach((f,i) => answers[f.label] = document.getElementById('pqF'+i).value.trim());
     const btn = document.getElementById('pqSend'); btn.disabled = true;
-    const { error } = await sb.rpc('presales_submit', { p_project: document.getElementById('pqProject').value, p_answers: answers, p_calc: pqCalcSummary() || null });
+    const { error } = await sb.rpc('presales_submit', { p_project: document.getElementById('pqProject').value, p_answers: answers, p_calc: pqsSummary });
     btn.disabled = false;
     if(error){ alert(error.message); return; }
-    document.querySelector('#pqNew form').reset();
+    pqsReset();
     alert('Sent to Mechanical R&I.');
     pqLastList = ''; pqRefresh();
   }
@@ -18500,8 +18571,7 @@ for a competing inline style first.`;
   .wfb-tools{ display:flex; gap:4px; } .wfb-tools button{ width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
   .wfb-actions{ display:flex; gap:10px; margin:12px 0 6px; flex-wrap:wrap; }
   .wfb-save{ padding:9px 18px; border:0; border-radius:9px; background:#0B62B8; color:#fff; font-weight:700; cursor:pointer; }
-  #wacBoxes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; }
-  #wacBoxes label{ display:flex; gap:8px; align-items:center; padding:10px; border:1px solid var(--border); border-radius:10px; font-size:13px; cursor:pointer; }
+  #wacBoxes{ display:block; }
   .wac-line{ padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; } .wac-line small{ display:block; color:var(--text-faint); }
   @media (max-width:600px){ .wfb-row{ grid-template-columns:1fr 1fr; } }
 </style>
@@ -18547,14 +18617,16 @@ for a competing inline style first.`;
   const LAYERS={
     mechanical:{label:'Mechanical Engineer',role:'engineer',discipline:'mechanical',hidden:()=>[]},
     electrical:{label:'Electrical Engineer',role:'engineer',discipline:'electrical',hidden:()=>allKeys().filter(k=>k.startsWith('queries'))},
-    sales:{label:'Sales',role:'sales',discipline:'mechanical',hidden:()=>keysExcept(['calc','queries'])},
-    installation:{label:'Installation',role:'engineer',discipline:'mechanical',hidden:()=>keysExcept(['home','mytasks','notebook','calc','installfb'])},
-    production:{label:'Production',role:'engineer',discipline:'mechanical',hidden:()=>keysExcept(['home','mytasks','notebook','calc','prodlog'])},
-    supervisor:{label:'Supervisor',role:'engineer',discipline:'mechanical',hidden:()=>[]},
+    sales:{label:'Sales',role:'sales',discipline:'mechanical',only:['queries','calc'],hidden:()=>keysExcept(['calc','queries'])},
+    installation:{label:'Installation',role:'engineer',discipline:'mechanical',only:['installfb','calc'],hidden:()=>keysExcept(['calc','installfb'])},
+    production:{label:'Production',role:'engineer',discipline:'mechanical',only:['prodlog','calc'],hidden:()=>keysExcept(['calc','prodlog'])},
     admin:{label:'Admin',role:'admin',discipline:'mechanical',hidden:()=>[]}
   };
   let saved={};   // layer -> hidden list saved by the Superadmin
-  const layerHidden=(k)=>saved[k]||LAYERS[k].hidden();
+  // Sales, Installation and Production never get anything outside their own tabs
+  const onlyOf=(k)=>(LAYERS[k]&&LAYERS[k].only)||null;
+  const lockKeys=(k,list)=>onlyOf(k)?[...new Set([...list,...keysExcept(onlyOf(k))])]:list;
+  const layerHidden=(k)=>lockKeys(k,saved[k]||LAYERS[k].hidden());
   async function loadLayers(){
     const res=await sb.from('wlf_layers').select('*');
     saved=Object.fromEntries(((res&&res.data)||[]).filter(r=>LAYERS[r.layer]).map(r=>[r.layer,r.hidden]));
@@ -18565,9 +18637,9 @@ for a competing inline style first.`;
     (layer&&layer!=='sales'&&layer!=='admin'&&LAYERS[layer]?layer:(discipline==='electrical'?'electrical':'mechanical'));
 
   // The tick list. "hidden" is a Set that is edited in place.
-  function checklist(box,hidden,salesOnly){
+  function checklist(box,hidden,only){
     box.textContent=''; box.className='wpm-grid';
-    TREE.filter(g=>!salesOnly||g[0]==='calc'||g[0]==='queries').forEach(([key,title,subs])=>{
+    TREE.filter(g=>!only||only.includes(g[0])).forEach(([key,title,subs])=>{
       const g=el('div','wpm-group'), head=el('label','head'), h=el('input'); h.type='checkbox'; h.dataset.key=key;
       h.checked=!hidden.has(key); head.append(el('span','',title),h); g.appendChild(head);
       const kids=subs.map(([sub,name])=>{
@@ -18581,9 +18653,9 @@ for a competing inline style first.`;
   }
 
   // ---- apply my own permissions ----
-  let hidden=[];
+  let hidden=[], home=null;
   const style=el('style'); document.head.appendChild(style);
-  const firstAllowed=()=>Object.keys(WORK).find(v=>{ const b=document.querySelector('nav.tabs button[data-view="'+v+'"]'); return !hidden.includes(v) && b && getComputedStyle(b).display!=='none'; });
+  const firstAllowed=()=>(home&&!hidden.includes(home))?home:Object.keys(WORK).find(v=>{ const b=document.querySelector('nav.tabs button[data-view="'+v+'"]'); return !hidden.includes(v) && b && getComputedStyle(b).display!=='none'; });
   const baseShow=window.showView;
   window.showView=function(name){
     if(hidden.includes(name)){ const to=firstAllowed()||'profile'; baseShow(to); if(to!==name) setTimeout(()=>onViewShown(to),0); return; }
@@ -18610,10 +18682,11 @@ for a competing inline style first.`;
     calcFrames.forEach(calcRules);
   }
   async function applyMine(){
-    let mine=[];
+    let mine=[]; home=null;
     if(currentProfile && currentProfile.role!=='superadmin'){
-      const { data }=await sb.from('wlf_workspace_access').select('hidden').eq('user_id',currentProfile.id).maybeSingle();
-      mine=(data&&data.hidden)||[];
+      const { data }=await sb.from('wlf_workspace_access').select('hidden, layer').eq('user_id',currentProfile.id).maybeSingle();
+      const k=layerOf(currentProfile.role,currentProfile.discipline,data&&data.layer);
+      mine=lockKeys(k,(data&&data.hidden)||[]); home=onlyOf(k)&&onlyOf(k)[0];
     }
     hidden=mine; applyRules();
     const active=document.querySelector('#appShell .view.active');
@@ -18638,8 +18711,8 @@ for a competing inline style first.`;
     function paint(){
       [...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.dept===dept));
       if(dept==='superadmin'){ list.textContent=''; list.className=''; note.textContent='A Superadmin always sees everything.'; return; }
-      note.textContent=dept==='sales'?'Sales can only be given the Calculator and Sales Queries.':'';
-      checklist(list,set,dept==='sales');
+      note.textContent=onlyOf(dept)?LAYERS[dept].label+' can only be given its own form and the Calculator.':'';
+      checklist(list,set,onlyOf(dept));
     }
     [...Object.entries(LAYERS),['superadmin',{label:'Superadmin'}]].forEach(([k,d])=>{ const c=el('button','',d.label); c.type='button'; c.dataset.dept=k; c.onclick=()=>{ dept=k; set=new Set(k==='superadmin'?[]:layerHidden(k)); paint(); }; chips.appendChild(c); });
     cancel.onclick=()=>shade.remove();
@@ -18706,9 +18779,9 @@ for a competing inline style first.`;
   // Panel 1: one tick list for a whole layer
   const personPanel=$('wacUser').closest('.panel');
   const layerPanel=el('div','panel'), layerSel=el('select','wfb-input'), layerBox=el('div');
-  layerSel.id='wacLayer'; layerBox.id='wacLayerBoxes'; layerSel.setAttribute('aria-label','Layer');
+  layerSel.id='wacLayer'; layerBox.id='wacLayerBoxes'; layerPanel.id='wacLayerPanel'; personPanel.id='wacPersonPanel'; layerSel.setAttribute('aria-label','Layer');
   Object.entries(LAYERS).forEach(([k,d])=>{ const o=el('option','',d.label); o.value=k; layerSel.appendChild(o); });
-  layerPanel.append(el('div','block-title','Permission by layer'),el('div','wst-dim','Set once for a layer. Saving applies it to everyone in that layer.'),layerSel,layerBox);
+  layerPanel.append(el('div','block-title','Team permission (by layer)'),el('div','wst-dim','Choose a team and set its ticks once. Saving applies them to everyone in that team and replaces their individual ticks.'),layerSel,layerBox);
   personPanel.parentNode.insertBefore(layerPanel,personPanel);
   const membersOf=(k)=>people.filter(p=>layerOf(p.role,p.discipline,access[p.id]&&access[p.id].layer)===k);
   function layerBoxes(){
@@ -18716,7 +18789,7 @@ for a competing inline style first.`;
     layerDraft=new Set(layerHidden(k));
     const n=membersOf(k).length, who=el('div','wst-dim',n+(n===1?' person':' people')+' in this layer now.');
     const list=el('div'), actions=el('div','wpm-actions'), save=el('button','submit-btn','Save for this layer'); save.type='button'; save.id='wacLayerSave';
-    checklist(list,layerDraft,k==='sales');
+    checklist(list,layerDraft,onlyOf(k));
     save.onclick=async()=>{
       if(!confirm('Apply these ticks to '+n+(n===1?' person':' people')+' in '+LAYERS[k].label+'? Their individual ticks will be replaced.')) return;
       save.disabled=true;
@@ -18736,10 +18809,11 @@ for a competing inline style first.`;
     const pick=el('select','wfb-input'); pick.id='wacPersonLayer'; pick.setAttribute('aria-label','Layer of this person');
     Object.entries(LAYERS).forEach(([k,d])=>{ const o=el('option','',d.label); o.value=k; pick.appendChild(o); });
     pick.value=layer;
-    pick.onchange=()=>{ layer=pick.value; changed=true; draft=new Set(layerHidden(layer)); checklist(list,draft,layer==='sales'); };
+    pick.onchange=()=>{ layer=pick.value; changed=true; draft=new Set(layerHidden(layer)); checklist(list,draft,onlyOf(layer)); };
     box.append(el('div','wst-dim','Layer'),pick);
     const list=el('div'), actions=el('div','wpm-actions'), save=el('button','submit-btn','Save permissions'); save.type='button';
-    checklist(list,draft,layer==='sales');
+    draft=new Set(lockKeys(layer,[...draft]));
+    checklist(list,draft,onlyOf(layer));
     save.onclick=async()=>{
       save.disabled=true;
       const { error }=await sb.rpc('wlf_set_permissions',{ p_user:p.id, p_hidden:[...draft], p_layer:changed?layer:null });
@@ -18772,6 +18846,14 @@ for a competing inline style first.`;
   $('wacUser').onchange=boxes;
 })();
 </script>
+<style id="wlfShaftCss">
+  .pqs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:8px;}
+  @media(min-width:900px){.pqs-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+  .pqs-grid label{margin:0;}
+  .pqs-grid input,.pqs-grid select{width:100%;box-sizing:border-box;}
+  #pqsResult{border:1px solid var(--border,#d7dfe4);border-left:4px solid #0F7B6C;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.5;}
+  #pqsResult.pqs-no{border-left-color:#C8102E;}
+</style>
 <style id="wlfCalcSkin">
   #view-calc .wlf-calc-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
   #wlfCalcFrame{ width:100% !important; height:640px; min-height:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; display:block; }
@@ -18996,6 +19078,43 @@ for a competing inline style first.`;
     if(name==='queries') salesPreview();
     if(name==='admin') adminTools();
   };
+})();
+</script>
+<style id="wlfUnifiedCss">
+  /* one font for the whole site */
+  body, body *{font-family:'IBM Plex Sans',system-ui,sans-serif !important;}
+  /* Access Control */
+  #wacLayerPanel,#wacPersonPanel{padding:20px !important;margin-bottom:16px !important;}
+  #wacLayerPanel .block-title,#wacPersonPanel .block-title{font-size:18px;}
+  #wacLayerPanel .wst-dim,#wacPersonPanel .wst-dim{font-size:13px;margin:4px 0 8px;line-height:1.5;}
+  #wacLayerPanel select,#wacPersonPanel select{width:100%;max-width:420px;display:block;margin:4px 0 12px;}
+  #wacLayerPanel .wpm-actions button,#wacPersonPanel .wpm-actions button{min-width:190px;}
+  /* Admin */
+  #view-admin .admin-minimal-groupgrid{display:block !important;}
+  #view-admin .admin-minimal-group{margin:0 0 16px !important;padding:16px !important;border-radius:16px !important;}
+  #view-admin .admin-minimal-group h3{font-size:16px !important;margin:0 0 12px !important;padding:0 !important;border:0 !important;background:transparent !important;}
+  #view-admin .admin-minimal-group-body{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:0 !important;}
+  #view-admin .admin-minimal-entry{border:1px solid var(--border) !important;border-radius:12px !important;padding:14px !important;min-height:76px;background:var(--surface);}
+  #view-admin .admin-minimal-entry:hover{border-color:#24509A !important;}
+  #view-admin .admin-minimal-entry-main{display:flex !important;flex-direction:column;gap:3px;}
+  #view-admin .admin-minimal-entry-name{font-size:14px !important;}
+  #view-admin .admin-minimal-entry-desc{font-size:12px !important;margin:0 !important;color:var(--text-dim);}
+  #view-admin .admin-minimal-caption{font-size:15px !important;}
+  #view-admin .admin-minimal-tab,#view-admin .admin-minimal-segment{font-size:13px !important;}
+  #view-admin .admin-minimal-workspace-head h2{font-size:18px !important;}
+  #view-admin .admin-minimal-workspace-head p{font-size:13px !important;}
+  #view-admin .admin-stat-sub{font-size:11.5px !important;}
+  #view-admin #wlfSchedulePanel,#view-admin #wlfFormsPanel{max-width:720px;}
+</style>
+<script id="wlfUnifiedJs">
+(function(){
+  // charts are drawn on a canvas, so they need the font told to them
+  if(window.Chart&&Chart.defaults) Chart.defaults.font.family="'IBM Plex Sans', system-ui, sans-serif";
+  // the full calculator inside Sales Queries gets the same font
+  const f=document.getElementById('pqCalc');
+  if(f) f.addEventListener('load',()=>{ const d=f.contentDocument; if(!d||!d.head) return;
+    const l=d.createElement('link'); l.rel='stylesheet'; l.href=document.getElementById('wlfFonts').href;
+    const st=d.createElement('style'); st.textContent="body, body *{font-family:'IBM Plex Sans',system-ui,sans-serif !important;}"; d.head.append(l,st); });
 })();
 </script>
 </body>
