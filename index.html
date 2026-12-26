@@ -19346,16 +19346,6 @@ for a competing inline style first.`;
   #wlfPick button{padding:12px;border-radius:12px;border:1px solid var(--border,#d7dfe4);background:transparent;color:inherit;cursor:pointer;font-weight:600;text-align:left;}
   #wlfNote{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100004;background:#0F1B33;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;max-width:88vw;text-align:center;}
 
-  /* phone: large coloured tabs under the header */
-  #wlfTabs{display:none;}
-  @media (max-width:900px){
-    #wlfTabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;padding:8px 12px 10px;background:var(--surface,#fff);}
-    #wlfTabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border:1px solid rgba(0,0,0,.06);border-radius:14px;padding:8px 2px;font-weight:600;font-size:11.5px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface,#fff));cursor:pointer;}
-    #wlfTabs button.on{background:var(--c);color:#fff;box-shadow:0 5px 12px color-mix(in srgb,var(--c) 40%,transparent);}
-    #wlfTabs svg{width:20px;height:20px;}
-    #wlfTabs i{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;border-radius:99px;background:#C8102E;color:#fff;font:700 10.5px 'IBM Plex Sans',sans-serif;font-style:normal;display:grid;place-items:center;padding:0 4px;}
-    #wlfTabs i[hidden]{display:none;}
-  }
   @media (max-width:600px){ html body .wlh-hi:not(#_a):not(#_b){font-size:30px;} .wlf-banner .wb-title{font-size:25px;} }
 
   /* gentle movement */
@@ -19392,22 +19382,7 @@ for a competing inline style first.`;
     });
   }
 
-  // ---- phone tabs ----
-  const tabs=document.createElement('div'); tabs.id='wlfTabs';
-  [['home','Home','#0A57A8'],['queries','Sales','#0C7C73'],['installfb','Install','#B45309'],['calc','Calculator','#4A3FC8']].forEach(([v,n,c])=>{
-    const b=document.createElement('button'); b.type='button'; b.dataset.tab=v; b.style.setProperty('--c',c); b.innerHTML=ICON[v]+'<span>'+n+'</span><i hidden></i>';
-    b.onclick=()=>go(v); tabs.appendChild(b);
-  });
-  const header=document.querySelector('header.topnav'); if(header) header.after(tabs);
-  function paintTabs(){
-    const now=activeView();
-    tabs.querySelectorAll('button').forEach(b=>{
-      const v=b.dataset.tab, show=can(v)?'':'none'; if(b.style.display!==show) b.style.display=show;
-      b.classList.toggle('on',v===now);
-      const n=board?(v==='queries'?board.waiting:v==='installfb'?board.waiting_install:0):0, i=b.querySelector('i'); i.hidden=!Number(n); i.textContent=Number(n)||'';
-    });
-  }
-  const paint=()=>{ placeCats(); paintTotals(); paintTabs(); };
+  const paint=()=>{ placeCats(); paintTotals(); };
   const baseLive=window.wlfRenderLive;
   window.wlfRenderLive=function(res){ baseLive(res); if(res&&res.data&&res.data.people){ board=res.data; paint(); } };
   const obs=new MutationObserver(()=>paint());
@@ -19530,6 +19505,7 @@ html body :is(#authSubmitted,#authPending):not(#_a):not(#_b) > div *{color:#fff 
 html body #appShell #view-admin .admin-hero-eyebrow:not(#_a):not(#_b) *{background:transparent !important;border:0 !important;color:#fff !important;}
 #view-access.active::first-line{font-size:inherit;}
 #view-access.active::before{font-size:17px !important;}
+html body #wlfHero .wlh-chip:not(#_a):not(#_b){display:none !important;}
 </style>
 </body>
 </html>
