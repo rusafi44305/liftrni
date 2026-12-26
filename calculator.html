@@ -495,6 +495,20 @@ body.dark #menuButton svg { color: #f2f2f7; stroke-width: 2.5; }
  /* Hide dashboard header when inside tool sections */
  #dashboardHeader.hidden { display: none !important; }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style id="wlfTheme">
+  /* Walton Lift R&I look: fonts, colours and shapes only */
+  body, body *{font-family:'IBM Plex Sans',system-ui,sans-serif !important;}
+  body h1, body h2, body h3, body h4, .selection-button p.text-base{font-family:'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;}
+  body:not(.dark){background:#EEF2F8;color:#14233D;}
+  body #stickyHeader{background:linear-gradient(120deg,#171A4A,#3D34BE 70%,#6356D9) !important;border-bottom:3px solid #D71920;}
+  body .header-gradient-text{background-image:linear-gradient(135deg,#171A4A,#3D34BE);}
+  body [class*="btn-primary-"]{background:#3D34BE !important;border-radius:12px;box-shadow:0 6px 14px rgba(61,52,190,.28) !important;}
+  body:not(.dark) .ios-card-group{background:#fff !important;border:1px solid #d7dfe4 !important;border-left:5px solid var(--tool,#3D34BE) !important;border-radius:16px;box-shadow:0 4px 12px rgba(10,42,85,.07);}
+  .theme-blue{--tool:#0A4C9E}.theme-green{--tool:#0F7B6C}.theme-red{--tool:#C8102E}.theme-purple{--tool:#5B4FC4}
+  body:not(.dark) .form-input-light, body:not(.dark) .form-select-light{background-color:#F7F9FD;border:1px solid #CBD8EA;border-radius:12px;}
+  .selection-button p.text-base{font-size:19px;}
+</style>
 </head>
 <body class="flex flex-col min-h-screen">
   <!-- Floating menu button header (fixed) -->
