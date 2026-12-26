@@ -5208,6 +5208,14 @@
           <div id="wfbList"></div>
           <div class="wfb-actions"><button type="button" class="queue-btn" id="wfbAdd">+ Add field</button><button type="button" class="wfb-save" id="wfbSave">Save form</button></div>
           <div class="wst-dim" id="wfbMsg" role="status"></div>
+          <div id="ifLinkBox">
+            <div class="block-title">Installation Feedback link</div>
+            <div class="wst-dim">Shown as a button on the Installation Feedback page, for example your Viber group.</div>
+            <label>Button name<input id="ifLinkName" class="wfb-input" maxlength="60" placeholder="Viber group"></label>
+            <label>Link<input id="ifLinkUrl" class="wfb-input" maxlength="500" placeholder="https://invite.viber.com/..."></label>
+            <div class="wfb-actions"><button type="button" class="queue-btn" id="ifLinkRemove">Remove link</button><button type="button" class="wfb-save" id="ifLinkSave">Save link</button></div>
+            <div class="wst-dim" id="ifLinkMsg" role="status"></div>
+          </div>
         </div>
 
         <div class="admin-overview-grid" aria-label="Admin overview">
@@ -5422,6 +5430,7 @@
         <div class="panel"><b id="ifCountIn">–</b><span>waiting from Installation</span></div>
         <div class="panel"><b id="ifCountSales">–</b><span>waiting from Sales</span></div>
       </div>
+      <a id="ifLink" target="_blank" rel="noopener noreferrer" style="display:none;"></a>
       <div class="panel" id="ifNew" style="display:none;">
         <h3>New feedback</h3>
         <form id="ifForm"><label>Lift ID / Project *<input id="ifProject" maxlength="150" required></label><div id="ifFields"></div>
@@ -5490,7 +5499,7 @@
         <div id="pqHist">
           <h3 id="pqHistTitle">History</h3>
           <div class="pqs-grid">
-            <label>Search<input id="pqhQ" type="search" placeholder="Project, solution or #"></label>
+            <label>Search<input id="pqhQ" type="search" placeholder="Code, project or solution"></label>
             <label>Shaft width (mm)<input id="pqhW" type="search" inputmode="numeric"></label>
             <label>Shaft depth (mm)<input id="pqhD" type="search" inputmode="numeric"></label>
             <label>Motor brand<select id="pqhB"><option value="">All motors</option><option value="WALTON DRIVE">Walton Drive</option><option value="ZIEHL ABEGG">Ziehl Abegg</option><option value="MONTANARI">Montanari</option></select></label>
@@ -9910,7 +9919,7 @@
       const jobs = p.jobs || [];
       if(!jobs.length) return `<span class="wl-item"><b>${escapeHtml(p.name)}</b><span class="wl-tag free">Free</span></span>`;
       return `<span class="wl-item"><b>${escapeHtml(p.name)}</b>` + jobs.map(j =>
-        `<span class="wl-tag ${j.status === 'clarify' ? 'ask' : 'busy'}">${j.kind === 'install' ? 'Install' : 'Sales'} #${Number(j.serial)} ${j.status === 'clarify' ? 'waiting for reply' : 'solving'}<span data-job="${j.kind === 'install' ? 'install' : 'sales'}-${Number(j.serial)}">${spent(j.minutes)}</span></span>`).join('') + '</span>';
+        `<span class="wl-tag ${j.status === 'clarify' ? 'ask' : 'busy'}">${j.code ? escapeHtml(j.code) : (j.kind === 'install' ? 'Install' : 'Sales') + ' #' + Number(j.serial)} ${j.status === 'clarify' ? 'waiting for reply' : 'solving'}<span data-job="${j.kind === 'install' ? 'install' : 'sales'}-${Number(j.serial)}">${spent(j.minutes)}</span></span>`).join('') + '</span>';
     })).join('');
     const track = document.getElementById('wlfLiveTrack');
     track.innerHTML = `<div class="wl-set">${items}</div><div class="wl-set" aria-hidden="true">${items}</div>`;
@@ -9973,7 +9982,7 @@
     const has = (q, key, want) => !want || String((q.answers || {})[key] || '').toLowerCase().includes(want);
     const text = v('pqhQ');
     const found = mine.filter(q => has(q,'Shaft width (mm)',v('pqhW')) && has(q,'Shaft depth (mm)',v('pqhD')) && has(q,'Motor brand',v('pqhB')) &&
-      (!text || ['#' + q.serial, q.project_name, q.solution, q.sales_name, ...Object.values(q.answers || {})].join(' ').toLowerCase().includes(text)));
+      (!text || [q.code, '#' + q.serial, q.project_name, q.solution, q.sales_name, ...Object.values(q.answers || {})].join(' ').toLowerCase().includes(text)));
     document.getElementById('pqhCount').textContent = `${mine.filter(q => q.status === 'done').length} solved in total · showing ${Math.min(found.length, 50)} of ${mine.length}`;
     document.getElementById('pqHistList').innerHTML = found.slice(0, 50).map(pqItem).join('') || '<div class="pq-meta">Nothing found.</div>';
   }
@@ -9992,7 +10001,7 @@
     const asked = Object.entries(q.answers || {}).filter(([,v]) => v).map(([k,v]) => k + ': ' + v).join('\n');
     const msgs = [...(q.presales_messages || [])].sort((a,b) => a.created_at.localeCompare(b.created_at))
       .map(m => say(m.sender_name, m.created_at, m.body, m.sender_name === q.sales_name ? 'sales' : 'rni')).join('');
-    back.innerHTML = `<div class="pqm-box" role="dialog" aria-modal="true"><div class="pqm-head"><b>#${Number(q.serial)} ${escapeHtml(q.project_name)}</b><button type="button" class="pq-btn pqm-x">Close</button></div>
+    back.innerHTML = `<div class="pqm-box" role="dialog" aria-modal="true"><div class="pqm-head"><b><span class="wlf-code">${escapeHtml(q.code || '#' + q.serial)}</span> ${escapeHtml(q.project_name)}</b><button type="button" class="pq-btn pqm-x">Close</button></div>
       <div class="pqm-body">${say(q.sales_name, q.created_at, asked || q.project_name, 'sales')}${q.calc_summary ? say('Calculator check', '', q.calc_summary, 'calc') : ''}${msgs}${q.solution ? say((q.assigned_name || 'R&I') + ' · Solution', q.finished_at, q.solution, 'rni') : ''}</div></div>`;
     back.style.display = 'flex';
   }
@@ -10009,7 +10018,7 @@
     else if(pqIsSales() && q.status === 'waiting') actions = btn('Cancel query', `pqAct('presales_cancel','${q.id}')`);
     if(currentProfile.role === 'superadmin' && open) actions += btn('Return to waiting list', `pqAct('presales_release','${q.id}')`);
     const times = q.status === 'done' ? `<div class="pq-meta">Waited ${pqMins(q.waiting_minutes)} · handled in ${pqMins(q.work_minutes)} (office hours)</div>` : '';
-    return `<div class="pq-item"><b>#${Number(q.serial)} ${escapeHtml(q.project_name)}</b> — ${label}
+    return `<div class="pq-item"><b><span class="wlf-code">${escapeHtml(q.code || '#' + q.serial)}</span> ${escapeHtml(q.project_name)}</b> — ${label}
       <div class="pq-meta">From ${escapeHtml(q.sales_name)} · ${pqWhen(q.created_at)}${q.assigned_name ? ' · R&amp;I: ' + escapeHtml(q.assigned_name) : ''}</div>
       ${answers}${q.calc_summary ? `<details><summary>Calculator check</summary><div class="pq-pre">${escapeHtml(q.calc_summary)}</div></details>` : ''}
       <div><button type="button" class="pq-btn" onclick="pqTalk('${q.id}')">💬 Conversation${(q.presales_messages || []).length ? ' (' + q.presales_messages.length + ')' : ''}</button></div>${q.solution ? `<div class="pq-pre"><b>✅ Solution:</b> ${escapeHtml(q.solution)}</div>` : ''}${times}
@@ -10115,12 +10124,13 @@
     if(pqsSummary !== 'Not a shaft size question.') PQS.forEach(([id, label]) => { if(pqsVal(id)) answers[label] = pqsVal(id); });
     pqFields.forEach((f,i) => answers[f.label] = document.getElementById('pqF'+i).value.trim());
     const btn = document.getElementById('pqSend'); btn.disabled = true;
-    const { error } = await sb.rpc('presales_submit', { p_project: document.getElementById('pqProject').value, p_answers: answers, p_calc: pqsSummary });
+    const { data: newId, error } = await sb.rpc('presales_submit', { p_project: document.getElementById('pqProject').value, p_answers: answers, p_calc: pqsSummary });
     btn.disabled = false;
     if(error){ alert(error.message); return; }
     pqsReset();
     sb.functions.invoke('wlf-push', { body:{ action:'query_alert' } }).catch(() => {});
-    alert('Sent to Mechanical R&I.');
+    const sent = await sb.from('presales_queries').select('code').eq('id', newId).maybeSingle();
+    alert('Sent to Mechanical R&I.' + (sent.data?.code ? '\nQuery code: ' + sent.data.code : ''));
     pqLastList = ''; pqRefresh();
   }
   async function pqSaveSettings(){
@@ -19052,7 +19062,7 @@ for a competing inline style first.`;
     if(boss() && open) actions+=btn('Return to waiting list','installfb_release');
     const running=open && minutes!=null?`<div class="if-time">${mins(minutes)} <small>since accepted, office hours</small></div>`:'';
     const times=q.status==='done'?`<div class="pq-meta">Waited ${mins(q.waiting_minutes)} · handled in ${mins(q.work_minutes)} (office hours)</div>`:'';
-    return `<div class="pq-item"><b>#${Number(q.serial)} ${esc(q.project_name)}</b> — ${label}
+    return `<div class="pq-item"><b><span class="wlf-code">${esc(q.code||'#'+q.serial)}</span> ${esc(q.project_name)}</b> — ${label}
       <div class="pq-meta">From ${esc(q.sender_name)} · ${when(q.created_at)}${q.assigned_name?' · R&amp;I: '+esc(q.assigned_name):''}</div>
       ${running}${answers}${thread}${q.solution?`<div class="pq-pre"><b>✅ Solution:</b> ${esc(q.solution)}</div>`:''}${times}<div style="margin-top:8px;">${actions}</div></div>`;
   }
@@ -19098,10 +19108,12 @@ for a competing inline style first.`;
     e.preventDefault();
     const answers={}; fields.forEach((f,i)=>answers[f.label]=$('ifF'+i).value.trim());
     $('ifSend').disabled=true;
-    const { error }=await sb.rpc('installfb_submit',{p_project:$('ifProject').value,p_answers:answers});
+    const { data:newId, error }=await sb.rpc('installfb_submit',{p_project:$('ifProject').value,p_answers:answers});
     $('ifSend').disabled=false;
     if(error){ alert(error.message); return; }
-    $('ifForm').reset(); alert('Sent to R&I.'); lastList=''; refresh();
+    $('ifForm').reset();
+    const sent=await sb.from('installfb_items').select('code').eq('id',newId).maybeSingle();
+    alert('Sent to R&I.'+(sent.data?.code?'\nFeedback code: '+sent.data.code:'')); lastList=''; refresh();
   };
 
   async function open(){
@@ -19116,9 +19128,30 @@ for a competing inline style first.`;
       if(installer() && JSON.stringify(next)!==JSON.stringify(fields)){ fields=next; $('ifFields').innerHTML=inputs(fields,'ifF'); }
       if(boss()) $('ifPreviewFields').innerHTML='<label>Lift ID / Project *<input disabled></label>'+inputs(next,'ifP',true);
     }
+    showLink();
     lastList=''; refresh();
   }
   $('ifCountSales').parentElement.onclick=()=>{ const n=document.querySelector('nav.tabs button[data-view="queries"]'); if(n&&getComputedStyle(n).display!=='none'){ showView('queries'); onViewShown('queries'); } };
+
+  // ---- the one link on Installation Feedback ----
+  const getLink=async()=>(await sb.from('installfb_link').select('label,url').maybeSingle()).data;
+  async function showLink(){
+    const l=await getLink(), a=$('ifLink'), ok=!!l&&/^(https|viber):\/\//i.test(l.url||'');
+    a.style.display=ok?'':'none';
+    if(ok){ a.href=l.url; a.textContent='🔗 '+l.label; } else a.removeAttribute('href');
+  }
+  async function saveLink(remove){
+    const msg=$('ifLinkMsg'), url=remove?'':$('ifLinkUrl').value.trim();
+    if(!remove&&!url){ msg.textContent='Paste the link first.'; return; }
+    if(remove&&!confirm('Remove the link from Installation Feedback?')) return;
+    msg.textContent='Saving…';
+    const { error }=await sb.rpc('installfb_save_link',{p_label:$('ifLinkName').value,p_url:url});
+    if(error){ msg.textContent=error.message; return; }
+    if(remove){ $('ifLinkName').value=''; $('ifLinkUrl').value=''; }
+    msg.textContent=remove?'Link removed.':'Saved. The button is now on Installation Feedback.';
+  }
+  $('ifLinkSave').onclick=()=>saveLink(false);
+  $('ifLinkRemove').onclick=()=>saveLink(true);
 
   // ---- Superadmin: what Sales sees ----
   async function salesPreview(){
@@ -19139,6 +19172,8 @@ for a competing inline style first.`;
       $('pqDays').innerHTML=PQ_DAYS.map((d,i)=>`<label style="margin-right:10px;"><input type="checkbox" value="${i}" ${st.weekly_off.includes(i)?'checked':''}>${d}</label>`).join('');
     }
     window.wfbLoad();
+    const link=await getLink();
+    $('ifLinkName').value=link?.label||''; $('ifLinkUrl').value=link?.url||''; $('ifLinkMsg').textContent='';
   }
 
   const base=window.onViewShown;
@@ -19189,6 +19224,10 @@ for a competing inline style first.`;
 })();
 </script>
 <style id="wlfUxCss">
+  .wlf-code{display:inline-block;padding:1px 8px;margin-right:4px;border-radius:6px;background:#E3ECFB;color:#17366E;font-size:12.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;}
+  #ifLink{display:block;margin:0 0 12px;padding:13px 16px;border-radius:12px;background:#665CAC;color:#fff;font-weight:700;text-align:center;text-decoration:none;overflow-wrap:anywhere;}
+  #ifLinkBox{margin-top:18px;border-top:1px solid var(--border,#d7dfe4);padding-top:14px;}
+  #ifLinkBox label{display:block;margin-bottom:8px;}
   .wlf-fold summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;}
   .wlf-fold summary::-webkit-details-marker{display:none;}
   .wlf-fold summary::after{content:'▾';font-size:18px;transition:transform .2s;}
