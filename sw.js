@@ -22,7 +22,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 // Push notifications (2026-11-26): SAME service worker, no extra scope, no caching.
-const VIEWS = new Set(['home','dashboard','mytasks','search','gantt','chat','notebook']);
+const VIEWS = new Set(['home','dashboard','mytasks','search','gantt','chat','notebook','queries']);
 self.addEventListener('push', event => {
   let data={};
   try { data=event.data ? event.data.json() : {}; } catch { data={}; }
