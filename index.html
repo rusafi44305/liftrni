@@ -18458,11 +18458,11 @@ for a competing inline style first.`;
   obs.observe(nav.querySelector('[data-view="admin"]'),{attributes:true,attributeFilter:['style']});
   sync();
 
-  const plans={free:{db:500*1048576,st:1024*1048576},pro:{db:8*1024*1048576,st:100*1024*1048576}};
+  const plans={free:{db:500e6,st:1e9},pro:{db:8e9,st:100e9}};
   const sel=document.getElementById('wstPlan'), body=document.getElementById('wstBody');
   try{ sel.value=localStorage.getItem('wlf_plan')||'free'; }catch(e){}
   let last=null;
-  const size=n=>n==null?'Not available':n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':(n/1024).toFixed(0)+' KB';
+  const size=n=>n==null?'Not available':n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':(n/1e3).toFixed(0)+' KB';
   const el=(tag,cls,text)=>{ const d=document.createElement(tag); if(cls) d.className=cls; if(text!=null) d.textContent=text; return d; };
   function card(label,used,limit,note){
     const c=el('div','wst-card'); c.append(el('div','wst-dim',label), el('div','wst-num',size(used)));
@@ -19620,6 +19620,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'2.4',date:'27 Dec 2026',notes:['Change your own nickname from your profile','Database size now matches the Supabase dashboard']},
     {v:'2.3',date:'27 Dec 2026',notes:['Smaller welcome card on phones','Fixed repeated reminder timers that sent too many database requests']},
     {v:'2.2',date:'27 Dec 2026',notes:['Home: compact team summary, recent activity inside the LIVE strip','Form layout editor: columns, field width, drag to move','Form that Sales sees now matches the real layout']},
     {v:'2.1',date:'27 Dec 2026',notes:['Sales Query and Installation Feedback: one row each, tap to open','Live updates and device alerts','Running time on every open job','Two-column forms on desktop','Superadmin can delete entries and choose who sees Quick Links']},
@@ -19890,5 +19891,49 @@ window.wlfBoss=function(kind,q){
     html body #wlfHero .wlh-quote b::before{content:none;}
   }
 </style>
+<style id="wlfNickCss">
+  #wlfNickRow .nk-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;font-weight:600;font-size:12px;padding:5px 11px;cursor:pointer;margin-left:10px;}
+  #wlfNickRow .nk-btn.go{background:#24509A;border-color:#24509A;color:#fff;}
+  #wlfNickRow input{width:100%;max-width:220px;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:13.5px;}
+  #wlfNickRow .nk-edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  #wlfNickRow .nk-edit .nk-btn{margin-left:0;}
+  #wlfNickRow .nk-msg{flex-basis:100%;font-size:11.5px;font-weight:500;color:var(--text-faint);}
+  #wlfNickRow .nk-msg.bad{color:#C0141A;}
+  #view-profile #wlfNickRow .profile-info-value{white-space:normal;overflow:visible;}
+  #view-profile :is(#profileInfoEmployeeId,#profileInfoFullName)::after{content:'🔒 cannot be changed';margin-left:8px;font-size:10.5px;font-weight:500;color:var(--text-faint);}
+</style>
+<script id="wlfNickJs">
+(function(){
+  const full=document.getElementById('profileInfoFullName'); if(!full) return;
+  const row=document.createElement('div'); row.className='profile-info-row'; row.id='wlfNickRow';
+  row.innerHTML='<div class="profile-info-key">Nickname</div><div class="profile-info-value"></div>';
+  full.closest('.profile-info-row').after(row);
+  const box=row.lastElementChild;
+  const current=()=>{ const p=currentProfile||{}; return p.nickname&&p.nickname!==p.employee_id?p.nickname:''; };
+  function view(){
+    box.innerHTML='<span></span><button type="button" class="nk-btn">Change</button>';
+    box.firstChild.textContent=current()||'—'; box.lastChild.onclick=edit;
+  }
+  function edit(){
+    box.innerHTML='<div class="nk-edit"><input maxlength="30" aria-label="New nickname"><button type="button" class="nk-btn go">Save</button><button type="button" class="nk-btn">Cancel</button><div class="nk-msg">2 to 30 characters. Shown as Nickname (Employee ID).</div></div>';
+    const input=box.querySelector('input'), [save,cancel]=box.querySelectorAll('button'), msg=box.querySelector('.nk-msg');
+    input.oninput=()=>{ msg.textContent='2 to 30 characters. Shown as Nickname (Employee ID).'; msg.classList.remove('bad'); };
+    input.value=current(); input.focus(); cancel.onclick=view;
+    const bad=t=>{ msg.textContent=t; msg.classList.add('bad'); save.disabled=false; };
+    save.onclick=async()=>{
+      const v=input.value.trim();
+      if(v.length<2||!/[^0-9 ]/.test(v)||/[()<>]/.test(v)) return bad('Use 2 to 30 characters, not only numbers, and no brackets.');
+      if(v===current()) return view();
+      save.disabled=true;
+      const { data, error }=await sb.from('profiles').update({ nickname:v }).eq('id',currentUser.id).select('nickname');
+      if(error||!data||!data.length) return bad('Not saved: '+(error?error.message:'please try again.'));
+      msg.textContent='Saved. Refreshing…'; setTimeout(()=>location.reload(),900);
+    };
+    input.onkeydown=e=>{ if(e.key==='Enter') save.click(); if(e.key==='Escape') view(); };
+  }
+  new MutationObserver(view).observe(full,{childList:true,characterData:true,subtree:true});
+  view();
+})();
+</script>
 </body>
 </html>
