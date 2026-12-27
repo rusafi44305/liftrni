@@ -19561,5 +19561,40 @@ html body #appShell #view-admin select.wlf-team:not(#_a):not(#_b){min-width:170p
 @media (max-width:760px){ html body #appShell #view-admin .approve-row select.wlf-team:not(#_a):not(#_b){grid-column:1 / -1;flex:1 1 100%;max-width:none;width:100%;} html body #appShell #view-admin #adminApprovedUsersBody select.wlf-team:not(#_a):not(#_b){min-width:0;max-width:100%;width:100%;box-sizing:border-box;} html body #appShell #view-admin #adminApprovedUsersBody td[data-label="Team"]:not(#_a):not(#_b){grid-column:1 / -1;} }
 html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]):not(#_a):not(#_b){display:none !important;}
 </style>
+<style id="wlfVerCss">
+  #wlfVerBtn{display:block;width:100%;margin:6px 0 0;padding:6px 4px;background:none;border:0;cursor:pointer;text-align:center;font:600 11.5px 'IBM Plex Sans',sans-serif;color:var(--text-faint,#6B7A90);}
+  #wlfVerBtn:hover{text-decoration:underline;}
+  #wlfDevBy{padding:2px 4px 8px;text-align:center;font:500 11px/1.5 'IBM Plex Sans',sans-serif;color:var(--text-faint,#6B7A90);}
+  #wlfDevBy span,#wlfDevBy b{display:block;} #wlfDevBy b{font-size:12.5px;}
+  #wlfVerShade{position:fixed;inset:0;z-index:100000;background:rgba(6,20,45,.55);display:flex;align-items:center;justify-content:center;padding:18px;}
+  #wlfVerBox{width:100%;max-width:440px;max-height:80vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#14233D);border-radius:18px;border-top:5px solid #D71920;padding:18px 20px;box-shadow:0 24px 50px rgba(0,10,30,.35);}
+  #wlfVerBox h3{margin:0 0 10px;font:700 22px 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;}
+  #wlfVerBox h4{margin:12px 0 6px;font-size:13.5px;} #wlfVerBox ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6;}
+  #wlfVerBox button{margin-top:14px;width:100%;min-height:42px;border:0;border-radius:12px;background:#14477F;color:#fff;font-weight:700;cursor:pointer;}
+</style>
+<script id="wlfVersion">
+(()=>{
+  // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
+  const LOG=[
+    {v:'2.0',date:'27 Dec 2026',notes:['New design for every page, on mobile and desktop','Home: Task Categories in three groups','Tap a job in the LIVE strip to open it','Calculator matches the site design','Admin: one Team list for every team']}
+  ];
+  const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
+  const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
+  btn.textContent='Version '+LOG[0].v+' · '+LOG[0].date;
+  foot.after(btn);
+  const dev=document.createElement('div'); dev.id='wlfDevBy';
+  [['Developed by',''],['Maruf Ar Rusafi','b'],['Mechanical In-charge, Walton Lift R&I','']].forEach(([t,k])=>{ const el=document.createElement(k||'span'); el.textContent=t; dev.appendChild(el); });
+  btn.after(dev);
+  btn.onclick=()=>{
+    const shade=document.createElement('div'); shade.id='wlfVerShade';
+    const box=document.createElement('div'); box.id='wlfVerBox'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','What changed');
+    const h=document.createElement('h3'); h.textContent='What changed'; box.appendChild(h);
+    LOG.forEach(r=>{ const t=document.createElement('h4'); t.textContent='Version '+r.v+' · '+r.date; const ul=document.createElement('ul'); r.notes.forEach(n=>{ const li=document.createElement('li'); li.textContent=n; ul.appendChild(li); }); box.append(t,ul); });
+    const c=document.createElement('button'); c.type='button'; c.textContent='Close'; c.onclick=()=>shade.remove(); box.appendChild(c);
+    shade.onclick=e=>{ if(e.target===shade) shade.remove(); };
+    shade.appendChild(box); document.body.appendChild(shade);
+  };
+})();
+</script>
 </body>
 </html>
