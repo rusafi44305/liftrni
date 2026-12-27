@@ -5402,7 +5402,7 @@
       </div>
       <div class="admin-approved-table-wrap">
         <table class="data admin-approved-table">
-          <thead><tr><th>User</th><th>Employee ID</th><th>Role</th><th>Discipline</th><th>Status</th><th>Last active</th><th></th></tr></thead>
+          <thead><tr><th>User</th><th>Employee ID</th><th>Role</th><th>Team</th><th>Status</th><th>Last active</th><th></th></tr></thead>
           <tbody id="adminApprovedUsersBody"><tr><td colspan="7"><div class="placeholder-note">Loading…</div></td></tr></tbody>
         </table>
       </div>
@@ -14778,8 +14778,9 @@ for a competing inline style first.`;
           <div class="approve-row">
             <div class="au-left"><div class="au-avatar">${escapeHtml(initials(p.full_name||p.nickname||p.email))}</div><div><div class="au-name">${escapeHtml(displayName(p))}</div><div class="au-email">${escapeHtml(p.full_name||'(no name)')} · ${escapeHtml(p.email||'')}</div></div></div>
             <div style="display:flex; align-items:center; gap:8px;">
-              <select class="role-select" id="role-${p.id}"><option value="engineer">Engineer</option><option value="admin">Admin</option><option value="superadmin">Superadmin</option><option value="sales">Sales</option></select>
-              <select class="role-select" id="discipline-${p.id}" title="Discipline"><option value="mechanical">Mechanical</option><option value="electrical">Electrical</option></select>
+              <select class="role-select wlf-team" id="team-${p.id}" aria-label="Team"><option value="mechanical">Mechanical Engineer</option><option value="electrical">Electrical Engineer</option><option value="sales">Sales</option><option value="installation">Installation</option><option value="production">Production</option><option value="admin">Admin</option><option value="superadmin">Superadmin</option></select>
+              <select class="role-select" hidden style="display:none" id="role-${p.id}"><option value="engineer">Engineer</option><option value="admin">Admin</option><option value="superadmin">Superadmin</option><option value="sales">Sales</option></select>
+              <select class="role-select" hidden style="display:none" id="discipline-${p.id}" title="Discipline"><option value="mechanical">Mechanical</option><option value="electrical">Electrical</option></select>
               <button class="btn approve" onclick="approveUser('${p.id}')">Approve</button>
               <button class="btn reject" onclick="declineUser('${p.id}')">Decline</button>
             </div>
@@ -18790,7 +18791,8 @@ for a competing inline style first.`;
     await loadLayers();
     const role=$('role-'+id), disc=$('discipline-'+id);
     const row=role&&role.closest('.approve-row'), who=row?row.querySelector('.au-name').textContent:'';
-    let dept=role&&role.value==='superadmin'?'superadmin':layerOf(role?role.value:'engineer',disc?disc.value:'mechanical'), set=new Set(dept==='superadmin'?[]:layerHidden(dept));
+    const chosen=$('team-'+id);
+    let dept=chosen?chosen.value:'mechanical', set=new Set(dept==='superadmin'?[]:layerHidden(dept));
     const shade=el('div'); shade.id='wpmShade'; const box=el('div'); box.id='wpmBox'; shade.appendChild(box);
     const chips=el('div','wpm-chips'), list=el('div'), note=el('div','wst-dim'), actions=el('div','wpm-actions');
     const cancel=el('button','btn','Cancel'), ok=el('button','submit-btn','Approve with these permissions'); cancel.type=ok.type='button';
@@ -18816,6 +18818,44 @@ for a competing inline style first.`;
     actions.append(cancel,ok);
     box.append(el('div','block-title','Approve user'),el('div','block-sub',who),chips,note,list,actions);
     document.body.appendChild(shade); paint();
+  };
+
+  // ---- team of an approved person ----
+  const baseApproved=window.renderAdminApprovedUsers;
+  window.renderAdminApprovedUsers=function(){
+    baseApproved();
+    if(currentProfile?.role!=='superadmin') return;
+    const rows=[...document.querySelectorAll('#adminApprovedUsersBody tr')];
+    document.getElementById('adminApprovedUsersBody').closest('table').classList.add('wlf-teams'); // Team replaces Role
+    (async()=>{
+      await loadLayers();
+      const { data, error }=await sb.from('wlf_workspace_access').select('user_id, layer');
+      if(error) return;
+      const layers=Object.fromEntries((data||[]).map(a=>[a.user_id,a.layer]));
+      rows.forEach(tr=>{
+        if(!tr.isConnected) return;
+        const cell=tr.querySelector('td[data-label="Discipline"]'), btn=tr.querySelector('button[onclick^="wlfResetPassword"]');
+        const id=btn&&btn.getAttribute('onclick').split("'")[1], p=adminApprovedUsersCache.find(x=>x.id===id);
+        if(!cell||!p) return;
+        cell.dataset.label='Team';
+        const badge=tr.querySelector('.admin-approved-role');
+        if(p.role==='superadmin'){ cell.textContent='Superadmin (all)'; cell.dataset.label='Team'; return; }
+        const now=layerOf(p.role,p.discipline,layers[p.id]);
+        const pick=el('select','role-select wlf-team'); pick.setAttribute('aria-label','Team');
+        Object.entries(LAYERS).forEach(([k,d])=>{ const o=el('option','',d.label); o.value=k; pick.appendChild(o); });
+        pick.value=now;
+        pick.onchange=async()=>{
+          const to=pick.value;
+          if(!confirm('Move '+displayName(p)+' to '+LAYERS[to].label+'? This person\'s ticks will be replaced with that team\'s permissions.')){ pick.value=now; return; }
+          pick.disabled=true;
+          const { error }=await sb.rpc('wlf_set_permissions',{ p_user:p.id, p_hidden:layerHidden(to), p_layer:to });
+          if(error){ alert('Could not change the team: '+error.message); pick.disabled=false; pick.value=now; return; }
+          loadAdminPanel();
+        };
+        cell.textContent=''; cell.appendChild(pick);
+        if(badge) badge.textContent=LAYERS[now].label;
+      });
+    })();
   };
 
   // ---- query form builder ----
@@ -19517,6 +19557,9 @@ html body #wlfHero .wlh-chip:not(#_a):not(#_b){display:none !important;}
   html body #appShell #view-home .home-command-actions .home-trace-search:not(#_a):not(#_b){flex:1 1 auto !important;width:auto !important;max-width:none !important;margin:0 !important;min-height:48px;border-radius:12px !important;background:var(--surface,#fff) !important;border:0 !important;}
   html body #appShell #view-home .home-trend-card:not(#_a):not(#_b){order:1;width:100% !important;max-width:none !important;box-sizing:border-box;border-radius:18px !important;}
 }
+html body #appShell #view-admin select.wlf-team:not(#_a):not(#_b){min-width:170px;max-width:220px;}
+@media (max-width:760px){ html body #appShell #view-admin .approve-row select.wlf-team:not(#_a):not(#_b){grid-column:1 / -1;flex:1 1 100%;max-width:none;width:100%;} html body #appShell #view-admin #adminApprovedUsersBody select.wlf-team:not(#_a):not(#_b){min-width:0;max-width:100%;width:100%;box-sizing:border-box;} html body #appShell #view-admin #adminApprovedUsersBody td[data-label="Team"]:not(#_a):not(#_b){grid-column:1 / -1;} }
+html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]):not(#_a):not(#_b){display:none !important;}
 </style>
 </body>
 </html>
