@@ -18682,7 +18682,7 @@ for a competing inline style first.`;
 
   // ---- menus and their sections ----
   const TREE=[
-    ['home','Home',[['today','Today at a glance','.home-today-card'],['summary','Summary cards','.home-stats'],['trend','Activity Trend','.home-trend-card'],['categories','Task Categories','.home-category-section'],['recent','Recent Activity','.home-recent-section']]],
+    ['home','Home',[['today','Today at a glance','.home-today-card'],['summary','Summary cards','.home-stats'],['categories','Task Categories','.home-category-section'],['recent','Recent Activity','.home-recent-section']]],
     ['search','Lift Trace',[['box','Search box','.search-command-card'],['filters','Filters','#liftTraceToolsShell'],['results','Search results','#liftSearchResult']]],
     ['mytasks','My Tasks',[['log','Log a task','#taskFormPanel'],['list','Submitted by me','.my-tasks-list-panel']]],
     ['chat','Team Chat',[['members','Team Members','.chat-status-panel'],['chat','Chat','.chat-conversation-panel']]],
@@ -18862,38 +18862,86 @@ for a competing inline style first.`;
     sales:{table:'presales_form_fields',rpc:'presales_save_fields',fixed:FIXED,help:'"Client / Project name" is always first. "Sales Wing" and "Your question" must stay.',saved:'Saved. Sales will see the new form when they open Sales Queries.'},
     install:{table:'installfb_form_fields',rpc:'installfb_save_fields',fixed:['What happened?'],help:'"Lift ID / Project" is always first. "What happened?" must stay.',saved:'Saved. Installation will see the new form when they open Installation Feedback.'}
   };
+  let cols=2, sel=-1;
+  const autoSpan=(f,n)=>Math.min(n, f.width || (f.type==='textarea'?n:1));
   function draw(){
     const list=$('wfbList'); list.textContent='';
+    const bar=el('div','wfl-bar'); bar.append(el('span','wfl-cap','Columns on desktop'));
+    [1,2,3].forEach(n=>{ const b=el('button',n===cols?'on':'',String(n)); b.type='button'; b.onclick=()=>{ cols=n; draw(); }; bar.appendChild(b); });
+    bar.append(el('span','wst-dim','Mobile always shows 1 column. Drag ⠿ to move a field.'));
+    const grid=el('div','wfl-grid'); grid.style.setProperty('--cols',cols);
     fields.forEach((f,i)=>{
-      const fixed=FORMS[kind].fixed.includes(f.label)&&f.fixed;
-      const row=el('div','wfb-row');
-      const name=el('input'); name.type='text'; name.value=f.label; name.placeholder='Field name'; name.maxLength=80; name.disabled=fixed; name.oninput=()=>f.label=name.value;
-      const type=el('select'); [['text','Short text'],['number','Number'],['textarea','Long text'],['select','Choice list']].forEach(([v,t])=>{ const o=el('option','',t); o.value=v; type.appendChild(o); });
-      type.value=f.type; type.disabled=fixed; type.onchange=()=>{ f.type=type.value; draw(); };
-      const req=el('label','wst-dim'); const c=el('input'); c.type='checkbox'; c.checked=f.required||fixed; c.disabled=fixed; c.onchange=()=>f.required=c.checked; req.append(c,' Required');
-      const tools=el('div','wfb-tools');
-      const tool=(t,title,off,fn)=>{ const b=el('button','',t); b.type='button'; b.title=title; b.disabled=off; b.onclick=fn; tools.appendChild(b); };
-      tool('↑','Move up',i===0,()=>{ fields.splice(i-1,0,fields.splice(i,1)[0]); draw(); });
-      tool('↓','Move down',i===fields.length-1,()=>{ fields.splice(i+1,0,fields.splice(i,1)[0]); draw(); });
-      tool('✕','Remove',fixed,()=>{ fields.splice(i,1); draw(); });
-      row.append(name,type,req,tools);
-      if(f.type==='select'){ const o=el('input','wfb-opts'); o.type='text'; o.value=f.options.join(', '); o.placeholder='Choices, separated by commas'; o.oninput=()=>f.options=o.value.split(',').map(x=>x.trim()).filter(Boolean); row.appendChild(o); }
-      list.appendChild(row);
+      const fixed=FORMS[kind].fixed.includes(f.label)&&f.fixed, span=autoSpan(f,cols);
+      const card=el('div','wfl-card'+(sel===i?' sel':'')); card.style.setProperty('--span',span); card.dataset.i=i;
+      const head=el('div','wfl-head');
+      const grip=el('button','wfl-grip','⠿'); grip.type='button'; grip.title='Drag to move';
+      const title=el('b','',(f.label||'New field')+(f.required||fixed?' *':''));
+      const edit=el('button','wfl-edit',sel===i?'Close':'Edit'); edit.type='button'; edit.onclick=()=>{ sel=sel===i?-1:i; draw(); };
+      head.append(grip,title,edit);
+      const fake=el('div','wfl-fake '+f.type, f.type==='select'?'Select…':f.type==='textarea'?'Long text':f.type==='number'?'Number':'Text');
+      card.append(head,fake);
+      if(cols>1){ const w=el('div','wfl-width'); w.append(el('span','','Width'));
+        for(let n=1;n<=cols;n++){ const b=el('button',span===n?'on':'',n===cols?'Full':n===1?'1 column':n+' columns'); b.type='button'; b.onclick=()=>{ f.width=n; draw(); }; w.appendChild(b); }
+        card.appendChild(w); }
+      if(sel===i){
+        const box=el('div','wfl-editbox');
+        const name=el('input','wfb-input'); name.type='text'; name.value=f.label; name.placeholder='Field name'; name.maxLength=80; name.disabled=fixed; name.oninput=()=>{ f.label=name.value; title.textContent=(f.label||'New field')+(f.required||fixed?' *':''); };
+        const type=el('select','wfb-input'); [['text','Short text'],['number','Number'],['textarea','Long text'],['select','Choice list']].forEach(([v,t])=>{ const o=el('option','',t); o.value=v; type.appendChild(o); });
+        type.value=f.type; type.disabled=fixed; type.onchange=()=>{ f.type=type.value; draw(); };
+        box.append(name,type);
+        if(f.type==='select'){ const o=el('input','wfb-input'); o.type='text'; o.value=f.options.join(', '); o.placeholder='Choices, separated by commas'; o.oninput=()=>f.options=o.value.split(',').map(x=>x.trim()).filter(Boolean); box.appendChild(o); }
+        const row=el('div','wfl-row'); const req=el('label'); const c=el('input'); c.type='checkbox'; c.checked=f.required||fixed; c.disabled=fixed; c.onchange=()=>{ f.required=c.checked; draw(); }; req.append(c,' Required');
+        const tool=(t,off,fn,cls)=>{ const b=el('button',cls||'',t); b.type='button'; b.disabled=off; b.onclick=fn; return b; };
+        row.append(req,
+          tool('↑ Up',i===0,()=>{ fields.splice(i-1,0,fields.splice(i,1)[0]); sel=i-1; draw(); }),
+          tool('↓ Down',i===fields.length-1,()=>{ fields.splice(i+1,0,fields.splice(i,1)[0]); sel=i+1; draw(); }),
+          tool('Remove',fixed,()=>{ fields.splice(i,1); sel=-1; draw(); },'del'));
+        box.appendChild(row); card.appendChild(box);
+      }
+      grip.addEventListener('pointerdown',e=>drag(e,card,grid));
+      grid.appendChild(card);
     });
+    list.append(bar,grid);
   }
+  // drag with mouse or finger
+  function drag(e,card,grid){
+    e.preventDefault(); card.classList.add('drag');
+    let target=null, after=false;
+    const clear=()=>grid.querySelectorAll('.before,.after').forEach(x=>x.classList.remove('before','after'));
+    const move=ev=>{
+      if(ev.clientY<90) scrollBy(0,-14); else if(ev.clientY>innerHeight-90) scrollBy(0,14);
+      const over=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.wfl-card'); clear(); target=null;
+      if(!over||over===card||over.parentElement!==grid) return;
+      const r=over.getBoundingClientRect(), wide=r.width>grid.clientWidth*0.75;
+      after=wide?ev.clientY>r.top+r.height/2:ev.clientX>r.left+r.width/2;
+      over.classList.add(after?'after':'before'); target=over;
+    };
+    const up=()=>{
+      removeEventListener('pointermove',move); removeEventListener('pointerup',up); removeEventListener('pointercancel',up);
+      card.classList.remove('drag'); clear();
+      if(!target) return;
+      const from=Number(card.dataset.i); let to=Number(target.dataset.i)+(after?1:0);
+      const item=fields.splice(from,1)[0]; if(from<to) to--; fields.splice(to,0,item); sel=-1; draw();
+    };
+    addEventListener('pointermove',move); addEventListener('pointerup',up); addEventListener('pointercancel',up);
+  }
+  const wlfCols=k=>window.wlfFormCols(k);
   window.wfbLoad=async function(){
     $('wfbMsg').textContent=''; $('wfbHelp').textContent=FORMS[kind].help;
     const { data, error }=await sb.from(FORMS[kind].table).select('*').eq('is_active',true).order('sort_order');
     if(error){ $('wfbMsg').textContent='Could not load the form: '+error.message; return; }
-    fields=(data||[]).map(f=>({label:f.label,type:f.field_type,options:f.options||[],required:f.required,fixed:FORMS[kind].fixed.includes(f.label)}));
-    draw();
+    fields=(data||[]).map(f=>({label:f.label,type:f.field_type,options:f.options||[],required:f.required,width:f.width||null,fixed:FORMS[kind].fixed.includes(f.label)}));
+    cols=await wlfCols(kind); sel=-1; draw();
   };
-  $('wfbAdd').onclick=()=>{ fields.push({label:'',type:'text',options:[],required:false}); draw(); };
+  $('wfbAdd').onclick=()=>{ fields.push({label:'',type:'text',options:[],required:false,width:null}); sel=fields.length-1; draw(); };
   $('wfbSave').onclick=async()=>{
     $('wfbSave').disabled=true;
-    const { error }=await sb.rpc(FORMS[kind].rpc,{ p_fields: fields.map(f=>({label:f.label.trim(),type:f.type,options:f.options,required:f.required})) });
+    const { error }=await sb.rpc(FORMS[kind].rpc,{ p_fields: fields.map(f=>({label:f.label.trim(),type:f.type,options:f.options,required:f.required,width:f.width})) });
+    const colRes=error?null:await sb.rpc('wlf_save_form_cols',{p_form:kind,p_cols:cols});
     $('wfbSave').disabled=false;
-    $('wfbMsg').textContent=error?'Not saved: '+error.message:FORMS[kind].saved;
+    const bad=error||colRes?.error;
+    $('wfbMsg').textContent=bad?'Not saved: '+bad.message:FORMS[kind].saved;
+    if(!bad) window.wlfLayoutReload();
   };
   document.querySelectorAll('.wfb-tabs button').forEach(b=>b.onclick=()=>{ kind=b.dataset.form; document.querySelectorAll('.wfb-tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('ifLinkBox').hidden=kind!=='install'; window.wfbLoad(); });
 
@@ -19571,6 +19619,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'2.2',date:'27 Dec 2026',notes:['Home: compact team summary, recent activity inside the LIVE strip','Form layout editor: columns, field width, drag to move','Form that Sales sees now matches the real layout']},
     {v:'2.1',date:'27 Dec 2026',notes:['Sales Query and Installation Feedback: one row each, tap to open','Live updates and device alerts','Running time on every open job','Two-column forms on desktop','Superadmin can delete entries and choose who sees Quick Links']},
     {v:'2.0',date:'27 Dec 2026',notes:['New design for every page, on mobile and desktop','Home: Task Categories in three groups','Tap a job in the LIVE strip to open it','Calculator matches the site design','Admin: one Team list for every team']}
   ];
@@ -19692,6 +19741,136 @@ window.wlfBoss=function(kind,q){
   const baseRole=window.applyRoleUI;
   window.applyRoleUI=function(role){ baseRole(role); connect(); };
   setInterval(connect,5000);
+})();
+</script>
+<style id="wlfV22Css">
+  /* forms follow the saved layout; phones are always one column */
+  @media(min-width:901px){
+    html body #appShell :is(#pqFields,#ifFields,#pqPreviewFields,#ifPreviewFields):not(#_a){display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));column-gap:16px;align-items:end;}
+    html body #appShell :is(#pqFields,#ifFields,#pqPreviewFields,#ifPreviewFields):not(#_a)>label{grid-column:span var(--span,1);}
+  }
+  .wfl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;}
+  .wfl-cap{font-weight:700;font-size:13px;}
+  .wfl-bar button,.wfl-width button,.wfl-row button,.wfl-edit{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;cursor:pointer;font-weight:600;font-size:12px;padding:6px 11px;}
+  .wfl-bar button.on,.wfl-width button.on{background:#24509A;border-color:#24509A;color:#fff;}
+  .wfl-grid{display:grid;grid-template-columns:1fr;gap:10px;background:var(--surface-alt);border:1px dashed var(--border);border-radius:14px;padding:10px;}
+  .wfl-card{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:9px 11px;min-width:0;align-self:start;}
+  .wfl-card.sel{border-color:#24509A;box-shadow:0 0 0 2px rgba(36,80,154,.18);}
+  .wfl-card.drag{opacity:.45;border-style:dashed;}
+  .wfl-card.before{box-shadow:-4px 0 0 #D71920;} .wfl-card.after{box-shadow:4px 0 0 #D71920;}
+  .wfl-head{display:flex;align-items:center;gap:8px;}
+  .wfl-head b{flex:1;font-size:13px;min-width:0;overflow-wrap:anywhere;}
+  .wfl-grip{border:0;background:none;color:var(--text-faint);font-size:18px;cursor:grab;touch-action:none;padding:4px 6px;}
+  .wfl-fake{margin-top:6px;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--text-faint);background:var(--surface-alt);}
+  .wfl-fake.textarea{height:54px;}
+  .wfl-width{display:none;}
+  .wfl-editbox{display:grid;gap:8px;margin-top:9px;border-top:1px dashed var(--border);padding-top:9px;}
+  .wfl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;}
+  .wfl-row .del{color:#C0141A;margin-left:auto;}
+  .wfl-row button:disabled{opacity:.4;cursor:default;}
+  @media(min-width:901px){
+    .wfl-grid{grid-template-columns:repeat(var(--cols),minmax(0,1fr));}
+    .wfl-card{grid-column:span var(--span);}
+    .wfl-width{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:7px;font-size:11px;color:var(--text-faint);}
+    .wfl-width button{padding:3px 8px;font-size:11px;}
+  }
+  @media(max-width:900px){ .wfl-bar button, .wfl-bar .wfl-cap{display:inline-block;} }
+
+  /* Home: trend and recent-activity blocks are no longer shown here */
+  #view-home .home-trend-card,#view-home .home-recent-section,#view-home .home-stats,#view-home .home-today-card{display:none !important;}
+  html body #appShell #view-home .home-command-grid:not(#_a){grid-template-columns:1fr !important;}
+
+  /* team summary: one compact row, each number once */
+  #wlfSum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:0 0 12px;overflow:hidden;}
+  #wlfSum>div{padding:9px 14px;border-left:1px solid var(--border);display:flex;align-items:center;gap:10px;min-width:0;}
+  #wlfSum>div:first-child{border-left:0;}
+  #wlfSum b{font:700 24px/1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text);}
+  #wlfSum span{font-size:11.5px;line-height:1.3;color:var(--text-faint);}
+  #wlfSum em{display:block;font-style:normal;font-weight:700;color:#12875A;}
+  @media(max-width:700px){
+    #wlfSum{grid-template-columns:1fr 1fr;}
+    #wlfSum>div{padding:8px 11px;} #wlfSum>div:nth-child(3){border-left:0;} #wlfSum>div:nth-child(n+3){border-top:1px solid var(--border);}
+    #wlfSum b{font-size:20px;} #wlfSum span{font-size:10.5px;}
+  }
+
+  /* LIVE: second row with recent activity in small plain text */
+  html body #appShell #wlfLive:not(#_a){flex-wrap:wrap;row-gap:7px;}
+  #wlfRecent{flex-basis:100%;display:flex;align-items:center;gap:12px;min-width:0;border-top:1px solid rgba(255,255,255,.14);padding-top:6px;font-size:11.5px;font-weight:400;color:#B9C6E2;}
+  #wlfRecent[hidden]{display:none;}
+  #wlfRecent .rh{white-space:nowrap;font-weight:600;color:#8FA2CB;min-width:64px;}
+  #wlfRecent .rw{flex:1;min-width:0;overflow:hidden;}
+  #wlfRecent .rt{display:flex;width:max-content;white-space:nowrap;}
+  #wlfRecent .rt span.set{display:flex;gap:26px;padding-right:26px;}
+  #wlfRecent .rt span.set[aria-hidden]{display:none;}
+  #wlfRecent .rt.moving{animation:wlScroll linear infinite;} #wlfRecent .rt.moving span.set[aria-hidden]{display:flex;}
+  #wlfRecent:hover .rt{animation-play-state:paused;}
+  #wlfRecent i{font-style:normal;color:#E3EAFA;}
+  #wlfRecent button{border:1px solid rgba(255,255,255,.25);background:none;color:#DCE5FA;border-radius:7px;font-size:11px;padding:3px 9px;white-space:nowrap;cursor:pointer;}
+  @media(prefers-reduced-motion:reduce){ #wlfRecent .rw{overflow-x:auto;} #wlfRecent .rt.moving{animation:none;} #wlfRecent .rt.moving span.set[aria-hidden]{display:none;} }
+  #wlfFeedShade{position:fixed;inset:0;z-index:99999;background:rgba(8,14,30,.55);display:none;align-items:center;justify-content:center;padding:16px;}
+  #wlfFeedShade.open{display:flex;}
+  #wlfFeedShade>div{background:var(--surface);color:var(--text);border-radius:16px;width:100%;max-width:640px;max-height:84vh;overflow:auto;padding:16px;}
+  #wlfFeedShade .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;}
+  #wlfFeedShade .top button{border:0;background:none;color:var(--text-faint);font-size:18px;cursor:pointer;}
+  #wlfFeedShade #homeFeed{display:flex;flex-direction:column;gap:6px;}
+</style>
+<script id="wlfV22Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  // ---- saved form layout ----
+  const colCache={};
+  window.wlfFormCols=async kind=>{ const { data }=await sb.from('wlf_form_layout').select('form,cols'); (data||[]).forEach(r=>colCache[r.form]=r.cols); return colCache[kind]||2; };
+  const BOXES=[['pqFields','sales','presales_form_fields',0],['pqPreviewFields','sales','presales_form_fields',1],['ifFields','install','installfb_form_fields',0],['ifPreviewFields','install','installfb_form_fields',1]];
+  async function layout([id,kind,table,lead]){
+    const box=$(id); if(!box||!box.children.length) return;
+    const [cols,res]=await Promise.all([window.wlfFormCols(kind), sb.from(table).select('*').eq('is_active',true).order('sort_order')]);
+    const list=res.data||[]; box.style.setProperty('--cols',cols);
+    [...box.children].forEach((lab,i)=>{ const f=list[i-lead]; const span=!f?cols:Math.min(cols, f.width||(f.field_type==='textarea'?cols:1)); lab.style.setProperty('--span',span); });
+  }
+  window.wlfLayoutReload=()=>BOXES.forEach(layout);
+  BOXES.forEach(b=>{ const box=$(b[0]); if(box) new MutationObserver(()=>layout(b)).observe(box,{childList:true}); });
+
+  // Access Control ticks still apply to the moved blocks
+  const denied=cls=>[...document.querySelectorAll('style')].some(x=>x.textContent.includes('#appShell .'+cls+'{display:none'));
+
+  // ---- team summary row under the LIVE strip ----
+  const home=$('view-home'), live=$('wlfLive');
+  const sum=document.createElement('section'); sum.id='wlfSum'; sum.setAttribute('aria-label','Team summary');
+  const ITEMS=[['homeStatLifts','homeTodayLifts','Lifts tracked','today'],['homeStatActivities','homeTodayActivities','Activities logged','today'],['homeStatDevProjects',null,'Active R&I projects',''],['homeStatEngineers','homeTodayEngineers','Active engineers','working today']];
+  sum.innerHTML=ITEMS.map(x=>'<div><b></b><span>'+x[2].replace('&','&amp;')+(x[1]?'<em></em>':'')+'</span></div>').join('');
+  function paintSum(){
+    ITEMS.forEach((x,i)=>{ const d=sum.children[i], n=$(x[0])?.textContent||'—'; if(d.querySelector('b').textContent!==n) d.querySelector('b').textContent=n;
+      if(x[1]){ const t=($(x[1])?.textContent||'—')+' '+x[3], em=d.querySelector('em'); if(em.textContent!==t) em.textContent=t; } });
+    const anchor=live&&live.parentElement===home?live:$('wlfHero');
+    if(anchor&&anchor.nextElementSibling!==sum) anchor.after(sum);
+    const v=denied('home-stats')?'none':''; if(sum.style.display!==v) sum.style.display=v;
+    const ev=denied('home-today-card')?'none':''; sum.querySelectorAll('em').forEach(e=>{ if(e.style.display!==ev) e.style.display=ev; });
+  }
+  ITEMS.forEach(x=>[x[0],x[1]].forEach(id=>id&&$(id)&&new MutationObserver(paintSum).observe($(id),{childList:true,characterData:true,subtree:true})));
+  new MutationObserver(()=>setTimeout(paintSum,0)).observe(home,{childList:true,attributes:true,attributeFilter:['class']});
+  setTimeout(paintSum,300); setTimeout(paintSum,1800);
+
+  // ---- recent activity: small ticker inside LIVE; full list opens on tap ----
+  const feed=$('homeFeed'); if(!feed||!live) return;
+  const row=document.createElement('div'); row.id='wlfRecent'; row.hidden=true;
+  row.innerHTML='<span class="rh">Recent</span><div class="rw"><div class="rt"></div></div><button type="button">See all</button>';
+  live.appendChild(row);
+  const shade=document.createElement('div'); shade.id='wlfFeedShade';
+  shade.innerHTML='<div role="dialog" aria-label="Recent activity"><div class="top"><span>Recent activity</span><button type="button" aria-label="Close">✕</button></div></div>';
+  document.body.appendChild(shade); shade.firstChild.appendChild(feed);
+  shade.onclick=e=>{ if(e.target===shade||e.target.closest('.top button')) shade.classList.remove('open'); };
+  row.addEventListener('click',e=>{ e.stopPropagation(); shade.classList.add('open'); });
+  function ticker(){
+    const items=[...feed.querySelectorAll('.feed-item')].map(it=>{
+      const t=it.querySelector('.feed-text').cloneNode(true), meta=t.querySelector('.feed-meta'), ago=meta?meta.textContent.trim():''; meta&&meta.remove();
+      return '<span>'+t.innerHTML.trim().replace(/<b>/g,'<i>').replace(/<\/b>/g,'</i>')+' · '+escapeHtml(ago)+'</span>'; });
+    row.hidden=!items.length||denied('home-recent-section'); if(row.hidden) return;
+    const rt=row.querySelector('.rt'), html=items.join('');
+    rt.innerHTML='<span class="set">'+html+'</span><span class="set" aria-hidden="true">'+html+'</span>';
+    requestAnimationFrame(()=>{ const set=rt.firstElementChild; rt.classList.toggle('moving',set.scrollWidth>rt.parentElement.clientWidth); rt.style.animationDuration=Math.max(30,set.scrollWidth/40)+'s'; });
+  }
+  new MutationObserver(ticker).observe(feed,{childList:true}); ticker();
+  new MutationObserver(()=>{ ticker(); paintSum(); }).observe(document.head,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 </body>
