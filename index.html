@@ -9923,12 +9923,15 @@
       return (day === today ? '' : day + ' ') + d.toLocaleTimeString('en-GB', { timeZone:'Asia/Dhaka', hour:'2-digit', minute:'2-digit' });
     };
     window.wlfPeople = res.data.people;
-    const items = [`<span class="wl-item wl-go" data-list="queries"><b>${Number(res.data.waiting)}</b> sales waiting</span><span class="wl-item wl-go" data-list="installfb"><b>${Number(res.data.waiting_install || 0)}</b> installation waiting</span>`].concat(res.data.people.map((p, pi) => {
-      const jobs = p.jobs || [];
-      if(!jobs.length) return `<span class="wl-item"><b class="wl-go" data-person="${pi}">${escapeHtml(p.name)}</b><span class="wl-tag free">Free</span></span>`;
-      return `<span class="wl-item"><b class="wl-go" data-person="${pi}">${escapeHtml(p.name)}</b>` + jobs.map(j =>
-        `<span class="wl-tag wl-go ${j.status === 'clarify' ? 'ask' : 'busy'}" data-kind="${j.kind === 'install' ? 'install' : 'sales'}" data-serial="${Number(j.serial)}">${j.code ? escapeHtml(j.code) : (j.kind === 'install' ? 'Install' : 'Sales') + ' #' + Number(j.serial)} ${j.status === 'clarify' ? 'waiting for reply' : 'solving'}<span data-job="${j.kind === 'install' ? 'install' : 'sales'}-${Number(j.serial)}">${spent(j.minutes)}</span></span>`).join('') + '</span>';
-    })).join('');
+    // one line: each person with the work in hand; people with nothing open are not listed
+    const short = t => { const x = String(t || ''); return x.length > 34 ? x.slice(0, 33) + '…' : x; };
+    const items = res.data.people.map((p, pi) => {
+      const parts = (p.jobs || []).map(j => {
+        const kind = j.kind === 'install' ? 'install' : 'sales';
+        return `<span class="wl-job wl-go wl-k-${kind}" data-kind="${kind}" data-serial="${Number(j.serial)}">${escapeHtml(j.code || (kind === 'install' ? 'Install #' : 'Sales #') + Number(j.serial))} ${escapeHtml(short(j.title))}${j.status === 'clarify' ? ' (waiting reply)' : ''}<small data-job="${kind}-${Number(j.serial)}">${spent(j.minutes)}</small></span>`;
+      }).concat((p.projects || []).map(n => `<span class="wl-job wl-go wl-k-proj" data-list="gantt">${escapeHtml(short(n))}</span>`));
+      return parts.length ? `<span class="wl-item"><b class="wl-go" data-person="${pi}">${escapeHtml(p.name)}</b>${parts.join('<em>,</em>')}</span>` : '';
+    }).filter(Boolean).join('<i class="wl-sep">|</i>') || '<span class="wl-item wl-none">No open work right now</span>';
     const track = document.getElementById('wlfLiveTrack');
     track.innerHTML = `<div class="wl-set">${items}</div><div class="wl-set" aria-hidden="true">${items}</div>`;
     const set = track.firstElementChild;
@@ -18694,13 +18697,16 @@ for a competing inline style first.`;
     ['queries','Sales Queries',[['send','Send a query','#pqNew'],['list','Query list','#view-queries .pq > .panel:not(#pqNew):not(#pqPreview)']]],
     ['installfb','Installation Feedback',[['send','Send feedback','#ifNew'],['list','Feedback list','#ifListPanel']]],
     ['prodlog','Production Log',[]],
-    ['quicklinks','Quick Links (top-right menu)',[]]
+    ['quicklinks','Quick Links (top-right menu)',[]],
+    ['live','LIVE bar',[['sales','Sales query work','#wlfLive .wl-k-sales'],['install','Installation feedback work','#wlfLive .wl-k-install'],['projects','Project work','#wlfLive .wl-k-proj'],['recent','Recent activity','#wlfRecent']]]
   ];
   const WORK=Object.fromEntries(TREE.map(g=>[g[0],g[1]]));
   const LABEL={}; TREE.forEach(([k,t,subs])=>{ LABEL[k]=t; subs.forEach(x=>LABEL[k+'.'+x[0]]=t+' › '+x[1]); });
   const allKeys=()=>Object.keys(LABEL);
   // The layers of the organisation. "show" is the starting tick list until the Superadmin saves their own.
   const keysExcept=(show)=>allKeys().filter(k=>!show.includes(k.split('.')[0]));
+  const LIVE_OFF={sales:['live.install','live.projects','live.recent'],installation:['live.sales','live.projects','live.recent'],production:['live','live.sales','live.install','live.projects','live.recent']};
+  const notLive=k=>k!=='live'&&!k.startsWith('live.');
   const LAYERS={
     mechanical:{label:'Mechanical Engineer',role:'engineer',discipline:'mechanical',hidden:()=>[]},
     electrical:{label:'Electrical Engineer',role:'engineer',discipline:'electrical',hidden:()=>allKeys().filter(k=>k.startsWith('queries'))},
@@ -18712,8 +18718,8 @@ for a competing inline style first.`;
   let saved={};   // layer -> hidden list saved by the Superadmin
   // Sales, Installation and Production never get anything outside their own tabs
   const onlyOf=(k)=>(LAYERS[k]&&LAYERS[k].only)||null;
-  const lockKeys=(k,list)=>onlyOf(k)?[...new Set([...list,...keysExcept(onlyOf(k)).filter(x=>x!=='quicklinks')])]:list;
-  const layerHidden=(k)=>lockKeys(k,saved[k]||LAYERS[k].hidden());
+  const lockKeys=(k,list)=>onlyOf(k)?[...new Set([...list,...keysExcept(onlyOf(k)).filter(x=>x!=='quicklinks'&&notLive(x))])]:list;
+  const layerHidden=(k)=>lockKeys(k,saved[k]||(LIVE_OFF[k]?[...LAYERS[k].hidden().filter(notLive),...LIVE_OFF[k]]:LAYERS[k].hidden()));
   async function loadLayers(){
     const res=await sb.from('wlf_layers').select('*');
     saved=Object.fromEntries(((res&&res.data)||[]).filter(r=>LAYERS[r.layer]).map(r=>[r.layer,r.hidden]));
@@ -18726,7 +18732,7 @@ for a competing inline style first.`;
   // The tick list. "hidden" is a Set that is edited in place.
   function checklist(box,hidden,only){
     box.textContent=''; box.className='wpm-grid';
-    TREE.filter(g=>!only||only.includes(g[0])||g[0]==='quicklinks').forEach(([key,title,subs])=>{
+    TREE.filter(g=>!only||only.includes(g[0])||g[0]==='quicklinks'||g[0]==='live').forEach(([key,title,subs])=>{
       const g=el('div','wpm-group'), head=el('label','head'), h=el('input'); h.type='checkbox'; h.dataset.key=key;
       h.checked=!hidden.has(key); head.append(el('span','',title),h); g.appendChild(head);
       const kids=subs.map(([sub,name])=>{
@@ -18766,6 +18772,7 @@ for a competing inline style first.`;
     });
     if(hidden.includes('queries')) css+='.wlh-chip{display:none !important}';
     if(hidden.includes('quicklinks')) css+='#accountMenuQuick{display:none !important}';
+    if(hidden.includes('live')) css+='#wlfLive{display:none !important}';
     style.textContent=css;
     calcFrames.forEach(calcRules);
   }
@@ -19514,7 +19521,7 @@ for a competing inline style first.`;
   }
   function pick(person){
     const jobs=person.jobs||[];
-    if(!jobs.length){ note(person.name+' is free now.'); return; }
+    if(!jobs.length){ if((person.projects||[]).length&&can('gantt')) go('gantt'); return; }
     if(jobs.length===1){ openJob(jobs[0].kind||'sales',jobs[0].serial); return; }
     const shade=document.createElement('div'); shade.id='wlfPick'; const box=document.createElement('div'); shade.appendChild(box);
     const h=document.createElement('b'); h.textContent=person.name; box.appendChild(h);
@@ -19620,6 +19627,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'2.5',date:'27 Dec 2026',notes:['LIVE bar: one line of open work per person, shown by team','Access Control: choose what each team sees in the LIVE bar']},
     {v:'2.4',date:'27 Dec 2026',notes:['Change your own nickname from your profile','Database size now matches the Supabase dashboard']},
     {v:'2.3',date:'27 Dec 2026',notes:['Smaller welcome card on phones','Fixed repeated reminder timers that sent too many database requests']},
     {v:'2.2',date:'27 Dec 2026',notes:['Home: compact team summary, recent activity inside the LIVE strip','Form layout editor: columns, field width, drag to move','Form that Sales sees now matches the real layout']},
@@ -19935,5 +19943,13 @@ window.wlfBoss=function(kind,q){
   view();
 })();
 </script>
+<style id="wlfV25Css">
+  #wlfLive .wl-set{gap:16px;padding-right:16px;}
+  #wlfLive .wl-item{gap:0;} #wlfLive .wl-item>b{margin-right:8px;}
+  #wlfLive em{font-style:normal;color:#8FA2CB;margin-right:6px;} #wlfLive .wl-sep{font-style:normal;color:#4E6391;}
+  #wlfLive .wl-job{font-weight:600;white-space:nowrap;} #wlfLive .wl-job small{font-size:11px;font-weight:500;opacity:.8;margin-left:2px;}
+  #wlfLive .wl-k-sales{color:#FF9C92;} #wlfLive .wl-k-install{color:#FFCB74;} #wlfLive .wl-k-proj{color:#B9CEFF;}
+  #wlfLive .wl-none{color:#8FA2CB;}
+</style>
 </body>
 </html>
