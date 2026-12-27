@@ -9867,7 +9867,8 @@
     checkDeadlineNotificationsClientSide();
     checkChatUnreadCount();
     checkPersonalReminders();
-    setInterval(checkPersonalReminders, 60000);
+    clearInterval(window.wlfRemTimer);
+    window.wlfRemTimer = setInterval(checkPersonalReminders, 60000);
  
     if(profile.role === 'superadmin' || profile.role === 'admin'){ loadAdminPanel(); }
   }
@@ -19619,6 +19620,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'2.3',date:'27 Dec 2026',notes:['Smaller welcome card on phones','Fixed repeated reminder timers that sent too many database requests']},
     {v:'2.2',date:'27 Dec 2026',notes:['Home: compact team summary, recent activity inside the LIVE strip','Form layout editor: columns, field width, drag to move','Form that Sales sees now matches the real layout']},
     {v:'2.1',date:'27 Dec 2026',notes:['Sales Query and Installation Feedback: one row each, tap to open','Live updates and device alerts','Running time on every open job','Two-column forms on desktop','Superadmin can delete entries and choose who sees Quick Links']},
     {v:'2.0',date:'27 Dec 2026',notes:['New design for every page, on mobile and desktop','Home: Task Categories in three groups','Tap a job in the LIVE strip to open it','Calculator matches the site design','Admin: one Team list for every team']}
@@ -19873,5 +19875,20 @@ window.wlfBoss=function(kind,q){
   new MutationObserver(()=>{ ticker(); paintSum(); }).observe(document.head,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<style id="wlfV23Css">
+  /* phones: the welcome card becomes a small header card (desktop unchanged) */
+  @media(max-width:700px){
+    html body #appShell #wlfHero:not(#_a){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who time" "quote quote";gap:8px 10px;padding:12px 14px;border-radius:14px;margin-bottom:10px;}
+    #wlfHero>div:first-child{grid-area:who;min-width:0;align-self:center;}
+    #wlfHero .wlh-hello,#wlfHero .wlh-chip,#wlfHero .wlh-clock hr,#wlfHero .wlh-clock>div:not(.wlh-time),#wlfHero .wlh-clock strong,#wlfHero .wlh-quote div{display:none !important;}
+    html body #wlfHero .wlh-hi:not(#_a):not(#_b){font-size:19px !important;margin:0 0 2px;line-height:1.15;}
+    html body #wlfHero .wlh-date{font-size:11.5px;}
+    html body #wlfHero .wlh-clock{grid-area:time;align-self:center;background:none;box-shadow:none;padding:0;width:auto;}
+    html body #wlfHero .wlh-time:not(#_a):not(#_b){font-size:27px !important;white-space:nowrap;} html body #wlfHero .wlh-time small{font-size:12px !important;margin-left:3px;}
+    html body #wlfHero .wlh-quote{grid-area:quote;grid-column:1/-1;background:none;padding:7px 0 0;border-radius:0;border-top:1px solid rgba(255,255,255,.18);}
+    html body #wlfHero .wlh-quote b:not(#_a):not(#_b){font-size:12px !important;font-weight:500 !important;color:#FFE7A8 !important;line-height:1.35;font-family:'IBM Plex Sans',sans-serif !important;}
+    html body #wlfHero .wlh-quote b::before{content:none;}
+  }
+</style>
 </body>
 </html>
