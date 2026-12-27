@@ -4312,7 +4312,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.65; flex-shrink:0;"><circle cx="12" cy="12" r="9"/><path d="M12 17v-5"/><circle cx="12" cy="8.3" r="0.7" fill="currentColor" stroke="none"/></svg>
           How Scoring Works
         </div>
-        <div style="padding:8px 12px; border-radius:10px; cursor:pointer; font-size:13px; display:flex; align-items:center; gap:10px; transition:background .12s ease;" onmouseover="this.style.background='var(--surface-alt)'" onmouseout="this.style.background='transparent'" onclick="toggleAccountMenu(); openQuickLinksModal();">
+        <div id="accountMenuQuick" style="padding:8px 12px; border-radius:10px; cursor:pointer; font-size:13px; display:flex; align-items:center; gap:10px; transition:background .12s ease;" onmouseover="this.style.background='var(--surface-alt)'" onmouseout="this.style.background='transparent'" onclick="toggleAccountMenu(); openQuickLinksModal();">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.65; flex-shrink:0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           Quick Links
         </div>
@@ -5214,7 +5214,7 @@
           <div id="wfbList"></div>
           <div class="wfb-actions"><button type="button" class="queue-btn" id="wfbAdd">+ Add field</button><button type="button" class="wfb-save" id="wfbSave">Save form</button></div>
           <div class="wst-dim" id="wfbMsg" role="status"></div>
-          <div id="ifLinkBox">
+          <div id="ifLinkBox" hidden>
             <div class="block-title">Installation Feedback link</div>
             <div class="wst-dim">Shown as a button on the Installation Feedback page, for example your Viber group.</div>
             <label>Button name<input id="ifLinkName" class="wfb-input" maxlength="60" placeholder="Viber group"></label>
@@ -8750,7 +8750,7 @@
   // ============================================================
   // 2026-11-26 WLF Push Notifications (separate from opening announcements)
   // ============================================================
-  const WLF_PUSH_VIEWS = new Set(['home','dashboard','mytasks','search','gantt','chat','notebook','queries']);
+  const WLF_PUSH_VIEWS = new Set(['home','dashboard','mytasks','search','gantt','chat','notebook','queries','installfb']);
   const wlfPushRequestedView = (() => {
     try{const v=new URL(location.href).searchParams.get('wlf_push_view');return WLF_PUSH_VIEWS.has(v)?v:null;}catch{return null;}
   })();
@@ -9965,7 +9965,7 @@
     wlfRenderLive(board);
     const listEl = document.getElementById('pqList');
     if(list.error){ listEl.textContent = 'Could not load queries: ' + list.error.message; return; }
-    const snapshot = JSON.stringify(list.data);
+    const snapshot = JSON.stringify([list.data, window.wlfMin]);
     if(snapshot === pqLastList) return;
     pqLastList = snapshot;
     // Keep half-typed replies across refreshes
@@ -10023,13 +10023,10 @@
     else if(pqIsMech() && mine && open) actions = box('Your question to sales, or the final solution') + btn('Ask sales', `pqSendText('presales_message','${q.id}')`) + btn('Accept and agree', `pqSendText('presales_finish','${q.id}')`, true);
     else if(pqIsSales() && q.status === 'clarify') actions = box('Your reply') + btn('Send reply', `pqSendText('presales_message','${q.id}')`, true);
     else if(pqIsSales() && q.status === 'waiting') actions = btn('Cancel query', `pqAct('presales_cancel','${q.id}')`);
-    if(currentProfile.role === 'superadmin' && open) actions += btn('Return to waiting list', `pqAct('presales_release','${q.id}')`);
     const times = q.status === 'done' ? `<div class="pq-meta">Waited ${pqMins(q.waiting_minutes)} · handled in ${pqMins(q.work_minutes)} (office hours)</div>` : '';
-    return `<div class="pq-item" data-serial="${Number(q.serial)}" data-status="${q.status}"><b><span class="wlf-code">${escapeHtml(q.code || '#' + q.serial)}</span> ${escapeHtml(q.project_name)}</b> <span class="wlf-st">${label}</span>
-      <div class="pq-meta">From ${escapeHtml(q.sales_name)} · ${pqWhen(q.created_at)}${q.assigned_name ? ' · R&amp;I: ' + escapeHtml(q.assigned_name) : ''}</div>
-      ${answers}${q.calc_summary ? `<details><summary>Calculator check</summary><div class="pq-pre">${escapeHtml(q.calc_summary)}</div></details>` : ''}
+    return wlfRow(q, label, q.sales_name, open ? (window.wlfMin||{})['sales-'+q.serial] : null, `${answers}${q.calc_summary ? `<details><summary>Calculator check</summary><div class="pq-pre">${escapeHtml(q.calc_summary)}</div></details>` : ''}
       <div><button type="button" class="pq-btn" onclick="pqTalk('${q.id}')">💬 Conversation${(q.presales_messages || []).length ? ' (' + q.presales_messages.length + ')' : ''}</button></div>${q.solution ? `<div class="pq-pre"><b>✅ Solution:</b> ${escapeHtml(q.solution)}</div>` : ''}${times}
-      <div style="margin-top:8px;">${actions}</div></div>`;
+      <div style="margin-top:8px;">${actions}</div>${wlfBoss('presales', q)}`);
   }
   async function pqAct(fn, id, extra){
     const { error } = await sb.rpc(fn, { p_id: id, ...extra });
@@ -10135,7 +10132,6 @@
     btn.disabled = false;
     if(error){ alert(error.message); return; }
     pqsReset();
-    sb.functions.invoke('wlf-push', { body:{ action:'query_alert' } }).catch(() => {});
     const sent = await sb.from('presales_queries').select('code').eq('id', newId).maybeSingle();
     alert('Sent to Mechanical R&I.' + (sent.data?.code ? '\nQuery code: ' + sent.data.code : ''));
     pqLastList = ''; pqRefresh();
@@ -18696,7 +18692,8 @@ for a competing inline style first.`;
     ['calc','Calculator',[['s2c','Shaft to Cabin Size','.theme-blue'],['c2s','Cabin to Required Shaft','.theme-green'],['specs','Motor & Tech Specs','.theme-red'],['en81','EN81-20 Area Standard','.theme-purple'],['convert','Unit Converter','#wlfCalcConvert']]],
     ['queries','Sales Queries',[['send','Send a query','#pqNew'],['list','Query list','#view-queries .pq > .panel:not(#pqNew):not(#pqPreview)']]],
     ['installfb','Installation Feedback',[['send','Send feedback','#ifNew'],['list','Feedback list','#ifListPanel']]],
-    ['prodlog','Production Log',[]]
+    ['prodlog','Production Log',[]],
+    ['quicklinks','Quick Links (top-right menu)',[]]
   ];
   const WORK=Object.fromEntries(TREE.map(g=>[g[0],g[1]]));
   const LABEL={}; TREE.forEach(([k,t,subs])=>{ LABEL[k]=t; subs.forEach(x=>LABEL[k+'.'+x[0]]=t+' › '+x[1]); });
@@ -18714,7 +18711,7 @@ for a competing inline style first.`;
   let saved={};   // layer -> hidden list saved by the Superadmin
   // Sales, Installation and Production never get anything outside their own tabs
   const onlyOf=(k)=>(LAYERS[k]&&LAYERS[k].only)||null;
-  const lockKeys=(k,list)=>onlyOf(k)?[...new Set([...list,...keysExcept(onlyOf(k))])]:list;
+  const lockKeys=(k,list)=>onlyOf(k)?[...new Set([...list,...keysExcept(onlyOf(k)).filter(x=>x!=='quicklinks')])]:list;
   const layerHidden=(k)=>lockKeys(k,saved[k]||LAYERS[k].hidden());
   async function loadLayers(){
     const res=await sb.from('wlf_layers').select('*');
@@ -18728,7 +18725,7 @@ for a competing inline style first.`;
   // The tick list. "hidden" is a Set that is edited in place.
   function checklist(box,hidden,only){
     box.textContent=''; box.className='wpm-grid';
-    TREE.filter(g=>!only||only.includes(g[0])).forEach(([key,title,subs])=>{
+    TREE.filter(g=>!only||only.includes(g[0])||g[0]==='quicklinks').forEach(([key,title,subs])=>{
       const g=el('div','wpm-group'), head=el('label','head'), h=el('input'); h.type='checkbox'; h.dataset.key=key;
       h.checked=!hidden.has(key); head.append(el('span','',title),h); g.appendChild(head);
       const kids=subs.map(([sub,name])=>{
@@ -18767,6 +18764,7 @@ for a competing inline style first.`;
       else if(!k.startsWith('calc.')||k==='calc.convert') css+=selector(k).split(',').map(x=>(x.startsWith('#view-')?'':'#appShell ')+x).join(',')+'{display:none !important}';
     });
     if(hidden.includes('queries')) css+='.wlh-chip{display:none !important}';
+    if(hidden.includes('quicklinks')) css+='#accountMenuQuick{display:none !important}';
     style.textContent=css;
     calcFrames.forEach(calcRules);
   }
@@ -18897,7 +18895,7 @@ for a competing inline style first.`;
     $('wfbSave').disabled=false;
     $('wfbMsg').textContent=error?'Not saved: '+error.message:FORMS[kind].saved;
   };
-  document.querySelectorAll('.wfb-tabs button').forEach(b=>b.onclick=()=>{ kind=b.dataset.form; document.querySelectorAll('.wfb-tabs button').forEach(x=>x.classList.toggle('on',x===b)); window.wfbLoad(); });
+  document.querySelectorAll('.wfb-tabs button').forEach(b=>b.onclick=()=>{ kind=b.dataset.form; document.querySelectorAll('.wfb-tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('ifLinkBox').hidden=kind!=='install'; window.wfbLoad(); });
 
 //ACCESS
   // ---- access control ----
@@ -19107,12 +19105,9 @@ for a competing inline style first.`;
     else if(rni() && mine && open) actions=box('Your question, or the final solution')+btn('Ask back','installfb_message')+btn('Submit solution','installfb_finish',true);
     else if(installer() && q.status==='clarify') actions=box('Your reply')+btn('Send reply','installfb_message',true);
     else if(installer() && q.status==='waiting') actions=btn('Cancel','installfb_cancel');
-    if(boss() && open) actions+=btn('Return to waiting list','installfb_release');
     const running=open && minutes!=null?`<div class="if-time">${mins(minutes)} <small>since accepted, office hours</small></div>`:'';
     const times=q.status==='done'?`<div class="pq-meta">Waited ${mins(q.waiting_minutes)} · handled in ${mins(q.work_minutes)} (office hours)</div>`:'';
-    return `<div class="pq-item" data-serial="${Number(q.serial)}" data-status="${q.status}"><b><span class="wlf-code">${esc(q.code||'#'+q.serial)}</span> ${esc(q.project_name)}</b> <span class="wlf-st">${label}</span>
-      <div class="pq-meta">From ${esc(q.sender_name)} · ${when(q.created_at)}${q.assigned_name?' · R&amp;I: '+esc(q.assigned_name):''}</div>
-      ${running}${answers}${thread}${q.solution?`<div class="pq-pre"><b>✅ Solution:</b> ${esc(q.solution)}</div>`:''}${times}<div style="margin-top:8px;">${actions}</div></div>`;
+    return wlfRow(q, label.replace('&amp;','&'), q.sender_name, open ? minutes : null, `${answers}${thread}${q.solution?`<div class="pq-pre"><b>✅ Solution:</b> ${esc(q.solution)}</div>`:''}${times}<div style="margin-top:8px;">${actions}</div>${wlfBoss('installfb', q)}`);
   }
 
   async function refresh(){
@@ -19465,7 +19460,7 @@ for a competing inline style first.`;
       const el=document.querySelector('#view-'+view+' .pq-item[data-serial="'+Number(serial)+'"]');
       if(!el){ if(++tries<40) setTimeout(find,150); else note('Could not find it in the list.'); return; }
       document.querySelectorAll('.wlf-hit').forEach(x=>x.classList.remove('wlf-hit'));
-      el.classList.add('wlf-hit'); setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),120); setTimeout(()=>el.classList.remove('wlf-hit'),6000);
+      if(el.tagName==='DETAILS') el.open=true; el.classList.add('wlf-hit'); setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),120); setTimeout(()=>el.classList.remove('wlf-hit'),6000);
     })();
   }
   function pick(person){
@@ -19576,6 +19571,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'2.1',date:'27 Dec 2026',notes:['Sales Query and Installation Feedback: one row each, tap to open','Live updates and device alerts','Running time on every open job','Two-column forms on desktop','Superadmin can delete entries and choose who sees Quick Links']},
     {v:'2.0',date:'27 Dec 2026',notes:['New design for every page, on mobile and desktop','Home: Task Categories in three groups','Tap a job in the LIVE strip to open it','Calculator matches the site design','Admin: one Team list for every team']}
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
@@ -19594,6 +19590,108 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
     shade.onclick=e=>{ if(e.target===shade) shade.remove(); };
     shade.appendChild(box); document.body.appendChild(shade);
   };
+})();
+</script>
+<style id="wlfV21Css">
+  /* one row per query or feedback */
+  .pq .pq-row>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;cursor:pointer;list-style:none;}
+  .pq .pq-row>summary::-webkit-details-marker{display:none;}
+  .pq .pq-row>summary::after{content:'▾';margin-left:2px;color:var(--text-faint);transition:transform .18s;}
+  .pq .pq-row[open]>summary::after{transform:rotate(180deg);}
+  .pq .pq-row>summary b{font-family:'Barlow Semi Condensed','IBM Plex Sans',sans-serif;font-size:17px;flex:1 1 140px;min-width:0;}
+  .pq .pq-who{font-size:12px;color:var(--text-faint);}
+  .pq .pq-run{font-size:12px;font-weight:700;color:#0C7C73;white-space:nowrap;}
+  .pq .pq-body{border-top:1px solid var(--border);margin-top:10px;padding-top:8px;animation:wlfOpen .18s ease;}
+  @keyframes wlfOpen{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  html body #appShell .pq .pq-item.pq-row:not(#_a){padding:11px 14px;margin-top:8px;}
+  .pq .pq-boss{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;}
+  .pq .pq-boss button.pq-btn{font-size:12px;margin:0;}
+  .pq .pq-boss button.pq-del{color:#C0141A;border-color:#E3A1A4;}
+  @media(min-width:901px){
+    #pqFields,#ifFields,#ifPreviewFields{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:end;}
+    #pqFields>label:has(textarea),#ifFields>label:has(textarea),#ifPreviewFields>label:has(textarea),#ifPreviewFields>label:first-child{grid-column:1/-1;}
+  }
+  /* side menu foot */
+  #wlfSide .ws-user{display:none !important;}
+  #wlfSide #wlfVerBtn{text-align:left;padding:10px 16px 4px;margin:0;border-top:1px solid var(--border);}
+  #wlfSide #wlfDevBy{text-align:left;padding:2px 16px calc(12px + env(safe-area-inset-bottom,0px));}
+  #wlfToasts{position:fixed;right:14px;bottom:14px;z-index:100001;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 28px));}
+  #wlfToasts button{text-align:left;border:0;border-left:5px solid #D71920;border-radius:12px;background:#0F2247;color:#fff;padding:12px 14px;font:600 13px/1.4 'IBM Plex Sans',sans-serif;box-shadow:0 14px 30px rgba(0,10,30,.35);cursor:pointer;animation:wlfOpen .2s ease;}
+</style>
+<script id="wlfV21Js">
+/* rows, running time, superadmin controls, live updates */
+window.wlfOpen=new Set();
+window.wlfSpent=m=>m==null?'':`⏱ ${Math.floor(m/60)}h ${m%60}m`;
+window.wlfRow=function(q,label,from,minutes,body){
+  const e=v=>escapeHtml(String(v==null?'':v));
+  const day=new Date(q.created_at).toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  return `<details class="pq-item pq-row" data-id="${e(q.id)}" data-serial="${Number(q.serial)}" data-status="${e(q.status)}"${wlfOpen.has(q.id)?' open':''}><summary><span class="wlf-code">${e(q.code||'#'+q.serial)}</span><b>${e(q.project_name)}</b><span class="pq-who">${e(from)} · ${day}${q.assigned_name?' → '+e(q.assigned_name):''}</span>${minutes!=null?`<span class="pq-run">${wlfSpent(minutes)}</span>`:''}<span class="wlf-st">${e(label)}</span></summary><div class="pq-body">${body}</div></details>`;
+};
+window.wlfBoss=function(kind,q){
+  if(currentProfile?.role!=='superadmin') return '';
+  const busy=q.status==='working'||q.status==='clarify';
+  const who=escapeHtml(q.assigned_name||'engineer');
+  return `<div class="pq-boss">${busy?`<button type="button" class="pq-btn" data-boss="${kind}_release" data-id="${escapeHtml(q.id)}" data-who="${who}">Release from ${who}</button>`:''}<button type="button" class="pq-btn pq-del" data-boss="${kind}_delete" data-id="${escapeHtml(q.id)}" data-code="${escapeHtml(q.code||'')}">Delete</button></div>`;
+};
+(function(){
+  const viewOn=v=>document.getElementById('view-'+v)?.classList.contains('active');
+  document.addEventListener('toggle',e=>{ const d=e.target; if(!d.classList?.contains('pq-row')) return; d.open?wlfOpen.add(d.dataset.id):wlfOpen.delete(d.dataset.id); },true);
+  const redraw=()=>{
+    if(typeof pqLive==='function') pqLive();
+    if(viewOn('queries')){ pqLastList=''; pqRefresh(); }
+    if(viewOn('installfb')) onViewShown('installfb');
+  };
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-boss]'); if(!b) return;
+    const fn=b.dataset.boss;
+    const ask=fn.endsWith('_delete')?`Delete ${b.dataset.code} for good? Its conversation${fn==='presales_delete'?' and the task log entry':''} will be removed too. This cannot be undone.`
+      :`Release this from ${b.dataset.who}? It goes back to the waiting list and anyone can take it.`;
+    if(!confirm(ask)) return;
+    b.disabled=true;
+    const { error }=await sb.rpc(fn,{p_id:b.dataset.id});
+    if(error){ alert(error.message); b.disabled=false; return; }
+    redraw();
+  });
+  // running minutes from the board, shown on each open row
+  window.wlfMin={};
+  const baseLive=window.wlfRenderLive;
+  window.wlfRenderLive=function(res){
+    if(res&&res.data&&res.data.people){
+      const next={}; res.data.people.forEach(p=>(p.jobs||[]).forEach(j=>next[(j.kind||'sales')+'-'+j.serial]=j.minutes));
+      window.wlfMin=next;
+    }
+    baseLive(res);
+  };
+  // every action on a query or feedback also asks the server to send the device alerts
+  const rpc=sb.rpc.bind(sb);
+  sb.rpc=function(fn,args,opt){
+    const call=rpc(fn,args,opt);
+    if(!/^(presales|installfb)_(submit|message|finish|release|receive)$/.test(fn)) return call;
+    return Promise.resolve(call).then(r=>{ if(!r.error) sb.functions.invoke('wlf-alert',{body:{}}).catch(()=>{}); return r; });
+  };
+  function toast(text){
+    let box=document.getElementById('wlfToasts'); if(!box){ box=document.createElement('div'); box.id='wlfToasts'; box.setAttribute('role','status'); document.body.appendChild(box); }
+    const t=document.createElement('button'); t.type='button'; t.textContent='🔔 '+text;
+    const view=/feedback/i.test(text)?'installfb':/quer/i.test(text)?'queries':null;
+    t.onclick=()=>{ t.remove(); if(view){ showView(view); onViewShown(view); } };
+    box.appendChild(t); while(box.children.length>3) box.firstChild.remove();
+    setTimeout(()=>t.remove(),9000);
+  }
+  let channel=null, owner=null, wait=null;
+  const later=()=>{ clearTimeout(wait); wait=setTimeout(redraw,400); };
+  function connect(){
+    const id=(typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.status==='active')?currentProfile.id:null;
+    if(id===owner||!sb.channel) return;
+    if(channel) sb.removeChannel(channel);
+    channel=null; owner=id; if(!id) return;
+    channel=sb.channel('wlf-live-'+id)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+id},p=>{ toast(p.new.message); loadNotifications(); later(); });
+    ['presales_queries','presales_messages','installfb_items','installfb_messages'].forEach(table=>channel.on('postgres_changes',{event:'*',schema:'public',table},later));
+    channel.subscribe();
+  }
+  const baseRole=window.applyRoleUI;
+  window.applyRoleUI=function(role){ baseRole(role); connect(); };
+  setInterval(connect,5000);
 })();
 </script>
 </body>
