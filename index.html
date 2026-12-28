@@ -19550,7 +19550,7 @@ function wlfMotorUpdate(head, frame){
   const home=$('view-home');
   function placeCats(){
     const live=$('wlfLive'), hero=$('wlfHero'), sec=home&&home.querySelector('.home-category-section');
-    const after=live&&live.parentElement===home?live:hero; if(!after||!sec) return;
+    const after=[$('wlfNeed'),$('wlfSum'),live,hero].find(x=>x&&x.parentElement===home); if(!after||!sec) return;
     if(after.nextElementSibling!==sec) after.after(sec);
   }
   function paintTotals(){
@@ -19636,6 +19636,14 @@ function wlfMotorUpdate(head, frame){
   const age=t=>{ const m=Math.max(1,Math.round((Date.now()-new Date(t))/60000)); return m<60?m+'m':m<1440?Math.floor(m/60)+'h '+(m%60)+'m':Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h'; };
   const statusText={waiting:'waiting to be accepted',working:'being solved',clarify:'waiting for a reply'};
   let needBusy=false;
+  function orderNeed(){
+    const home=$('view-home'), box=$('wlfNeed'); if(!home||!box) return;
+    const before=[$('wlfSum'),$('wlfLive'),$('wlfHero')].find(x=>x&&x.parentElement===home);
+    if(before&&before.nextElementSibling!==box) before.after(box);
+    const sec=home.querySelector('.home-category-section');
+    if(sec&&sec.parentElement===home&&box.nextElementSibling!==sec) box.after(sec);
+  }
+  $('view-home')&&new MutationObserver(()=>setTimeout(orderNeed,0)).observe($('view-home'),{childList:true,attributes:true,attributeFilter:['class']});
   async function needs(){
     const home=$('view-home'), groups=home&&home.querySelector('.wlf-groups');
     if(!groups||!home.classList.contains('active')||document.hidden||needBusy||!currentUser) return;
@@ -19665,6 +19673,7 @@ function wlfMotorUpdate(head, frame){
       let box=$('wlfNeed');
       if(!rows.length){ if(box) box.remove(); return; }
       if(!box){ box=make('section'); box.id='wlfNeed'; let host=groups; while(host.parentElement&&host.parentElement!==home) host=host.parentElement; home.insertBefore(box,host); }
+      orderNeed();
       const h=make('h3','','Needs attention'); h.appendChild(make('span','',String(rows.length)));
       box.replaceChildren(h,...rows.slice(0,6).map(r=>{ const b=make('button','nr'); b.type='button'; b.style.setProperty('--c',r.color);
         const mid=make('div'); mid.append(make('b','',r.title),make('small','',r.sub)); b.append(make('i'),mid,make('em','',r.right+' ›')); b.onclick=r.run; return b; }));
@@ -19673,7 +19682,7 @@ function wlfMotorUpdate(head, frame){
   }
   $('view-home')&&new MutationObserver(needs).observe($('view-home'),{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',needs);
-  [2000,6000].forEach(t=>setTimeout(needs,t)); setInterval(needs,30000);
+  [800,2000,6000].forEach(t=>setTimeout(needs,t)); setInterval(needs,30000);
 
   // ---- search from any page ----
   function findButton(){
@@ -19833,6 +19842,16 @@ html body #wlfHero .wlh-chip:not(#_a):not(#_b){display:none !important;}
   html body #appShell #view-home .home-command-actions .home-trace-search:not(#_a):not(#_b){flex:1 1 auto !important;width:auto !important;max-width:none !important;margin:0 !important;min-height:48px;border-radius:12px !important;background:var(--surface,#fff) !important;border:0 !important;}
   html body #appShell #view-home .home-trend-card:not(#_a):not(#_b){order:1;width:100% !important;max-width:none !important;box-sizing:border-box;border-radius:18px !important;}
 }
+/* phone Home: the same themed action bar as on desktop */
+@media (max-width:900px){
+  html body #appShell #view-home .home-command-grid:not(#_a):not(#_b){display:block !important;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;}
+  html body #appShell #view-home .home-command-copy:not(#_a):not(#_b){width:100%;box-sizing:border-box;min-height:0 !important;height:auto !important;display:block !important;padding:12px !important;border:0 !important;border-left:5px solid #D71920 !important;border-radius:18px !important;background:linear-gradient(120deg,#0B1F45,#14477F 60%,#1C6DB8) !important;box-shadow:0 10px 22px rgba(6,41,85,.16) !important;}
+  html body #appShell #view-home .home-command-copy:not(#_a):not(#_b)::before,html body #appShell #view-home .home-command-copy:not(#_a):not(#_b)::after{display:none !important;}
+  html body #appShell #view-home .home-command-copy > :not(.home-command-actions):not(.home-trace-drawer):not(#_a){display:none !important;}
+  html body #appShell #view-home .home-command-actions:not(#_a):not(#_b){display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:10px !important;margin:0 !important;padding:0 !important;width:100%;}
+  html body #appShell #view-home .home-command-actions .home-action-btn:not(#_a):not(#_b){width:100% !important;margin:0 !important;background:#fff !important;color:#0A4C9E !important;border:0 !important;border-radius:12px !important;min-height:48px;font-weight:700;}
+  html body #appShell #view-home .home-command-actions .home-trace-search:not(#_a):not(#_b){width:100% !important;max-width:none !important;margin:0 !important;min-height:48px;border-radius:12px !important;background:var(--surface,#fff) !important;border:0 !important;}
+}
 html body #appShell #view-admin select.wlf-team:not(#_a):not(#_b){min-width:170px;max-width:220px;}
 @media (max-width:760px){ html body #appShell #view-admin .approve-row select.wlf-team:not(#_a):not(#_b){grid-column:1 / -1;flex:1 1 100%;max-width:none;width:100%;} html body #appShell #view-admin #adminApprovedUsersBody select.wlf-team:not(#_a):not(#_b){min-width:0;max-width:100%;width:100%;box-sizing:border-box;} html body #appShell #view-admin #adminApprovedUsersBody td[data-label="Team"]:not(#_a):not(#_b){grid-column:1 / -1;} }
 html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]):not(#_a):not(#_b){display:none !important;}
@@ -19852,6 +19871,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'3.5',date:'29 Dec 2026',notes:['Home: Needs attention now always stays above Task Categories','Home on phone: search bar matches the desktop design']},
     {v:'3.4',date:'28 Dec 2026',notes:['Home: Needs attention list of waiting queries, feedback, late projects and your due notes','Search from any page with the search button at the top','Shorter page headers']},
     {v:'3.3',date:'28 Dec 2026',notes:['Calculator: superadmin can update motor data from the motor sheet, with a check before applying and an Undo']},
     {v:'3.2',date:'28 Dec 2026',notes:['Calculator: only motors listed in the motor master sheet are shown (300 kg and Walton Drive 1250 kg removed)']},
