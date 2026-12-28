@@ -5494,6 +5494,10 @@
         <iframe id="pqCalc" title="Lift calculator" style="display:none;"></iframe>
         <form id="pqSendForm" style="display:none;" onsubmit="event.preventDefault(); pqSubmit();">
         <div class="pq-meta">Step 2: tell R&amp;I what you still need.</div>
+          <div class="pqt" role="radiogroup" aria-label="What do you need?">
+            <label><input type="radio" name="pqType" value="Only solution" checked>Only solution</label>
+            <label><input type="radio" name="pqType" value="Price (BOM)">Ask for price</label>
+          </div>
           <label>Client / Project name<input id="pqProject" maxlength="150" required></label>
           <div id="pqFields"></div>
           <label class="pq-check"><input type="checkbox" id="pqChecked">I have checked the data and the calculator. I need help from R&amp;I.</label>
@@ -10028,7 +10032,9 @@
     else if(pqIsSales() && q.status === 'clarify') actions = box('Your reply') + btn('Send reply', `pqSendText('presales_message','${q.id}')`, true);
     else if(pqIsSales() && q.status === 'waiting') actions = btn('Cancel query', `pqAct('presales_cancel','${q.id}')`);
     const times = q.status === 'done' ? `<div class="pq-meta">Waited ${pqMins(q.waiting_minutes)} · handled in ${pqMins(q.work_minutes)} (office hours)</div>` : '';
-    return wlfRow(q, label, q.sales_name, open ? (window.wlfMin||{})['sales-'+q.serial] : null, `${answers}${q.calc_summary ? `<details><summary>Calculator check</summary><div class="pq-pre">${escapeHtml(q.calc_summary)}</div></details>` : ''}
+    const wantsPrice = (q.answers || {})['Request type'] === 'Price (BOM)';
+    if(wantsPrice && pqIsSales() && q.status !== 'cancelled') actions += btn('✉ Send price mail', `wlfPriceMailFor('${q.id}')`);
+    return wlfRow(q, wantsPrice ? label + ' · 💰 Price' : label, q.sales_name, open ? (window.wlfMin||{})['sales-'+q.serial] : null, `${answers}${q.calc_summary ? `<details><summary>Calculator check</summary><div class="pq-pre">${escapeHtml(q.calc_summary)}</div></details>` : ''}
       <div><button type="button" class="pq-btn" onclick="pqTalk('${q.id}')">💬 Conversation${(q.presales_messages || []).length ? ' (' + q.presales_messages.length + ')' : ''}</button></div>${q.solution ? `<div class="pq-pre"><b>✅ Solution:</b> ${escapeHtml(q.solution)}</div>` : ''}${times}
       <div style="margin-top:8px;">${actions}</div>${wlfBoss('presales', q)}`);
   }
@@ -10078,7 +10084,9 @@
     yes.textContent = 'This solves it, no query needed'; more.textContent = 'I need something custom';
     yes.onclick = () => { pqsReset(); const b = document.getElementById('pqsResult'); b.style.display = 'block'; b.className = 'pqs-ok'; b.textContent = 'Good. No query was sent.'; };
     more.onclick = () => { form.style.display = ''; form.scrollIntoView({ behavior:'smooth', block:'nearest' }); };
-    const row = document.createElement('div'); row.style.marginTop = '8px'; row.append(yes, more); box.appendChild(row);
+    const price = document.createElement('button'); price.type = 'button'; price.className = 'pq-btn'; price.textContent = 'Ask for price';
+    price.onclick = () => { form.querySelector('input[name=pqType][value="Price (BOM)"]').checked = true; more.onclick(); };
+    const row = document.createElement('div'); row.style.marginTop = '8px'; row.append(yes, more, price); box.appendChild(row);
   }
   function pqsReset(){
     pqsSummary = null;
@@ -10131,13 +10139,16 @@
     const answers = {};
     if(pqsSummary !== 'Not a shaft size question.') PQS.forEach(([id, label]) => { if(pqsVal(id)) answers[label] = pqsVal(id); });
     pqFields.forEach((f,i) => answers[f.label] = document.getElementById('pqF'+i).value.trim());
+    const price = document.querySelector('input[name=pqType]:checked')?.value === 'Price (BOM)';
+    answers['Request type'] = price ? 'Price (BOM)' : 'Only solution';
     const btn = document.getElementById('pqSend'); btn.disabled = true;
     const { data: newId, error } = await sb.rpc('presales_submit', { p_project: document.getElementById('pqProject').value, p_answers: answers, p_calc: pqsSummary });
     btn.disabled = false;
     if(error){ alert(error.message); return; }
     pqsReset();
-    const sent = await sb.from('presales_queries').select('code').eq('id', newId).maybeSingle();
-    alert('Sent to Mechanical R&I.' + (sent.data?.code ? '\nQuery code: ' + sent.data.code : ''));
+    const sent = await sb.from('presales_queries').select('*').eq('id', newId).maybeSingle();
+    if(price && sent.data) wlfPriceMail(sent.data);
+    else alert('Sent to Mechanical R&I.' + (sent.data?.code ? '\nQuery code: ' + sent.data.code : ''));
     pqLastList = ''; pqRefresh();
   }
   async function pqSaveSettings(){
@@ -19627,6 +19638,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'2.7',date:'28 Dec 2026',notes:['Sales can choose Only solution or Ask for price','Ask for price copies the query and opens an Outlook mail to R&I']},
     {v:'2.6',date:'27 Dec 2026',notes:['Count cards on Sales Queries and Installation Feedback','One calculator button; the two query buttons have their own colours']},
     {v:'2.5',date:'27 Dec 2026',notes:['LIVE bar: one line of open work per person, shown by team','Access Control: choose what each team sees in the LIVE bar']},
     {v:'2.4',date:'27 Dec 2026',notes:['Change your own nickname from your profile','Database size now matches the Supabase dashboard']},
@@ -20001,6 +20013,83 @@ window.wlfBoss=function(kind,q){
     new MutationObserver(later).observe(view,{attributes:true,attributeFilter:['class']});
     const list=$(pg.view==='queries'?'pqList':'ifList'); if(list) new MutationObserver(later).observe(list,{childList:true});
   });
+})();
+</script>
+<style id="wlfV27Css">
+  .pq .pqt{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px;}
+  .pq .pqt label{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--text);}
+  .pq .pqt input{width:auto;margin:0;}
+  .pq .pqt label:has(input:checked){border-color:#0B62B8;box-shadow:inset 0 0 0 1px #0B62B8;background:rgba(11,98,184,.09);}
+  .pq .pq-row .wlf-price{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#FFC93C;color:#3A2A00;white-space:nowrap;}
+  #wlfMailShade{position:fixed;inset:0;z-index:100000;background:rgba(8,15,30,.55);display:flex;align-items:center;justify-content:center;padding:18px;}
+  #wlfMailShade .box{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;max-width:400px;width:100%;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);}
+  #wlfMailShade h4{margin:0 0 8px;font-size:17px;}
+  #wlfMailShade p{margin:0 0 16px;font-size:13.5px;line-height:1.5;color:var(--text-dim);}
+  #wlfMailShade .go{display:block;width:100%;box-sizing:border-box;padding:13px;border:0;border-radius:10px;background:#0B62B8;color:#fff;font-weight:800;font-size:14.5px;cursor:pointer;}
+  #wlfMailShade .alt{display:flex;justify-content:space-between;gap:10px;margin-top:14px;}
+  #wlfMailShade .alt button{background:none;border:0;color:var(--text-dim);font-size:12.5px;cursor:pointer;text-decoration:underline;padding:4px;}
+</style>
+<script id="wlfV27Js">
+(function(){
+  // Price requests: the query text goes to the clipboard and into a new Outlook mail
+  let mail = { to_list:'', cc_list:'' };
+  async function loadMail(){
+    try{ const { data } = await sb.from('wlf_price_mail').select('to_list, cc_list').maybeSingle(); if(data) mail = data; }catch(e){}
+  }
+  function textOf(q){
+    const lines = Object.entries(q.answers || {}).filter(([k,v]) => v && k !== 'Request type').map(([k,v]) => k + ': ' + v);
+    const calc = q.calc_summary && q.calc_summary !== 'Not a shaft size question.' ? q.calc_summary.split('\n').slice(1).join('\n') : '';
+    return ['Dear R&I Team,', '', 'Please share the price (BOM) for the following query.', '',
+      'Query code: ' + (q.code || '#' + q.serial), 'Project: ' + q.project_name, 'Requested by: ' + q.sales_name, '', ...lines,
+      ...(calc ? ['', 'Calculator check:', calc] : []), '', 'Regards,', q.sales_name].join('\n');
+  }
+  const subjectOf = q => 'Price request - ' + (q.code || '#' + q.serial) + ' - ' + q.project_name;
+  function copy(text){
+    const old = () => { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(e){} t.remove(); };
+    return navigator.clipboard?.writeText(text).catch(old) || Promise.resolve(old());
+  }
+  // phone: Outlook app; computer: the default mail program (Outlook when it is set as default)
+  function linkOf(q){
+    const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), enc = encodeURIComponent;
+    let body = textOf(q).replace(/\n/g, '\r\n');
+    if(enc(body).length > 1600) body = 'Paste the copied message here.';
+    const list = s => String(s || '').split(/[\s,;]+/).filter(Boolean).map(enc).join(phone ? ';' : ',');
+    const rest = (mail.cc_list ? 'cc=' + list(mail.cc_list) + '&' : '') + 'subject=' + enc(subjectOf(q)) + '&body=' + enc(body);
+    return phone ? 'ms-outlook://compose?to=' + list(mail.to_list) + '&' + rest : 'mailto:' + list(mail.to_list) + '?' + rest;
+  }
+  window.wlfPriceMail = function(q){
+    document.getElementById('wlfMailShade')?.remove();
+    copy(textOf(q));
+    const s = document.createElement('div'); s.id = 'wlfMailShade';
+    s.innerHTML = '<div class="box" role="dialog" aria-modal="true"><h4>✅ Message copied</h4><p>Click the button to go to Outlook. The mail opens already written. If the body is empty, paste the message there.</p><button type="button" class="go">Open Outlook</button><div class="alt"><button type="button" class="again">Copy again</button><button type="button" class="x">Close</button></div></div>';
+    s.querySelector('.go').onclick = () => { copy(textOf(q)); window.location.href = linkOf(q); };
+    s.querySelector('.again').onclick = e => { copy(textOf(q)); e.target.textContent = 'Copied'; };
+    s.querySelector('.x').onclick = () => s.remove();
+    document.body.appendChild(s);
+  };
+  window.wlfPriceMailFor = id => { const q = pqRows.find(x => x.id === id); if(q) wlfPriceMail(q); };
+  loadMail();
+  sb.auth.onAuthStateChange((ev, session) => { if(session) setTimeout(loadMail, 0); });
+
+  // superadmin: who the price mail goes to (Admin → Forms → Sales Query)
+  const panel = document.getElementById('wlfFormsPanel');
+  if(panel){
+    const box = document.createElement('div'); box.id = 'pqMailBox';
+    box.innerHTML = '<div class="block-title">Price request mail</div><div class="wst-dim">Filled in automatically when Sales asks for a price. Separate several addresses with commas.</div><label>To<input id="pqMailTo" class="wfb-input" maxlength="500" placeholder="rni@example.com"></label><label>CC<input id="pqMailCc" class="wfb-input" maxlength="500" placeholder="name@example.com, name2@example.com"></label><div class="wfb-actions"><button type="button" class="wfb-save" id="pqMailSave">Save addresses</button></div><div class="wst-dim" id="pqMailMsg" role="status"></div>';
+    panel.appendChild(box);
+    const show = async () => {
+      const sales = panel.querySelector('.wfb-tabs button.on')?.dataset.form === 'sales';
+      box.hidden = !sales; if(!sales) return;
+      await loadMail(); document.getElementById('pqMailTo').value = mail.to_list || ''; document.getElementById('pqMailCc').value = mail.cc_list || '';
+    };
+    panel.querySelectorAll('.wfb-tabs button').forEach(b => b.addEventListener('click', () => setTimeout(show, 0)));
+    new MutationObserver(() => { if(panel.style.display !== 'none') show(); }).observe(panel, { attributes:true, attributeFilter:['style'] });
+    document.getElementById('pqMailSave').onclick = async () => {
+      const { error } = await sb.rpc('wlf_save_price_mail', { p_to: document.getElementById('pqMailTo').value, p_cc: document.getElementById('pqMailCc').value });
+      document.getElementById('pqMailMsg').textContent = error ? error.message : 'Saved.';
+      if(!error) loadMail();
+    };
+  }
 })();
 </script>
 </body>
