@@ -338,6 +338,8 @@ body.dark .converter-heading { color: #38bdf8 !important; }
 .tech-speed-toggle[data-speed="1.0"] { background: rgba(34,197,94,0.14); color: #047857; border-color: rgba(34,197,94,0.35); }
 .tech-speed-toggle[data-speed="1.5"] { background: rgba(129,140,248,0.15); color: #4338ca; border-color: rgba(129,140,248,0.35); }
 @media (max-width:480px){ .tech-table { font-size:11.5px !important; } .tech-table th, .tech-table td { padding-left:2px !important; padding-right:2px !important; } .tech-table th { font-size:10.5px !important; } }
+.tech-speed-toggle:not([data-speed="1.0"]):not([data-speed="1.5"]) { background: rgba(245,158,11,0.15); color: #92400e; border-color: rgba(245,158,11,0.4); }
+.tech-speed-toggle.active:not([data-speed="1.0"]):not([data-speed="1.5"]) { background: linear-gradient(135deg,#b45309,#f59e0b); color: #ffffff; border-color: transparent; }
 .tech-speed-toggle.active[data-speed="1.0"] { background: linear-gradient(135deg,#059669,#22c55e); color: #ffffff; box-shadow: 0 8px 20px rgba(34,197,94,0.35); border-color: transparent; }
 .tech-speed-toggle.active[data-speed="1.5"] { background: linear-gradient(135deg,#7c3aed,#a855f7); color: #ffffff; box-shadow: 0 8px 20px rgba(129,140,248,0.35); border-color: transparent; }
 .tech-speed-toggle:not(.active):hover { box-shadow: 0 4px 14px rgba(129,140,248,0.18); }
@@ -1344,6 +1346,38 @@ function resetSectionInputs(sectionId){
 // -------- Tech Specs (Speed tabs) --------
 // Reference-only rows (above 1600 kg): shown in the table, not used by the cabin calculations
 const extraMotors = {"1.5":{"MONTANARI":{"2000":{"power":"19.8KW","current":"43A","avr":"60KVA","rope":"10R X 8mm","roping":"2:1"}}},"1.0":{"WALTON DRIVE":{"2500":{"power":"16.3KW","current":"38A","avr":"60KVA","rope":"9R X 10mm","roping":"2:1"},"5000":{"power":"30.6KW","current":"71A","avr":"80KVA","rope":"9R X 10mm","roping":"4:1"},"6000":{"power":"36.6KW","current":"82A","avr":"100KVA","rope":"10R X 10mm","roping":"4:1"}},"ZIEHL ABEGG":{"3000":{"power":"21.6KW","current":"54A","avr":"60KVA","rope":"10R X 8mm","roping":"4:1"},"5000":{"power":"38KW","current":"88A","avr":"100KVA","rope":"12R X 8mm","roping":"4:1"}}}};
+// -------- Live motor data: updated by the superadmin from the motor sheet; the data above is the fallback --------
+let techSpeed='1.0';
+function renderSpeedControls(){
+  const speeds=Object.keys(techData).sort((a,b)=>Number(a)-Number(b));
+  const list=document.querySelector('[role="tablist"][aria-label="Motor speed"]');
+  if(list){
+    list.style.flexWrap='wrap';
+    list.innerHTML=speeds.map(v=>`<button role="tab" aria-selected="false" class="tech-speed-toggle py-1.5 px-3 text-sm" data-speed="${v}" onclick="setTechSpeed('${v}')">${v} m/s</button>`).join('');
+  }
+  // calculation speed lists: only speeds that have motors up to 1600 kg
+  const usable=speeds.filter(v=>Object.values(techData[v]).some(b=>Object.keys(b).length));
+  ['speed','speed2'].forEach(id=>{
+    const sel=document.getElementById(id); if(!sel) return;
+    const chosen=sel.value;
+    [...sel.options].forEach(o=>{ if(o.value) o.remove(); });
+    usable.forEach(v=>sel.add(new Option(v+' m/s', v)));
+    sel.value=usable.includes(chosen) ? chosen : '';
+  });
+}
+function applyMotorData(data){
+  const t=data && data.techData, x=data && data.extraMotors;
+  if(!t || !x || !Object.keys(t).length) return;
+  [[techData,t],[extraMotors,x]].forEach(([to,from])=>{ Object.keys(to).forEach(k=>delete to[k]); Object.assign(to,from); });
+  renderSpeedControls();
+  setTechSpeed(techData[techSpeed] ? techSpeed : Object.keys(techData)[0]);
+}
+function loadMotorData(){
+  return fetch('https://hsqzrzmdxotorgwqrour.supabase.co/rest/v1/wlf_motor_data?id=eq.1&select=data',{cache:'no-store',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo'}})
+    .then(r=>r.ok ? r.json() : null).then(rows=>{ if(rows && rows[0]) applyMotorData(rows[0].data); }).catch(()=>{});
+}
+window.loadMotorData=loadMotorData;
+window.addEventListener('load',()=>{ renderSpeedControls(); loadMotorData(); });
 function generateTechSpecsTable(speed){
   const container=document.getElementById('techSpecsTableContainer');
   const brandOrder=["ZIEHL ABEGG","MONTANARI","WALTON DRIVE"];
@@ -1369,9 +1403,11 @@ function generateTechSpecsTable(speed){
 }
 
 function setTechSpeed(speed){
-  [['techTab10','1.0'],['techTab15','1.5']].forEach(([id,v])=>{
-    const tab=document.getElementById(id); if(!tab) return;
-    tab.classList.toggle('active',speed===v); tab.setAttribute('aria-selected',speed===v?'true':'false');
+  if(!techData[speed]) speed=Object.keys(techData)[0];
+  techSpeed=speed;
+  document.querySelectorAll('.tech-speed-toggle').forEach(tab=>{
+    const on=tab.dataset.speed===speed;
+    tab.classList.toggle('active',on); tab.setAttribute('aria-selected',on?'true':'false');
   });
   generateTechSpecsTable(speed);
 }

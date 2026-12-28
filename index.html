@@ -19057,6 +19057,74 @@ for a competing inline style first.`;
   #view-calc .wlf-calc-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
   #wlfCalcFrame{ width:100% !important; height:640px; min-height:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; display:block; }
 </style>
+<script id="wlfMotorSync">
+// Superadmin: bring the calculator's motor data up to date from the motor sheet (check first, then apply).
+function wlfMotorUpdate(head, frame){
+  const make=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; };
+  const btn=make('button','submit-btn','\u21bb Update motor data'); btn.type='button'; btn.id='wlfMotorBtn';
+  btn.style.cssText='width:auto;margin:0;padding:9px 16px;font-size:13px;display:none;';
+  head.appendChild(btn);
+  const isBoss=()=>typeof currentProfile!=='undefined' && currentProfile && currentProfile.role==='superadmin';
+  const sync=()=>{ btn.style.display=isBoss() ? '' : 'none'; };
+  new MutationObserver(sync).observe(document.getElementById('view-calc'),{attributes:true});
+  document.addEventListener('click',()=>setTimeout(sync,0),true); setTimeout(sync,1500);
+  let box, body;
+  const call=async payload=>{
+    const { data, error } = await sb.functions.invoke('wlf-motor',{ body: payload });
+    if(error) throw new Error('Could not reach the server. Please try again.');
+    if(data.error) throw new Error(data.error);
+    return data;
+  };
+  const button=(text,fn,main)=>{ const b=make('button','submit-btn',text); b.type='button';
+    b.style.cssText='width:auto;margin:0;padding:9px 16px;font-size:13px;'+(main?'':'background:#64748b;'); b.onclick=fn; return b; };
+  const reload=()=>{ try{ frame.contentWindow.loadMotorData(); }catch(e){} };
+  function show(nodes, actions){
+    body.replaceChildren(...nodes);
+    const row=make('div'); row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;';
+    row.append(...actions, button('Close',()=>box.remove())); body.appendChild(row);
+  }
+  const say=(text,color)=>{ const p=make('p','',text); p.style.cssText='margin:6px 0;'+(color?'color:'+color+';':''); return p; };
+  function list(title,items,line,color){
+    if(!items.length) return [];
+    const h=make('div','',title+' ('+items.length+')'); h.style.cssText='font-weight:700;margin:12px 0 4px;color:'+color;
+    const ul=make('ul'); ul.style.cssText='margin:0;padding-left:18px;font-size:12.5px;';
+    items.forEach(i=>ul.appendChild(make('li','',line(i))));
+    return [h,ul];
+  }
+  async function run(payload){
+    show([say('Reading the sheet\u2026')],[]);
+    try{
+      const r=await call(payload);
+      const n=r.added.length+r.removed.length+r.changed.length;
+      const skipped=Object.entries(r.skippedBrands).map(([k,v])=>k+' ('+v+')').join(', ');
+      const notes=[say(r.rows+' motor rows read from the sheet.')];
+      if(skipped) notes.push(say('Not shown in the calculator: '+skipped));
+      r.problems.forEach(p=>notes.push(say(p,'#b45309')));
+      const undo=r.hasPrevious || r.applied ? [button('Undo last update',async()=>{ if(!confirm('Go back to the motor data before the last update?')) return;
+        try{ await call({action:'undo'}); reload(); show([say('Previous motor data restored.','#047857')],[]); }catch(e){ show([say(e.message,'#b91c1c')],[]); } })] : [];
+      if(r.applied){ reload(); show([say(n ? 'Updated. The calculator now shows the new data for everyone.' : 'Already up to date.','#047857'),...notes], n ? undo : []); return; }
+      const parts=[...notes,
+        ...(r.stale?[say('The sheet changed while you were checking. Please review again.','#b45309')]:[]),
+        ...(n?[]:[say('No change. The calculator already matches the sheet.','#047857')]),
+        ...list('New',r.added,i=>i.motor+': '+i.now,'#047857'),
+        ...list('Removed',r.removed,i=>i.motor,'#b91c1c'),
+        ...list('Changed',r.changed,i=>i.motor+': '+i.was+' \u2192 '+i.now,'#1d4ed8')];
+      show(parts, n ? [button('Apply to calculator',()=>run({action:'apply',link:payload.link,token:r.token}),true), ...undo] : undo);
+    }catch(e){ show([say(e.message,'#b91c1c')],[]); }
+  }
+  btn.onclick=()=>{
+    if(!isBoss()) return;
+    box=make('div'); box.id='wlfMotorBox'; box.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;';
+    const card=make('div'); card.style.cssText='background:#fff;color:#0f172a;border-radius:16px;width:min(560px,100%);max-height:86vh;overflow:auto;padding:18px;font-size:14px;';
+    const h=make('h3','','Update motor data from the sheet'); h.style.cssText='margin:0 0 6px;font-size:17px;';
+    body=make('div'); card.append(h,body); box.appendChild(card); document.body.appendChild(box);
+    const input=make('input'); input.type='url'; input.id='wlfMotorLink'; input.placeholder='Leave empty to use the saved sheet';
+    input.style.cssText='width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;';
+    show([say('Nothing changes until you have seen the differences and pressed Apply.'), say('New sheet link (only if the file was replaced):'), input],
+      [button('Check the sheet',()=>run({action:'preview',link:input.value.trim()}),true)]);
+  };
+}
+</script>
 <script id="wlfCalcEmbed">
 (function(){
   const frame=document.getElementById('wlfCalcFrame'), view=document.getElementById('view-calc');
@@ -19065,6 +19133,7 @@ for a competing inline style first.`;
   head.innerHTML='<div class="block-sub">Shaft, cabin, motor and EN81-20 checks</div><button type="button" class="submit-btn" id="wlfCalcConvert" style="width:auto;margin:0;padding:9px 16px;font-size:13px;">Unit Converter</button>';
   view.insertBefore(head, view.firstChild);
   [...view.children].forEach(c=>{ if(c!==head && c!==frame && !c.contains(frame)) c.style.display='none'; });
+  wlfMotorUpdate(head, frame);
   // the calculator inside Sales Queries: at its end, the swipe carries on to the page
   const inQuery=document.getElementById('pqCalc');
   if(inQuery) inQuery.addEventListener('load',()=>{ const d=inQuery.contentDocument; if(!d||!d.head) return;
@@ -19561,8 +19630,145 @@ for a competing inline style first.`;
       else if(t.dataset.person!=null&&window.wlfPeople) pick(window.wlfPeople[Number(t.dataset.person)]);
     });
   }
+
+  // ---- Home: what needs attention ----
+  const make=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; };
+  const age=t=>{ const m=Math.max(1,Math.round((Date.now()-new Date(t))/60000)); return m<60?m+'m':m<1440?Math.floor(m/60)+'h '+(m%60)+'m':Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h'; };
+  const statusText={waiting:'waiting to be accepted',working:'being solved',clarify:'waiting for a reply'};
+  let needBusy=false;
+  async function needs(){
+    const home=$('view-home'), groups=home&&home.querySelector('.wlf-groups');
+    if(!groups||!home.classList.contains('active')||document.hidden||needBusy||!currentUser) return;
+    needBusy=true;
+    try{
+      const rows=[], open=['waiting','working','clarify'];
+      const jobs=async(table,view,kind,label,color)=>{ if(!can(view)) return;
+        const r=await sb.from(table).select('serial,code,project_name,status,created_at').in('status',open).order('created_at',{ascending:true}).limit(50);
+        (r.data||[]).forEach(q=>rows.push({rank:q.status==='waiting'?0:1,at:+new Date(q.created_at),color,title:(q.code||'#'+q.serial)+' · '+q.project_name,sub:label+' · '+statusText[q.status],right:age(q.created_at),run:()=>openJob(kind,q.serial)}));
+      };
+      const today=new Date(); const day=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+      await Promise.all([
+        jobs('presales_queries','queries','sales','Sales query','#B45309'),
+        jobs('installfb_items','installfb','install','Installation problem','#A8460A'),
+        (async()=>{ if(!can('gantt')) return;
+          const r=await sb.from('dev_projects').select('name,status,target_date').in('status',['In Progress','On Hold']).lt('target_date',day).limit(50);
+          (r.data||[]).forEach(p=>{ const late=Math.max(1,Math.round((new Date(day)-new Date(p.target_date))/864e5));
+            rows.push({rank:2,at:+new Date(p.target_date),color:'#3D34BE',title:p.name,sub:'Project · past its target date',right:late+(late===1?' day late':' days late'),run:()=>go('gantt')}); });
+        })(),
+        (async()=>{ if(!can('notebook')) return;
+          const end=new Date(); end.setHours(23,59,59,999);
+          const r=await sb.from('notebook_tasks').select('text,due_at').eq('user_id',currentUser.id).eq('done',false).lte('due_at',end.toISOString()).limit(50);
+          (r.data||[]).forEach(n=>rows.push({rank:3,at:+new Date(n.due_at),color:'#0C7C73',title:n.text,sub:'Your notebook · '+(new Date(n.due_at)<new Date()?'overdue':'due today'),right:new Date(n.due_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),run:()=>go('notebook')}));
+        })()
+      ]);
+      rows.sort((a,b)=>a.rank-b.rank||a.at-b.at);
+      let box=$('wlfNeed');
+      if(!rows.length){ if(box) box.remove(); return; }
+      if(!box){ box=make('section'); box.id='wlfNeed'; let host=groups; while(host.parentElement&&host.parentElement!==home) host=host.parentElement; home.insertBefore(box,host); }
+      const h=make('h3','','Needs attention'); h.appendChild(make('span','',String(rows.length)));
+      box.replaceChildren(h,...rows.slice(0,6).map(r=>{ const b=make('button','nr'); b.type='button'; b.style.setProperty('--c',r.color);
+        const mid=make('div'); mid.append(make('b','',r.title),make('small','',r.sub)); b.append(make('i'),mid,make('em','',r.right+' ›')); b.onclick=r.run; return b; }));
+      if(rows.length>6) box.appendChild(make('div','more',(rows.length-6)+' more in Sales Queries, Installation Feedback and Project Manager'));
+    }finally{ needBusy=false; }
+  }
+  $('view-home')&&new MutationObserver(needs).observe($('view-home'),{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',needs);
+  [2000,6000].forEach(t=>setTimeout(needs,t)); setInterval(needs,30000);
+
+  // ---- search from any page ----
+  function findButton(){
+    const allowed=currentUser&&(can('search')||can('queries')||can('installfb'));
+    let b=$('wlfFind');
+    if(!allowed){ if(b) b.style.display='none'; return; }
+    if(b){ b.style.display=''; return; }
+    const bell=[...document.querySelectorAll('[aria-label*="otification"], [title*="otification"], [id*="Bell"]')].find(x=>{ const r=x.getBoundingClientRect(); return r.width>20&&r.width<60&&r.top<70; });
+    if(!bell) return;
+    b=make('button'); b.id='wlfFind'; b.type='button'; b.title='Search'; b.setAttribute('aria-label','Search');
+    b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+    b.onclick=openFind; bell.parentElement.insertBefore(b,bell); Object.assign(bell.parentElement.style,{display:'flex',alignItems:'center',gap:'8px'});
+  }
+  [1000,3000,8000].forEach(t=>setTimeout(findButton,t)); setInterval(findButton,5000);
+  function openFind(){
+    if($('wlfFindBox')) return;
+    const shade=make('div'); shade.id='wlfFindBox'; const card=make('div'), input=make('input'), out=make('div');
+    input.type='search'; input.placeholder='Lift ID, project name, code or keyword'; input.setAttribute('aria-label','Search');
+    card.append(input,out); shade.appendChild(card); document.body.appendChild(shade); input.focus();
+    const close=()=>{ shade.remove(); document.removeEventListener('keydown',esc); };
+    const esc=e=>{ if(e.key==='Escape') close(); };
+    document.addEventListener('keydown',esc); shade.onclick=e=>{ if(e.target===shade) close(); };
+    let data=null, timer=null;
+    async function load(){
+      const get=async(ok,q)=>{ if(!ok) return []; const r=await q(); if(r.error) throw r.error; return r.data||[]; };
+      const tasks=async()=>{ const all=[]; for(let p=0;;p++){ const r=await sb.from('tasks').select('*, profiles(full_name, nickname, employee_id)').order('created_at',{ascending:false}).range(p*1000,p*1000+999); if(r.error) return r; all.push(...(r.data||[])); if(!r.data||r.data.length<1000) return {data:all}; } };
+      const cols='serial,code,project_name,status,answers,solution';
+      const [t,q,f]=await Promise.all([ get(can('search'),tasks),
+        get(can('queries'),()=>sb.from('presales_queries').select(cols).order('created_at',{ascending:false}).limit(1000)),
+        get(can('installfb'),()=>sb.from('installfb_items').select(cols).order('created_at',{ascending:false}).limit(1000)) ]);
+      return {t,q,f};
+    }
+    async function run(){
+      const term=input.value.trim(), low=term.toLowerCase();
+      if(term.length<2){ out.replaceChildren(); return; }
+      if(!data){ out.replaceChildren(make('p','','Searching…')); data=load(); }
+      let d; try{ d=await data; }catch(e){ data=null; out.replaceChildren(make('p','','Could not search. Please try again.')); return; }
+      if(term!==input.value.trim()) return;
+      const nodes=[];
+      const group=(title,list,line,sub,run)=>{ if(!list.length) return; nodes.push(make('h4','',title+' ('+list.length+')'));
+        list.slice(0,6).forEach(x=>{ const b=make('button','hit',line(x)); b.type='button'; b.appendChild(make('small','',sub(x))); b.onclick=()=>{ close(); run(x); }; nodes.push(b); }); };
+      const job=x=>[x.code,x.project_name,x.solution,JSON.stringify(x.answers||{})].join(' ').toLowerCase().includes(low);
+      group('Work log',d.t.filter(r=>rowMatchesKeyword(r,low)),
+        r=>[r.lift_id&&'Lift '+r.lift_id,r.project_name].filter(Boolean).join(' · ')||r.category,
+        r=>[r.category,r.profiles&&(r.profiles.nickname||r.profiles.full_name),new Date(r.created_at).toLocaleDateString('en-GB')].filter(Boolean).join(' · '),
+        ()=>{ go('search'); setTimeout(()=>{ $('liftSearchInput').value=term; runLiftSearch(); },200); });
+      group('Sales queries',d.q.filter(job),x=>(x.code||'#'+x.serial)+' · '+x.project_name,x=>x.status,x=>openJob('sales',x.serial));
+      group('Installation feedback',d.f.filter(job),x=>(x.code||'#'+x.serial)+' · '+x.project_name,x=>x.status,x=>openJob('install',x.serial));
+      out.replaceChildren(...(nodes.length?nodes:[make('p','','Nothing found.')]));
+    }
+    input.oninput=()=>{ clearTimeout(timer); timer=setTimeout(run,250); };
+  }
 })();
 </script>
+<style id="wlfCompactCss">
+/* The top bar already names the page: banners keep only what you can press */
+html body #appShell .view .wlf-banner:not(#_a):not(#_b){background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;color:inherit !important;}
+#appShell .view .wlf-banner>small,#appShell .view .wlf-banner .wb-title{display:none !important;}
+html body #appShell .wlf-banner .wb-seg:not(#_a):not(#_b){margin:0 !important;background:var(--surface,#fff) !important;border:1px solid var(--border,#d7dfe4);}
+html body #view-calc .wlf-banner .wlf-calc-head:not(#_a):not(#_b){margin:0 !important;justify-content:flex-end !important;}
+html body #view-calc .wlf-banner #wlfCalcConvert:not(#_a):not(#_b){border:1px solid var(--border,#d7dfe4) !important;}
+html body #view-mytasks .block-head:not(#_a):not(#_b),html body #view-admin .admin-hero:not(#_a):not(#_b){display:none !important;}
+html body #view-notebook .block-head:not(#_a):not(#_b),html body #view-prodlog .block-head:not(#_a):not(#_b),
+html body #view-search .search-page-head:not(#_a):not(#_b),html body #view-dashboard .dash-page-head:not(#_a):not(#_b),
+html body #view-gantt .project-page-head:not(#_a):not(#_b){background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 2px !important;min-height:0 !important;color:var(--text,#14233D) !important;}
+html body #view-notebook .block-title:not(#_a):not(#_b),html body #view-prodlog .block-title:not(#_a):not(#_b),
+html body :is(#view-search .search-page-head,#view-dashboard .dash-page-head,#view-gantt .project-page-head) :is(h1,h2,h3,[class*="title"]):not(#_a):not(#_b){display:none !important;}
+html body :is(#view-notebook,#view-prodlog) .block-sub:not(#_a):not(#_b),
+html body :is(#view-search .search-page-head,#view-dashboard .dash-page-head,#view-gantt .project-page-head) :is(p,[class*="sub"],a,[class*="back"]):not(#_a):not(#_b){color:var(--muted,#5b6b82) !important;font-size:12.5px !important;margin:0 !important;}
+html body #view-gantt .project-page-head:not(#_a):not(#_b){display:flex;justify-content:flex-end;}
+html body #view-gantt .project-page-head :is(p,[class*="sub"]):not(#_a):not(#_b){display:none !important;}
+html body #view-gantt .project-page-head button:not(#_a):not(#_b){border:1px solid var(--border,#d7dfe4) !important;}
+html body :is(#view-notebook .block-head,#view-prodlog .block-head,#view-search .search-page-head,#view-dashboard .dash-page-head,#view-gantt .project-page-head):not(#_a):not(#_b):not(#_c):not(#_d){background:transparent !important;background-image:none !important;border:0 !important;box-shadow:none !important;color:var(--text,#14233D) !important;}
+html body :is(#view-notebook .block-head,#view-prodlog .block-head,#view-search .search-page-head,#view-dashboard .dash-page-head) *:not(#_a):not(#_b):not(#_c):not(#_d){color:var(--muted,#5b6b82) !important;-webkit-text-fill-color:currentColor !important;opacity:1 !important;}
+#view-access.active::before{display:none !important;}
+
+/* Home: what is waiting */
+#wlfNeed{background:var(--surface,#fff);color:var(--text,#14233D);border:1px solid var(--border,#d7dfe4);border-radius:18px;padding:14px 14px 6px;box-shadow:0 6px 16px rgba(10,42,85,.08);margin:12px 0;}
+#wlfNeed h3{margin:0 0 8px;font:700 20px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;display:flex;justify-content:space-between;align-items:center;}
+#wlfNeed h3 span{font:700 12px/1 'IBM Plex Sans',sans-serif;background:#C8102E;color:#fff;border-radius:99px;padding:5px 9px;}
+html body #wlfNeed .nr:not(#_a):not(#_b){display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;margin:0;border:0;border-top:1px solid var(--border,#e3e9ee);border-radius:0;background:none;color:inherit;text-align:left;cursor:pointer;box-shadow:none;}
+#wlfNeed .nr i{width:4px;align-self:stretch;border-radius:4px;background:var(--c);} #wlfNeed .nr div{flex:1;min-width:0;}
+#wlfNeed .nr b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #wlfNeed .nr small{display:block;opacity:.7;font-size:12px;}
+#wlfNeed .nr em{font-style:normal;font-weight:700;font-size:12px;color:var(--c);white-space:nowrap;}
+#wlfNeed .more{font-size:12px;opacity:.7;padding:8px 0;border-top:1px solid var(--border,#e3e9ee);}
+
+/* Search from any page */
+html body #wlfFind:not(#_a):not(#_b){width:38px;height:38px;flex:0 0 38px;padding:0;margin:0;border-radius:12px;border:1px solid var(--border,#d7dfe4);background:var(--surface,#fff);color:var(--text,#14233D);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none;}
+#wlfFindBox{position:fixed;inset:0;z-index:100002;background:rgba(8,16,35,.55);padding:64px 12px 12px;}
+#wlfFindBox>div{max-width:600px;max-height:100%;overflow:auto;margin:0 auto;background:var(--surface,#fff);color:var(--text,#14233D);border-radius:16px;padding:12px;}
+html body #wlfFindBox input:not(#_a):not(#_b){width:100%;box-sizing:border-box;padding:12px 14px;margin:0;border-radius:11px;border:2px solid #24509A;font-size:16px;}
+#wlfFindBox h4{margin:12px 2px 2px;font-size:12px;opacity:.65;}
+html body #wlfFindBox .hit:not(#_a):not(#_b){display:block;width:100%;text-align:left;padding:10px 4px;margin:0;border:0;border-bottom:1px solid var(--border,#e3e9ee);border-radius:0;background:none;color:inherit;font-size:13.5px;cursor:pointer;box-shadow:none;}
+#wlfFindBox .hit small{display:block;opacity:.65;font-size:12px;} #wlfFindBox p{margin:12px 4px 4px;font-size:13px;opacity:.7;}
+</style>
 <style id="wlfV4Css">
   /* same page banner look on the remaining pages: appearance only */
 html body #appShell #view-dashboard .dash-page-head:not(#_a):not(#_b){background:linear-gradient(120deg,#0B1F45,#14306B 55%,#2457C5) !important;border:0 !important;border-left:5px solid #D71920 !important;border-radius:18px !important;padding:18px 20px !important;margin:0 0 14px !important;box-shadow:0 10px 22px rgba(6,41,85,.16) !important;}
@@ -19646,6 +19852,8 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'3.4',date:'28 Dec 2026',notes:['Home: Needs attention list of waiting queries, feedback, late projects and your due notes','Search from any page with the search button at the top','Shorter page headers']},
+    {v:'3.3',date:'28 Dec 2026',notes:['Calculator: superadmin can update motor data from the motor sheet, with a check before applying and an Undo']},
     {v:'3.2',date:'28 Dec 2026',notes:['Calculator: only motors listed in the motor master sheet are shown (300 kg and Walton Drive 1250 kg removed)']},
     {v:'3.1',date:'28 Dec 2026',notes:['Calculator: higher-capacity motors now listed by speed, inside the Ziehl Abegg, Montanari and Walton Drive tables']},
     {v:'3.0',date:'28 Dec 2026',notes:['Calculator: motor data updated from the motor master sheet','Calculator: new 2000+ kg motor list (2000 to 6000 kg)']},
