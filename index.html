@@ -5209,7 +5209,7 @@
         </div>
         <div class="panel wfb pq-admin" id="wlfFormsPanel" style="display:none;">
           <div class="block-title">Forms</div>
-          <div class="wfb-tabs"><button type="button" data-form="sales" class="on">Sales Query</button><button type="button" data-form="install">Installation Feedback</button></div>
+          <div class="wfb-tabs"><button type="button" data-form="sales" class="on">Sales: Traction</button><button type="button" data-form="hydraulic">Sales: Hydraulic</button><button type="button" data-form="install">Installation Feedback</button></div>
           <div class="wst-dim" id="wfbHelp"></div>
           <div id="wfbList"></div>
           <div class="wfb-actions"><button type="button" class="queue-btn" id="wfbAdd">+ Add field</button><button type="button" class="wfb-save" id="wfbSave">Save form</button></div>
@@ -5477,6 +5477,7 @@
       
       <div class="panel" id="pqNew" style="display:none;">
         <h3>New query</h3>
+        <div class="pqk" role="tablist" aria-label="Lift type"><button type="button" role="tab" data-kind="traction" class="on" aria-selected="true">Traction Lift</button><button type="button" role="tab" data-kind="hydraulic" aria-selected="false">Hydraulic Lift</button></div>
         <div class="pq-meta">Step 1: enter the shaft data. The calculator checks it for you. Its results are preliminary.</div>
         <div id="pqShaft" class="pqs-grid">
           <label>Shaft width (mm)<input id="pqsW" type="number" inputmode="numeric" min="1"></label>
@@ -5500,6 +5501,7 @@
           </div>
           <label>Client / Project name<input id="pqProject" maxlength="150" required></label>
           <div id="pqFields"></div>
+          <div id="pqHydFields" hidden></div>
           <label class="pq-check"><input type="checkbox" id="pqChecked">I have checked the data and the calculator. I need help from R&amp;I.</label>
           <div style="margin-top:10px;"><button class="pq-btn pq-main" id="pqSend">Send to R&amp;I</button></div>
         </form>
@@ -10134,18 +10136,23 @@
     pqsSummary = null; document.getElementById('pqsResult').style.display = 'none'; document.getElementById('pqSendForm').style.display = 'none';
   }));
   async function pqSubmit(){
-    if(pqsSummary === null){ alert('Please check the calculator first.'); return; }
-    if(!document.getElementById('pqChecked').checked){ alert('Please tick the box to confirm you have checked.'); return; }
+    const hyd = window.wlfKind === 'hydraulic';
+    if(!hyd && pqsSummary === null){ alert('Please check the calculator first.'); return; }
+    if(!hyd && !document.getElementById('pqChecked').checked){ alert('Please tick the box to confirm you have checked.'); return; }
     const answers = {};
-    if(pqsSummary !== 'Not a shaft size question.') PQS.forEach(([id, label]) => { if(pqsVal(id)) answers[label] = pqsVal(id); });
-    pqFields.forEach((f,i) => answers[f.label] = document.getElementById('pqF'+i).value.trim());
+    if(hyd){ answers['Lift category'] = 'Hydraulic'; wlfHydAnswers(answers); }
+    else{
+      if(pqsSummary !== 'Not a shaft size question.') PQS.forEach(([id, label]) => { if(pqsVal(id)) answers[label] = pqsVal(id); });
+      pqFields.forEach((f,i) => answers[f.label] = document.getElementById('pqF'+i).value.trim());
+    }
     const price = document.querySelector('input[name=pqType]:checked')?.value === 'Price (BOM)';
     answers['Request type'] = price ? 'Price (BOM)' : 'Only solution';
     const btn = document.getElementById('pqSend'); btn.disabled = true;
-    const { data: newId, error } = await sb.rpc('presales_submit', { p_project: document.getElementById('pqProject').value, p_answers: answers, p_calc: pqsSummary });
+    const { data: newId, error } = await sb.rpc('presales_submit', { p_project: document.getElementById('pqProject').value, p_answers: answers, p_calc: hyd ? 'Hydraulic lift: no calculator check.' : pqsSummary });
     btn.disabled = false;
     if(error){ alert(error.message); return; }
     pqsReset();
+    if(hyd) wlfSetKind('hydraulic');
     const sent = await sb.from('presales_queries').select('*').eq('id', newId).maybeSingle();
     if(price && sent.data) wlfPriceMail(sent.data);
     else alert('Sent to Mechanical R&I.' + (sent.data?.code ? '\nQuery code: ' + sent.data.code : ''));
@@ -18693,7 +18700,7 @@ for a competing inline style first.`;
 (function(){
   const $=id=>document.getElementById(id);
   const el=(tag,cls,text)=>{ const d=document.createElement(tag); if(cls) d.className=cls; if(text!=null) d.textContent=text; return d; };
-  const FIXED=['Sales Wing','Your question'];
+  const FIXED=['Sales Wing'];
 
   // ---- menus and their sections ----
   const TREE=[
@@ -18878,7 +18885,8 @@ for a competing inline style first.`;
   // ---- query form builder ----
   let fields=[], kind='sales';
   const FORMS={
-    sales:{table:'presales_form_fields',rpc:'presales_save_fields',fixed:FIXED,help:'"Client / Project name" is always first. "Sales Wing" and "Your question" must stay.',saved:'Saved. Sales will see the new form when they open Sales Queries.'},
+    sales:{table:'presales_form_fields',rpc:'presales_save_fields',fixed:FIXED,help:'"Client / Project name" is always first. "Sales Wing" must stay; every other field can be renamed, made optional or removed.',saved:'Saved. Sales will see the new form when they open Sales Queries.'},
+    hydraulic:{table:'presales_hyd_fields',rpc:'presales_save_hyd_fields',fixed:FIXED,help:'Form for Hydraulic Lift queries. "Client / Project name" is always first. "Sales Wing" must stay; every other field can be renamed, made optional or removed.',saved:'Saved. Sales will see the new form under Hydraulic Lift.'},
     install:{table:'installfb_form_fields',rpc:'installfb_save_fields',fixed:['What happened?'],help:'"Lift ID / Project" is always first. "What happened?" must stay.',saved:'Saved. Installation will see the new form when they open Installation Feedback.'}
   };
   let cols=2, sel=-1;
@@ -19638,6 +19646,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'2.9',date:'28 Dec 2026',notes:['Sales queries: Traction Lift and Hydraulic Lift, each with its own form','The "Your question" field can now be renamed, made optional or removed']},
     {v:'2.8',date:'28 Dec 2026',notes:['Capacity, speed and MR/MRL shown beside each query','Simpler price mail: Send Mail, or copy and send manually']},
     {v:'2.7',date:'28 Dec 2026',notes:['Sales can choose Only solution or Ask for price','Ask for price copies the query and opens an Outlook mail to R&I']},
     {v:'2.6',date:'27 Dec 2026',notes:['Count cards on Sales Queries and Installation Feedback','One calculator button; the two query buttons have their own colours']},
@@ -19771,8 +19780,8 @@ window.wlfBoss=function(kind,q){
 <style id="wlfV22Css">
   /* forms follow the saved layout; phones are always one column */
   @media(min-width:901px){
-    html body #appShell :is(#pqFields,#ifFields,#pqPreviewFields,#ifPreviewFields):not(#_a){display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));column-gap:16px;align-items:end;}
-    html body #appShell :is(#pqFields,#ifFields,#pqPreviewFields,#ifPreviewFields):not(#_a)>label{grid-column:span var(--span,1);}
+    html body #appShell :is(#pqFields,#pqHydFields,#ifFields,#pqPreviewFields,#ifPreviewFields):not(#_a){display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));column-gap:16px;align-items:end;}
+    html body #appShell :is(#pqFields,#pqHydFields,#ifFields,#pqPreviewFields,#ifPreviewFields):not(#_a)>label{grid-column:span var(--span,1);}
   }
   .wfl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;}
   .wfl-cap{font-weight:700;font-size:13px;}
@@ -19845,7 +19854,7 @@ window.wlfBoss=function(kind,q){
   // ---- saved form layout ----
   const colCache={};
   window.wlfFormCols=async kind=>{ const { data }=await sb.from('wlf_form_layout').select('form,cols'); (data||[]).forEach(r=>colCache[r.form]=r.cols); return colCache[kind]||2; };
-  const BOXES=[['pqFields','sales','presales_form_fields',0],['pqPreviewFields','sales','presales_form_fields',1],['ifFields','install','installfb_form_fields',0],['ifPreviewFields','install','installfb_form_fields',1]];
+  const BOXES=[['pqFields','sales','presales_form_fields',0],['pqPreviewFields','sales','presales_form_fields',1],['pqHydFields','hydraulic','presales_hyd_fields',0],['ifFields','install','installfb_form_fields',0],['ifPreviewFields','install','installfb_form_fields',1]];
   async function layout([id,kind,table,lead]){
     const box=$(id); if(!box||!box.children.length) return;
     const [cols,res]=await Promise.all([window.wlfFormCols(kind), sb.from(table).select('*').eq('is_active',true).order('sort_order')]);
@@ -20160,8 +20169,9 @@ window.wlfBoss=function(kind,q){
     const a = q.answers || {};
     const cap = find(a, /capacity/i), speed = find(a, /speed/i);
     const type = find(a, /lift type|\bMRL?\b|machine room/i);
-    let parts = [cap && (/^\d+(\.\d+)?$/.test(cap) ? cap + (/person/i.test(Object.keys(a).find(k => /capacity/i.test(k))) ? ' persons' : ' kg') : cap),
-      speed && (/^\d+(\.\d+)?$/.test(speed) ? speed + ' m/s' : speed), type].filter(Boolean);
+    const hyd = a['Lift category'] === 'Hydraulic';
+    let parts = [hyd && 'Hydraulic', cap && (/^\d+(\.\d+)?$/.test(cap) ? cap + (/person/i.test(Object.keys(a).find(k => /capacity/i.test(k))) ? ' persons' : ' kg') : cap),
+      speed && (/^\d+(\.\d+)?$/.test(speed) ? speed + ' m/s' : speed), !hyd && type].filter(Boolean);
     // Installation Feedback forms have none of those yet: show what kind of problem and where
     if(!parts.length){ const p = find(a, /problem type/i), f = find(a, /^floor$/i); parts = [p, f && 'Floor ' + f].filter(Boolean); }
     return parts.length ? '<span class="wlf-mini"><span class="t"><i>' + escapeHtml(parts.join(' · ')) + '</i></span></span>' : '';
@@ -20177,6 +20187,45 @@ window.wlfBoss=function(kind,q){
   const sizes = new ResizeObserver(list => list.forEach(x => fit(x.target)));
   const seen = () => document.querySelectorAll('.wlf-mini:not([data-fit])').forEach(el => { el.dataset.fit = 1; sizes.observe(el); });
   new MutationObserver(seen).observe(document.body, { childList:true, subtree:true });
+})();
+</script>
+<style id="wlfV30Css">
+  .pq .pqk{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);}
+  .pq .pqk button{border:0;background:transparent;color:var(--text-dim);font-family:inherit;font-weight:700;font-size:13.5px;padding:10px 8px;border-radius:9px;cursor:pointer;}
+  .pq .pqk button.on{background:#0B62B8;color:#fff;box-shadow:0 2px 8px rgba(11,98,184,.3);}
+  html body #appShell #pqHydFields[hidden]:not(#_a),#pqNew.hyd>.pq-meta,#pqNew.hyd #pqShaft,#pqNew.hyd #pqsResult,#pqNew.hyd #pqsCheck,#pqNew.hyd #pqsSkip,#pqNew.hyd #pqSendForm>.pq-meta,#pqNew.hyd #pqSendForm>.pq-check,#pqNew.hyd #pqFields{display:none !important;}
+</style>
+<script id="wlfV30Js">
+(function(){
+  const $ = id => document.getElementById(id);
+  let list = [], snap = '';
+  window.wlfKind = 'traction';
+  const lock = (box, off) => box.querySelectorAll('input,select,textarea').forEach(x => x.disabled = off);
+  async function load(){
+    const { data } = await sb.from('presales_hyd_fields').select('*').eq('is_active', true).order('sort_order');
+    if(JSON.stringify(data || []) === snap) return;
+    snap = JSON.stringify(data || []); list = data || [];
+    $('pqHydFields').innerHTML = list.map((f,i) => {
+      const at = 'id="pqH' + i + '"' + (f.required ? ' required' : '');
+      const input = f.field_type === 'textarea' ? '<textarea rows="4" ' + at + '></textarea>'
+        : f.field_type === 'select' ? '<select ' + at + '><option value="">Select…</option>' + f.options.map(o => '<option>' + escapeHtml(o) + '</option>').join('') + '</select>'
+        : '<input type="' + (f.field_type === 'number' ? 'number' : 'text') + '" ' + at + '>';
+      return '<label>' + escapeHtml(f.label) + (f.required ? ' *' : '') + input + '</label>';
+    }).join('');
+    lock($('pqHydFields'), window.wlfKind !== 'hydraulic');
+  }
+  // only the visible form is filled in and validated
+  window.wlfSetKind = function(kind){
+    const hyd = kind === 'hydraulic'; window.wlfKind = kind;
+    document.querySelectorAll('.pqk button').forEach(b => { const on = b.dataset.kind === kind; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    $('pqNew').classList.toggle('hyd', hyd);
+    $('pqHydFields').hidden = !hyd; lock($('pqHydFields'), !hyd); lock($('pqFields'), hyd);
+    $('pqSendForm').style.display = hyd || pqsSummary !== null ? '' : 'none';
+    if(hyd) load();
+  };
+  window.wlfHydAnswers = a => list.forEach((f,i) => a[f.label] = $('pqH' + i).value.trim());
+  document.querySelectorAll('.pqk button').forEach(b => b.onclick = () => wlfSetKind(b.dataset.kind));
+  new MutationObserver(() => lock($('pqFields'), window.wlfKind === 'hydraulic')).observe($('pqFields'), { childList:true });
 })();
 </script>
 </body>
