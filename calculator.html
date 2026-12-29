@@ -1798,6 +1798,7 @@ function calculateShaftSize(){
       + `<li><span class="font-semibold">Rated Ampere:</span> ${tech.current}</li>`
       + `<li><span class="font-semibold">Rope Config:</span> ${tech.rope}</li>`
       + `<li><span class="font-semibold">Possible AVR:</span> ${tech.avr}</li>`
+      + newMotorItems(tech,'span','font-semibold')
       + `</ul>`;
   } else { resultsHTML += `<p class="text-red-500 font-semibold text-sm">No motor data available for this combination.</p>`; }
   resultsHTML += `</div>`;
@@ -1816,6 +1817,14 @@ function calculateShaftSize(){
   resultsDiv.innerHTML=resultsHTML; resultsDiv.style.display='block'; resultsDiv.scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
+// Controller ratings and SDB breaker for the motor summaries; a missing value shows a dash
+function newMotorItems(tech,tag,cls){
+  return [['ARKEL Controller',tech.arkel,'KW'],['NICE3000+ Controller',tech.nice,'KW'],['SDB Main Breaker',tech.sdb,'A']].map(([label,v,unit])=>{
+    const value=v ? v.split(' | ').map(x=>x+' '+unit).join(', ') : '&mdash;';
+    return `<li><${tag} class="${cls}">${label}:</${tag}> ${value}</li>`;
+  }).join('');
+}
+
 function getDetailedHTML(selectedCapacityKey){
   const filtered=globalAllSolutions.filter(sol=>`${sol.capacity}kg (${sol.persons} persons)`===selectedCapacityKey);
   if(filtered.length===0) return `<p class="text-red-500">No detailed solutions found for this configuration.</p>`;
@@ -1824,7 +1833,7 @@ function getDetailedHTML(selectedCapacityKey){
   filtered.forEach(sol=>{ const pos=sol.position; const door=sol.door; const size=`${sol.width}mm x ${sol.depth}mm`; if(!grouped.has(pos)) grouped.set(pos,new Map()); const grp=grouped.get(pos); if(!grp.has(door)) grp.set(door,new Set()); grp.get(door).add(size); });
   const cardCls='bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200'; const subCard='bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600'; const subSub='bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-500';
   let html = `<div class="rounded-xl shadow-lg p-3 sm:p-4 mb-4 ${cardCls}"><div class="mb-3"><h3 class="text-lg font-bold mb-1">Technical Specifications:</h3>`;
-  if(isMotorAvailable){ html += `<ul class="text-xs space-y-0.5 font-medium"><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Motor KW:</strong> ${tech.power}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Rated Ampere:</strong> ${tech.current}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Rope Configuration:</strong> ${tech.rope}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Possible AVR:</strong> ${tech.avr}</li></ul>`; }
+  if(isMotorAvailable){ html += `<ul class="text-xs space-y-0.5 font-medium"><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Motor KW:</strong> ${tech.power}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Rated Ampere:</strong> ${tech.current}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Rope Configuration:</strong> ${tech.rope}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Possible AVR:</strong> ${tech.avr}</li>${newMotorItems(tech,'strong','font-semibold text-emerald-600 dark:text-emerald-400')}</ul>`; }
   else { html += `<p class="text-red-500 font-semibold text-center mt-2 text-sm">No motor available for this configuration.</p>`; }
   html += `</div>`;
   const positions=Array.from(grouped.keys()).sort();
