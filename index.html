@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-29', summary:'Version 5.2: phone Back button works inside the app (block wlfV52).' },
     { date:'2026-12-29', summary:'Version 5.1: compact category logs like My Tasks (block wlfV51).' },
-    { date:'2026-12-29', summary:'Version 5.0: Home Lift sales query on the Traction form, lift pictures, three-type preview (block wlfV50).' },
-    { date:'2026-12-29', summary:'Version 4.9: compact My Tasks list; animated notification icons (block wlfV49).' }
+    { date:'2026-12-29', summary:'Version 5.0: Home Lift sales query on the Traction form, lift pictures, three-type preview (block wlfV50).' }
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19768,11 +19768,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=32; // updates since Version 2.0
+  const TOTAL=33; // updates since Version 2.0
   const LOG=[
+    {v:'5.2',date:'29 Dec 2026',notes:['The phone’s Back button now goes back inside the app instead of closing it.','Back closes an open menu or popup first.']},
     {v:'5.1',date:'29 Dec 2026',notes:['The six category logs now use the same compact list as My Tasks.','On phone, tap an entry to see its buttons.']},
     {v:'5.0',date:'29 Dec 2026',notes:['Sales query: Home Lift added, with the same form as Traction.','New animated lift pictures for the three lift types.','“Form that Sales sees” shows all three forms.']},
-    {v:'4.9',date:'29 Dec 2026',notes:['My Tasks: a compact, cleaner list of your entries.','Animated icons for notifications and waiting work.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22015,6 +22015,78 @@ html body #appShell #catLogCards .cat-row-actions .btn:is(:hover,:focus-visible)
   list.addEventListener('click',e=>{ if(e.target.closest('button,a,input,summary,.search-result-details')) return; const row=e.target.closest('.cat-log-row'); if(row&&matchMedia('(max-width:700px)').matches) toggle(row); });
   list.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cat-log-row')){ e.preventDefault(); toggle(e.target); } });
   new MutationObserver(()=>{ if(matchMedia('(max-width:700px)').matches) list.querySelectorAll(':scope>.cat-log-row').forEach(r=>r.tabIndex=0); }).observe(list,{childList:true});
+})();
+</script>
+<script id="wlfV52Js">
+/* 5.2: the phone's Back button goes back inside the app instead of closing it.
+   Back closes, in this order: an open popup or the side menu, a calculator sub-screen, then the page (ending at Home). */
+(function(){
+  const $=id=>document.getElementById(id);
+  const HOME=['home','myhome'];
+  let pages=['home'], busy=false, timer=0;
+  const current=()=>{ const v=document.querySelector('#appShell .view.active'); return v?v.id.replace('view-',''):'home'; };
+  const shown=el=>!!el&&getComputedStyle(el).display!=='none';
+  const signedIn=()=>shown($('appShell'));
+  // ---- things that lie on top of a page ----
+  const pressClose=el=>{
+    const b=[...el.querySelectorAll('button,[onclick]')].find(x=>x.matches('.x,[data-close],[aria-label^="Close"]')||/^(close|cancel|✕|×|x)$/i.test(x.textContent.trim()));
+    if(b) b.click(); else el.click();
+  };
+  const popup=id=>({ open:()=>shown($(id)), close:()=>{ const el=$(id); pressClose(el); if(el.isConnected&&shown(el)) el.remove(); } });
+  const LAYERS=[
+    ...['wlfRules','wlfMailShade','wlfVerShade','wlfFindBox','wlfPick','wlfMotorBox','wpmShade','quickGroupEditOverlay','editQuickLinkOverlay','scoringInfoOverlay','quickLinksOverlay','importBackupOverlay','restoreBackupOverlay','announcementOverlay','quickAddModalOverlay','addFieldModalOverlay','fieldOptionsModalOverlay'].map(popup),
+    { open:()=>shown($('formPopupOverlay')), close:()=>closeFormPopup() },
+    { open:()=>shown($('editModal')), close:()=>closeEditModal() },
+    { open:()=>shown($('projectExportModal')), close:()=>closeProjectExportModal() },
+    { open:()=>shown($('pqModal')), close:()=>{ $('pqModal').style.display='none'; } },
+    { open:()=>!!$('tutorialOverlay')?.classList.contains('open'), close:()=>closeTutorial() },
+    { open:()=>!!$('wlfFeedShade')?.classList.contains('open'), close:()=>$('wlfFeedShade').classList.remove('open') },
+    { open:()=>$('wlfPushDtOverlay')&&!$('wlfPushDtOverlay').hidden&&shown($('wlfPushDtOverlay')), close:()=>{ $('wlfPushDtOverlay').hidden=true; } },
+    { open:()=>$('notifPanel')?.style.display==='block', close:()=>{ $('notifPanel').style.display='none'; } },
+    { open:()=>$('accountMenu')&&$('accountMenu').style.display!=='none', close:()=>{ $('accountMenu').style.display='none'; } },
+    { open:()=>document.body.classList.contains('chat-people-sheet-open'), close:()=>closeChatPeopleSheet() },
+    { open:()=>document.body.classList.contains('ws-open'), close:()=>document.body.classList.remove('ws-open') }
+  ];
+  // the calculator has its own screens inside a frame
+  const calcFrame=()=>{ const id=current()==='calc'?'wlfCalcFrame':current()==='queries'?'pqCalc':null, f=id&&$(id); return f&&shown(f)?f:null; };
+  const calcLayer={
+    open:()=>{ try{ const d=calcFrame()?.contentDocument; if(!d) return false; const c=d.getElementById('converterOverlay'), s=d.getElementById('initialSelection'); return !!((c&&!c.classList.contains('hidden'))||(s&&s.classList.contains('hidden'))); }catch(e){ return false; } },
+    close:()=>{ const w=calcFrame().contentWindow, c=w.document.getElementById('converterOverlay'); if(c&&!c.classList.contains('hidden')) w.closeConverterOverlay(); else w.backToSelection(); }
+  };
+  LAYERS.push(calcLayer);
+  const top=()=>signedIn()?LAYERS.find(l=>{ try{ return l.open(); }catch(e){ return false; } }):null;
+  // ---- keep the phone's history as deep as what is on screen ----
+  const depth=()=>(history.state&&history.state.wlf)||0;
+  function sync(){
+    if(busy) return;
+    const want=signedIn()?pages.length-1+(top()?1:0):0, now=depth();
+    if(want>now) for(let i=now+1;i<=want;i++) history.pushState({wlf:i},'');
+    else if(want<now){ busy=true; history.go(want-now); setTimeout(()=>{ busy=false; },600); }
+  }
+  const later=()=>{ clearTimeout(timer); timer=setTimeout(sync,60); };
+  function note(){
+    const v=current(), at=pages.indexOf(v);
+    if(!signedIn()) pages=['home'];
+    else if(HOME.includes(v)) pages=[v];
+    else if(at>=0) pages.length=at+1;
+    else pages.push(v);
+    later();
+  }
+  window.addEventListener('popstate',()=>{
+    if(busy){ busy=false; later(); return; }
+    const layer=top();
+    if(layer) layer.close();
+    else if(pages.length>1&&depth()<pages.length-1){ pages.pop(); const v=pages[pages.length-1]; window.showView(v); window.onViewShown?.(v); }
+    later();
+  });
+  const views=new MutationObserver(note);
+  document.querySelectorAll('#appShell .view').forEach(v=>views.observe(v,{attributes:true,attributeFilter:['class']}));
+  views.observe($('appShell'),{attributes:true,attributeFilter:['style','class']});
+  new MutationObserver(later).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']});
+  // taps inside the calculator frames
+  ['wlfCalcFrame','pqCalc'].forEach(id=>{ const f=$(id); if(!f) return;
+    f.addEventListener('load',()=>{ try{ new MutationObserver(later).observe(f.contentDocument.body,{subtree:true,attributes:true,attributeFilter:['class']}); }catch(e){} }); });
+  note();
 })();
 </script>
 </body>
