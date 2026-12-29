@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.0: sunset / moonrise theme transition (block wlfV60).' },
     { date:'2026-12-30', summary:'Version 5.9: Light / Dark sky switch (block wlfV59).' },
     { date:'2026-12-30', summary:'Version 5.8: light icon buttons across pages, single card stripe (block wlfV58).' },
-    { date:'2026-12-30', summary:'Version 5.7: compact project cards, one progress bar, light action buttons (block wlfV57).' }
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19768,11 +19768,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=40; // updates since Version 2.0
+  const TOTAL=41; // updates since Version 2.0
   const LOG=[
+    {v:'6.0',date:'30 Dec 2026',notes:['Smooth sunset and moonrise effect when switching Light / Dark.']},
     {v:'5.9',date:'30 Dec 2026',notes:['New Light / Dark sky switch.']},
     {v:'5.8',date:'30 Dec 2026',notes:['Same light View / Edit / Delete buttons across pages.','One slim status line on project cards.']},
-    {v:'5.7',date:'30 Dec 2026',notes:['Compact project cards with one progress bar and a time mark.','New light action buttons on projects and tasks.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22463,6 +22463,47 @@ html[data-theme="dark"] #wlfThemeBtn .st{opacity:.9;}
   const b=document.getElementById('wlfThemeBtn'); if(!b) return;
   b.innerHTML='<span class="kn"></span><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i>';
   if(!b.getAttribute('aria-label')) b.setAttribute('aria-label','Light / Dark');
+})();
+</script>
+<style id="wlfV60Css">
+/* Theme change: soft cross-fade while the sun sets and the moon rises (and back). */
+html.wlf-tt::view-transition-old(root){animation:none;mix-blend-mode:normal}
+html.wlf-tt::view-transition-new(root){animation:wlfTtIn 1.8s ease-in-out both;mix-blend-mode:normal}
+html.wlf-tt::view-transition-group(wlfsky),html.wlf-tt::view-transition-new(wlfsky){animation:none;mix-blend-mode:normal}
+@keyframes wlfTtIn{from{opacity:0}to{opacity:1}}
+/* moving text holds still during the fade so the two themes line up (no double text) */
+html.wlf-tt *{animation-play-state:paused!important}
+#wlfSkyArc{position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden;view-transition-name:wlfsky}
+#wlfSkyArc i{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;opacity:0}
+#wlfSkyArc .sun{background:radial-gradient(circle,#ffd66b 0,#ffae42 48%,#ffae4233 62%,transparent 72%)}
+#wlfSkyArc .moon{box-shadow:inset -24px -10px 0 0 #b9c6ee}
+</style>
+<script id="wlfV60Js">
+/* Wraps the Light / Dark button: the same theme switch runs inside the animation. */
+(function(){
+  const b=document.getElementById('wlfThemeBtn'); if(!b||!b.onclick) return;
+  const toggle=b.onclick, root=document.documentElement; let busy=false;
+  b.onclick=function(e){
+    if(busy) return;
+    if(!document.startViewTransition||!Element.prototype.animate||matchMedia('(prefers-reduced-motion:reduce)').matches) return toggle.call(b,e);
+    busy=true;
+    const toDark=root.getAttribute('data-theme')!=='dark', W=innerWidth, H=innerHeight;
+    const at=(x,y)=>'translate('+W*x+'px,'+H*y+'px)';
+    let sky=null;
+    root.classList.add('wlf-tt');
+    const done=()=>{ root.classList.remove('wlf-tt'); if(sky) sky.remove(); busy=false; };
+    const vt=document.startViewTransition(()=>{
+      toggle.call(b,e);
+      sky=document.createElement('div'); sky.id='wlfSkyArc'; sky.setAttribute('aria-hidden','true');
+      sky.innerHTML='<i class="sun"></i><i class="moon"></i>';
+      document.body.appendChild(sky);
+      const sun=sky.firstChild, moon=sky.lastChild, ease={fill:'both',easing:'cubic-bezier(.45,0,.3,1)'};
+      (toDark?sun:moon).animate([{transform:at(.5,.2),opacity:0},{transform:at(.72,.3),opacity:.36,offset:.3},{transform:at(1.08,.75),opacity:0}],Object.assign({duration:1200},ease));
+      (toDark?moon:sun).animate([{transform:at(-.08,.75),opacity:0},{transform:at(.3,.28),opacity:.4,offset:.65},{transform:at(.5,.2),opacity:0}],Object.assign({duration:1400,delay:400},ease));
+    });
+    vt.ready.catch(()=>{});
+    vt.finished.then(done,done);
+  };
 })();
 </script>
 </body>
