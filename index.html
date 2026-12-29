@@ -8915,6 +8915,7 @@
     }
     if(wlfPushBackgroundPromise)return wlfPushBackgroundPromise;
     const operation=wlfPushOperationId,userId=currentUser.id;
+    document.getElementById('wlfPushDeviceSwitch')?.setAttribute('data-checking','1');
     wlfPushBackgroundPromise=(async()=>{
       try{
         const cfg=await wlfPushFunction('config');
@@ -8925,7 +8926,10 @@
         if(!wlfPushStillCurrent(operation,userId))return;
         const sub=await reg.pushManager.getSubscription();
         if(!wlfPushStillCurrent(operation,userId))return;
-        if(!sub){wlfPushDeviceConfirmed=false;wlfPushSyncDeviceSettings();return;}
+        if(!sub){ // signing out removes it: reconnect, permission is already given and the switch was not turned off
+          sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:wlfPushBase64ToUint8Array(wlfPushPublicKey)});
+          if(!wlfPushStillCurrent(operation,userId))return;
+        }
         if(sub.expirationTime!=null && sub.expirationTime<Date.now()+60000){
           wlfPushDeviceConfirmed=false;wlfPushUiStatus('Subscription expired. Switch on to renew this device.');
           wlfPushSyncDeviceSettings();return;
@@ -8947,7 +8951,7 @@
         wlfPushScheduleRetry();
       }
     })();
-    try{await wlfPushBackgroundPromise;}finally{wlfPushBackgroundPromise=null;}
+    try{await wlfPushBackgroundPromise;}finally{wlfPushBackgroundPromise=null;document.getElementById('wlfPushDeviceSwitch')?.removeAttribute('data-checking');}
   }
   async function toggleWlfDevicePushSwitch(){
     if(wlfPushDeviceBusy)return;
@@ -21113,8 +21117,11 @@ window.wlfBoss=function(kind,q){
     const blocked=('Notification' in window)&&Notification.permission==='denied';
     barText.textContent=!('Notification' in window)?'This browser cannot show notifications. On iPhone, add the site to the Home Screen and open it from there.':blocked?'Notifications are blocked in this browser. Allow them in the site settings, then turn them on.':'Notifications are off on this device, so new sales queries will not ring here.';
     barOn.hidden=blocked||!('Notification' in window);
-    bar.hidden=!yes||on||later;
+    bar.hidden=!yes||on||later||$('wlfPushDeviceSwitch')?.dataset.checking==='1';
   }
+
+  // follow the switch in the profile menu immediately, not at the next 15 second round
+  if($('wlfPushDeviceSwitch')) new MutationObserver(()=>{ if(me()) alertState(); }).observe($('wlfPushDeviceSwitch'),{attributes:true,attributeFilter:['aria-checked','data-checking']});
 
   // ---- Access Control: who will actually receive device alerts ----
   async function coverage(){
