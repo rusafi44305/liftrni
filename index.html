@@ -4217,6 +4217,7 @@
          bar instead — it is pulled out of this DOM position visually, so
          .brand-center (mobile only) still centers normally either way. -->
     <nav class="tabs headernav" id="tabs">
+      <button data-view="myhome" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
       <button class="active" data-view="home" title="Home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
       </button>
@@ -5456,6 +5457,7 @@
     <iframe id="wlfCalcFrame" title="Lift calculator"></iframe>
   </div>
 
+  <div class="view" id="view-myhome"></div>
   <div class="view" id="view-devfb"><div class="dvf"></div></div>
   <div class="view" id="view-queries">
     <style>
@@ -5473,7 +5475,7 @@
       .pq button.pq-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;margin:0 6px 6px 0;}
       .pq button.pq-main{background:var(--accent,#6d8bff);border-color:transparent;color:#0d0f14;font-weight:700;}
       .pq iframe{width:100%;height:70vh;border:1px solid var(--border);border-radius:10px;background:#fff;}
-      body.wlf-sales nav.tabs button:not([data-view="queries"]):not([data-view="calc"]):not([data-view="devfb"]){display:none !important;}
+      body.wlf-sales nav.tabs button:not([data-view="queries"]):not([data-view="calc"]):not([data-view="devfb"]):not([data-view="myhome"]){display:none !important;}
     </style>
     <div class="pq">
       
@@ -18435,7 +18437,7 @@ for a competing inline style first.`;
 (function(){
   const shell=document.getElementById('appShell'), nav=document.getElementById('tabs'), header=document.querySelector('header.topnav');
   if(!shell||!nav||!header) return;
-  const labels={home:'Home',search:'Lift Trace',mytasks:'My Tasks',chat:'Team Chat',dashboard:'Dashboard',notebook:'Notebook',gantt:'Project Manager',calc:'Calculator',queries:'Sales Queries',installfb:'Installation Feedback',devfb:'Development Feedback',prodlog:'Production Log',admin:'Admin',formbuilder:'Query Form',access:'Access Control',status:'Database Status'};
+  const labels={home:'Home',search:'Lift Trace',mytasks:'My Tasks',chat:'Team Chat',dashboard:'Dashboard',notebook:'Notebook',gantt:'Project Manager',calc:'Calculator',queries:'Sales Queries',installfb:'Installation Feedback',devfb:'Development Feedback',myhome:'Home',prodlog:'Production Log',admin:'Admin',formbuilder:'Query Form',access:'Access Control',status:'Database Status'};
   nav.querySelectorAll('button[data-view]').forEach(b=>{ const t=document.createElement('span'); t.className='ws-label'; t.textContent=labels[b.dataset.view]||b.title; const badge=b.querySelector('#chatUnreadBadge'); badge?b.insertBefore(t,badge):b.appendChild(t); });
   const group=(text,view)=>{ const d=document.createElement('div'); d.className='ws-group'; d.textContent=text; nav.insertBefore(d,nav.querySelector('[data-view="'+view+'"]')); return d; };
   group('WORKSPACE','home'); const adminGroup=group('ADMINISTRATION','admin');
@@ -19717,14 +19719,14 @@ function wlfMotorUpdate(head, frame){
       ]);
       rows.sort((a,b)=>a.rank-b.rank||a.at-b.at);
       let box=$('wlfNeed');
-      if(!rows.length){ if(box) box.remove(); return; }
-      if(!box){ box=make('section'); box.id='wlfNeed'; let host=groups; while(host.parentElement&&host.parentElement!==home) host=host.parentElement; home.insertBefore(box,host); }
+            if(!box){ box=make('section'); box.id='wlfNeed'; let host=groups; while(host.parentElement&&host.parentElement!==home) host=host.parentElement; home.insertBefore(box,host); }
       orderNeed();
       if(!box.firstElementChild){
         box.innerHTML='<button type="button" class="nhead" aria-expanded="false" aria-controls="wlfNeedBody"><i class="ndot"></i><span class="nt">Needs attention</span><b class="nc"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><div class="nbody" id="wlfNeedBody"><div><div class="nlist"></div></div></div>';
         box.firstElementChild.onclick=()=>{ needOpen=!needOpen; setOpen(box); };
       }
       box.querySelector('.nc').textContent=String(rows.length);
+      window.wlfNeedDress?.(box,rows);
       const list=box.querySelector('.nlist');
       list.replaceChildren(...rows.slice(0,6).map((r,i)=>{ const b=make('button','nr'); b.type='button'; b.style.setProperty('--c',r.color); b.style.setProperty('--i',i);
         const mid=make('div'); mid.append(make('b','',r.title),make('small','',r.sub)); b.append(make('i'),mid,make('em','',r.right+' ›')); b.onclick=r.run; return b; }));
@@ -19924,6 +19926,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'4.2',date:'29 Dec 2026',notes:['New Home page for Sales and Installation with their own numbers.','Needs attention stands out more, and shows All clear when nothing waits.']},
     {v:'4.1',date:'29 Dec 2026',notes:['Price mail is grouped into the same sections as the form.','New sales query makes the Sales Queries menu blink until you open it.','New Development Feedback menu.','Device notification helper and test button.','Account approvals show on the Admin menu.']},
     {v:'4.0',date:'29 Dec 2026',notes:['“Client / Project name” can be renamed and moved in Admin → Forms.','Hydraulic Lift query form is grouped into sections.','Price request mail names the lift type.']},
     {v:'3.9',date:'29 Dec 2026',notes:['New query: the calculator result and the query form open and close smoothly, one at a time']},
@@ -21147,6 +21150,206 @@ window.wlfBoss=function(kind,q){
   const round=()=>{ if(!me()) return; checkNew(); pendingBadge(); alertState(); };
   setTimeout(round,2000); setInterval(round,15000);
   const badge=$('notifBadge'); if(badge) new MutationObserver(checkNew).observe(badge,{childList:true,attributes:true});
+})();
+</script>
+<style id="wlfV42Css">
+  body:not(.wlf-myhome) nav.tabs button[data-view="myhome"]{display:none !important;}
+  #view-myhome .mh{max-width:1100px;margin:0 auto;display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr));color:var(--text,#14233D);}
+  .mh>*{grid-column:span 12;min-width:0;animation:mhIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*60ms);}
+  .mh.still>*{animation:none;}
+  @keyframes mhIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+  .mh-card{background:var(--surface,#fff);border:1px solid var(--border,#d7dfe4);border-radius:18px;padding:16px;box-shadow:0 6px 16px rgba(10,42,85,.07);}
+  .mh-card h3{margin:0 0 12px;font:700 18px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;}
+  .mh-hero{border-radius:20px;padding:20px;color:#fff;background:linear-gradient(120deg,#0B2350,#1666C4);border-left:5px solid #C8102E;display:flex;flex-wrap:wrap;gap:14px;align-items:center;}
+  .mh.install .mh-hero{background:linear-gradient(120deg,#4A2208,#B3581A);}
+  .mh-hero .t{flex:1 1 300px;} .mh-hero h2{margin:0;font:700 30px/1.15 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:#fff;} .mh-hero small{display:block;opacity:.85;margin-top:3px;}
+  .mh-hero p{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.13);color:#FFE7A3;font-weight:600;font-size:14px;}
+  .mh-hero .b{display:flex;gap:8px;flex-wrap:wrap;}
+  html body .mh .mh-hero button:not(#_a):not(#_b){margin:0;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;width:auto;box-shadow:none;}
+  html body .mh .mh-hero button.main:not(#_a):not(#_b){background:#fff;color:#0B2350;border-color:#fff;}
+  .mh-hero button{transition:transform .18s;} .mh-hero button:hover{transform:translateY(-2px);}
+  .mh-alert{display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px 14px;background:#FFF4DD;color:#6B4200;border:1px solid #E7B54A;font-weight:600;}
+  .mh-alert span{flex:1;} html body .mh .mh-alert button:not(#_a):not(#_b){margin:0;width:auto;border:0;border-radius:10px;background:#6B4200;color:#fff;padding:8px 14px;font-weight:700;cursor:pointer;}
+  .mh-stat{grid-column:span 3;position:relative;overflow:hidden;}
+  .mh-stat small{display:block;font-size:12.5px;opacity:.72;} .mh-stat b{display:block;font:700 32px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--c);} .mh-stat em{font-style:normal;font-size:11.5px;opacity:.68;}
+  .mh-stat::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c);}
+  .mh-half{grid-column:span 6;}
+  .mh-who{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;margin:10px 0;}
+  .mh-who i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 'IBM Plex Sans',sans-serif;font-style:normal;background:var(--c);color:#fff;}
+  .mh-who span{display:block;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mh-bar{height:6px;border-radius:6px;background:rgba(125,140,165,.2);overflow:hidden;margin-top:4px;} .mh-bar u{display:block;height:100%;width:var(--w);background:var(--c);border-radius:6px;animation:mhGrow 1s ease both;}
+  @keyframes mhGrow{from{width:0;}}
+  .mh-days{display:flex;align-items:flex-end;gap:2px;height:110px;} .mh-days i{flex:1;min-width:0;height:var(--h);min-height:3px;border-radius:4px 4px 0 0;background:#1D6FD9;transform-origin:bottom;animation:mhRise .7s ease both;animation-delay:calc(var(--n)*18ms);}
+  .mh.install .mh-days i{background:#C25B00;} .mh-days i.z{opacity:.22;}
+  @keyframes mhRise{from{transform:scaleY(0);}}
+  .mh-ax{display:flex;justify-content:space-between;font-size:11px;opacity:.65;margin-top:6px;}
+  .mh-ring{display:flex;gap:14px;align-items:center;margin-top:14px;font-size:13px;}
+  .mh-ring i{width:66px;height:66px;flex:0 0 66px;border-radius:50%;background:conic-gradient(#12875A calc(var(--p)*1%),rgba(125,140,165,.22) 0);display:grid;place-items:center;}
+  .mh-ring i::after{content:attr(data-t);width:50px;height:50px;border-radius:50%;background:var(--surface,#fff);display:grid;place-items:center;font:700 13px/1 'IBM Plex Sans',sans-serif;font-style:normal;}
+  html body .mh .mh-row:not(#_a):not(#_b){display:block;width:100%;margin:0;padding:12px 0;border:0;border-top:1px solid var(--border,#e3e9ee);border-radius:0;background:none;color:inherit;text-align:left;cursor:pointer;box-shadow:none;}
+  .mh-row .h{display:flex;gap:8px;justify-content:space-between;align-items:baseline;} .mh-row .h b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .mh-row .h em{font-style:normal;font-size:12px;opacity:.65;white-space:nowrap;}
+  .mh-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0 4px;} .mh-steps i{height:5px;border-radius:5px;background:rgba(125,140,165,.25);} .mh-steps i.on{background:#12875A;} .mh-steps i.now{background:#E39B14;animation:mhBlink 1.6s ease-in-out infinite;}
+  @keyframes mhBlink{50%{opacity:.4;}}
+  .mh-row small{font-size:12px;opacity:.7;}
+  .mh-empty{text-align:center;padding:22px 8px;opacity:.75;}
+  .mh-skel{height:96px;border-radius:18px;background:linear-gradient(100deg,rgba(125,140,165,.14) 40%,rgba(125,140,165,.28) 50%,rgba(125,140,165,.14) 60%);background-size:300% 100%;animation:mhSh 1.3s linear infinite;}
+  @keyframes mhSh{to{background-position:-150% 0;}}
+  @media(max-width:760px){.mh-stat{grid-column:span 6;}.mh-half{grid-column:span 12;}.mh-hero h2{font-size:24px;}.mh-hero .b{width:100%;}.mh-hero .b button{flex:1;}}
+
+  /* Needs attention: louder while something waits, calm when nothing does */
+  html body #appShell #wlfNeed:not(.clear){border:2px solid #C8102E !important;animation:wlfNeedGlow 2.2s ease-in-out infinite;}
+  html body #appShell #wlfNeed:not(.clear) .nhead:not(#_a):not(#_b){background:linear-gradient(100deg,#9E0B22,#D7263D 55%,#9E0B22) !important;background-size:220% 100% !important;animation:wlfNeedSweep 3.5s linear infinite;color:#fff !important;flex-wrap:wrap;}
+  #wlfNeed:not(.clear) .nhead :is(.nt,svg,.nsub){color:#fff;}
+  html body #wlfNeed.clear .nhead .nt{color:#0D6B45;}
+  html body #wlfNeed:not(.clear) .ndot{background:#fff;width:34px;height:34px;display:grid;place-items:center;animation:wlfNeedRing 2.2s ease-in-out infinite;}
+  #wlfNeed:not(.clear) .ndot::after{content:'!';color:#C8102E;font:800 20px/1 'IBM Plex Sans',sans-serif;font-style:normal;}
+  html body #wlfNeed:not(.clear) .nc{background:#fff;color:#C8102E;font-size:22px;min-width:46px;padding:8px 12px;}
+  #wlfNeed .nsub{flex-basis:100%;order:5;font:600 12.5px/1.5 'IBM Plex Sans',sans-serif;display:flex;flex-wrap:wrap;gap:6px;}
+  #wlfNeed .nsub span{background:rgba(255,255,255,.17);border-radius:99px;padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  html body #appShell #wlfNeed.clear{border:1px solid #9AD3B8 !important;}
+  html body #wlfNeed.clear .nhead:not(#_a):not(#_b){background:#E8F7EF !important;color:#0D6B45 !important;cursor:default;}
+  #wlfNeed.clear .ndot{background:#12875A;width:28px;height:28px;display:grid;place-items:center;animation:none;} #wlfNeed.clear .ndot::after{content:'✓';color:#fff;font-style:normal;font-weight:800;}
+  #wlfNeed.clear :is(.nc,svg,.nbody,.nsub){display:none;}
+  @keyframes wlfNeedGlow{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.4);}50%{box-shadow:0 0 0 7px rgba(200,16,46,.08),0 10px 26px rgba(200,16,46,.3);}}
+  @keyframes wlfNeedSweep{to{background-position:-220% 0;}}
+  @keyframes wlfNeedRing{0%,60%,100%{transform:rotate(0) scale(1);}68%{transform:rotate(-16deg) scale(1.12);}76%{transform:rotate(14deg) scale(1.12);}84%{transform:rotate(-8deg);}}
+  @media (prefers-reduced-motion:reduce){ .mh *,.mh>*,html body #appShell #wlfNeed,html body #wlfNeed .nhead,html body #wlfNeed .ndot{animation:none !important;} }
+</style>
+<script id="wlfV42Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  const make=(tag,cls,text)=>{ const d=document.createElement(tag); if(cls) d.className=cls; if(text!=null) d.textContent=text; return d; };
+
+  // ---- Needs attention header ----
+  window.wlfNeedDress=(box,rows)=>{
+    const head=box.querySelector('.nhead'); if(!head) return;
+    let sub=head.querySelector('.nsub'); if(!sub){ sub=make('span','nsub'); head.appendChild(sub); }
+    box.classList.toggle('clear',!rows.length);
+    box.querySelector('.nt').textContent=rows.length?'Needs attention':'All clear. Nothing is waiting.';
+    if(!rows.length){ box.classList.remove('open'); sub.replaceChildren(); return; }
+    const count={}; rows.forEach(r=>{ const k=r.sub.split(' · ')[0]; count[k]=(count[k]||0)+1; });
+    const chips=[make('span','','First: '+rows[0].title+' · '+rows[0].right), ...Object.entries(count).map(([k,n])=>make('span','',n+' × '+k))];
+    if(sub.textContent!==chips.map(c=>c.textContent).join('')) sub.replaceChildren(...chips);
+  };
+
+  // ---- Home for Sales and Installation ----
+  const TIPS={
+    sales:['Ask for the shaft width, depth and pit before promising a lift size.','A clear query gets a faster answer. Fill the remarks when something is unusual.','Confirm the number of stops and openings with the client. They are not always the same.','Note the usage type early: passenger, hospital and freight need different lifts.','Follow up with the client the same day R&I answers.','A site photo and the right measurements save a second visit.','Promise only what the solution says. Trust is the best sales tool.'],
+    installation:['Safety first: isolate power and lock it out before working in the shaft.','Write the floor, the part and what you saw. R&I can then answer faster.','Check the pit is dry and clean before you start.','Never bypass a safety contact to finish a job.','Measure twice before drilling a bracket hole.','Report a small fault today, before it becomes a big one.','Wear the harness every time, even for a short job.']
+  };
+  const SETUP={
+    sales:{table:'presales_queries',owner:'sales_id',view:'queries',noun:'query',nouns:'queries',add:'＋ New query',box:'pqNew',list:'All my queries'},
+    installation:{table:'installfb_items',owner:'sender_id',view:'installfb',noun:'feedback',nouns:'feedback',add:'＋ New feedback',box:'ifNew',list:'All my feedback'}
+  };
+  const STATUS={waiting:'Waiting for R&I to accept',working:'R&I is working on it',clarify:'R&I asked you a question',done:'Solved',cancelled:'Cancelled'};
+  let team=null, forUser=null, snap='', busy=false, landed=false;
+  const dhaka=(d,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',...o}).format(d);
+  const dayKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka'}).format(d);
+  const span=m=>m==null?'—':m<60?m+'m':Math.floor(m/60)+'h '+(m%60)+'m';
+  const ago=t=>{ const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000)); return m<60?m+'m ago':m<1440?Math.floor(m/60)+'h ago':Math.floor(m/1440)+'d ago'; };
+
+  async function findTeam(){
+    if(!currentUser||!currentProfile) return;
+    if(forUser===currentUser.id) return;
+    const uid=currentUser.id; let t=null;
+    if(currentProfile.role==='sales') t='sales';
+    else if(currentProfile.role==='engineer'){
+      const r=await sb.from('wlf_workspace_access').select('layer').eq('user_id',uid).maybeSingle();
+      if(r.error) return;
+      if(r.data&&r.data.layer==='installation') t='installation';
+    }
+    forUser=uid; team=t; snap=''; landed=false; $('view-myhome').replaceChildren();
+    document.body.classList.toggle('wlf-myhome',!!t);
+    if(t&&!landed){ landed=true;
+      const active=document.querySelector('#appShell .view.active')?.id, asked=new URL(location.href).searchParams.get('wlf_push_view');
+      if(!asked&&['view-home','view-'+SETUP[t].view].includes(active)){ window.showView('myhome'); window.onViewShown?.('myhome'); }
+      render();
+    }
+  }
+  const open=(view,then)=>{ window.showView(view); window.onViewShown(view); if(then) setTimeout(then,450); };
+  function openItem(cfg,id){
+    open(cfg.view); let n=0;
+    (function seek(){ const el=document.querySelector('#view-'+cfg.view+' .pq-item[data-id="'+CSS.escape(id)+'"]');
+      if(!el){ if(++n<40) setTimeout(seek,150); return; }
+      if(el.tagName==='DETAILS') el.open=true; el.scrollIntoView({behavior:'smooth',block:'center'}); })();
+  }
+  const newOne=cfg=>open(cfg.view,()=>$(cfg.box)?.scrollIntoView({behavior:'smooth',block:'start'}));
+
+  function card(cls,title,i){ const c=make('section','mh-card '+cls); c.style.setProperty('--i',i); if(title) c.appendChild(make('h3','',title)); return c; }
+  function button(text,cls,fn){ const b=make('button',cls,text); b.type='button'; b.onclick=fn; return b; }
+  function countUp(el,n){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||!n){ el.textContent=String(n); return; }
+    const t0=performance.now(); (function step(t){ const p=Math.min(1,(t-t0)/800); el.textContent=String(Math.round(n*(1-Math.pow(1-p,3)))); if(p<1) requestAnimationFrame(step); })(t0);
+  }
+  function paint(rows,fresh){
+    const cfg=SETUP[team], host=$('view-myhome'), box=make('div','mh'+(team==='installation'?' install':'')+(fresh?'':' still'));
+    const live=rows.filter(r=>r.status!=='cancelled'), done=live.filter(r=>r.status==='done'), pending=live.filter(r=>['waiting','working','clarify'].includes(r.status)), asked=live.filter(r=>r.status==='clarify');
+    const now=new Date(), hour=Number(dhaka(now,{hour:'2-digit',hour12:false}));
+    const hero=make('section','mh-hero'), t=make('div','t'), b=make('div','b');
+    hero.style.setProperty('--i',0);
+    t.append(make('h2','',(hour<12?'Good morning, ':hour<17?'Good afternoon, ':'Good evening, ')+(currentProfile.nickname||currentProfile.full_name||'')),
+      make('small','',dhaka(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'})),
+      make('p','',TIPS[team][Math.floor(new Date(dayKey(now)).getTime()/864e5)%TIPS[team].length]));
+    b.append(button(cfg.add,'main',()=>newOne(cfg)),button('Calculator','',()=>open('calc')),button(cfg.list,'',()=>open(cfg.view)));
+    hero.append(t,b); box.appendChild(hero);
+    if(asked.length){ const a=make('section','mh-alert'); a.style.setProperty('--i',1); a.append(make('span','','R&I is waiting for your reply on '+(asked.length===1?(asked[0].code||asked[0].project_name):asked.length+' '+cfg.nouns)+'.'),button('Reply now','',()=>openItem(cfg,asked[0].id))); box.appendChild(a); }
+
+    const times=done.filter(r=>r.waiting_minutes!=null||r.work_minutes!=null).map(r=>(r.waiting_minutes||0)+(r.work_minutes||0));
+    const avg=times.length?Math.round(times.reduce((a,x)=>a+x,0)/times.length):null;
+    const month=d=>dayKey(new Date(d)).slice(0,7), thisM=live.filter(r=>month(r.created_at)===month(now)).length;
+    const stat=(label,value,note,color,i)=>{ const c=card('mh-stat','',i); c.style.setProperty('--c',color); const v=make('b'); c.append(make('small','',label),v,make('em','',note)); if(typeof value==='number'){ if(fresh) countUp(v,value); else v.textContent=String(value); } else v.textContent=value; box.appendChild(c); };
+    stat(team==='sales'?'Queries sent':'Feedback sent',live.length,thisM+' this month','#1D6FD9',1);
+    stat('Answers received',done.length,'solved by R&I','#12875A',2);
+    stat('Open now',pending.length,pending.length?'oldest sent '+ago(pending[pending.length-1].created_at):'nothing is waiting','#C77700',3);
+    stat('Average answer time',span(avg),'office hours','#6E4FD1',4);
+
+    const who=card('mh-half','You work most with',5), people={};
+    live.forEach(r=>{ if(r.assigned_name) people[r.assigned_name]=(people[r.assigned_name]||0)+1; });
+    const top=Object.entries(people).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    top.forEach(([name,n],i)=>{ const row=make('div','mh-who'); row.style.setProperty('--c',['#1D6FD9','#0E8F8F','#6E4FD1'][i]);
+      const mid=make('div'), bar=make('div','mh-bar'), u=make('u'); u.style.setProperty('--w',Math.round(n/top[0][1]*100)+'%'); bar.appendChild(u); mid.append(make('span','',name),bar);
+      row.append(make('i','',name.replace(/\(.*?\)/g,'').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()),mid,make('b','',String(n))); who.appendChild(row); });
+    if(!top.length) who.appendChild(make('div','mh-empty','Names appear here after R&I accepts your first '+cfg.noun+'.'));
+    const rate=live.length?Math.round(done.length/live.length*100):0, ring=make('div','mh-ring'), dial=make('i'); dial.style.setProperty('--p',rate); dial.dataset.t=rate+'%'; ring.append(dial,make('span','',done.length+' of '+live.length+' solved')); who.appendChild(ring); box.appendChild(who);
+
+    const act=card('mh-half','Last 30 days',6), days=[]; for(let i=29;i>=0;i--) days.push(dayKey(new Date(Date.now()-i*864e5)));
+    const per=days.map(d=>live.filter(r=>dayKey(new Date(r.created_at))===d).length), max=Math.max(1,...per), bars=make('div','mh-days');
+    bars.setAttribute('role','img'); bars.setAttribute('aria-label',per.reduce((a,x)=>a+x,0)+' '+cfg.nouns+' in the last 30 days');
+    per.forEach((n,i)=>{ const x=make('i',n?'':'z'); x.style.setProperty('--h',Math.round(n/max*100)+'%'); x.style.setProperty('--n',i); x.title=dhaka(new Date(days[i]),{day:'numeric',month:'short'})+': '+n; bars.appendChild(x); });
+    const ax=make('div','mh-ax'); ax.append(make('span','',dhaka(new Date(days[0]),{day:'numeric',month:'short'})),make('span','',per.reduce((a,x)=>a+x,0)+' sent'),make('span','','Today'));
+    act.append(bars,ax);
+    if(team==='sales'){ const price=live.filter(r=>/price/i.test((r.answers||{})['Request type']||'')).length; act.appendChild(make('div','mh-ax','Price requests in total: '+price)); }
+    box.appendChild(act);
+
+    const rec=card('','Latest '+cfg.nouns,7);
+    rows.slice(0,5).forEach(r=>{ const row=button('','mh-row',()=>openItem(cfg,r.id)), h=make('div','h'), steps=make('div','mh-steps');
+      h.append(make('b','',(r.code||'#'+r.serial)+' · '+r.project_name),make('em','',ago(r.created_at)));
+      const at={waiting:1,working:2,clarify:2,done:3,cancelled:0}[r.status]||0;
+      for(let i=0;i<3;i++) steps.appendChild(make('i',i<at?'on':(i===at&&at>0?'now':'')));
+      row.append(h,steps,make('small','',(STATUS[r.status]||r.status)+(r.assigned_name?' · '+r.assigned_name:''))); rec.appendChild(row); });
+    if(!rows.length){ const e=make('div','mh-empty','You have not sent any '+cfg.noun+' yet. Your history and numbers will appear here.'); rec.appendChild(e); }
+    box.appendChild(rec);
+    host.replaceChildren(box);
+  }
+  async function render(){
+    const host=$('view-myhome'); if(!team||busy||!host.classList.contains('active')||document.hidden) return;
+    busy=true;
+    const cfg=SETUP[team], uid=currentUser.id;
+    try{
+      if(!host.firstChild){ const w=make('div','mh still'); for(let i=0;i<3;i++) w.appendChild(make('div','mh-skel')); host.appendChild(w); }
+      const r=await sb.from(cfg.table).select('id,serial,code,project_name,status,created_at,assigned_name,waiting_minutes,work_minutes,answers').eq(cfg.owner,uid).order('created_at',{ascending:false}).limit(1000);
+      if(!currentUser||currentUser.id!==uid) return;
+      if(r.error) throw r.error;
+      const rows=r.data||[], next=JSON.stringify([rows.map(x=>[x.id,x.status,x.assigned_name]),dayKey(new Date()),new Date().getHours()]);
+      if(next!==snap||!host.querySelector('.mh-hero')){ const fresh=!snap; snap=next; paint(rows,fresh); }
+    }catch(e){
+      if(!host.querySelector('.mh-hero')){ const w=make('div','mh still'), c=card('','Could not load your numbers',0); c.append(make('div','','Check the internet connection and try again.'),button('Try again','',()=>{ host.replaceChildren(); render(); })); w.appendChild(c); host.replaceChildren(w); }
+    }finally{ busy=false; }
+  }
+  new MutationObserver(()=>{ if($('view-myhome').classList.contains('active')){ snap=''; render(); } }).observe($('view-myhome'),{attributes:true,attributeFilter:['class']});
+  setInterval(()=>{ if(!currentUser){ forUser=null; team=null; snap=''; document.body.classList.remove('wlf-myhome'); $('view-myhome').replaceChildren(); return; } findTeam(); },1000);
+  setInterval(render,30000);
+  document.addEventListener('visibilitychange',render);
 })();
 </script>
 </body>
