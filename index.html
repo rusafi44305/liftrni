@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-29', summary:'Version 5.1: compact category logs like My Tasks (block wlfV51).' },
     { date:'2026-12-29', summary:'Version 5.0: Home Lift sales query on the Traction form, lift pictures, three-type preview (block wlfV50).' },
-    { date:'2026-12-29', summary:'Version 4.9: compact My Tasks list; animated notification icons (block wlfV49).' },
-    { date:'2026-12-29', summary:'Version 4.8: the notification banner follows the profile switch at once, the device reconnects after sign-in, and the banner waits for the connection check.' }
+    { date:'2026-12-29', summary:'Version 4.9: compact My Tasks list; animated notification icons (block wlfV49).' }
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19768,11 +19768,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=31; // updates since Version 2.0
+  const TOTAL=32; // updates since Version 2.0
   const LOG=[
+    {v:'5.1',date:'29 Dec 2026',notes:['The six category logs now use the same compact list as My Tasks.','On phone, tap an entry to see its buttons.']},
     {v:'5.0',date:'29 Dec 2026',notes:['Sales query: Home Lift added, with the same form as Traction.','New animated lift pictures for the three lift types.','“Form that Sales sees” shows all three forms.']},
     {v:'4.9',date:'29 Dec 2026',notes:['My Tasks: a compact, cleaner list of your entries.','Animated icons for notifications and waiting work.']},
-    {v:'4.8',date:'29 Dec 2026',notes:['The notification message goes away as soon as notifications are on.','Notifications reconnect by themselves after you sign in again.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -21965,6 +21965,56 @@ html body .on>.la .la-rope,html body .on>.la .la-flow{animation:laRope 1s linear
     const left=[...rest]; if(!placed) left.splice(meta?.at||0,0,project); left.forEach(f=>other.appendChild(field(f)));
   }
   bar.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.kind));
+})();
+</script>
+<style id="wlfV51Css">
+/* 5.1: the six category logs, same compact timeline as My Tasks. Looks only. */
+html body #appShell #view-category #catKpiGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:0 !important;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);margin:6px 0 10px;}
+html body #appShell #view-category #catKpiGrid>.cat-kpi-card{display:block;background:none !important;border:0 !important;border-left:1px solid var(--border) !important;border-radius:0 !important;box-shadow:none !important;transform:none !important;padding:8px 4px !important;margin:0 !important;min-height:0;text-align:center;}
+html body #appShell #view-category #catKpiGrid>.cat-kpi-card:first-child{border-left:0 !important;}
+html body #appShell #view-category #catKpiGrid .cat-kpi-icon{display:none !important;}
+html body #appShell #view-category #catKpiGrid .cat-kpi-value{font-size:17px;line-height:1.2;}
+html body #appShell #view-category #catKpiGrid .cat-kpi-label{font-size:11.5px;line-height:1.25;}
+html body #appShell #view-category #catKpiGrid .cat-kpi-trend{justify-content:center;margin-top:2px;font-size:11px;}
+html body #appShell #view-category #catKpiGrid .cat-kpi-trend small{display:none;}
+html body #appShell #catLogCards .wx-month{margin:12px 0 4px;font:700 11.5px/1.2 'IBM Plex Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);}
+html body #appShell #catLogCards .wx-month span{background:none;padding:0;color:var(--text-faint);letter-spacing:0;text-transform:none;}
+html body #appShell #view-category #catLogCards>.wx-card.cat-log-row{margin:0 0 0 20px !important;padding:8px 0 !important;background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;transform:none !important;overflow:visible;}
+html body #appShell #catLogCards.wx-line>.wx-card.cat-log-row::before{left:-18px !important;top:14px !important;width:9px !important;height:9px !important;border:0 !important;background:var(--wx,#1D6FD9) !important;border-radius:50%;}
+html body #appShell #catLogCards.wx-line>.wx-card.cat-log-row::after{left:-14px !important;top:27px !important;bottom:-12px !important;width:1px !important;background:var(--border) !important;}
+html body #appShell #catLogCards.wx-line>.wx-card.cat-log-row.wx-last::after{display:none !important;}
+/* one row: title, then one quiet line with status, engineer, date and tags; buttons on the right */
+html body #appShell #catLogCards .cat-log-row>.cat-row-summary{display:flex !important;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:1px;padding:0 74px 0 0;position:relative;min-height:36px;}
+html body #appShell #catLogCards .cat-row-main,html body #appShell #catLogCards .cat-row-title-line{display:contents !important;}
+html body #appShell #catLogCards .cat-row-title{order:0;flex:0 0 100%;margin:0;font-size:13.5px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;}
+html body #appShell #catLogCards .cat-row-status{order:1;background:none !important;border:0 !important;padding:0 !important;margin:0;font-size:12px;font-weight:600;}
+html body #appShell #catLogCards .cat-row-status.empty{display:none;}
+html body #appShell #catLogCards .cat-row-owner,html body #appShell #catLogCards .cat-row-date,html body #appShell #catLogCards .cat-row-pill{display:inline !important;margin:0 !important;padding:0 !important;background:none !important;border:0 !important;font-size:12px !important;font-weight:400;color:var(--text-faint);white-space:nowrap;}
+html body #appShell #catLogCards .cat-row-owner{order:2;} html body #appShell #catLogCards .cat-row-date{order:3;} html body #appShell #catLogCards .cat-row-pill{order:4;}
+html body #appShell #catLogCards .cat-row-owner svg,html body #appShell #catLogCards .cat-row-date svg{display:none;}
+html body #appShell #catLogCards .cat-row-status:not(.empty)~.cat-row-owner::before,html body #appShell #catLogCards .cat-row-date::before,html body #appShell #catLogCards .cat-row-pill::before{content:'·  ';}
+html body #appShell #catLogCards .cat-row-desc{display:none;order:5;flex:0 0 100%;margin-top:4px;font-size:12.5px;white-space:normal;}
+html body #appShell #catLogCards .wx-open .cat-row-desc{display:block;}
+html body #appShell #catLogCards .cat-row-actions{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:2px;margin:0;}
+html body #appShell #catLogCards .cat-row-actions .btn{background:transparent !important;border:1px solid transparent !important;border-radius:8px !important;padding:5px !important;width:auto;height:auto;opacity:.7;}
+html body #appShell #catLogCards .cat-row-actions .btn:is(:hover,:focus-visible){opacity:1;border-color:var(--border) !important;}
+@media(max-width:700px){
+  html body #appShell #view-category #catKpiGrid{grid-template-columns:repeat(4,minmax(0,1fr)) !important;}
+  html body #appShell #view-category #catKpiGrid .cat-kpi-label{font-size:10.5px;}
+  html body #appShell #catLogCards .cat-log-row>.cat-row-summary{padding-right:0;cursor:pointer;}
+  html body #appShell #catLogCards .cat-row-actions{display:none;}
+  html body #appShell #catLogCards .wx-open .cat-row-actions{display:flex;position:static;transform:none;order:6;flex:0 0 100%;justify-content:flex-end;gap:6px;margin-top:4px;}
+  html body #appShell #catLogCards .wx-open .cat-row-actions .btn{opacity:1;border-color:var(--border) !important;padding:6px 14px !important;}
+}
+</style>
+<script id="wlfV51Js">
+// phone: tap an entry to show its buttons, as in My Tasks
+(function(){
+  const list=document.getElementById('catLogCards'); if(!list) return;
+  const toggle=row=>{ const on=!row.classList.contains('wx-open'); row.classList.toggle('wx-open',on); row.setAttribute('aria-expanded',String(on)); };
+  list.addEventListener('click',e=>{ if(e.target.closest('button,a,input,summary,.search-result-details')) return; const row=e.target.closest('.cat-log-row'); if(row&&matchMedia('(max-width:700px)').matches) toggle(row); });
+  list.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cat-log-row')){ e.preventDefault(); toggle(e.target); } });
+  new MutationObserver(()=>{ if(matchMedia('(max-width:700px)').matches) list.querySelectorAll(':scope>.cat-log-row').forEach(r=>r.tabIndex=0); }).observe(list,{childList:true});
 })();
 </script>
 </body>
