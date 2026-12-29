@@ -825,7 +825,7 @@ body.dark #menuButton svg { color: #f2f2f7; stroke-width: 2.5; }
         <div id="techSpecsSection" class="w-full view-transition">
           <div class="text-center">
             <h3 class="text-2xl font-bold mb-3 text-red-700 dark:text-red-400 border-b pb-2 border-gray-200 dark:border-gray-600 inline-block px-4 transition-all duration-400">Motor & Tech Specs</h3>
-            <p class="mb-2 text-sm dark:text-gray-400" style="color: #1c1c1e;">Quick reference for Power (KW), Rated Current (A), Rope Configuration, and Required AVR.</p>
+            <p class="mb-2 text-sm dark:text-gray-400" style="color: #1c1c1e;">Motor, rope, AVR, controller rating and SDB main breaker by capacity.</p>
             <div class="flex items-center justify-center gap-2 mb-3" role="tablist" aria-label="Motor speed">
               <button id="techTab10" role="tab" aria-selected="true" class="tech-speed-toggle active py-1.5 px-3 text-sm" data-speed="1.0" onclick="setTechSpeed('1.0')">1.0 m/s</button>
               <button id="techTab15" role="tab" aria-selected="false" class="tech-speed-toggle py-1.5 px-3 text-sm" data-speed="1.5" onclick="setTechSpeed('1.5')">1.5 m/s</button>
@@ -1346,6 +1346,9 @@ function resetSectionInputs(sectionId){
 // -------- Tech Specs (Speed tabs) --------
 // Reference-only rows (above 1600 kg): shown in the table, not used by the cabin calculations
 const extraMotors = {"1.5":{"MONTANARI":{"2000":{"power":"19.8KW","current":"43A","avr":"60KVA","rope":"10R X 8mm","roping":"2:1"}}},"1.0":{"WALTON DRIVE":{"2500":{"power":"16.3KW","current":"38A","avr":"60KVA","rope":"9R X 10mm","roping":"2:1"},"5000":{"power":"30.6KW","current":"71A","avr":"80KVA","rope":"9R X 10mm","roping":"4:1"},"6000":{"power":"36.6KW","current":"82A","avr":"100KVA","rope":"10R X 10mm","roping":"4:1"}},"ZIEHL ABEGG":{"3000":{"power":"21.6KW","current":"54A","avr":"60KVA","rope":"10R X 8mm","roping":"4:1"},"5000":{"power":"38KW","current":"88A","avr":"100KVA","rope":"12R X 8mm","roping":"4:1"}}}};
+// built-in controller and breaker values: [Arkel KW, NICE3000+ KW, SDB breaker A]
+const motorExtraFallback={"1.0|ZIEHL ABEGG|450":["5.5","7.5","32"],"1.0|ZIEHL ABEGG|630":["5.5","7.5","32"],"1.0|ZIEHL ABEGG|800":["MR 5.5 | MRL 11","MR 7.5 | MRL 11","32"],"1.0|ZIEHL ABEGG|1000":["MR 7.5 | MRL 11","MR 11 | MRL 15","MR 32 | MRL 50"],"1.0|ZIEHL ABEGG|1150":["7.5","11","32"],"1.0|ZIEHL ABEGG|1250":["11","15","50"],"1.0|ZIEHL ABEGG|1350":["11","15","50"],"1.0|ZIEHL ABEGG|1600":["15","22","50"],"1.0|MONTANARI|450":["5.5","7.5","32"],"1.0|MONTANARI|630":["5.5","7.5","32"],"1.0|MONTANARI|800":["MR 7.5 | MRL 11","11","32"],"1.0|MONTANARI|1000":["7.5","11","32"],"1.0|MONTANARI|1150":["11","15","50"],"1.0|MONTANARI|1350":["15","22","50"],"1.0|MONTANARI|1600":["15","22","50"],"1.0|WALTON DRIVE|450":["5.5","7.5","32"],"1.0|WALTON DRIVE|630":["5.5","7.5","32"],"1.0|WALTON DRIVE|800":["5.5","7.5","32"],"1.0|WALTON DRIVE|1000":["7.5","11","32"],"1.0|WALTON DRIVE|1150":["11","11","32"],"1.0|WALTON DRIVE|1350":["11","11","50"],"1.0|WALTON DRIVE|1600":["11","15","50"],"1.5|ZIEHL ABEGG|450":["7.5","11","32"],"1.5|ZIEHL ABEGG|630":["7.5","11","32"],"1.5|ZIEHL ABEGG|800":["MR 11 | MRL 15","MR 15 | MRL 22","50"],"1.5|ZIEHL ABEGG|1000":["MR 11 | MRL 15","MR 15 | MRL 22","50"],"1.5|ZIEHL ABEGG|1150":["11","15","50"],"1.5|ZIEHL ABEGG|1250":["15","22","50"],"1.5|ZIEHL ABEGG|1350":["22","22","50"],"1.5|ZIEHL ABEGG|1600":["22","30","50"],"1.5|MONTANARI|450":["7.5","7.5","32"],"1.5|MONTANARI|630":["7.5","7.5","32"],"1.5|MONTANARI|800":["11","15","50"],"1.5|MONTANARI|1000":["11","15","50"],"1.5|MONTANARI|1150":["15","22","50"],"1.5|MONTANARI|1600":["22","30","50"],"1.5|WALTON DRIVE|450":["7.5","7.5","32"],"1.5|WALTON DRIVE|630":["7.5","7.5","32"],"1.5|WALTON DRIVE|800":["11","11","32"],"1.5|WALTON DRIVE|1000":["11","15","50"],"1.5|WALTON DRIVE|1150":["11","15","50"],"1.5|WALTON DRIVE|1350":["15","22","50"],"1.5|WALTON DRIVE|1600":["15","22","50"],"1.5|MONTANARI|2000":["22","30","50"],"1.0|WALTON DRIVE|2500":["22","22","50"],"1.0|WALTON DRIVE|5000":["37","45","63"],"1.0|WALTON DRIVE|6000":["","45","63"],"1.0|ZIEHL ABEGG|3000":["37","37","63"],"1.0|ZIEHL ABEGG|5000":["","45","63"]};
+[techData,extraMotors].forEach(part=>Object.entries(part).forEach(([sp,brands])=>Object.entries(brands).forEach(([br,caps])=>Object.entries(caps).forEach(([cap,d])=>{ const v=motorExtraFallback[sp+'|'+br+'|'+cap]; if(d && v){ if(v[0]) d.arkel=v[0]; if(v[1]) d.nice=v[1]; if(v[2]) d.sdb=v[2]; } }))));
 // -------- Live motor data: updated by the superadmin from the motor sheet; the data above is the fallback --------
 let techSpeed='1.0';
 function renderSpeedControls(){
@@ -1387,14 +1390,28 @@ function generateTechSpecsTable(speed){
   brands.forEach((brand, index)=>{
     const separator = index === 0 ? '' : 'border-t-2 border-gray-300 dark:border-gray-600 pt-6 mt-6';
     html += `<h5 class="text-base sm:text-lg font-semibold mb-3 ${separator}">${brand} Motor</h5>`;
-    html += `<table class="tech-table text-gray-800 dark:text-gray-200 mb-6"><thead><tr><th class="text-center">Capacity (kg)</th><th class="text-center">Power (KW)</th><th class="text-center">Current (A)</th><th class="text-center">Rope Config</th><th class="text-center">AVR (KVA)</th></tr></thead><tbody>`;
+    html += `<table class="tech-table motor-table text-gray-800 dark:text-gray-200 mb-6"><thead>`
+      + `<tr><th class="text-center" rowspan="2">Capacity<br><small>kg</small></th><th class="text-center mg" colspan="3">Motor</th><th class="text-center mg" rowspan="2">AVR<br><small>KVA</small></th><th class="text-center mg" colspan="2">Controller (KW)</th><th class="text-center mg" rowspan="2">SDB Main<br>Breaker <small>(A)</small></th></tr>`
+      + `<tr><th class="text-center mg">Power<br><small>KW</small></th><th class="text-center">Current<br><small>A</small></th><th class="text-center">Rope</th><th class="text-center mg">ARKEL</th><th class="text-center">NICE3000+</th></tr></thead><tbody>`;
     const std=(techData[speed] && techData[speed][brand]) || null;
     const more=(extraMotors[speed] && extraMotors[speed][brand]) || {};
     const capacities=[...new Set([...Object.keys(std || {}).filter(k=>std[k]), ...Object.keys(more)])].map(Number).sort((a,b)=>a-b);
     capacities.forEach(cap=>{
       const key=String(cap); const details=(std && std[key]) || more[key];
-      if(details){ const lines=v=>v.split(' | ').map(x=>`<span style="white-space:nowrap">${x}</span>`).join('<br>'); const ropeShort=details.rope.replace(/R X /g,'/'); const roping=details.roping==='4:1' ? '<span style="display:block;font-size:11px;opacity:.7">4:1</span>' : ''; html += `<tr><td class="text-center font-semibold">${key}</td><td class="text-center">${lines(details.power.replace(/ ?KW/g,''))}</td><td class="text-center">${lines(details.current.replace(/A/g,''))}</td><td class="text-center">${lines(ropeShort)}${roping}</td><td class="text-center">${lines(details.avr.replace(/KVA/g,''))}</td></tr>`; }
-      else { html += `<tr class="no-data-available"><td class="text-center font-semibold">${key}</td><td class="text-center" colspan="4">Data Not Available / N/A</td></tr>`; }
+      if(details){
+        const lines=v=>v ? v.split(' | ').map(x=>`<span style="white-space:nowrap">${x}</span>`).join('<br>') : '<span style="opacity:.45">&mdash;</span>';
+        const roping=details.roping==='4:1' ? '<span style="display:block;font-size:11px;opacity:.7">4:1</span>' : '';
+        const cell=(label,value,cls='')=>`<td class="text-center ${cls}" data-label="${label}"><div>${value}</div></td>`;
+        html += `<tr><td class="text-center font-semibold mc-cap">${key}</td>`
+          + cell('Power KW', lines(details.power.replace(/ ?KW/g,'')), 'mg')
+          + cell('Current A', lines(details.current.replace(/A/g,'')))
+          + cell('Rope', lines(details.rope.replace(/R X /g,'/')) + roping)
+          + cell('AVR KVA', lines(details.avr.replace(/ ?KVA/g,'')), 'mg')
+          + cell('ARKEL KW', lines(details.arkel), 'mg mc-ctl')
+          + cell('NICE3000+', lines(details.nice), 'mc-ctl')
+          + cell('SDB (A)', lines(details.sdb), 'mg') + `</tr>`;
+      }
+      else { html += `<tr class="no-data-available"><td class="text-center font-semibold">${key}</td><td class="text-center" colspan="7">Data Not Available / N/A</td></tr>`; }
     });
     html += `</tbody></table>`;
   });
@@ -1867,6 +1884,30 @@ window.addEventListener('load',()=>{
 });
 </script>
 
+<style id="motorTableCss">
+.motor-table th small{font-weight:500;opacity:.85}
+.motor-table th{position:static!important;vertical-align:middle}
+.motor-table td{vertical-align:middle;font-variant-numeric:tabular-nums}
+.motor-table td.mg{border-left:1px solid rgba(120,120,128,.22)}
+.motor-table th.mg{border-left:1px solid rgba(255,255,255,.35)}
+.motor-table thead tr:first-child th[colspan]{border-bottom:1px solid rgba(255,255,255,.35);letter-spacing:.04em}
+.motor-table td.mc-ctl{background:rgba(0,122,255,.07)}
+.motor-table td.mc-cap{font-size:1rem}
+@media (max-width:640px){
+  table.motor-table,.motor-table tbody{display:block;width:100%;background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
+  .motor-table thead{display:none}
+  .motor-table tbody tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border:1px solid rgba(120,120,128,.28);border-radius:12px;margin-bottom:10px;overflow:hidden;background:#fff!important}
+  body.dark .motor-table tbody tr{background:#1c1c1e!important}
+  .motor-table tbody td{display:block;grid-column:span 3;border:0!important;border-top:1px solid rgba(120,120,128,.16)!important;padding:6px 3px!important;font-size:13px!important;font-weight:600;line-height:1.3}
+  .motor-table tbody td::before{content:attr(data-label);display:block;font-size:10px;font-weight:500;opacity:.65;margin-bottom:2px}
+  .motor-table tbody td.mc-cap{grid-column:1/-1;border-top:0!important;background:rgba(255,59,48,.12);text-align:left!important;padding:7px 12px!important;font-size:15px!important;font-weight:700}
+  .motor-table tbody td.mc-cap::before{content:none}
+  .motor-table tbody td.mc-cap::after{content:" kg"}
+  .motor-table tbody td:nth-child(2),.motor-table tbody td:nth-child(3),.motor-table tbody td:nth-child(4){grid-column:span 4}
+  .motor-table tbody tr.no-data-available td[colspan]{grid-column:1/-1}
+  .motor-table tbody tr.no-data-available td::before{content:none}
+}
+</style>
 </body>
 </html>
 
