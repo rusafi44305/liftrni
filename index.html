@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 5.6: new task schedule inside each project (block wlfV56).' },
     { date:'2026-12-29', summary:'Version 5.5: slimmer filter bar, new bell without loading ring, animated notification panel (block wlfV55).' },
-    { date:'2026-12-29', summary:'Version 5.4: floating Filter sections (block wlfV54).' },
-    { date:'2026-12-29', summary:'Version 5.3: compact search results, new Filter bars, theme switch beside the bell, dark side menu (block wlfV53).' }
+    { date:'2026-12-29', summary:'Version 5.4: floating Filter sections (block wlfV54).' }
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19768,11 +19768,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=36; // updates since Version 2.0
+  const TOTAL=37; // updates since Version 2.0
   const LOG=[
+    {v:'5.6',date:'30 Dec 2026',notes:['New Task Timeline inside each project: progress, owner, status colours and a today line.']},
     {v:'5.5',date:'29 Dec 2026',notes:['Filter bar is slimmer and lighter.','New notification bell; the panel opens and closes smoothly.','No more spinning ring on the bell.']},
     {v:'5.4',date:'29 Dec 2026',notes:['Filter sections now float above the page, in both themes.']},
-    {v:'5.3',date:'29 Dec 2026',notes:['Search results and Filter bars have a new, cleaner look.','Light / Dark switch is now beside the bell.','Side menu is dark in the dark theme.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22213,6 +22213,90 @@ html body #notifPanel[style*="display: none"]:not(#_a){opacity:0;transform:trans
   const s=document.querySelector('#notifBell svg'); if(!s) return;
   s.setAttribute('stroke-width','1.8');
   s.innerHTML='<path class="nb-fill" d="M12 3a6 6 0 0 0-6 6v3.500L4.400 15.600a.9.9 0 0 0 .8 1.300h13.600a.9.9 0 0 0 .8-1.300L18 12.500V9a6 6 0 0 0-6-6z"/><path d="M12 3a6 6 0 0 0-6 6v3.500L4.400 15.600a.9.9 0 0 0 .8 1.300h13.600a.9.9 0 0 0 .8-1.300L18 12.500V9a6 6 0 0 0-6-6z"/><path d="M9.600 20a2.600 2.600 0 0 0 4.800 0"/>';
+})();
+</script>
+<style id="wlfV56Css">
+/* 5.6: task schedule inside each project */
+html body .sx{--sx-done:#16A36A;--sx-run:#3B6BF0;--sx-late:#E5484D;--sx-next:#8A93A8;--sx-hold:#D98413;font-family:'IBM Plex Sans',sans-serif;color:var(--text);}
+.sx-sum{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:11.5px;}
+.sx-chip{--k:var(--sx-next);font-weight:700;border-radius:99px;padding:3px 10px;color:var(--k);background:color-mix(in srgb,var(--k) 13%,transparent);white-space:nowrap;}
+.sx-row{display:grid;grid-template-columns:minmax(200px,34%) minmax(0,1fr) 64px;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--border);--k:var(--sx-run);}
+.sx-row.done{--k:var(--sx-done);} .sx-row.late{--k:var(--sx-late);} .sx-row.next{--k:var(--sx-next);} .sx-row.hold{--k:var(--sx-hold);}
+.sx.manage .sx-row{grid-template-columns:minmax(200px,34%) minmax(0,1fr) 64px auto;}
+.sx-name{min-width:0;} .sx-name b{display:block;font-size:13px;line-height:1.3;overflow-wrap:anywhere;}
+.sx-meta{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-size:11px;color:var(--text-faint);margin-top:3px;}
+.sx-av{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-size:8.5px;font-weight:700;color:#fff;background:hsl(var(--h) 60% 48%);vertical-align:middle;margin-right:4px;}
+.sx-warn{color:var(--sx-late);font-weight:700;}
+.sx-lane{position:relative;height:20px;border-radius:8px;background:color-mix(in srgb,var(--text) 5%,transparent);}
+.sx-bar{position:absolute;top:3px;bottom:3px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--k) 24%,transparent);min-width:8px;}
+.sx-bar i{display:block;height:100%;background:var(--k);transform-origin:left;animation:sxGrow .6s cubic-bezier(.22,1,.36,1) both;}
+.sx-today{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--sx-late);border-radius:2px;}
+@keyframes sxGrow{from{transform:scaleX(0);}}
+.sx-pct{white-space:nowrap;text-align:right;font:700 15px/1.1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--k);}
+.sx-pct small{display:block;font:600 10px/1.3 'IBM Plex Sans',sans-serif;}
+.sx-btns{display:flex;gap:6px;}
+.sx-axis{display:grid;grid-template-columns:minmax(200px,34%) minmax(0,1fr) 64px;gap:14px;font-size:10.5px;color:var(--text-faint);padding-bottom:4px;}
+.sx.manage .sx-axis{grid-template-columns:minmax(200px,34%) minmax(0,1fr) 64px 58px;}
+.sx-axis div:nth-child(2){display:flex;justify-content:space-between;}
+.sx-note{grid-column:1/-1;font-size:11.5px;color:var(--text-dim);background:var(--surface-alt);border-radius:8px;padding:6px 10px;white-space:pre-wrap;}
+.sx-key{font-size:11px;color:var(--text-faint);margin-top:8px;}
+.sx-key b{display:inline-block;width:2px;height:11px;background:var(--sx-late);vertical-align:-1px;margin-right:5px;}
+@media(max-width:700px){
+ .sx-axis{display:block;} .sx-axis div:not(:nth-child(2)){display:none;}
+ html body .sx .sx-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;}
+ .sx-name{grid-column:1;grid-row:1;} .sx-pct{grid-column:2;grid-row:1;align-self:start;} .sx-lane{grid-column:1/-1;grid-row:2;}
+ html body .sx.manage .sx-lane{grid-column:1;} .sx-btns{grid-column:2;grid-row:2;}
+}
+@media(prefers-reduced-motion:reduce){.sx-bar i{animation:none;}}
+</style>
+<script id="wlfV56Js">
+/* Same data and the same Edit / Delete actions as before; only the drawing of the schedule changes. */
+(function(){
+  const original=window.renderProjectGanttChart; if(!original) return;
+  const DAY=86400000;
+  const day=s=>s?new Date(s+'T00:00:00').getTime():NaN;
+  const d=(t,y)=>new Date(t).toLocaleDateString('en-GB',y?{day:'2-digit',month:'short',year:'2-digit'}:{day:'2-digit',month:'short'});
+  const hue=s=>[...String(s)].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
+  const PEN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.500 20.500 2 22l1.500-5.500z"/></svg>';
+  const BIN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
+  window.renderProjectGanttChart=function(projectId){
+    const el=document.getElementById('projGanttChart-'+projectId); if(!el) return;
+    if(!projectTasksCache.length) return original(projectId);
+    const project=devProjectsCache.find(p=>p.id===projectId)||{};
+    const manage=project.created_by===currentUser?.id||project.lead_id===currentUser?.id;
+    const now=new Date(); now.setHours(0,0,0,0); const today=now.getTime();
+    const all=[...projectTasksCache.flatMap(t=>[day(t.start_date),day(t.end_date)]),day(project.start_date),day(project.target_date)].filter(Number.isFinite);
+    const from=all.length?Math.min(...all):today, to=Math.max(all.length?Math.max(...all):today,from)+DAY, span=to-from;
+    const at=t=>Math.min(100,Math.max(0,(t-from)/span*100));
+    const yr=new Date(from).getFullYear()!==new Date(to).getFullYear();
+    const count={done:0,late:0,run:0,next:0,hold:0};
+    const rows=projectTasksCache.map(t=>{
+      const s=Number.isFinite(day(t.start_date))?day(t.start_date):from, e=Number.isFinite(day(t.end_date))?day(t.end_date):s;
+      const bad=e<s, pct=t.status==='Done'?100:Math.min(100,Math.max(0,Number(t.progress_pct)||0));
+      const state=t.status==='Done'?'done':(t.status==='Cancelled'||project.status==='Cancelled')?'next':t.status==='On Hold'?'hold':pct===100?'done':(t.end_date&&e<today)?'late':s>today?'next':'run';
+      count[state]++;
+      const person=devPeople.find(p=>p.id===t.assigned_to), who=person?displayName(person):'Unassigned';
+      const label=state==='next'&&(t.status==='Cancelled'||project.status==='Cancelled')?'Cancelled':{done:'Done',late:'Overdue',run:'Running',next:'Upcoming',hold:'On hold'}[state];
+      const left=at(Math.min(s,e)), width=Math.max(1.5,at((bad?s:e)+DAY)-left);
+      return '<div class="sx-row '+state+'"><div class="sx-name"><b>'+escapeHtml(t.task_name)+'</b><div class="sx-meta">'
+        +'<span><span class="sx-av" style="'+(person?'--h:'+hue(who):'background:var(--sx-next)')+'">'+(person?escapeHtml(who.slice(0,2).toUpperCase()):'?')+'</span>'+escapeHtml(who)+'</span>'
+        +'<span>'+(t.start_date?d(s,yr):'No start')+' → '+(t.end_date?d(e,yr):'No end')+'</span>'
+        +(bad?'<span class="sx-warn">Check dates</span>':'')
+        +(t.remarks?'<button type="button" class="sx-chip sx-rem" aria-expanded="false" style="border:0;cursor:pointer;font-size:10.5px">Note</button>':'')
+        +'</div></div>'
+        +'<div class="sx-lane" role="img" aria-label="'+pct+' percent, '+label+'"><span class="sx-bar" style="left:'+left+'%;width:'+Math.min(width,100-left)+'%"><i style="width:'+pct+'%"></i></span>'
+        +(today>=from&&today<=to?'<span class="sx-today" style="left:'+at(today)+'%"></span>':'')+'</div>'
+        +'<div class="sx-pct">'+pct+'%<small>'+label+'</small></div>'
+        +(manage?'<div class="sx-btns"><button class="btn edit" style="padding:6px;border-radius:8px" onclick="editProjectTask(\''+projectId+'\',\''+t.id+'\')" title="Edit" aria-label="Edit">'+PEN+'</button><button class="btn remove" style="padding:6px;border-radius:8px" onclick="deleteProjectTask(\''+projectId+'\',\''+t.id+'\')" title="Delete" aria-label="Delete">'+BIN+'</button></div>':'')
+        +(t.remarks?'<div class="sx-note" hidden>'+escapeHtml(t.remarks)+'</div>':'')+'</div>';
+    }).join('');
+    const chip=(n,l,c)=>n?'<span class="sx-chip" style="--k:var(--sx-'+c+')">'+n+' '+l+'</span>':'';
+    el.innerHTML='<div class="sx'+(manage?' manage':'')+'"><div class="sx-sum"><b>'+projectTasksCache.length+' task'+(projectTasksCache.length>1?'s':'')+'</b>'
+      +chip(count.done,'done','done')+chip(count.run,'running','run')+chip(count.late,'overdue','late')+chip(count.next,'upcoming','next')+chip(count.hold,'on hold','hold')+'</div>'
+      +'<div class="sx-axis"><div></div><div>'+[0,1,2,3,4].map(i=>'<span>'+d(from+(span-DAY)*i/4,yr)+'</span>').join('')+'</div><div></div></div>'
+      +rows+(today>=from&&today<=to?'<div class="sx-key"><b></b>Red line is today</div>':'')+'</div>';
+    el.querySelectorAll('.sx-rem').forEach(b=>b.onclick=()=>{ const n=b.closest('.sx-row').querySelector('.sx-note'); n.hidden=!n.hidden; b.setAttribute('aria-expanded',String(!n.hidden)); });
+  };
 })();
 </script>
 </body>
