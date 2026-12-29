@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-29', summary:'Version 5.5: slimmer filter bar, new bell without loading ring, animated notification panel (block wlfV55).' },
     { date:'2026-12-29', summary:'Version 5.4: floating Filter sections (block wlfV54).' },
-    { date:'2026-12-29', summary:'Version 5.3: compact search results, new Filter bars, theme switch beside the bell, dark side menu (block wlfV53).' },
-    { date:'2026-12-29', summary:'Version 5.2: phone Back button works inside the app (block wlfV52).' }
+    { date:'2026-12-29', summary:'Version 5.3: compact search results, new Filter bars, theme switch beside the bell, dark side menu (block wlfV53).' }
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19768,11 +19768,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=35; // updates since Version 2.0
+  const TOTAL=36; // updates since Version 2.0
   const LOG=[
+    {v:'5.5',date:'29 Dec 2026',notes:['Filter bar is slimmer and lighter.','New notification bell; the panel opens and closes smoothly.','No more spinning ring on the bell.']},
     {v:'5.4',date:'29 Dec 2026',notes:['Filter sections now float above the page, in both themes.']},
     {v:'5.3',date:'29 Dec 2026',notes:['Search results and Filter bars have a new, cleaner look.','Light / Dark switch is now beside the bell.','Side menu is dark in the dark theme.']},
-    {v:'5.2',date:'29 Dec 2026',notes:['The phone’s Back button now goes back inside the app instead of closing it.','Back closes an open menu or popup first.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22183,5 +22183,37 @@ html[data-theme="dark"] body #appShell{--fl-bar:linear-gradient(180deg,#394C7E 0
  --fl-float:0 3px 0 var(--fl-edge),0 9px 16px -4px rgba(0,0,0,.6),0 24px 36px -10px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.18);}
 html body #appShell :is(#view-search .search-tools-shell,#view-category .cat-tools-shell,#view-dashboard .dash-tools-shell,#view-gantt .project-tools-shell,.pq details.pqx-fold):not(#_a):not(#_b){border:1px solid var(--fl-line) !important;background:var(--fl-face) !important;box-shadow:var(--fl-float) !important;margin-bottom:22px !important;position:relative;z-index:2;}
 </style>
+<style id="wlfV55Css">
+/* 5.5 (1): slimmer, quieter Filter bar that still floats a little */
+html body #appShell{--fl-bar:linear-gradient(180deg,#FFFFFF,#F4F6FE);--fl-face:#fff;--fl-line:#E0E6F5;--fl-float:0 1px 2px rgba(30,52,120,.07),0 8px 18px -10px rgba(30,52,120,.28);}
+html[data-theme="dark"] body #appShell{--fl-bar:linear-gradient(180deg,#2A3658,#232D4A);--fl-face:#1C2233;--fl-line:#3A486F;--fl-float:0 1px 2px rgba(0,0,0,.4),0 9px 20px -10px rgba(0,0,0,.7);}
+html body #appShell :is(#view-search .search-tools-shell,#view-category .cat-tools-shell,#view-dashboard .dash-tools-shell,#view-gantt .project-tools-shell,.pq details.pqx-fold):not(#_a):not(#_b):not(#_c){border-radius:14px !important;margin-bottom:14px !important;}
+html body #appShell :is(.search-tools-toggle,.cat-tools-toggle,.dash-tools-toggle,.project-tools-toggle,.pq details.pqx-fold>summary):not(#_a):not(#_b):not(#_c){min-height:46px !important;padding:7px 10px !important;}
+html body #appShell :is(.search-tools-toggle-left,.cat-tools-toggle-left,.dash-tools-toggle-left,.project-tools-toggle-left):not(#_a):not(#_b){gap:10px;}
+html body #appShell :is(.search-tools-toggle strong,.cat-tools-toggle strong,.dash-tools-toggle strong,.project-tools-title,.pq details.pqx-fold>summary>span):not(#_a):not(#_b):not(#_c){font-size:16px !important;}
+html body #appShell svg.fl-ic:not(#_a):not(#_b):not(#_c){width:30px !important;height:30px !important;padding:6.5px;box-shadow:none;}
+html body #appShell :is(.search-filter-count,.cat-filter-count,.dash-filter-count,.project-filter-badge):not(#_a):not(#_b){font-size:11px !important;padding:2px 9px !important;background:color-mix(in srgb,#3B5BDB 10%,transparent) !important;}
+html[data-theme="dark"] body #appShell :is(.search-filter-count,.cat-filter-count,.dash-filter-count,.project-filter-badge):not(#_a):not(#_b){background:rgba(255,255,255,.10) !important;}
+html body #appShell :is(.search-tools-chevron,.cat-tools-chevron,.dash-tools-chevron,.project-tools-chevron,.pq details.pqx-fold>summary .chev):not(#_a):not(#_b):not(#_c){width:26px !important;height:26px !important;padding:6px;background:color-mix(in srgb,var(--fl-ink) 7%,transparent) !important;box-shadow:none;}
+/* 5.5 (2): the bell, redrawn; no loading ring squeezing it */
+html body #notifBell.wlf-loading::after,html body #wlfThemeBtn.wlf-loading::after{content:none !important;display:none !important;}
+html body :is(#notifBell,#wlfThemeBtn):not(#_a):not(#_b){background:var(--surface) !important;border:1px solid color-mix(in srgb,var(--border) 70%,transparent) !important;box-shadow:0 1px 2px rgba(20,35,61,.08),0 5px 12px -6px rgba(20,35,61,.28);}
+html body #notifBell svg{width:20px;height:20px;}
+#notifBell svg .nb-fill{fill:currentColor;stroke:none;opacity:.16;}
+html body #notifBadge:not(#_a){box-shadow:0 0 0 2px var(--surface);}
+/* 5.5 (3): the notification panel glides open and closed (older browsers simply show it) */
+html body #notifPanel:not(#_a){transform-origin:calc(100% - 18px) top;opacity:1;transform:none;border-radius:16px !important;box-shadow:0 18px 44px -14px rgba(20,30,60,.38),0 2px 8px rgba(20,30,60,.10) !important;border-width:1px !important;
+ transition:opacity .22s ease,transform .3s cubic-bezier(.22,1,.36,1),display .3s;transition-behavior:allow-discrete;}
+html body #notifPanel[style*="display: none"]:not(#_a){opacity:0;transform:translateY(-8px) scale(.95);pointer-events:none;transition-timing-function:ease,cubic-bezier(.4,0,.7,.2),linear;transition-duration:.2s,.22s,.22s;}
+@starting-style{ html body #notifPanel[style*="display: block"]:not(#_a){opacity:0;transform:translateY(-8px) scale(.95);} }
+@media(prefers-reduced-motion:reduce){ html body #notifPanel:not(#_a){transition:none !important;} }
+</style>
+<script id="wlfV55Js">
+(function(){
+  const s=document.querySelector('#notifBell svg'); if(!s) return;
+  s.setAttribute('stroke-width','1.8');
+  s.innerHTML='<path class="nb-fill" d="M12 3a6 6 0 0 0-6 6v3.500L4.400 15.600a.9.9 0 0 0 .8 1.300h13.600a.9.9 0 0 0 .8-1.300L18 12.500V9a6 6 0 0 0-6-6z"/><path d="M12 3a6 6 0 0 0-6 6v3.500L4.400 15.600a.9.9 0 0 0 .8 1.300h13.600a.9.9 0 0 0 .8-1.300L18 12.500V9a6 6 0 0 0-6-6z"/><path d="M9.600 20a2.600 2.600 0 0 0 4.800 0"/>';
+})();
+</script>
 </body>
 </html>
