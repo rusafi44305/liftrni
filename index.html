@@ -18885,8 +18885,8 @@ for a competing inline style first.`;
   // ---- query form builder ----
   let fields=[], kind='sales';
   const FORMS={
-    sales:{table:'presales_form_fields',rpc:'presales_save_fields',fixed:FIXED,help:'"Client / Project name" is always first. "Sales Wing" must stay; every other field can be renamed, made optional or removed.',saved:'Saved. Sales will see the new form when they open Sales Queries.'},
-    hydraulic:{table:'presales_hyd_fields',rpc:'presales_save_hyd_fields',fixed:FIXED,help:'Form for Hydraulic Lift queries. "Client / Project name" is always first. "Sales Wing" must stay; every other field can be renamed, made optional or removed.',saved:'Saved. Sales will see the new form under Hydraulic Lift.'},
+    sales:{table:'presales_form_fields',rpc:'presales_save_fields',fixed:FIXED,help:'"Client / Project name" can be renamed and moved; it is always required because it is the query title. "Sales Wing" must stay; every other field can be renamed, made optional or removed.',saved:'Saved. Sales will see the new form when they open Sales Queries.'},
+    hydraulic:{table:'presales_hyd_fields',rpc:'presales_save_hyd_fields',fixed:FIXED,help:'Form for Hydraulic Lift queries. "Client / Project name" can be renamed and moved; it is always required. "Sales Wing" must stay; every other field can be renamed, made optional or removed.',saved:'Saved. Sales will see the new form under Hydraulic Lift.'},
     install:{table:'installfb_form_fields',rpc:'installfb_save_fields',fixed:['What happened?'],help:'"Lift ID / Project" is always first. "What happened?" must stay.',saved:'Saved. Installation will see the new form when they open Installation Feedback.'}
   };
   let cols=2, sel=-1, secs=[], shaftTitle='';
@@ -18902,7 +18902,7 @@ for a competing inline style first.`;
       tool('↑',i===0,()=>{ secs.splice(i-1,0,secs.splice(i,1)[0]); draw(); }),
       tool('↓',i===secs.length-1,()=>{ secs.splice(i+1,0,secs.splice(i,1)[0]); draw(); }),
       tool('Delete section',false,()=>{ const to=secs[i-1]||secs[i+1]||null; if(!confirm('Delete the section “'+(g.t||'New section')+'”? Its fields are kept and move to '+(to?'“'+to.t+'”':'no section')+'.')) return; fields.forEach(f=>{ if(f.sec===g) f.sec=to; }); secs.splice(i,1); draw(); },'del'));
-    if(i===0) row.append(el('small','','“'+(kind==='install'?'Lift ID / Project':'Client / Project name')+'” is always the first field here.'));
+    if(i===0&&kind==='install') row.append(el('small','','“Lift ID / Project” is always the first field here.'));
     return row;
   }
   function shaftRow(){
@@ -18924,7 +18924,7 @@ for a competing inline style first.`;
     if(secs.length&&(g||fields.some(f=>!f.sec))) grid.appendChild(sectionRow(g));
     fields.forEach((f,i)=>{
       if((f.sec||null)!==g) return;
-      const fixed=FORMS[kind].fixed.includes(f.label)&&f.fixed, span=autoSpan(f,cols);
+      const fixed=f.proj||(FORMS[kind].fixed.includes(f.label)&&f.fixed), span=autoSpan(f,cols);
       const card=el('div','wfl-card'+(sel===i?' sel':'')); card.style.setProperty('--span',span); card.dataset.i=i;
       const head=el('div','wfl-head');
       const grip=el('button','wfl-grip','⠿'); grip.type='button'; grip.title='Drag to move';
@@ -18938,7 +18938,7 @@ for a competing inline style first.`;
         card.appendChild(w); }
       if(sel===i){
         const box=el('div','wfl-editbox');
-        const name=el('input','wfb-input'); name.type='text'; name.value=f.label; name.placeholder='Field name'; name.maxLength=80; name.disabled=fixed; name.oninput=()=>{ f.label=name.value; title.textContent=(f.label||'New field')+(f.required||fixed?' *':''); };
+        const name=el('input','wfb-input'); name.type='text'; name.value=f.label; name.placeholder='Field name'; name.maxLength=80; name.disabled=fixed&&!f.proj; name.oninput=()=>{ f.label=name.value; title.textContent=(f.label||'New field')+(f.required||fixed?' *':''); };
         const type=el('select','wfb-input'); [['text','Short text'],['number','Number'],['textarea','Long text'],['select','Choice list']].forEach(([v,t])=>{ const o=el('option','',t); o.value=v; type.appendChild(o); });
         type.value=f.type; type.disabled=fixed; type.onchange=()=>{ f.type=type.value; draw(); };
         box.append(name,type);
@@ -18952,7 +18952,7 @@ for a competing inline style first.`;
         box.appendChild(row); card.appendChild(box);
       }
       if(secs.length){ const w=el('div','wfl-row2'), pick=el('select','wfb-input'); pick.setAttribute('aria-label','Section of this field');
-        secs.forEach((x,n)=>{ const o=el('option','',x.t||'New section'); o.value=n; pick.appendChild(o); }); const none=el('option','','No section'); none.value=-1; pick.appendChild(none);
+        secs.forEach((x,n)=>{ const o=el('option','',x.t||'New section'); o.value=n; pick.appendChild(o); }); if(!f.proj){ const none=el('option','','No section'); none.value=-1; pick.appendChild(none); }
         pick.value=f.sec?secs.indexOf(f.sec):-1; pick.onchange=()=>{ f.sec=secs[Number(pick.value)]||null; draw(); }; w.append(el('span','','Section'),pick); card.appendChild(w); }
       grip.addEventListener('pointerdown',e=>drag(e,card,grid));
       grid.appendChild(card);
@@ -18995,15 +18995,26 @@ for a competing inline style first.`;
     cols=await wlfCols(kind); sel=-1;
     window.wlfSectionsReset(); const stored=await window.wlfSections(kind);
     secs=stored.filter(x=>!x.key).map(x=>({t:x.t,names:x.f||[]})); fields.forEach(f=>f.sec=secs.find(x=>x.names.includes(f.label))||null);
+    if(kind!=='install'){
+      const meta=stored.find(x=>x.key==='project'), p={proj:true,label:meta?.t||'Client / Project name',type:'text',options:[],required:true,width:meta?.w||cols,fixed:true};
+      const home=secs.find(x=>x.names.includes('__project'));
+      p.sec=home||secs[0]||null;
+      let at=meta?.at||0;
+      if(home){ const before=home.names.slice(0,home.names.indexOf('__project')), mine=fields.filter(f=>f.sec===home&&before.includes(f.label)); at=mine.length?fields.indexOf(mine[mine.length-1])+1:0; }
+      else if(secs.length) at=0;
+      fields.splice(at,0,p);
+    }
     shaftTitle=stored.find(x=>x.key==='shaft')?.t||''; draw();
   };
   $('wfbAdd').onclick=()=>{ fields.push({label:'',type:'text',options:[],required:false,width:null,sec:secs[secs.length-1]||null}); sel=fields.length-1; draw(); };
   $('wfbSave').onclick=async()=>{
     $('wfbSave').disabled=true;
-    const { error }=await sb.rpc(FORMS[kind].rpc,{ p_fields: fields.map(f=>({label:f.label.trim(),type:f.type,options:f.options,required:f.required,width:f.width})) });
+    const { error }=await sb.rpc(FORMS[kind].rpc,{ p_fields: fields.filter(f=>!f.proj).map(f=>({label:f.label.trim(),type:f.type,options:f.options,required:f.required,width:f.width})) });
     let colRes=error?null:await sb.rpc('wlf_save_form_cols',{p_form:kind,p_cols:cols});
     if(!error&&!colRes?.error){
-      const list=secs.filter(x=>x.t.trim()).map(x=>({t:x.t.trim(),f:fields.filter(f=>f.sec===x).map(f=>f.label.trim())}));
+      const list=secs.filter(x=>x.t.trim()).map(x=>({t:x.t.trim(),f:fields.filter(f=>f.sec===x).map(f=>f.proj?'__project':f.label.trim())}));
+      const p=fields.find(f=>f.proj);
+      if(p) list.push({t:p.label.trim()||'Client / Project name',key:'project',f:[],w:p.width||cols,at:fields.indexOf(p)});
       if(kind==='sales'&&shaftTitle.trim()) list.push({t:shaftTitle.trim(),key:'shaft',f:[]});
       colRes=await sb.rpc('wlf_save_form_sections',{p_form:kind,p_sections:list});
     }
@@ -19922,6 +19933,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'4.0',date:'29 Dec 2026',notes:['“Client / Project name” can be renamed and moved in Admin → Forms.','Hydraulic Lift query form is grouped into sections.','Price request mail names the lift type.']},
     {v:'3.9',date:'29 Dec 2026',notes:['New query: the calculator result and the query form open and close smoothly, one at a time']},
     {v:'3.8',date:'29 Dec 2026',notes:['Query and feedback forms can have section headers','Superadmin adds, renames, orders and deletes sections in Admin → Forms']},
     {v:'3.7',date:'29 Dec 2026',notes:['Sales Queries: status tiles, one Filter box, separate Waiting and Solved lists','Sales Queries: Superadmin sees team performance']},
@@ -20357,13 +20369,14 @@ window.wlfBoss=function(kind,q){
     try{ const { data } = await sb.from('wlf_price_mail').select('to_list, cc_list').maybeSingle(); if(data) mail = data; }catch(e){}
   }
   function textOf(q){
-    const lines = Object.entries(q.answers || {}).filter(([k,v]) => v && k !== 'Request type').map(([k,v]) => k + ': ' + v);
+    const lines = Object.entries(q.answers || {}).filter(([k,v]) => v && k !== 'Request type' && k !== 'Lift category').map(([k,v]) => k + ': ' + v);
     const calc = q.calc_summary && q.calc_summary !== 'Not a shaft size question.' ? q.calc_summary.split('\n').slice(1).join('\n') : '';
-    return ['Dear R&I Team,', '', 'Please share the price (BOM) for the following query.', '',
+    return ['Dear R&I Team,', '', 'Please share the price (BOM) for the following ' + (hyd(q) ? 'hydraulic lift' : 'traction lift') + ' query.', '',
       'Query code: ' + (q.code || '#' + q.serial), 'Project: ' + q.project_name, 'Requested by: ' + q.sales_name, '', ...lines,
       ...(calc ? ['', 'Calculator check:', calc] : []), '', 'Regards,', q.sales_name].join('\n');
   }
-  const subjectOf = q => 'Price request - ' + (q.code || '#' + q.serial) + ' - ' + q.project_name;
+  const hyd = q => (q.answers || {})['Lift category'] === 'Hydraulic';
+  const subjectOf = q => 'Price request (' + (hyd(q) ? 'Hydraulic' : 'Traction') + ') - ' + (q.code || '#' + q.serial) + ' - ' + q.project_name;
   function copy(text){
     const old = () => { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(e){} t.remove(); };
     return navigator.clipboard?.writeText(text).catch(old) || Promise.resolve(old());
@@ -20853,30 +20866,50 @@ window.wlfBoss=function(kind,q){
   // headers inside a form; every field keeps its own id, so sending works as before
   const BOXES=[['pqFields','sales',0],['pqPreviewFields','sales',1],['pqHydFields','hydraulic',0],['ifFields','install',0],['ifPreviewFields','install',1]];
   const obs={};
+  setTimeout(()=>window.wlfSectionsApply&&BOXES.slice(0,3).forEach(group),1500);
+  // "Client / Project name" sits in one grid with the form fields, so it can be placed among them
+  const PROJ=$('pqProject')?.closest('label'), projAt={};
+  if(PROJ){ const grid=document.createElement('div'); grid.id='wlfQGrid'; PROJ.before(grid); grid.append(PROJ,$('pqFields'),$('pqHydFields')); }
+  const name=l=>(l.firstChild?.textContent||'').replace(/\s*\*\s*$/,'').trim();
+  function projPlace(){
+    if(!PROJ) return;
+    const p=projAt[$('pqNew').classList.contains('hyd')?'hydraulic':'sales']; if(!p) return;
+    PROJ.firstChild.textContent=p.title; PROJ.style.order=p.order; PROJ.parentElement.style.setProperty('--cols',p.cols); PROJ.style.setProperty('--span',p.span);
+  }
   async function group([id,kind,lead]){
     const box=$(id); if(!box) return;
-    const secs=(await window.wlfSections(kind)).filter(s=>!s.key);
+    const all=await window.wlfSections(kind), secs=all.filter(s=>!s.key), meta=all.find(s=>s.key==='project'), pq=kind!=='install';
+    const cols=pq?await window.wlfFormCols(kind):2;
     obs[id].disconnect();
     box.querySelectorAll(':scope>.wfs-h').forEach(x=>x.remove());
     const labels=[...box.querySelectorAll(':scope>label')];
     labels.forEach((l,i)=>{ if(l.dataset.i===undefined) l.dataset.i=i; });
     labels.sort((a,b)=>a.dataset.i-b.dataset.i);
-    const name=l=>(l.firstChild?.textContent||'').replace(/\s*\*\s*$/,'').trim();
-    const order=[];
-    if(secs.length&&labels.length){
-      const rest=new Set(labels.slice(lead));
-      order.push(...labels.slice(0,lead)); if(lead) order.unshift(head(secs[0].t));
-      secs.forEach((s,i)=>{ const mine=[...rest].filter(l=>s.f.includes(name(l))); mine.forEach(l=>rest.delete(l)); if(mine.length){ if(i) order.push(head(s.t)); else if(!lead) order.push(...[]); order.push(...mine); } });
+    const proj=!pq?null:lead?labels[0]:PROJ;
+    const fields=labels.filter(l=>l!==proj).slice(pq?0:lead), order=pq?[]:labels.slice(0,lead);
+    const title=(meta?.t||'Client / Project name')+' *'; if(proj&&proj!==PROJ) proj.firstChild.textContent=title;
+    if(secs.length&&fields.length){
+      const rest=new Set(fields), placed=secs.some(s=>s.f.includes('__project'));
+      if(!pq&&lead) order.unshift(head(secs[0].t));
+      secs.forEach((s,i)=>{
+        const mine=[...rest].filter(l=>s.f.includes(name(l))); mine.forEach(l=>rest.delete(l));
+        const at=s.f.indexOf('__project');
+        if(proj&&at>=0) mine.splice(mine.filter(l=>s.f.indexOf(name(l))<at).length,0,proj); else if(proj&&!placed&&!i) mine.unshift(proj);
+        if(mine.length){ if(pq||i) order.push(head(s.t)); order.push(...mine); }
+      });
       if(rest.size) order.push(head('Other details'),...rest);
-    } else order.push(...labels);
-    order.forEach(n=>box.appendChild(n));
+    } else { order.push(...fields); if(proj) order.splice(meta?.at||0,0,proj); }
+    const span=Math.min(cols,meta?.w||cols);
+    order.forEach((n,k)=>{ if(pq) n.style.order=k; if(n!==PROJ) box.appendChild(n); });
+    if(proj===PROJ&&PROJ){ projAt[kind]={order:order.indexOf(PROJ),cols,span,title}; projPlace(); }
+    else if(proj) setTimeout(()=>proj.style.setProperty('--span',span),600);
     obs[id].observe(box,{childList:true});
     projectHeads();
   }
   // the first header sits above "Client / Project name", which is always the first field
   async function projectHeads(){
     const hyd=$('pqNew')?.classList.contains('hyd');
-    for(const [input,kind] of [['pqProject',hyd?'hydraulic':'sales'],['ifProject','install']]){
+    for(const [input,kind] of [['ifProject','install']]){
       const lab=$(input)?.closest('label'); if(!lab) continue;
       const secs=(await window.wlfSections(kind)).filter(s=>!s.key), id='wfs-'+input; let h=$(id);
       if(!secs.length){ h?.remove(); continue; }
@@ -20886,7 +20919,7 @@ window.wlfBoss=function(kind,q){
     if(!shaft||!t||hyd){ h?.remove(); } else { if(!h){ h=head('','wfs-shaft'); shaft.before(h); } if(h.textContent!==t) h.textContent=t; }
   }
   BOXES.forEach(b=>{ const box=$(b[0]); if(!box) return; obs[b[0]]=new MutationObserver(()=>group(b)); obs[b[0]].observe(box,{childList:true}); });
-  if($('pqNew')) new MutationObserver(projectHeads).observe($('pqNew'),{attributes:true,attributeFilter:['class']});
+  if($('pqNew')) new MutationObserver(()=>{ projPlace(); projectHeads(); }).observe($('pqNew'),{attributes:true,attributeFilter:['class']});
   window.wlfSectionsApply=()=>{ window.wlfSectionsReset(); BOXES.forEach(group); projectHeads(); };
 
   // the same headers over the answers inside each query
@@ -20935,7 +20968,7 @@ window.wlfBoss=function(kind,q){
     const h=el.offsetHeight, ms=Math.min(720,420+h/8);
     el.style.overflow='hidden';
     const grow=el.animate([{height:'0px',opacity:0,paddingTop:0,paddingBottom:0},{height:h+'px',opacity:1}],{duration:ms,easing:ease});
-    const rows=[...el.querySelectorAll(':scope>*,#pqFields>*')].filter(x=>x.id!=='pqFields'&&x.offsetHeight).slice(0,14);
+    const rows=[...el.querySelectorAll(':scope>*,#wlfQGrid>label,#pqFields>*,#pqHydFields>*')].filter(x=>!['wlfQGrid','pqFields','pqHydFields'].includes(x.id)&&x.offsetHeight).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).slice(0,14);
     const fade=rows.map((r,i)=>r.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:460,delay:90+i*45,easing:ease,fill:'backwards'}));
     running.set(el,[grow,...fade]);
     grow.onfinish=()=>{ el.style.overflow=''; if(el.getBoundingClientRect().top>innerHeight-140) el.scrollIntoView({behavior:'smooth',block:'start'}); };
@@ -20975,5 +21008,14 @@ window.wlfBoss=function(kind,q){
   mark();
 })();
 </script>
+<style id="wlfV40Css">
+  #wlfQGrid{display:flex;flex-direction:column;}
+  html body #appShell #wlfQGrid>:is(#pqFields,#pqHydFields):not(#_a):not(#_b){display:contents;}
+  html body #appShell #pqNew.hyd #wlfQGrid>#pqFields:not(#_a):not(#_b),html body #appShell #wlfQGrid>#pqHydFields[hidden]:not(#_a):not(#_b){display:none !important;}
+  @media(min-width:901px){
+    #wlfQGrid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));column-gap:16px;align-items:end;}
+    html body #appShell #wlfQGrid>label:not(#_a){grid-column:span var(--span,2);}
+  }
+</style>
 </body>
 </html>
