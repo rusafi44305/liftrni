@@ -19926,6 +19926,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'4.4',date:'29 Dec 2026',notes:['New Home button for Sales and Installation.','Sales see My Queries and Sales Portal.','Needs attention is now one slim line with a running ticker.']},
     {v:'4.3',date:'29 Dec 2026',notes:['My Tasks: summary, search and a timeline of entries.','Lift Trace: results as a month by month timeline, with recent searches.','Category logs use the same timeline look.']},
     {v:'4.2',date:'29 Dec 2026',notes:['New Home page for Sales and Installation with their own numbers.','Needs attention stands out more, and shows All clear when nothing waits.']},
     {v:'4.1',date:'29 Dec 2026',notes:['Price mail is grouped into the same sections as the form.','New sales query makes the Sales Queries menu blink until you open it.','New Development Feedback menu.','Device notification helper and test button.','Account approvals show on the Admin menu.']},
@@ -21485,6 +21486,107 @@ window.wlfBoss=function(kind,q){
   const watch=(el,fn)=>{ if(!el) return; const o=new MutationObserver(()=>{ o.disconnect(); try{ fn(); }finally{ o.observe(el,{childList:true}); } }); o.observe(el,{childList:true}); };
   watch(logBox,dressLog); watch(found,dressFound); watch(mine,dressMine);
   const v=$('view-search'); v&&new MutationObserver(()=>v.classList.contains('active')&&chips()).observe(v,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<style id="wlfV44Css">
+  /* Home button */
+  html body #wlfSide nav.tabs.headernav button[data-view="myhome"]:not(#_a):not(#_b){position:relative;overflow:hidden;min-height:56px;margin:2px 0 6px;border:0 !important;border-radius:14px;color:#fff !important;font-size:16px;font-weight:800;background:linear-gradient(115deg,#0B2350,#1666C4 70%,#2A86E8) !important;box-shadow:0 7px 18px rgba(22,102,196,.36);transition:transform .18s,box-shadow .18s;}
+  html body.wlf-install #wlfSide nav.tabs.headernav button[data-view="myhome"]:not(#_a):not(#_b){background:linear-gradient(115deg,#4A2208,#B3581A 70%,#DC7A2B) !important;box-shadow:0 7px 18px rgba(179,88,26,.36);}
+  html body #wlfSide nav.tabs.headernav button[data-view="myhome"]:hover{transform:translateY(-2px);}
+  html body #wlfSide nav.tabs.headernav button[data-view="myhome"] svg{color:#0B2350;background:#fff;border-radius:10px;padding:6px;width:34px;height:34px;box-sizing:border-box;}
+  html body.wlf-install #wlfSide nav.tabs.headernav button[data-view="myhome"] svg{color:#8A3F0C;}
+  #wlfSide button[data-view="myhome"]::after{content:'';position:absolute;top:0;bottom:0;width:36px;left:-60px;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:wlfShine 3.6s ease-in-out infinite;}
+  #wlfSide button[data-view="myhome"].active{outline:3px solid rgba(96,165,250,.45);outline-offset:1px;}
+  @keyframes wlfShine{0%,60%{left:-60px;}90%,100%{left:110%;}}
+  #wlfHomeFab{display:none;}
+  @media(max-width:900px){
+    body.wlf-myhome:not(.wlf-athome) #wlfHomeFab{display:grid;position:fixed;right:14px;bottom:18px;z-index:350;width:56px;height:56px;border-radius:18px;border:2px solid #fff;place-items:center;padding:0;cursor:pointer;background:linear-gradient(135deg,#0B2350,#2A86E8);box-shadow:0 8px 22px rgba(11,35,80,.4);animation:wlfFabIn .35s cubic-bezier(.2,.8,.2,1);}
+    body.wlf-install:not(.wlf-athome) #wlfHomeFab{background:linear-gradient(135deg,#4A2208,#DC7A2B);}
+    body.ws-open #wlfHomeFab{display:none !important;}
+    #wlfHomeFab svg{width:26px;height:26px;color:#fff;}
+  }
+  @keyframes wlfFabIn{from{transform:scale(.4);opacity:0;}}
+
+  /* Needs attention: one slim line with a running ticker */
+  html body #appShell #wlfNeed:not(.clear){margin:8px 0;border-width:1px !important;border-radius:14px;}
+  html body #appShell #wlfNeed:not(.clear) .nhead:not(#_a):not(#_b){flex-wrap:nowrap;padding:7px 12px;gap:10px;min-height:44px;}
+  html body #wlfNeed:not(.clear) .ndot{width:26px;height:26px;flex:0 0 26px;} #wlfNeed:not(.clear) .ndot::after{font-size:16px;}
+  html body #wlfNeed:not(.clear) .nt{flex:0 0 auto;font-size:16px;white-space:nowrap;}
+  html body #wlfNeed:not(.clear) .nsub{order:0;flex:1 1 0;min-width:0;display:block;overflow:hidden;border-left:2px solid rgba(255,255,255,.55);padding-left:2px;text-align:left;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);}
+  html body #wlfNeed .nsub .tk{display:inline-flex;width:max-content;max-width:none;padding:0;margin:0;background:none;border-radius:0;overflow:visible;animation:wlfTick var(--d,20s) linear infinite;}
+  html body #wlfNeed .nsub .tk span{background:none;border-radius:0;padding:0 0 0 14px;max-width:none;overflow:visible;font-size:13.5px;white-space:nowrap;}
+  #wlfNeed .nsub .tk span::after{content:'•';margin-left:14px;opacity:.6;}
+  #wlfNeed .nhead:hover .tk{animation-play-state:paused;}
+  @keyframes wlfTick{to{transform:translateX(-50%);}}
+  html body #wlfNeed:not(.clear) .nc{font-size:15px;min-width:30px;padding:5px 8px;flex:0 0 auto;}
+  #wlfNeed:not(.clear) .nhead svg{flex:0 0 18px;width:18px;height:18px;}
+  @media(max-width:600px){
+    html body #appShell #wlfNeed:not(.clear) .nhead:not(#_a):not(#_b){gap:7px;padding:6px 9px;}
+    html body #wlfNeed:not(.clear) .nt{font-size:13.5px;} #wlfNeed:not(.clear) .ndot,#wlfNeed:not(.clear) .nhead svg{display:none !important;}
+  }
+  @media (prefers-reduced-motion:reduce){ #wlfSide button[data-view="myhome"]::after{animation:none;display:none;} #wlfHomeFab{animation:none !important;} #wlfNeed .nsub .tk{animation:none !important;} html body #wlfNeed:not(.clear) .nsub{overflow-x:auto;} }
+</style>
+<script id="wlfV44Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  const make=(tag,cls,text)=>{ const d=document.createElement(tag); if(cls) d.className=cls; if(text!=null) d.textContent=text; return d; };
+
+  // ---- Needs attention ticker (replaces the chip list, rows and clicks unchanged) ----
+  window.wlfNeedDress=(box,rows)=>{
+    const head=box.querySelector('.nhead'); if(!head) return;
+    let sub=head.querySelector('.nsub');
+    if(!sub){ sub=make('span','nsub'); head.insertBefore(sub,head.querySelector('.nc')); }
+    box.classList.toggle('clear',!rows.length);
+    box.querySelector('.nt').textContent=rows.length?'Needs attention':'All clear. Nothing is waiting.';
+    if(!rows.length){ box.classList.remove('open'); sub.replaceChildren(); delete sub.dataset.k; return; }
+    const texts=rows.map(r=>r.title+' · '+r.right+' ('+r.sub.split(' · ')[0]+')'), key=texts.join('|');
+    if(sub.dataset.k===key) return;
+    sub.dataset.k=key;
+    const track=make('span','tk'); let list=texts.slice(0,8);
+    while(list.join('').length<70) list=list.concat(texts);
+    [0,1].forEach(half=>list.forEach(t=>{ const s=make('span','',t); if(half) s.setAttribute('aria-hidden','true'); track.appendChild(s); }));
+    track.style.setProperty('--d',Math.max(14,Math.round(list.join('').length*.2))+'s');
+    sub.replaceChildren(track);
+  };
+
+  // ---- Sales and Installation: own names, Home placed under Workspace ----
+  const nav=$('tabs'), side=$('wlfSide'); if(!nav||!side) return;
+  const home=nav.querySelector('[data-view="myhome"]'), queries=nav.querySelector('[data-view="queries"]'), fb=nav.querySelector('[data-view="installfb"]');
+  const first=nav.querySelector('.ws-group'); if(home&&first) first.after(home);
+  const fab=make('button'); fab.id='wlfHomeFab'; fab.type='button'; fab.setAttribute('aria-label','Home');
+  fab.appendChild(home.querySelector('svg').cloneNode(true));
+  fab.onclick=()=>{ window.showView('myhome'); window.onViewShown?.('myhome'); window.scrollTo(0,0); };
+  $('appShell').appendChild(fab);
+  let brand0=null;
+  const set=(el,text)=>{ if(el&&el.textContent!==text) el.textContent=text; };
+  function names(){
+    const mine=document.body.classList.contains('wlf-myhome');
+    const sales=mine&&typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.role==='sales', inst=mine&&!sales;
+    document.body.classList.toggle('wlf-install',!!inst);
+    document.body.classList.toggle('wlf-athome',$('view-myhome').classList.contains('active'));
+    const q=sales?'My Queries':'Sales Queries', f=inst?'My Feedback':'Installation Feedback';
+    set(queries&&queries.querySelector('.ws-label'),q); set(fb&&fb.querySelector('.ws-label'),f);
+    if(queries&&queries.title!==q) queries.title=q; if(fb&&fb.title!==f) fb.title=f;
+    // Brand block: R&I keeps the original wording; Sales and Installation see their own portal name.
+    const head=side.querySelector('.ws-brand b'), small=side.querySelector('.ws-brand small'), sub=document.querySelector('.brand-center-sub');
+    const who=sales?'Sales':inst?'Installation':'';
+    if(who){
+      if(brand0===null) brand0=[head.innerHTML,small.textContent,sub?sub.textContent:''];
+      const html=who+' <span>Portal</span>'; if(head.innerHTML!==html) head.innerHTML=html;
+      set(small,'Walton Lift'); set(sub,'Walton Lift '+who+' Portal');
+    }else if(brand0){ head.innerHTML=brand0[0]; small.textContent=brand0[1]; if(sub) sub.textContent=brand0[2]; brand0=null; }
+    set(document.querySelector('.wlf-banner.sales .wb-title'),q);
+    set(document.querySelector('.wlf-banner.sales > small:last-of-type'),sales?'Your questions to Mechanical R&I':'Questions from Sales to Mechanical R&I');
+    set(document.querySelector('.wlf-banner.install .wb-title'),f);
+    const t=$('wlfPageTitle');
+    if(t&&(t.textContent==='Sales Queries'||t.textContent==='My Queries')) set(t,q);
+    if(t&&(t.textContent==='Installation Feedback'||t.textContent==='My Feedback')) set(t,f);
+  }
+  const obs=new MutationObserver(names);
+  obs.observe(document.body,{attributes:true,attributeFilter:['class']});
+  document.querySelectorAll('#appShell .view').forEach(v=>obs.observe(v,{attributes:true,attributeFilter:['class']}));
+  if($('wlfPageTitle')) obs.observe($('wlfPageTitle'),{childList:true,characterData:true,subtree:true});
+  names();
 })();
 </script>
 </body>
