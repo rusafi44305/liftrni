@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.1: category log chart and smooth entry open / close (block wlfV61).' },
     { date:'2026-12-30', summary:'Version 6.0: sunset / moonrise theme transition (block wlfV60).' },
     { date:'2026-12-30', summary:'Version 5.9: Light / Dark sky switch (block wlfV59).' },
-    { date:'2026-12-30', summary:'Version 5.8: light icon buttons across pages, single card stripe (block wlfV58).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -10651,6 +10651,7 @@
     setTrend('catKpiEngineersTrend', current30Engineers, previous30Engineers);
     setTrend('catKpiMonthTrend', thisMonthRows.length, previousMonthRows.length);
     setTrend('catKpiTimeTrend', current30Time, previous30Time);
+    if(window.wlfKpiDraw) window.wlfKpiDraw(allRows, durationLabels);
   }
  
   // Every field the engineer filled in is stored in `details` — show all of it, not just Lift ID
@@ -19768,11 +19769,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=41; // updates since Version 2.0
+  const TOTAL=42; // updates since Version 2.0
   const LOG=[
+    {v:'6.1',date:'30 Dec 2026',notes:['Category numbers shown as a chart you can tap to switch.','Smooth open and close of log entries.']},
     {v:'6.0',date:'30 Dec 2026',notes:['Smooth sunset and moonrise effect when switching Light / Dark.']},
     {v:'5.9',date:'30 Dec 2026',notes:['New Light / Dark sky switch.']},
-    {v:'5.8',date:'30 Dec 2026',notes:['Same light View / Edit / Delete buttons across pages.','One slim status line on project cards.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22504,6 +22505,109 @@ html.wlf-tt *{animation-play-state:paused!important}
     vt.ready.catch(()=>{});
     vt.finished.then(done,done);
   };
+})();
+</script>
+<style id="wlfV61Css">
+/* Category log: chart for the numbers, smooth entry open / close. */
+#view-category #catKpiGrid.wlf-off{display:none!important}
+#wlfKpi{margin:6px 0 10px;--c:var(--cat-accent,#188A5A);font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 10px 9px}
+#wlfKpi .tabs{display:flex;gap:6px}
+#wlfKpi .tabs button{flex:1;min-width:0;border:1px solid transparent;background:none;border-radius:10px;padding:6px 4px;cursor:pointer;color:var(--text);font:inherit;transition:background .3s,border-color .3s}
+#wlfKpi .tabs button.on{background:color-mix(in srgb,var(--c) 9%,var(--surface));border-color:color-mix(in srgb,var(--c) 35%,var(--border))}
+#wlfKpi .l{font-size:11px;color:var(--text-dim)}
+#wlfKpi .v{font-size:21px;font-weight:750;line-height:1.2;color:var(--text)}
+#wlfKpi .d{display:block;font-size:11px;font-weight:700;color:var(--text-faint)} #wlfKpi .d.up{color:var(--green)} #wlfKpi .d.down{color:var(--red)}
+#wlfKpi .bars{display:flex;align-items:flex-end;gap:10px;height:112px;margin-top:10px;padding:0 4px}
+#wlfKpi .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--text-faint);gap:3px}
+#wlfKpi .b i{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,var(--c) 28%,var(--surface));height:4px;transition:height .7s cubic-bezier(.2,.8,.2,1)}
+#wlfKpi .b:last-child i{background:var(--c)} #wlfKpi .b:last-child{color:var(--text);font-weight:700}
+#wlfKpi .note{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin-top:8px;padding:7px 4px 0;border-top:1px solid var(--border);font-size:11px;color:var(--text-faint)}
+#wlfKpi .note b{color:var(--text)} #wlfKpi .note .d{display:inline;margin-left:4px}
+@media(prefers-reduced-motion:reduce){#wlfKpi *{transition:none!important}}
+#view-category .cat-log-row .view-details svg{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+</style>
+<script id="wlfV61Js">
+/* Category log: the four numbers as one tap-to-switch chart, and a smooth open / close of entries.
+   The old number grid stays in the page (the app still writes to it); it is only hidden once the chart is drawn. */
+(function(){
+  const $=id=>document.getElementById(id), grid=$('catKpiGrid'), list=$('catLogCards');
+  if(!grid||!list) return;
+  const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const EASE='cubic-bezier(.22,.8,.24,1)';
+  let box=null, sets=null, pick='n', drawn=false;
+  const TABS=[['n','Entries','catKpiTotal','catKpiTotalTrend'],['e','Engineers','catKpiEngineers','catKpiEngineersTrend'],['h','Time logged','catKpiTime','catKpiTimeTrend']];
+  function build(){
+    if(box) return;
+    box=document.createElement('div'); box.id='wlfKpi';
+    box.innerHTML='<div class="tabs">'+TABS.map(t=>'<button type="button" data-k="'+t[0]+'"><div class="l">'+t[1]+'</div><div class="v">—</div><span class="d">—</span></button>').join('')+'</div>'
+      +'<div class="bars">'+'<div class="b"><span>&nbsp;</span><i></i><span>&nbsp;</span></div>'.repeat(6)+'</div><div class="note"></div>';
+    grid.after(box); grid.classList.add('wlf-off');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ pick=b.dataset.k; paint(); });
+  }
+  function paint(){
+    box.querySelectorAll('button').forEach(b=>{ const on=b.dataset.k===pick; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+    const a=sets?sets[pick]:[0,0,0,0,0,0], max=Math.max(...a)||1;
+    box.querySelectorAll('.b').forEach((c,i)=>{ c.children[0].textContent=sets?Math.round(a[i]).toLocaleString()+(pick==='h'?'h':''):' '; c.children[1].style.height=Math.max(4,a[i]/max*78)+'px'; c.children[2].textContent=sets?sets.names[i]:' '; });
+  }
+  function countUp(el,text){
+    const m=/^([\d,]+)(h?)$/.exec(text);
+    if(!m||calm()){ el.textContent=text; return; }
+    const to=+m[1].replace(/,/g,''), t0=performance.now();
+    const step=t=>{ const k=Math.min(1,(t-t0)/900); el.textContent=k<1?Math.round(to*(1-Math.pow(1-k,3)))+m[2]:text; if(k<1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  const trend=(el,id)=>{ const s=$(id); el.className='d '+s.className; el.textContent=s.textContent; };
+  // called by the app right after it fills the four numbers
+  window.wlfKpiDraw=function(rows,labels){
+    build();
+    const now=new Date(), M=[];
+    for(let k=5;k>=0;k--){ const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-k,1)); M.push({k:d.getUTCFullYear()*12+d.getUTCMonth(),name:d.toLocaleString('en-GB',{month:'short',timeZone:'UTC'}),n:0,h:0,e:new Set()}); }
+    rows.forEach(r=>{ const d=new Date(r.created_at), m=M.find(x=>x.k===d.getUTCFullYear()*12+d.getUTCMonth()); if(!m) return; m.n++; m.h+=taskDurationMinutes(r,labels)/60; if(r.employee_id) m.e.add(r.employee_id); });
+    sets={n:M.map(m=>m.n),e:M.map(m=>m.e.size),h:M.map(m=>m.h),names:M.map(m=>m.name)};
+    const first=!drawn; drawn=true;
+    box.querySelectorAll('button').forEach((b,i)=>{ const v=b.querySelector('.v'), text=$(TABS[i][2]).textContent; if(first) countUp(v,text); else v.textContent=text; trend(b.querySelector('.d'),TABS[i][3]); });
+    const note=box.querySelector('.note'), t=$('catKpiMonthTrend');
+    note.innerHTML='<span>This month <b></b><span class="d"></span></span><span>% = change on the previous 30 days</span>';
+    note.querySelector('b').textContent=$('catKpiMonth').textContent; trend(note.querySelector('.d'),'catKpiMonthTrend');
+    requestAnimationFrame(()=>requestAnimationFrame(paint));
+  };
+  // a new category is loading: show an empty chart, not the last category's numbers
+  new MutationObserver(()=>{ if($('catKpiTotal').textContent!=='—') return; build(); sets=null; drawn=false; pick='n';
+    box.querySelectorAll('.v,button .d').forEach(x=>{ x.textContent='—'; }); box.querySelector('.note').textContent='Loading…'; paint(); }).observe($('catKpiTotal'),{childList:true});
+
+/* ---------- smooth open / close of a log entry ---------- */
+const grow=(el,from,to,ms)=>{ el.style.clipPath='inset(0 -2px 0 -34px)'; const a=el.animate([{height:from+'px'},{height:to+'px'}],{duration:ms,easing:EASE}); a.onfinish=a.oncancel=()=>el.style.clipPath=''; return a; };
+const parts=row=>[row.querySelector('.cat-row-desc'),...row.querySelectorAll('.cat-row-actions .btn')].filter(Boolean);
+list.addEventListener('click',e=>{
+  if(e.target.closest('button,a,input,summary,.search-result-details')||!matchMedia('(max-width:700px)').matches) return;
+  const row=e.target.closest('.cat-log-row'); if(!row) return;
+  e.stopImmediatePropagation();
+  if(row.dataset.moving) return;
+  const set=on=>{ row.classList.toggle('wx-open',on); row.setAttribute('aria-expanded',String(on)); };
+  const opening=!row.classList.contains('wx-open');
+  if(calm()) return set(opening);
+  row.dataset.moving=1; const done=()=>delete row.dataset.moving;
+  if(opening){
+    const h0=row.offsetHeight; set(true);
+    grow(row,h0,row.offsetHeight,420).finished.then(done,done);
+    parts(row).forEach((p,i)=>p.animate([{opacity:0,transform:'translateY(-7px) scale(.94)'},{opacity:getComputedStyle(p).opacity,transform:'none'}],{duration:380,delay:90+i*65,easing:EASE,fill:'backwards'}));
+  }else{
+    const out=parts(row).map(p=>p.animate([{opacity:getComputedStyle(p).opacity},{opacity:0,transform:'translateY(-5px) scale(.96)'}],{duration:170,easing:'ease-in',fill:'forwards'}));
+    setTimeout(()=>{ const h0=row.offsetHeight; set(false);
+      const h1=row.offsetHeight; out.forEach(a=>a.cancel()); set(true); parts(row).forEach(p=>p.style.visibility='hidden');
+      const a=grow(row,h0,h1,340); a.onfinish=()=>{ set(false); parts(row).forEach(p=>p.style.visibility=''); row.style.clipPath=''; done(); }; },150);
+  }
+},true);
+const plain=window.toggleSearchResultDetails;
+window.toggleSearchResultDetails=btn=>{
+  const row=btn.closest('.cat-log-row'); if(!row||calm()) return plain(btn);
+  const d=row.querySelector('.search-result-details'); if(d.dataset.moving) return;
+  const opening=d.style.display==='none', icon=btn.querySelector('svg');
+  d.dataset.moving=1; d.style.overflow='hidden';
+  const end=()=>{ delete d.dataset.moving; d.style.overflow=''; };
+  if(opening){ plain(btn); const h=d.offsetHeight; d.animate([{height:0,opacity:0,paddingTop:0,paddingBottom:0,marginTop:0},{height:h+'px',opacity:1}],{duration:440,easing:EASE}).finished.then(end,end); }
+  else d.animate([{height:d.offsetHeight+'px',opacity:1},{height:0,opacity:0,paddingTop:0,paddingBottom:0,marginTop:0}],{duration:320,easing:EASE,fill:'forwards'}).finished.then(a=>{ plain(btn); a.cancel(); end(); },end);
+};
 })();
 </script>
 </body>
