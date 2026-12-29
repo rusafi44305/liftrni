@@ -10099,6 +10099,7 @@
     const btn = document.getElementById('pqsCheck'); btn.disabled = true;
     try{
       const c = await pqsEngine(), doc = c.document;
+      await c.calcRulesReady;
       const set = (id, v) => doc.getElementById(id).value = v;
       set('shaftWidth', w); set('shaftDepth', d); set('floorCount', f); set('speed', pqsVal('pqsS')); set('brand', pqsVal('pqsB')); set('doorType', pqsVal('pqsT'));
       c.calculateCabinSize();
@@ -10110,7 +10111,7 @@
       all.forEach(x => { const k = x.capacity + '|' + x.position, o = best.get(k); if(!o || x.area > o.area || (x.area === o.area && x.door > o.door)) best.set(k, x); });
       const lines = [...best.values()].sort((a, b) => b.capacity - a.capacity).map(x =>
         x.capacity + ' kg (' + x.persons + ' persons): cabin ' + x.width + ' x ' + x.depth + ' mm, door ' + x.door + ' mm, counter position: ' + x.position +
-        (x.isMotorAvailable ? '' : ', motor to be confirmed by R&I'));
+        (x.isMotorAvailable ? '' : ', motor & accessories not available') + (x.provisional ? ' (provisional size)' : ''));
       tell('The calculator has a solution:', lines, true);
     }catch(e){
       tell('The calculator could not be run. You can still send this to R&I.', [], false);
@@ -21793,6 +21794,174 @@ window.wlfBoss=function(kind,q){
       card.querySelector('.proj-zone').appendChild(bars);
     });
   });
+})();
+</script>
+<style id="wlfRulesStyle">
+#wlfRules{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#wlfRules .cr-box{background:var(--surface,#fff);color:var(--text,#0f172a);width:min(980px,100%);height:min(92vh,900px);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#wlfRules header,#wlfRules footer{padding:12px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#wlfRules header{border-bottom:1px solid var(--border,#e2e8f0)} #wlfRules footer{border-top:1px solid var(--border,#e2e8f0);justify-content:flex-end}
+#wlfRules h3{margin:0;font-size:17px;flex:1}
+#wlfRules .cr-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(120,120,128,.14)}
+#wlfRules .cr-tabs button{border:0;background:transparent;color:inherit;padding:7px 14px;border-radius:9px;font-weight:600;font-size:13px;cursor:pointer}
+#wlfRules .cr-tabs button.on{background:var(--surface,#fff);box-shadow:0 2px 8px rgba(0,0,0,.14)}
+#wlfRules .cr-body{flex:1;overflow:auto;padding:14px 18px;background:rgba(120,120,128,.06)}
+#wlfRules .cr-card{background:var(--surface,#fff);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:13px 14px;margin-bottom:12px}
+#wlfRules summary{cursor:pointer;font-weight:700;font-size:14px}
+#wlfRules h4{margin:14px 0 6px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;opacity:.65}
+#wlfRules .cr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#wlfRules label{display:block;margin:0;font-size:11.5px;font-weight:600;opacity:.8;text-transform:none;letter-spacing:0}
+#wlfRules input[type=number],#wlfRules input[type=text],#wlfRules select{width:100%;box-sizing:border-box;margin:3px 0 0;padding:7px 9px;border-radius:9px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:inherit;font-size:13px}
+#wlfRules input[type=checkbox]{width:auto;margin:0 6px 0 0;vertical-align:-2px}
+#wlfRules table{width:100%;border-collapse:collapse;font-size:12.5px}
+#wlfRules th{font-size:11px;opacity:.7;text-align:left;padding:2px 3px} #wlfRules td{padding:2px 3px;vertical-align:middle}
+#wlfRules td input[type=number]{margin:0;min-width:58px}
+#wlfRules .cr-scroll{overflow-x:auto}
+#wlfRules .cr-btn{border:1px solid var(--border,#cbd5e1);background:transparent;color:inherit;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;margin-top:6px}
+#wlfRules .cr-main{border:0;background:#4f46e5;color:#fff;border-radius:10px;padding:9px 18px;font-weight:700;cursor:pointer}
+#wlfRules .cr-x{border:0;background:transparent;color:#dc2626;cursor:pointer;font-size:16px;line-height:1;padding:4px 6px}
+#wlfRules .cr-hint{font-size:12px;opacity:.65;margin:4px 0 0}
+#wlfRules .cr-msg{flex:1;font-size:12.5px;font-weight:600;min-width:160px}
+#wlfRules .cr-out{margin-top:10px;font-size:13px;line-height:1.65}
+@media (max-width:640px){#wlfRules{padding:0}#wlfRules .cr-box{height:100%;border-radius:0}#wlfRules .cr-body{padding:10px}#wlfRules .cr-tabs{width:100%}#wlfRules .cr-tabs button{flex:1;padding:8px 4px}
+#wlfRules .cr-doors tr:first-child{display:none}#wlfRules .cr-doors tr.cr-door{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-top:1px solid var(--border,#e2e8f0)}
+#wlfRules .cr-doors td{padding:0}#wlfRules .cr-doors td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;opacity:.75}#wlfRules .cr-doors td[data-l="Use"] input{margin-top:6px}}
+</style>
+<script id="wlfRulesEditor">
+// Superadmin: change the calculator's size, shaft and door rules without touching code.
+(function(){
+  const frame=()=>document.getElementById('wlfCalcFrame');
+  const head=document.querySelector('#view-calc .wlf-calc-head'); if(!head) return;
+  const btn=document.createElement('button'); btn.type='button'; btn.id='wlfRulesBtn'; btn.className='submit-btn'; btn.textContent='\u2699 Calculator rules';
+  btn.style.cssText='width:auto;margin:0;padding:9px 16px;font-size:13px;display:none;'; head.appendChild(btn);
+  const isBoss=()=>typeof currentProfile!=='undefined' && currentProfile && currentProfile.role==='superadmin';
+  const sync=()=>{ btn.style.display=isBoss() ? '' : 'none'; };
+  new MutationObserver(sync).observe(document.getElementById('view-calc'),{attributes:true});
+  document.addEventListener('click',()=>setTimeout(sync,0),true); setTimeout(sync,1500);
+
+  let box, draft, type='traction', dirty=false;
+  const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const T=()=>draft.types[type];
+  const get=path=>path.split('.').reduce((o,k)=>o?.[k],draft);
+  const set=(path,v)=>{ const k=path.split('.'), last=k.pop(); k.reduce((o,x)=>o[x],draft)[last]=v; dirty=true; };
+  const num=(path,label,ph)=>`<label>${label}<input type="number" step="any" data-p="${path}" value="${esc(get(path))}" placeholder="${ph||''}"></label>`;
+  const cell=(path,ph)=>`<td><input type="number" step="any" data-p="${path}" value="${esc(get(path))}" placeholder="${ph||''}" aria-label="${path}"></td>`;
+  const lab=(html,l)=>html.replace('<td>',`<td data-l="${l}">`);
+  const chk=(path,label)=>`<label><input type="checkbox" data-p="${path}" ${get(path)?'checked':''}>${label}</label>`;
+
+  function group(g,i){
+    const p=`types.${type}.groups.${i}`;
+    const side=(key,title)=>`<h4>${title}</h4>${chk(`${p}.${key}.on`,'Offer this position')}
+      <div class="cr-grid" style="margin-top:6px"><label>Name shown<input type="text" data-p="${p}.${key}.name" value="${esc(g[key].name)}"></label>
+      ${num(`${p}.${key}.wMin`,'Shaft W = cabin W + min')}${num(`${p}.${key}.wMax`,'Shaft W = cabin W + max')}
+      ${num(`${p}.${key}.dMin`,'Shaft D = cabin D + min')}${num(`${p}.${key}.dMax`,'Shaft D = cabin D + max','no limit')}
+      ${num(`${p}.high.${key}`,`Min W extra above ${T().floorLimit} floors`,'same')}</div>`;
+    return `<details class="cr-card" data-g="${i}"><summary>${esc(g.name||'New size group')}${g.provisional?' &middot; provisional':''}</summary>
+      <div class="cr-grid" style="margin-top:10px"><label>Group name<input type="text" data-p="${p}.name" value="${esc(g.name)}"></label></div>
+      <h4>Capacities and car area</h4><div class="cr-scroll"><table><tr><th>Load (kg)</th><th>Persons</th><th>Min area m&sup2;</th><th>Max area m&sup2;</th><th></th></tr>
+      ${g.capacities.map((c,j)=>`<tr>${cell(`${p}.capacities.${j}.kg`)}${cell(`${p}.capacities.${j}.persons`)}${cell(`${p}.capacities.${j}.min`)}${cell(`${p}.capacities.${j}.max`)}<td><button type="button" class="cr-x" data-a="delcap" data-i="${i}" data-j="${j}" aria-label="Remove capacity">&times;</button></td></tr>`).join('')}
+      </table></div><button type="button" class="cr-btn" data-a="addcap" data-i="${i}">+ Capacity</button>
+      <h4>Cabin size limits (mm)</h4><div class="cr-grid">${num(`${p}.cabin.minW`,'Width from')}${num(`${p}.cabin.maxW`,'Width to')}${num(`${p}.cabin.minD`,'Depth from')}${num(`${p}.cabin.maxD`,'Depth to')}</div>
+      ${side('side','Counterweight at side')}
+      <div class="cr-grid" style="margin-top:8px">${num(`${p}.side.cutBy`,'Reduce door opening by')}${num(`${p}.side.cutUpTo`,'when shaft width is up to')}${num(`${p}.side.cutFrom`,'only if opening is at least')}</div>
+      ${side('rear','Counterweight at rear')}
+      <div style="margin-top:12px">${chk(`${p}.provisional`,'Show a “provisional, confirm with R&amp;I” warning')}</div>
+      <button type="button" class="cr-btn" data-a="delgroup" data-i="${i}" style="color:#dc2626">Remove this size group</button></details>`;
+  }
+  function render(){
+    const body=box.querySelector('.cr-body'), top=body.scrollTop, open=[...body.querySelectorAll('details[open]')].map(d=>d.dataset.g);
+    const t=T(), p=`types.${type}`;
+    box.querySelectorAll('.cr-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===type));
+    body.innerHTML=`<div class="cr-card">${chk(`${p}.active`,`<b>Show ${esc(t.label)} solutions to users</b>`)}
+        <p class="cr-hint">${t.motorData?'Motor, AVR, controller and breaker data come from the motor sheet.':'No motor data for this lift type yet: results say that R&amp;I will confirm the motor.'}</p></div>
+      ${t.groups.length?'':`<div class="cr-card"><b>No sizes yet for ${esc(t.label)}.</b><p class="cr-hint">Add a size group, or start from a copy of the Traction rules and correct the numbers.</p><button type="button" class="cr-btn" data-a="copy">Copy Traction rules here</button></div>`}
+      <div class="cr-card"><b style="font-size:14px">Door rules</b><p class="cr-hint">Sill width = opening &times; factor + extra (mm). The sill has to fit inside the shaft width.</p>
+        <div class="cr-scroll"><table class="cr-doors" style="margin-top:6px"><tr><th>Door</th><th>Use</th><th>Factor</th><th>Regular, up to ${t.floorLimit} floors</th><th>Regular, above</th><th>Glass, up to ${t.floorLimit}</th><th>Glass, above</th></tr>
+        ${['2','4','6'].map(n=>`<tr class="cr-door"><td><b>${n} panel</b></td><td data-l="Use"><input type="checkbox" data-p="${p}.panels.${n}.active" ${t.panels[n].active?'checked':''} aria-label="Use ${n} panel"></td>${lab(cell(`${p}.panels.${n}.mult`),'Factor')}${lab(cell(`${p}.panels.${n}.regular.0`,'—'),`Regular, up to ${t.floorLimit} floors`)}${lab(cell(`${p}.panels.${n}.regular.1`,'—'),`Regular, above ${t.floorLimit}`)}${lab(cell(`${p}.panels.${n}.glass.0`,'—'),`Glass, up to ${t.floorLimit}`)}${lab(cell(`${p}.panels.${n}.glass.1`,'—'),`Glass, above ${t.floorLimit}`)}</tr>`).join('')}</table></div>
+        <div class="cr-grid" style="margin-top:10px">${num(`${p}.floorLimit`,'Floor limit')}${num(`${p}.doorMin`,'Smallest opening')}${num(`${p}.doorMax`,'Largest opening')}${num(`${p}.doorStep`,'Opening step')}${num(`${p}.doorGap`,'Opening below cabin width by','no check')}</div></div>
+      <div class="cr-card"><b style="font-size:14px">Usual shaft range (used in messages)</b><div class="cr-grid" style="margin-top:8px">${num(`${p}.limits.shaftMinW`,'Shaft width from')}${num(`${p}.limits.shaftMaxW`,'Shaft width to')}${num(`${p}.limits.shaftMinD`,'Shaft depth from')}</div></div>
+      ${t.groups.map(group).join('')}
+      <button type="button" class="cr-btn" data-a="addgroup">+ Size group</button>
+      <div class="cr-card" style="margin-top:12px"><b style="font-size:14px">Try before saving</b><p class="cr-hint">Uses the numbers above, even before they are saved.</p>
+        <div class="cr-grid" style="margin-top:8px"><label>Cabin width<input type="number" id="crW" value="1400"></label><label>Cabin depth<input type="number" id="crD" value="1350"></label><label>Floors<input type="number" id="crF" value="8"></label>
+        <label>Door<select id="crDoor"><option>Regular</option><option>Glass</option></select></label><label>Panels<select id="crPanel">${['2','4','6'].filter(n=>t.panels[n].active).map(n=>`<option>${n}</option>`).join('')}</select></label></div>
+        <button type="button" class="cr-btn" data-a="test">Show result</button><div class="cr-out" id="crOut" role="status"></div></div>`;
+    open.forEach(g=>{ const d=body.querySelector(`details[data-g="${g}"]`); if(d) d.open=true; });
+    body.scrollTop=top;
+  }
+  function problems(){
+    const out=[], isNum=v=>typeof v==='number' && isFinite(v);
+    for(const t of Object.values(draft.types)){
+      const bad=m=>out.push(`${t.label}: ${m}`);
+      if(![t.floorLimit,t.doorMin,t.doorMax,t.doorStep,...Object.values(t.limits)].every(isNum) || !(t.doorStep>0)) bad('fill the door and shaft range numbers.');
+      Object.entries(t.panels).forEach(([n,p])=>{ if(p.active && !(p.mult>0 && [...p.regular,...p.glass].every(isNum))) bad(`fill all ${n} panel numbers, or switch it off.`); });
+      if(t.active && !t.groups.length) bad('add at least one size group, or switch it off.');
+      if(t.active && !Object.values(t.panels).some(p=>p.active)) bad('switch on at least one door type.');
+      t.groups.forEach(g=>{
+        const n=g.name||'a size group';
+        if(!g.capacities.length || !g.capacities.every(c=>c.kg>0 && c.persons>0 && c.min>0 && c.max>=c.min)) bad(`check the capacities in ${n}.`);
+        const c=g.cabin; if(!(c.minW>0 && c.maxW>=c.minW && c.minD>0 && c.maxD>=c.minD)) bad(`check the cabin limits in ${n}.`);
+        for(const k of ['side','rear']){ const s=g[k]; if(s.on && !(isNum(s.wMin) && s.wMax>=s.wMin && isNum(s.dMin) && (s.dMax===null || s.dMax>=s.dMin))) bad(`check the ${k} shaft numbers in ${n}.`); }
+        if(![g.side.cutBy,g.side.cutUpTo,g.side.cutFrom].every(isNum)) bad(`fill the side door numbers in ${n} (0 means no reduction).`);
+      });
+    }
+    return out;
+  }
+  const say=(text,color)=>{ const m=box.querySelector('.cr-msg'); m.textContent=text; m.style.color=color||''; };
+  function act(a,i,j){
+    const g=T().groups;
+    if(a==='addcap') g[i].capacities.push({kg:null,persons:null,min:null,max:null});
+    else if(a==='delcap') g[i].capacities.splice(j,1);
+    else if(a==='delgroup'){ if(!confirm('Remove this size group?')) return; g.splice(i,1); }
+    else if(a==='addgroup') g.push({name:'New size group',provisional:false,capacities:[{kg:null,persons:null,min:null,max:null}],cabin:{minW:null,maxW:null,minD:null,maxD:null},
+      side:{on:true,name:'Left or Right Side',wMin:null,wMax:null,dMin:null,dMax:null,cutBy:0,cutUpTo:0,cutFrom:0},rear:{on:true,name:'Rear Side',wMin:null,wMax:null,dMin:null,dMax:null},high:{side:null,rear:null}});
+    else if(a==='copy'){ const s=JSON.parse(JSON.stringify(draft.types.traction)); Object.assign(T(),{groups:s.groups,panels:s.panels,floorLimit:s.floorLimit,doorMin:s.doorMin,doorMax:s.doorMax,doorStep:s.doorStep,doorGap:s.doorGap,limits:s.limits}); }
+    else if(a==='test'){
+      const v=id=>box.querySelector('#'+id).value, out=box.querySelector('#crOut');
+      try{
+        const r=frame().contentWindow.testCalcRules(draft,type,+v('crW'),+v('crD'),+v('crF'),v('crDoor'),v('crPanel'));
+        out.innerHTML=r.error ? esc(r.error) : `<b>${r.capacity} kg (${r.persons} persons)</b>`+r.solutions.map(s=>`<div><b>${esc(s.position)}:</b> shaft width ${s.minShaftW}–${s.maxShaftW}, depth ${s.minShaftD}${s.maxShaftD===null?' or more':'–'+s.maxShaftD} mm, door ${s.door?s.door+' mm':'not possible'}</div>`).join('');
+      }catch(e){ out.textContent='Fill in the numbers above first.'; }
+      return;
+    }
+    dirty=true; render();
+  }
+  const close=()=>{ if(dirty && !confirm('Close without saving your changes?')) return; box.remove(); };
+  async function save(){
+    const p=problems(); if(p.length){ say(p[0],'#dc2626'); return; }
+    if(!confirm('Save these rules? Everyone’s calculator will use them.')) return;
+    say('Saving\u2026');
+    // first ever save: keep the rules in use now, so that "Undo last save" can return to them
+    const { data:row }=await sb.from('wlf_calc_rules').select('id').eq('id',1).maybeSingle();
+    if(!row){ const first=await sb.rpc('wlf_save_calc_rules',{ p_data:frame().contentWindow.getCalcRules() }); if(first.error){ say(first.error.message,'#dc2626'); return; } }
+    const { error }=await sb.rpc('wlf_save_calc_rules',{ p_data:draft });
+    if(error){ say(error.message,'#dc2626'); return; }
+    dirty=false; frame().contentWindow.applyCalcRules(draft); say('Saved. The calculator now uses these rules.','#047857');
+  }
+  async function undo(){
+    if(!confirm('Go back to the rules before the last save?')) return;
+    const { data, error }=await sb.rpc('wlf_undo_calc_rules');
+    if(error){ say(error.message,'#dc2626'); return; }
+    draft=data; dirty=false; frame().contentWindow.applyCalcRules(draft); render(); say('Previous rules restored.','#047857');
+  }
+  btn.onclick=()=>{
+    const w=frame() && frame().contentWindow; if(!w || !w.getCalcRules) return;
+    draft=w.getCalcRules(); dirty=false; type='traction';
+    box=document.createElement('div'); box.id='wlfRules'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Calculator rules');
+    box.innerHTML=`<div class="cr-box"><header><h3>Calculator rules</h3><div class="cr-tabs">${Object.entries(draft.types).map(([k,t])=>`<button type="button" data-t="${k}">${esc(t.label)}</button>`).join('')}</div></header>
+      <div class="cr-body"></div><footer><span class="cr-msg" role="status"></span><button type="button" class="cr-btn" data-f="undo" style="margin:0">Undo last save</button><button type="button" class="cr-btn" data-f="close" style="margin:0">Close</button><button type="button" class="cr-main" data-f="save">Save rules</button></footer></div>`;
+    document.body.appendChild(box); render();
+    box.addEventListener('click',e=>{
+      const b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.t){ type=b.dataset.t; box.querySelector('.cr-body').innerHTML=''; say(''); render(); }
+      else if(b.dataset.a) act(b.dataset.a,+b.dataset.i,+b.dataset.j);
+      else if(b.dataset.f==='close') close(); else if(b.dataset.f==='save') save(); else if(b.dataset.f==='undo') undo();
+    });
+    box.addEventListener('input',e=>{
+      const p=e.target.dataset.p; if(!p) return;
+      const el=e.target; set(p, el.type==='checkbox' ? el.checked : el.type==='number' ? (el.value==='' ? null : Number(el.value)) : el.value); say('');
+    });
+  };
 })();
 </script>
 </body>

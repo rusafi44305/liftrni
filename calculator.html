@@ -631,10 +631,12 @@ body.dark #menuButton svg { color: #f2f2f7; stroke-width: 2.5; }
           <h1 id="homeTitle" class="header-gradient-text text-center">
             Walton Lift Calculator
           </h1>
-          <p id="homeSpecs" class="text-center">MR • 300-1600kg • Max 1.5 m/s • EN81-20</p>
+          <p id="homeSpecs" class="text-center">MR • 300-5000kg • Max 1.5 m/s • EN81-20</p>
           <p class="text-xs text-gray-400 dark:text-gray-500 mt-2" style="font-weight: 500;">Version 2.6</p>
         </div>
-        <h2 class="text-center mt-6 mb-3">Select a Tool</h2>
+        <div class="lift-tabs" role="tablist" aria-label="Lift type"><button type="button" role="tab" data-lift="traction" onclick="setLiftType('traction')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5"/><rect x="5" y="7" width="14" height="15" rx="2"/><path d="M12 7v15"/></svg><span>Traction</span></button><button type="button" role="tab" data-lift="home" onclick="setLiftType('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Home Lift</span></button><button type="button" role="tab" data-lift="hydraulic" onclick="setLiftType('hydraulic')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span>Hydraulic</span></button></div>
+<p class="lift-note" hidden></p>
+        <h2 class="text-center mt-4 mb-3">Select a Tool</h2>
 
         <div class="dashboard-grid mx-auto">
           <div class="ios-card-group theme-blue">
@@ -712,15 +714,17 @@ body.dark #menuButton svg { color: #f2f2f7; stroke-width: 2.5; }
         <!-- Shaft to Cabin -->
         <div id="shaftToCabinSection" class="w-full view-transition">
           <h3 class="text-2xl font-bold mb-4 text-sky-700 dark:text-sky-400 border-b pb-2 border-gray-200 dark:border-gray-600 transition-all duration-400">Shaft to Cabin Size</h3>
+<div class="lift-tabs" role="tablist" aria-label="Lift type"><button type="button" role="tab" data-lift="traction" onclick="setLiftType('traction')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5"/><rect x="5" y="7" width="14" height="15" rx="2"/><path d="M12 7v15"/></svg><span>Traction</span></button><button type="button" role="tab" data-lift="home" onclick="setLiftType('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Home Lift</span></button><button type="button" role="tab" data-lift="hydraulic" onclick="setLiftType('hydraulic')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span>Hydraulic</span></button></div>
+<p class="lift-note" hidden></p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 md:gap-4 mb-6">
             <div>
               <label for="shaftWidth" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Shaft Width (mm)</label>
-              <input type="number" inputmode="numeric" id="shaftWidth" class="form-input-light w-full" placeholder="e.g., 1800" min="1200" max="3000" step="10" />
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Typical: 1500–2800 mm</p>
+              <input type="number" inputmode="numeric" id="shaftWidth" class="form-input-light w-full" placeholder="e.g., 1800" min="1200" max="3800" step="10" />
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Typical: 1500–3800 mm</p>
             </div>
             <div>
               <label for="shaftDepth" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Shaft Depth (mm)</label>
-              <input type="number" inputmode="numeric" id="shaftDepth" class="form-input-light w-full" placeholder="e.g., 1600" min="1000" max="3000" step="10" />
+              <input type="number" inputmode="numeric" id="shaftDepth" class="form-input-light w-full" placeholder="e.g., 1600" min="1000" max="4400" step="10" />
               <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Minimum: 1200 mm</p>
             </div>
             <div>
@@ -752,6 +756,10 @@ body.dark #menuButton svg { color: #f2f2f7; stroke-width: 2.5; }
                 <option value="Glass">Glass</option>
               </select>
             </div>
+            <div class="panel-field" hidden>
+              <label for="doorPanel" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Door Panels</label>
+              <select id="doorPanel" class="form-input-light form-select-light w-full"></select>
+            </div>
           </div>
           <div class="flex flex-col sm:flex-row md:grid md:grid-cols-2 gap-3">
             <button onclick="calculateCabinSize()" class="w-full btn-primary-sky font-bold py-2.5 px-6">Calculate Cabin Size</button>
@@ -768,16 +776,18 @@ body.dark #menuButton svg { color: #f2f2f7; stroke-width: 2.5; }
         <!-- Cabin to Shaft -->
         <div id="cabinToShaftSection" class="w-full view-transition">
           <h3 class="text-2xl font-bold mb-4 text-emerald-700 dark:text-emerald-400 border-b pb-2 border-gray-200 dark:border-gray-600 transition-all duration-400">Cabin to Required Shaft</h3>
+<div class="lift-tabs" role="tablist" aria-label="Lift type"><button type="button" role="tab" data-lift="traction" onclick="setLiftType('traction')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5"/><rect x="5" y="7" width="14" height="15" rx="2"/><path d="M12 7v15"/></svg><span>Traction</span></button><button type="button" role="tab" data-lift="home" onclick="setLiftType('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Home Lift</span></button><button type="button" role="tab" data-lift="hydraulic" onclick="setLiftType('hydraulic')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span>Hydraulic</span></button></div>
+<p class="lift-note" hidden></p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 md:gap-4 mb-6">
             <div>
               <label for="cabinWidth" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Cabin Width (mm)</label>
-              <input type="number" inputmode="numeric" id="cabinWidth" class="form-input-light w-full" placeholder="e.g., 1400" min="800" max="1600" step="10" />
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Typical: 800–1600 mm</p>
+              <input type="number" inputmode="numeric" id="cabinWidth" class="form-input-light w-full" placeholder="e.g., 1400" min="800" max="2600" step="10" />
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Typical: 800–2600 mm</p>
             </div>
             <div>
               <label for="cabinDepth" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Cabin Depth (mm)</label>
-              <input type="number" inputmode="numeric" id="cabinDepth" class="form-input-light w-full" placeholder="e.g., 1050" min="800" max="2350" step="10" />
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Typical: 800–2350 mm</p>
+              <input type="number" inputmode="numeric" id="cabinDepth" class="form-input-light w-full" placeholder="e.g., 1050" min="800" max="3600" step="10" />
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Typical: 800–3600 mm</p>
             </div>
             <div>
               <label for="floorCount2" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Number of Floors</label>
@@ -807,6 +817,10 @@ body.dark #menuButton svg { color: #f2f2f7; stroke-width: 2.5; }
                 <option value="Regular">Regular</option>
                 <option value="Glass">Glass</option>
               </select>
+            </div>
+            <div class="panel-field" hidden>
+              <label for="doorPanel2" class="block text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">Door Panels</label>
+              <select id="doorPanel2" class="form-input-light form-select-light w-full"></select>
             </div>
           </div>
           <div class="flex flex-col sm:flex-row md:grid md:grid-cols-2 gap-3 mb-6">
@@ -865,9 +879,7 @@ let currentTheme = localStorage.getItem('theme') || 'light';
 const sunIcon = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>';
 const moonIcon = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
 const capacityColors = {"300":"border-emerald-400","450":"border-cyan-400","630":"border-violet-400","800":"border-rose-400","1000":"border-amber-400","1150":"border-sky-400","1250":"border-pink-400","1350":"border-indigo-400","1600":"border-gray-400"};
-const capacityData = {"300":[{minArea:0.79,maxArea:0.97,persons:4}],"450":[{minArea:0.98,maxArea:1.16,persons:5},{minArea:1.17,maxArea:1.30,persons:6}],"630":[{minArea:1.31,maxArea:1.44,persons:7},{minArea:1.45,maxArea:1.66,persons:8}],"800":[{minArea:1.73,maxArea:2.00,persons:10}],"1000":[{minArea:2.15,maxArea:2.40,persons:13}],"1150":[{minArea:2.43,maxArea:2.70,persons:15}],"1250":[{minArea:2.57,maxArea:2.90,persons:16}],"1350":[{minArea:2.85,maxArea:3.10,persons:18}],"1600":[{minArea:3.245,maxArea:3.56,persons:21}]};
-const dimensionRules = {"300_450":{minW:800,maxW:1600,minD:800,maxD:1600},"630_800":{minW:1000,maxW:1600,minD:1000,maxD:2000},"1000_1600":{minW:1200,maxW:1600,minD:1400,maxD:2350}};
-const shaftSpaceRules = {"300_800":{side:{position:'Left or Right Side',extraW:{min:700,max:900},extraD:{min:400,max:99999}},rear:{position:'Rear Side',extraW:{min:400,max:700},extraD:{min:550,max:700}}},"1000_1600":{side:{position:'Left or Right Side',extraW:{min:800,max:1200},extraD:{min:400,max:99999}},rear:{position:'Rear Side',extraW:{min:450,max:1050},extraD:{min:680,max:770}}}};
+const capacityData = {"300":[{minArea:0.79,maxArea:0.97,persons:4}],"450":[{minArea:0.98,maxArea:1.16,persons:5},{minArea:1.17,maxArea:1.30,persons:6}],"630":[{minArea:1.31,maxArea:1.44,persons:7},{minArea:1.45,maxArea:1.66,persons:8}],"800":[{minArea:1.73,maxArea:2.00,persons:10}],"1000":[{minArea:2.15,maxArea:2.40,persons:13}],"1150":[{minArea:2.43,maxArea:2.70,persons:15}],"1250":[{minArea:2.57,maxArea:2.90,persons:16}],"1350":[{minArea:2.85,maxArea:3.10,persons:18}],"1600":[{minArea:3.245,maxArea:3.56,persons:21}],"2000":[{minArea:3.82,maxArea:4.20,persons:26}],"2500":[{minArea:4.63,maxArea:5.00,persons:33}],"3000":[{minArea:5.43,maxArea:5.80,persons:40}],"4000":[{minArea:6.93,maxArea:7.40,persons:53}],"5000":[{minArea:8.42,maxArea:9.00,persons:66}]};
 let reloadQueued=false;
 const CONNECTIVITY_PING_URL='https://www.gstatic.com/generate_204';
 const CONNECTIVITY_TIMEOUT_MS=4500;
@@ -1433,9 +1445,10 @@ function setTechSpeed(speed){
 function generateEn81Table(){
   const container=document.getElementById('en81TableContainer');
   let html = `<table class="en81-table text-gray-800 dark:text-gray-200"><thead><tr><th class="text-center">Capacity (kg)</th><th class="text-center">Persons</th><th class="text-center">Min Area (m&sup2;)</th><th class="text-center">Max Area (m&sup2;)</th></tr></thead><tbody>`;
-  const capacities=Object.keys(capacityData).map(Number).sort((a,b)=>a-b);
+  const table=areaTable('traction');
+  const capacities=Object.keys(table).map(Number).sort((a,b)=>a-b);
   capacities.forEach(cap=>{
-    const key=String(cap); const options=capacityData[key];
+    const key=String(cap); const options=table[key];
     options.forEach(opt=>{ html += `<tr><td class="text-center">${key}</td><td class="text-center">${opt.persons}</td><td class="text-center">${opt.minArea.toFixed(2)}</td><td class="text-center">${opt.maxArea.toFixed(2)}</td></tr>`; });
   });
   html += `</tbody></table>`;
@@ -1524,13 +1537,11 @@ function getInputSummary(section){
     const speed=document.getElementById('speed')?.value || 'N/A';
     const brand=document.getElementById('brand')?.value || 'N/A';
     const door=document.getElementById('doorType')?.value || 'N/A';
-    let summary=`Shaft to Cabin request:\nShaft Width: ${width} mm\nShaft Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
+    let summary=`Shaft to Cabin request (${RT().label}):\nShaft Width: ${width} mm\nShaft Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
     const notes=[];
     const widthNum=parseInt(width,10);
     const depthNum=parseInt(depth,10);
-    const MIN_WIDTH=1500;
-    const MAX_WIDTH=2800;
-    const MIN_DEPTH=1200;
+    const { shaftMinW:MIN_WIDTH, shaftMaxW:MAX_WIDTH, shaftMinD:MIN_DEPTH }=RT().limits;
     if(Number.isFinite(widthNum)){
       if(widthNum<MIN_WIDTH){ notes.push(`Shaft Width is below the standard minimum (${MIN_WIDTH} mm) — treat this as a non-standard requirement.`); }
       if(widthNum>MAX_WIDTH){ notes.push(`Shaft Width exceeds the standard maximum (${MAX_WIDTH} mm) — request guidance for a larger solution.`); }
@@ -1548,14 +1559,12 @@ function getInputSummary(section){
     const speed=document.getElementById('speed2')?.value || 'N/A';
     const brand=document.getElementById('brand2')?.value || 'N/A';
     const door=document.getElementById('doorType2')?.value || 'N/A';
-    let summary=`Cabin to Shaft request:\nCabin Width: ${width} mm\nCabin Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
+    let summary=`Cabin to Shaft request (${RT().label}):\nCabin Width: ${width} mm\nCabin Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
     const notes=[];
     const widthNum=parseInt(width,10);
     const depthNum=parseInt(depth,10);
-    const MIN_WIDTH=800;
-    const MAX_WIDTH=1600;
-    const MIN_DEPTH=800;
-    const MAX_DEPTH=2350;
+    const L=RT().groups.length ? cabinLimits() : {minW:0,maxW:Infinity,minD:0,maxD:Infinity};
+    const MIN_WIDTH=L.minW, MAX_WIDTH=L.maxW, MIN_DEPTH=L.minD, MAX_DEPTH=L.maxD;
     if(Number.isFinite(widthNum)){
       if(widthNum<MIN_WIDTH){ notes.push(`Cabin Width is below the standard minimum (${MIN_WIDTH} mm) — treat this as a non-standard requirement.`); }
       if(widthNum>MAX_WIDTH){ notes.push(`Cabin Width exceeds the standard maximum (${MAX_WIDTH} mm) — request guidance for a larger solution.`); }
@@ -1570,14 +1579,105 @@ function getInputSummary(section){
   return '';
 }
 
-function findMaxDoorOpening(shaftWidth, doorType, floorCount){
-  let clearance=0;
-  if(floorCount>9){ clearance = (doorType==='Regular') ? 140 : 200; }
-  else { clearance = (doorType==='Regular') ? 100 : 175; }
-  let maxDoor=0;
-  for(let door=1200; door>=600; door-=100){ if((door*2)+clearance <= shaftWidth){ maxDoor=door; break; } }
-  return maxDoor;
+// ======== Calculator rules: lift types, size groups and door rules (superadmin can change them) ========
+const clone=o=>JSON.parse(JSON.stringify(o));
+function sizeGroup(name, capacities, cabin, side, rear, high, cutUpTo, provisional){
+  return { name, provisional:!!provisional, capacities:capacities.map(([kg,persons,min,max])=>({kg,persons,min,max})),
+    cabin:{minW:cabin[0],maxW:cabin[1],minD:cabin[2],maxD:cabin[3]},
+    side:{on:true,name:'Left or Right Side',wMin:side[0],wMax:side[1],dMin:side[2],dMax:side[3],cutBy:100,cutUpTo,cutFrom:700},
+    rear:{on:true,name:'Rear Side',wMin:rear[0],wMax:rear[1],dMin:rear[2],dMax:rear[3]},
+    high:{side:high[0],rear:high[1]} };
 }
+function doorRules(){ return { floorLimit:9, doorMin:600, doorMax:1200, doorStep:100, doorGap:null, panels:{
+  '2':{active:true,  mult:2,      regular:[100,140], glass:[175,200]},
+  '4':{active:false, mult:1.5,    regular:[null,null], glass:[null,null]},
+  '6':{active:false, mult:1.3333, regular:[null,null], glass:[null,null]} } }; }
+const DEFAULT_CALC_RULES={ version:1, types:{
+  traction:{ label:'Traction Lift', active:true, motorData:true, ...doorRules(), limits:{shaftMinW:1500,shaftMaxW:3800,shaftMinD:1200}, groups:[
+    sizeGroup('300 to 450 kg', [['300',4,0.79,0.97],['450',5,0.98,1.16],['450',6,1.17,1.30]], [800,1600,800,1600], [700,900,400,null], [400,700,550,700], [730,450], 2000),
+    sizeGroup('630 to 800 kg', [['630',7,1.31,1.44],['630',8,1.45,1.66],['800',10,1.73,2.00]], [1000,1600,1000,2000], [700,900,400,null], [400,700,550,700], [730,450], 2000),
+    sizeGroup('1000 to 1600 kg', [['1000',13,2.15,2.40],['1150',15,2.43,2.70],['1250',16,2.57,2.90],['1350',18,2.85,3.10],['1600',21,3.245,3.56]], [1200,1600,1400,2350], [800,1200,400,null], [450,1050,680,770], [null,null], 2200),
+    sizeGroup('2000 to 5000 kg', [['2000',26,3.82,4.20],['2500',33,4.63,5.00],['3000',40,5.43,5.80],['4000',53,6.93,7.40],['5000',66,8.42,9.00]], [1400,2600,1600,3600], [800,1200,400,null], [450,1050,680,770], [null,null], 2200, true) ] },
+  home:{ label:'Home Lift', active:false, motorData:false, ...doorRules(), limits:{shaftMinW:800,shaftMaxW:3000,shaftMinD:800}, groups:[] },
+  hydraulic:{ label:'Hydraulic Lift', active:false, motorData:false, ...doorRules(), limits:{shaftMinW:1000,shaftMaxW:3800,shaftMinD:1000}, groups:[] }
+} };
+const CALC_KEY={apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo'};
+let CALC_RULES=clone(DEFAULT_CALC_RULES), liftType='traction';
+const PROVISIONAL_NOTE='These sizes are provisional. Please confirm with Walton Lift R&I before use.';
+const NO_MOTOR='Motor &amp; accessories not available for this capacity.';
+const ASK_MOTOR='Motor &amp; accessories will be confirmed by Walton Lift R&amp;I.';
+// motor for any capacity; large ones are kept with the extra motors
+function motorFor(speed,brand,cap){ return ((techData[speed]||{})[brand]||{})[cap] || ((extraMotors[speed]||{})[brand]||{})[cap] || null; }
+
+const RT=()=>CALC_RULES.types[liftType];
+function areaTable(type){
+  const out={};
+  CALC_RULES.types[type].groups.forEach(g=>g.capacities.forEach(c=>{ (out[c.kg]=out[c.kg]||[]).push({minArea:+c.min,maxArea:+c.max,persons:+c.persons}); }));
+  return out;
+}
+function useCapacities(){ Object.keys(capacityData).forEach(k=>delete capacityData[k]); Object.assign(capacityData, areaTable(liftType)); }
+const groupFor=cap=>RT().groups.find(g=>g.capacities.some(c=>String(c.kg)===String(cap)));
+const activePanels=()=>Object.keys(RT().panels).filter(p=>RT().panels[p].active);
+function chosenPanel(id){ const v=(document.getElementById(id)||{}).value; return activePanels().includes(v) ? v : activePanels()[0]; }
+// largest opening whose sill (opening x factor + extra) fits the shaft width
+function findMaxDoorOpening(shaftWidth, doorType, floorCount, panel, cabinWidth){
+  const t=RT(), p=t.panels[panel || activePanels()[0]]; if(!p) return 0;
+  const extra=p[doorType==='Regular'?'regular':'glass'][floorCount>t.floorLimit?1:0]; if(extra===null || extra===undefined) return 0;
+  for(let door=t.doorMax; door>=t.doorMin && door>0; door-=(t.doorStep||100)){
+    if(door*p.mult+extra<=shaftWidth && (t.doorGap===null || !cabinWidth || door<=cabinWidth-t.doorGap)) return door;
+  }
+  return 0;
+}
+// side counterweight can need a smaller opening
+function sideDoor(door, shaftWidth, side){ return (side.cutBy && shaftWidth<=side.cutUpTo && door>=side.cutFrom) ? door-side.cutBy : door; }
+function allowance(g, pos, floors){
+  const a={...g[pos]}; const high=g.high && g.high[pos];
+  if(floors>RT().floorLimit && high!==null && high!==undefined) a.wMin=high;
+  return a;
+}
+const fits=(value, base, min, max)=>value>=base+min && (max===null || max===undefined || value<=base+max);
+// shaft size given: every cabin that fits
+function solveCabins(width, depth, floors, doorType, panel, speed, brand){
+  const out=[], areas=areaTable(liftType);
+  for(const capacityKey of Object.keys(areas)){
+    const g=groupFor(capacityKey); if(!g) continue;
+    const side=allowance(g,'side',floors), rear=allowance(g,'rear',floors);
+    const techDetails=RT().motorData ? motorFor(speed,brand,capacityKey) : null;
+    for(const data of areas[capacityKey]){
+      for(let cabinWidth=g.cabin.maxW; cabinWidth>=g.cabin.minW; cabinWidth-=50){
+        for(let cabinDepth=g.cabin.maxD; cabinDepth>=g.cabin.minD; cabinDepth-=50){
+          const area=(cabinWidth*cabinDepth)/1000000;
+          if(area<data.minArea || area>data.maxArea) continue;
+          const base={ width:cabinWidth, depth:cabinDepth, capacity:capacityKey, persons:data.persons, area, techDetails, isMotorAvailable:!!techDetails, doorType, floorCount:floors, provisional:g.provisional };
+          if(side.on && fits(width,cabinWidth,side.wMin,side.wMax) && fits(depth,cabinDepth,side.dMin,side.dMax)){
+            const door=sideDoor(findMaxDoorOpening(width,doorType,floors,panel,cabinWidth), width, side);
+            if(door>0) out.push({ ...base, position:side.name, door });
+          }
+          if(rear.on && fits(width,cabinWidth,rear.wMin,rear.wMax) && fits(depth,cabinDepth,rear.dMin,rear.dMax)){
+            const door=findMaxDoorOpening(width,doorType,floors,panel,cabinWidth);
+            if(door>0) out.push({ ...base, position:rear.name, door });
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+// cabin size given: the shaft needed for each counterweight position
+function solveShaft(width, depth, floors, doorType, panel, g){
+  return ['side','rear'].filter(pos=>g[pos].on).map(pos=>{
+    const a=allowance(g,pos,floors), minShaftW=width+a.wMin;
+    let door=findMaxDoorOpening(minShaftW,doorType,floors,panel,width);
+    if(pos==='side') door=sideDoor(door,minShaftW,a);
+    return { position:a.name, rule:a, door, doorType, minShaftW, maxShaftW:width+a.wMax, minShaftD:depth+a.dMin, maxShaftD:(a.dMax===null||a.dMax===undefined) ? null : depth+a.dMax };
+  });
+}
+function cabinLimits(){
+  const g=RT().groups;
+  return { minW:Math.min(...g.map(x=>x.cabin.minW)), maxW:Math.max(...g.map(x=>x.cabin.maxW)), minD:Math.min(...g.map(x=>x.cabin.minD)), maxD:Math.max(...g.map(x=>x.cabin.maxD)) };
+}
+const typeReady=()=>(RT().active || window.calcPreview) && RT().groups.length>0 && activePanels().length>0;
+const notReadyText=()=>`${RT().label} solutions are not available yet. Please copy your inputs and ask Walton Lift R&I.`;
 
 function getCapacityDetails(width, depth){
   const currentArea=(width*depth)/1000000; let foundCapacity=null; let foundPersons=null;
@@ -1586,15 +1686,6 @@ function getCapacityDetails(width, depth){
     if(foundCapacity) break;
   }
   return { foundCapacity, foundPersons, currentArea };
-}
-
-function getShaftRules(capacityKey){
-  let dimRulesKey=""; let shaftRulesKey="";
-  if(capacityKey==='300' || capacityKey==='450'){ dimRulesKey='300_450'; shaftRulesKey='300_800'; }
-  else if(capacityKey==='630' || capacityKey==='800'){ dimRulesKey='630_800'; shaftRulesKey='300_800'; }
-  else if(['1000','1150','1250','1350','1600'].includes(capacityKey)){ dimRulesKey='1000_1600'; shaftRulesKey='1000_1600'; }
-  else { return { dimRules:null, shaftRules:null }; }
-  return { dimRules: dimensionRules[dimRulesKey], shaftRules: shaftSpaceRules[shaftRulesKey] };
 }
 
 function calculateCabinSize(){
@@ -1613,60 +1704,17 @@ function calculateCabinSize(){
   if(!shaftWidth || isNaN(shaftWidth) || parseInt(shaftWidth)<=0){ flag('shaftWidth','Shaft Width must be a positive number.'); }
   if(!shaftDepth || isNaN(shaftDepth) || parseInt(shaftDepth)<=0){ flag('shaftDepth','Shaft Depth must be a positive number.'); }
   if(!floorCount || isNaN(floorCount) || parseInt(floorCount)<=0){ flag('floorCount','Number of Floors must be a positive number.'); }
-  if(!speed){ flag('speed','Please select a Speed.'); }
-  if(!brand){ flag('brand','Please select a Motor Brand.'); }
+  if(RT().motorData && !speed){ flag('speed','Please select a Speed.'); }
+  if(RT().motorData && !brand){ flag('brand','Please select a Motor Brand.'); }
   if(!doorType){ flag('doorType','Please select a Door Type.'); }
   if(hasError){ errorText.innerHTML=errorMessages.join('<br>'); errorMessageDiv.classList.remove('hidden'); return; }
 
   const width=parseInt(shaftWidth), depth=parseInt(shaftDepth), floors=parseInt(floorCount);
-  const allSolutions=[];
-  for(const capacityKey of Object.keys(capacityData)){
-    let dimRulesKey="", shaftRulesKey="";
-    if(capacityKey==='300' || capacityKey==='450'){ dimRulesKey='300_450'; shaftRulesKey='300_800'; }
-    else if(capacityKey==='630' || capacityKey==='800'){ dimRulesKey='630_800'; shaftRulesKey='300_800'; }
-    else if(['1000','1150','1250','1350','1600'].includes(capacityKey)){ dimRulesKey='1000_1600'; shaftRulesKey='1000_1600'; }
-    else continue;
-    const dimRules=dimensionRules[dimRulesKey];
-    const baseShaftRules=shaftSpaceRules[shaftRulesKey];
-    const shaftRules=JSON.parse(JSON.stringify(baseShaftRules));
-    if(floors>9 && shaftRulesKey==='300_800'){
-      shaftRules.side.extraW.min=730;
-      shaftRules.rear.extraW.min=450;
-    }
-    const techDetails=techData[speed][brand][capacityKey];
-    const isMotorAvailable=!!techDetails;
-
-    const capacityOptions=capacityData[capacityKey];
-    for(const data of capacityOptions){
-      for(let cabinWidth=dimRules.maxW; cabinWidth>=dimRules.minW; cabinWidth-=50){
-        for(let cabinDepth=dimRules.maxD; cabinDepth>=dimRules.minD; cabinDepth-=50){
-          const currentArea=(cabinWidth*cabinDepth)/1000000;
-          if(currentArea>=data.minArea && currentArea<=data.maxArea){
-            const base={ width:cabinWidth, depth:cabinDepth, capacity:capacityKey, persons:data.persons, area:currentArea, techDetails, isMotorAvailable, doorType, floorCount:floors };
-            const sideRules=shaftRules.side;
-            const reqSideWMin=cabinWidth + sideRules.extraW.min; const reqSideWMax=cabinWidth + sideRules.extraW.max; const reqSideDMin=cabinDepth + sideRules.extraD.min;
-            if(width>=reqSideWMin && width<=reqSideWMax && depth>=reqSideDMin){
-              let sideMaxDoor=findMaxDoorOpening(width, doorType, floors);
-              const parsedCap=parseInt(capacityKey);
-              if(((parsedCap>=300 && parsedCap<=800) && width<=2000) || ((parsedCap>=1000 && parsedCap<=1600) && width<=2200)){
-                if(sideMaxDoor>=700){ sideMaxDoor-=100; }
-              }
-              if(sideMaxDoor>0){ allSolutions.push({ ...base, position: sideRules.position, door: sideMaxDoor }); }
-            }
-            const rearRules=shaftRules.rear;
-            const reqRearWMin=cabinWidth + rearRules.extraW.min; const reqRearWMax=cabinWidth + rearRules.extraW.max; const reqRearDMin=cabinDepth + rearRules.extraD.min; const reqRearDMax=cabinDepth + rearRules.extraD.max;
-            if(width>=reqRearWMin && width<=reqRearWMax && depth>=reqRearDMin && depth<=reqRearDMax){
-              const rearMaxDoor=findMaxDoorOpening(width, doorType, floors);
-              if(rearMaxDoor>0){ allSolutions.push({ ...base, position: rearRules.position, door: rearMaxDoor }); }
-            }
-          }
-        }
-      }
-    }
-  }
+  if(!typeReady()){ errorText.textContent=notReadyText(); toggleSupportPrompt('Cabin', true); errorMessageDiv.classList.remove('hidden'); return; }
+  const allSolutions=solveCabins(width, depth, floors, doorType, chosenPanel('doorPanel'), speed, brand);
   globalAllSolutions=allSolutions;
   if(globalAllSolutions.length===0){
-    const ABS_MIN_W=1500, ABS_MAX_W=2800, ABS_MIN_D=1200;
+    const { shaftMinW:ABS_MIN_W, shaftMaxW:ABS_MAX_W, shaftMinD:ABS_MIN_D }=RT().limits;
     const widthBelowMin=width<ABS_MIN_W;
     const widthAboveMax=width>ABS_MAX_W;
     const depthBelowMin=depth<ABS_MIN_D;
@@ -1721,15 +1769,16 @@ function calculateShaftSize(){
   if(!cabinWidthInput || isNaN(cabinWidthInput) || parseInt(cabinWidthInput)<=0){ flag('cabinWidth','Cabin Width must be a positive number.'); }
   if(!cabinDepthInput || isNaN(cabinDepthInput) || parseInt(cabinDepthInput)<=0){ flag('cabinDepth','Cabin Depth must be a positive number.'); }
   if(!floorCount || isNaN(floorCount) || parseInt(floorCount)<=0){ flag('floorCount2','Number of Floors must be a positive number.'); }
-  if(!speed){ flag('speed2','Please select a Speed.'); }
-  if(!brand){ flag('brand2','Please select a Motor Brand.'); }
+  if(RT().motorData && !speed){ flag('speed2','Please select a Speed.'); }
+  if(RT().motorData && !brand){ flag('brand2','Please select a Motor Brand.'); }
   if(!doorType){ flag('doorType2','Please select a Door Type.'); }
   if(hasError){ errorText.innerHTML=errorMessages.join('<br>'); errorMessageDiv.classList.remove('hidden'); return; }
 
   const width=parseInt(cabinWidthInput), depth=parseInt(cabinDepthInput), floors=parseInt(floorCount);
+  if(!typeReady()){ errorText.textContent=notReadyText(); toggleSupportPrompt('Shaft', true); errorMessageDiv.classList.remove('hidden'); return; }
   const { foundCapacity, foundPersons }=getCapacityDetails(width, depth);
   if(!foundCapacity){
-    const ABS_MIN_W=800, ABS_MAX_W=1600, ABS_MIN_D=800, ABS_MAX_D=2350;
+    const { minW:ABS_MIN_W, maxW:ABS_MAX_W, minD:ABS_MIN_D, maxD:ABS_MAX_D }=cabinLimits();
     const widthBelowMin=width<ABS_MIN_W;
     const widthAboveMax=width>ABS_MAX_W;
     const depthBelowMin=depth<ABS_MIN_D;
@@ -1750,12 +1799,7 @@ function calculateShaftSize(){
     toggleSupportPrompt('Shaft', true);
     errorMessageDiv.classList.remove('hidden'); return;
   }
-  const { dimRules, shaftRules: baseShaftRules }=getShaftRules(foundCapacity);
-  const shaftRules=JSON.parse(JSON.stringify(baseShaftRules));
-  if(floors>9 && ['300','450','630','800'].includes(foundCapacity)){
-    shaftRules.side.extraW.min=730;
-    shaftRules.rear.extraW.min=450;
-  }
+  const group=groupFor(foundCapacity), dimRules=group.cabin;
   const isW=(width>=dimRules.minW && width<=dimRules.maxW), isD=(depth>=dimRules.minD && depth<=dimRules.maxD);
   if(!isW || !isD){
     const widthBelowMin=width<dimRules.minW;
@@ -1778,20 +1822,14 @@ function calculateShaftSize(){
     toggleSupportPrompt('Shaft', true);
     errorMessageDiv.classList.remove('hidden'); return;
   }
-  const allSolutions=[];
-  const side=shaftRules.side; const sideMinW=width+side.extraW.min; const sideMaxW=width+side.extraW.max; const sideMinD=depth+side.extraD.min; const sideMaxD=depth+side.extraD.max;
-  let sideMaxDoor=findMaxDoorOpening(sideMinW, doorType, floors); const parsedCap=parseInt(foundCapacity);
-  if(((parsedCap>=300 && parsedCap<=800) && sideMinW<=2000) || ((parsedCap>=1000 && parsedCap<=1600) && sideMinW<=2200)){ if(sideMaxDoor>=700){ sideMaxDoor-=100; } }
-  allSolutions.push({ position: side.position, minShaftW: sideMinW, maxShaftW: sideMaxW, minShaftD: sideMinD, maxShaftD: sideMaxD, door: sideMaxDoor, doorType });
-  const rear=shaftRules.rear; const rearMinW=width+rear.extraW.min; const rearMaxW=width+rear.extraW.max; const rearMinD=depth+rear.extraD.min; const rearMaxD=depth+rear.extraD.max; const rearMaxDoor=findMaxDoorOpening(rearMinW, doorType, floors);
-  allSolutions.push({ position: rear.position, minShaftW: rearMinW, maxShaftW: rearMaxW, minShaftD: rearMinD, maxShaftD: rearMaxD, door: rearMaxDoor, doorType });
-  const tech=techData[speed][brand][foundCapacity]; const isMotorAvailable=!!tech;
-  const displayDepth=(s)=>{ if(s.maxShaftD>50000 || s.minShaftD===s.maxShaftD) return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm</span>`; return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm to ${s.maxShaftD}mm</span>`; };
+  const allSolutions=solveShaft(width, depth, floors, doorType, chosenPanel('doorPanel2'), group);
+  const tech=RT().motorData ? motorFor(speed,brand,foundCapacity) : null; const isMotorAvailable=!!tech;
+  const displayDepth=(s)=>{ if(s.maxShaftD===null || s.minShaftD===s.maxShaftD) return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm</span>`; return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm to ${s.maxShaftD}mm</span>`; };
   let resultsHTML = `<div class="results-card bg-gray-100 dark:bg-gray-700 rounded-xl p-3 sm:p-4 mb-4 shadow-lg border-l-4" data-capacity="${foundCapacity}">`
     + `<h2 class="text-xl font-bold mb-3 text-gray-900 dark:text-gray-100">Required Shaft Dimensions (${doorType} Door)</h2>`
     + `<h3 class="text-lg font-bold mb-3 text-pink-700 dark:text-pink-400">${foundCapacity}kg Capacity (${foundPersons} persons)</h3>`
     + `<div class="mb-4 p-3 rounded-lg bg-white dark:bg-gray-800 shadow-md">`
-    + `<h4 class="text-md font-bold text-emerald-600 dark:text-emerald-400 mb-2">Technical Summary (${brand} - ${speed} m/s)</h4>`;
+    + `<h4 class="text-md font-bold text-emerald-600 dark:text-emerald-400 mb-2">Technical Summary${RT().motorData ? ` (${brand} - ${speed} m/s)` : ` (${RT().label})`}</h4>`;
   if(isMotorAvailable){
     resultsHTML += `<ul class="space-y-1 text-sm text-gray-700 dark:text-gray-300">`
       + `<li><span class="font-semibold">Motor KW:</span> ${tech.power}</li>`
@@ -1800,17 +1838,18 @@ function calculateShaftSize(){
       + `<li><span class="font-semibold">Possible AVR:</span> ${tech.avr}</li>`
       + newMotorItems(tech,'span','font-semibold')
       + `</ul>`;
-  } else { resultsHTML += `<p class="text-red-500 font-semibold text-sm">No motor data available for this combination.</p>`; }
+  } else { resultsHTML += `<p class="text-red-500 font-semibold text-sm">${RT().motorData ? NO_MOTOR : ASK_MOTOR}</p>`; }
   resultsHTML += `</div>`;
+  if(group.provisional) resultsHTML += `<p class="wlf-prov">${PROVISIONAL_NOTE}</p>`;
   allSolutions.forEach(s=>{
     const rangeW = (s.minShaftW===s.maxShaftW) ? `${s.minShaftW}mm` : `${s.minShaftW}mm to ${s.maxShaftW}mm`;
     resultsHTML += `<div class="mt-4 p-3 rounded-xl shadow-inner bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">`
       + `<h4 class="text-md font-bold mb-2 text-pink-600 dark:text-pink-400">Counter Position: ${s.position}</h4>`
       + `<ul class="space-y-2 text-gray-700 dark:text-gray-300 text-sm">`
       + `<li><span class="font-semibold">Required Shaft Width:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${rangeW}</span>`
-      + `<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car W ${width}mm + Extra ${ (s.position.includes('Left')?shaftRules.side.extraW.min:shaftRules.rear.extraW.min) }mm to ${ (s.position.includes('Left')?shaftRules.side.extraW.max:shaftRules.rear.extraW.max) }mm)</p></li>`
-      + `<li><span class="font-semibold">Required Shaft Depth:</span> ${displayDepth(s)}<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car D ${depth}mm + Min Extra ${ (s.position.includes('Left')?shaftRules.side.extraD.min:shaftRules.rear.extraD.min) }mm)</p></li>`
-      + `<li><span class="font-semibold">Max Door Opening Possible:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.door}mm</span><p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Clearance required for ${s.doorType} door)</p></li>`
+      + `<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car W ${width}mm + Extra ${s.rule.wMin}mm to ${s.rule.wMax}mm)</p></li>`
+      + `<li><span class="font-semibold">Required Shaft Depth:</span> ${displayDepth(s)}<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car D ${depth}mm + Min Extra ${s.rule.dMin}mm)</p></li>`
+      + `<li><span class="font-semibold">Max Door Opening Possible:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.door ? s.door+'mm' : 'Not possible'}</span><p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Clearance required for ${s.doorType} door)</p></li>`
       + `</ul></div>`;
   });
   resultsHTML += `</div>`;
@@ -1834,8 +1873,9 @@ function getDetailedHTML(selectedCapacityKey){
   const cardCls='bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200'; const subCard='bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600'; const subSub='bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-500';
   let html = `<div class="rounded-xl shadow-lg p-3 sm:p-4 mb-4 ${cardCls}"><div class="mb-3"><h3 class="text-lg font-bold mb-1">Technical Specifications:</h3>`;
   if(isMotorAvailable){ html += `<ul class="text-xs space-y-0.5 font-medium"><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Motor KW:</strong> ${tech.power}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Rated Ampere:</strong> ${tech.current}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Rope Configuration:</strong> ${tech.rope}</li><li><strong class="font-semibold text-emerald-600 dark:text-emerald-400">Possible AVR:</strong> ${tech.avr}</li>${newMotorItems(tech,'strong','font-semibold text-emerald-600 dark:text-emerald-400')}</ul>`; }
-  else { html += `<p class="text-red-500 font-semibold text-center mt-2 text-sm">No motor available for this configuration.</p>`; }
+  else { html += `<p class="text-red-500 font-semibold text-center mt-2 text-sm">${RT().motorData ? NO_MOTOR : ASK_MOTOR}</p>`; }
   html += `</div>`;
+  if(sample.provisional) html += `<p class="wlf-prov">${PROVISIONAL_NOTE}</p>`;
   const positions=Array.from(grouped.keys()).sort();
   positions.forEach(position=>{
     html += `<div class="rounded-lg p-3 sm:p-3 mb-3 border ${subCard}"><h3 class="text-md font-bold mb-2">Counter Position: <span class="text-pink-600 dark:text-pink-400">${position}</span></h3>`;
@@ -1916,6 +1956,52 @@ window.addEventListener('load',()=>{
   .motor-table tbody tr.no-data-available td[colspan]{grid-column:1/-1}
   .motor-table tbody tr.no-data-available td::before{content:none}
 }
+</style>
+<style>.wlf-prov{margin:8px 0;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:600;background:#fff4e5;color:#8a4b00;border:1px solid #f5c87a}body.dark .wlf-prov{background:#3a2a10;color:#ffd48a;border-color:#8a6a2a}</style>
+<script id="wlfLiftRules">
+function setLiftType(type){
+  if(!CALC_RULES.types[type]) return; liftType=type; useCapacities();
+  const t=RT(), ready=typeReady();
+  document.querySelectorAll('.lift-tabs button').forEach(b=>{ const on=b.dataset.lift===type; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+  document.querySelectorAll('.lift-note').forEach(n=>{ n.hidden=ready; n.textContent=ready ? '' : notReadyText(); });
+  ['speed','brand','speed2','brand2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.parentElement.hidden=!t.motorData; });
+  ['doorPanel','doorPanel2'].forEach(id=>{ const el=document.getElementById(id), was=el.value; el.innerHTML=activePanels().map(p=>`<option value="${p}">${p} panel</option>`).join(''); if(activePanels().includes(was)) el.value=was; el.parentElement.hidden=activePanels().length<2; });
+  ['resultsCabin','resultsShaft'].forEach(id=>{ const el=document.getElementById(id); el.style.display='none'; el.innerHTML=''; });
+  ['errorMessageCabin','errorMessageShaft'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  globalAllSolutions=[];
+  const specs=document.getElementById('homeSpecs'), caps=Object.keys(capacityData).map(Number);
+  if(specs) specs.textContent = type==='traction' ? `MR • ${Math.min(...caps)}-${Math.max(...caps)}kg • Max 1.5 m/s • EN81-20` : t.label+(caps.length ? ` • ${Math.min(...caps)}-${Math.max(...caps)}kg` : '');
+}
+window.getCalcRules=()=>clone(CALC_RULES);
+window.getDefaultCalcRules=()=>clone(DEFAULT_CALC_RULES);
+window.applyCalcRules=(rules, preview)=>{ if(!rules || !rules.types || !rules.types.traction || !rules.types.traction.groups.length) return; window.calcPreview=!!preview; CALC_RULES=clone(rules); setLiftType(liftType); };
+// for the rules editor's test box: results from draft rules, nothing on screen changes
+window.testCalcRules=(rules, type, w, d, floors, doorType, panel)=>{
+  const keep=[CALC_RULES,liftType]; CALC_RULES=clone(rules); liftType=type; useCapacities();
+  try{
+    const f=getCapacityDetails(w,d); if(!f.foundCapacity) return { error:`No capacity matches a cabin area of ${(w*d/1e6).toFixed(2)} m².` };
+    const g=groupFor(f.foundCapacity);
+    if(w<g.cabin.minW||w>g.cabin.maxW||d<g.cabin.minD||d>g.cabin.maxD) return { error:`${f.foundCapacity} kg: cabin must be ${g.cabin.minW}-${g.cabin.maxW} wide and ${g.cabin.minD}-${g.cabin.maxD} deep.` };
+    return { capacity:f.foundCapacity, persons:f.foundPersons, solutions:solveShaft(w,d,floors,doorType,panel,g) };
+  } finally { CALC_RULES=keep[0]; liftType=keep[1]; useCapacities(); }
+};
+function loadCalcRules(){
+  return fetch('https://hsqzrzmdxotorgwqrour.supabase.co/rest/v1/wlf_calc_rules?id=eq.1&select=data',{cache:'no-store',headers:CALC_KEY})
+    .then(r=>r.ok ? r.json() : null).then(rows=>{ if(rows && rows[0]) window.applyCalcRules(rows[0].data); }).catch(()=>{});
+}
+window.loadCalcRules=loadCalcRules;
+useCapacities(); setLiftType('traction');
+window.calcRulesReady=loadCalcRules();
+</script>
+<style id="wlfLiftTabs">
+.lift-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:12px auto 14px;max-width:460px;width:100%;border-radius:14px;background:rgba(120,120,128,.14)}
+.lift-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px;border-radius:11px;border:0;background:transparent;font-size:13px;font-weight:600;color:#3a3a3c;cursor:pointer;transition:background .25s,box-shadow .25s,color .25s}
+.lift-tabs button svg{width:17px;height:17px;flex:none}
+.lift-tabs button.on{background:#fff;color:#4033c4;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+body.dark .lift-tabs button{color:#d1d1d6} body.dark .lift-tabs button.on{background:#3a3a3c;color:#fff}
+@media (max-width:360px){.lift-tabs button{flex-direction:column;gap:2px;font-size:12px}}
+.lift-note{max-width:460px;margin:0 auto 12px;padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;text-align:center;background:#fff4e5;color:#8a4b00;border:1px solid #f5c87a}
+.lift-note[hidden],.panel-field[hidden]{display:none}
 </style>
 </body>
 </html>
