@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-29', summary:'Version 5.4: floating Filter sections (block wlfV54).' },
     { date:'2026-12-29', summary:'Version 5.3: compact search results, new Filter bars, theme switch beside the bell, dark side menu (block wlfV53).' },
-    { date:'2026-12-29', summary:'Version 5.2: phone Back button works inside the app (block wlfV52).' },
-    { date:'2026-12-29', summary:'Version 5.1: compact category logs like My Tasks (block wlfV51).' }
+    { date:'2026-12-29', summary:'Version 5.2: phone Back button works inside the app (block wlfV52).' }
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19768,11 +19768,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=34; // updates since Version 2.0
+  const TOTAL=35; // updates since Version 2.0
   const LOG=[
+    {v:'5.4',date:'29 Dec 2026',notes:['Filter sections now float above the page, in both themes.']},
     {v:'5.3',date:'29 Dec 2026',notes:['Search results and Filter bars have a new, cleaner look.','Light / Dark switch is now beside the bell.','Side menu is dark in the dark theme.']},
     {v:'5.2',date:'29 Dec 2026',notes:['The phone’s Back button now goes back inside the app instead of closing it.','Back closes an open menu or popup first.']},
-    {v:'5.1',date:'29 Dec 2026',notes:['The six category logs now use the same compact list as My Tasks.','On phone, tap an entry to see its buttons.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22175,5 +22175,13 @@ html[data-theme="dark"] body #wlfSide nav.tabs button.wlf-new:not(#_a):not(#_b):
   box.addEventListener('click',e=>{ if(!phone()||e.target.closest('button,a,input,summary,.search-result-details')) return; e.target.closest('.search-result-summary')?.querySelector('.search-view-btn')?.click(); });
 })();
 </script>
+<style id="wlfV54Css">
+/* 5.4: the Filter section floats above the page: lighter face, bright top edge, solid under-edge, layered shadow */
+html body #appShell{--fl-bar:linear-gradient(180deg,#FFFFFF 0%,#E8EEFD 100%);--fl-face:#fff;--fl-line:#D3DCF4;--fl-edge:#B7C5EC;
+ --fl-float:0 3px 0 var(--fl-edge),0 8px 14px -4px rgba(30,52,120,.22),0 22px 34px -10px rgba(30,52,120,.34),inset 0 1px 0 #fff;}
+html[data-theme="dark"] body #appShell{--fl-bar:linear-gradient(180deg,#394C7E 0%,#27365E 100%);--fl-face:#1C2233;--fl-line:#53689F;--fl-edge:#121A30;
+ --fl-float:0 3px 0 var(--fl-edge),0 9px 16px -4px rgba(0,0,0,.6),0 24px 36px -10px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.18);}
+html body #appShell :is(#view-search .search-tools-shell,#view-category .cat-tools-shell,#view-dashboard .dash-tools-shell,#view-gantt .project-tools-shell,.pq details.pqx-fold):not(#_a):not(#_b){border:1px solid var(--fl-line) !important;background:var(--fl-face) !important;box-shadow:var(--fl-float) !important;margin-bottom:22px !important;position:relative;z-index:2;}
+</style>
 </body>
 </html>
