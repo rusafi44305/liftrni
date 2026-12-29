@@ -19922,6 +19922,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'3.9',date:'29 Dec 2026',notes:['New query: the calculator result and the query form open and close smoothly, one at a time']},
     {v:'3.8',date:'29 Dec 2026',notes:['Query and feedback forms can have section headers','Superadmin adds, renames, orders and deletes sections in Admin → Forms']},
     {v:'3.7',date:'29 Dec 2026',notes:['Sales Queries: status tiles, one Filter box, separate Waiting and Solved lists','Sales Queries: Superadmin sees team performance']},
     {v:'3.6',date:'29 Dec 2026',notes:['Home: each category card shows its 30 day trend','Home: Needs attention folds to one line; Superadmin chooses who sees it','Home: the two cards in each group sit side by side']},
@@ -20906,6 +20907,72 @@ window.wlfBoss=function(kind,q){
     });
   }
   [['pqList',['sales','hydraulic']],['pqHistList',['sales','hydraulic']],['ifList',['install']]].forEach(([id,kinds])=>{ const l=$(id); if(l) new MutationObserver(()=>answers(l,kinds)).observe(l,{childList:true}); });
+})();
+</script>
+<style id="wlfV39Css">
+  html body #appShell .pq #pqsCheck.pq-btn:not(#_a),html body #appShell .pq #pqsSkip.pq-btn:not(#_a){display:inline-flex;align-items:center;gap:9px;transition:transform .15s,box-shadow .25s,filter .2s;}
+  html body #appShell .pq #pqsCheck.pq-btn:active:not(#_a),html body #appShell .pq #pqsSkip.pq-btn:active:not(#_a){transform:scale(.97);}
+  html body #appShell .pq #pqsCheck.pq-btn.wlf-open:not(#_a),html body #appShell .pq #pqsSkip.pq-btn.wlf-open:not(#_a){box-shadow:0 0 0 3px rgba(11,98,184,.22),0 6px 16px rgba(10,42,85,.18);}
+  #pqsCheck::after,#pqsSkip::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .35s cubic-bezier(.22,1,.36,1);}
+  #pqsCheck.wlf-open::after,#pqsSkip.wlf-open::after{transform:translateY(2px) rotate(225deg);}
+  #pqsCheck:disabled::after{width:13px;height:13px;border-width:2px;border-radius:50%;border-top-color:transparent;transform:none;animation:wlfSpin .7s linear infinite;} @keyframes wlfSpin{to{transform:rotate(360deg);}}
+  #pqNew.hyd #pqsCheck,#pqNew.hyd #pqsSkip{display:none !important;}
+</style>
+<script id="wlfV39Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  const form=$('pqSendForm'), result=$('pqsResult'), check=$('pqsCheck'), skip=$('pqsSkip');
+  if(!form||!result||!check||!skip) return;
+  const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const shown=el=>el.style.display!=='none';
+  const ease='cubic-bezier(.22,1,.36,1)';
+  const state=new Map(), running=new Map();
+  const mark=()=>{ [[check,result],[skip,form]].forEach(([b,el])=>{ const on=shown(el); b.classList.toggle('wlf-open',on); b.setAttribute('aria-expanded',String(on)); }); };
+  function stop(el){ (running.get(el)||[]).forEach(a=>a.cancel()); running.delete(el); el.style.overflow=''; }
+  // the panel grows open, and its rows follow one after another
+  function open(el){
+    stop(el); if(still()||!el.offsetHeight) return;
+    const h=el.offsetHeight, ms=Math.min(720,420+h/8);
+    el.style.overflow='hidden';
+    const grow=el.animate([{height:'0px',opacity:0,paddingTop:0,paddingBottom:0},{height:h+'px',opacity:1}],{duration:ms,easing:ease});
+    const rows=[...el.querySelectorAll(':scope>*,#pqFields>*')].filter(x=>x.id!=='pqFields'&&x.offsetHeight).slice(0,14);
+    const fade=rows.map((r,i)=>r.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:460,delay:90+i*45,easing:ease,fill:'backwards'}));
+    running.set(el,[grow,...fade]);
+    grow.onfinish=()=>{ el.style.overflow=''; if(el.getBoundingClientRect().top>innerHeight-140) el.scrollIntoView({behavior:'smooth',block:'start'}); };
+  }
+  function close(el){
+    if(!shown(el)) return Promise.resolve();
+    stop(el);
+    const done=()=>{ state.set(el,false); el.style.display='none'; el.style.overflow=''; mark(); };
+    if(still()){ done(); return Promise.resolve(); }
+    el.style.overflow='hidden';
+    // only the part on screen is animated, so a long form does not rush past
+    const h=Math.min(el.offsetHeight,innerHeight);
+    const a=el.animate([{height:h+'px',opacity:1,transform:'none'},{height:'0px',opacity:0,transform:'translateY(-6px)',paddingTop:0,paddingBottom:0}],{duration:360,easing:'cubic-bezier(.55,0,.2,1)',fill:'forwards'});
+    running.set(el,[a]);
+    return new Promise(ok=>{ a.onfinish=()=>{ done(); a.cancel(); running.delete(el); ok(); }; a.oncancel=ok; });
+  }
+  [form,result].forEach(el=>{ state.set(el,shown(el)); new MutationObserver(()=>{ const on=shown(el), was=state.get(el); state.set(el,on); if(on&&!was) open(el); mark(); }).observe(el,{attributes:true,attributeFilter:['style']}); });
+  const runCheck=check.onclick, runSkip=skip.onclick;
+  const ready=()=>['pqsW','pqsD','pqsF'].every(id=>{ const n=Number($(id).value.trim()); return Number.isInteger(n)&&n>0; })&&['pqsS','pqsB','pqsT'].every(id=>$(id).value);
+  let busy=false;
+  check.onclick=async()=>{
+    if(busy) return; busy=true;
+    try{
+      if(shown(result)&&!shown(form)) await close(result);          // second tap folds the solution away
+      else if(shown(result)) await close(form);                      // form open under the solution: keep the solution
+      else { if(ready()) await close(form); await runCheck(); }
+    } finally { busy=false; }
+  };
+  skip.onclick=async()=>{
+    if(busy) return; busy=true;
+    try{
+      if(shown(form)&&!shown(result)) await close(form);             // second tap folds the form away
+      else if(shown(form)) await close(result);                      // form already open: fold the solution away
+      else { await close(result); runSkip(); }
+    } finally { busy=false; }
+  };
+  mark();
 })();
 </script>
 </body>
