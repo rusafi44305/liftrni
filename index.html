@@ -4247,6 +4247,7 @@
       </button>
       <button data-view="installfb" title="Installation Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
       <button data-view="prodlog" title="Production Log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l6 4V9l6 4V4h6v17z"/></svg></button>
+      <button data-view="devfb" title="Development Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 1 4 12.700V17H8v-2.300A7 7 0 0 1 12 2z"/></svg></button>
       <button data-view="admin" title="Admin">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4.5" stroke-width="1.8"/></svg>
       </button>
@@ -5455,6 +5456,7 @@
     <iframe id="wlfCalcFrame" title="Lift calculator"></iframe>
   </div>
 
+  <div class="view" id="view-devfb"><div class="dvf"></div></div>
   <div class="view" id="view-queries">
     <style>
       .pq{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
@@ -5471,7 +5473,7 @@
       .pq button.pq-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;margin:0 6px 6px 0;}
       .pq button.pq-main{background:var(--accent,#6d8bff);border-color:transparent;color:#0d0f14;font-weight:700;}
       .pq iframe{width:100%;height:70vh;border:1px solid var(--border);border-radius:10px;background:#fff;}
-      body.wlf-sales nav.tabs button:not([data-view="queries"]):not([data-view="calc"]){display:none !important;}
+      body.wlf-sales nav.tabs button:not([data-view="queries"]):not([data-view="calc"]):not([data-view="devfb"]){display:none !important;}
     </style>
     <div class="pq">
       
@@ -8756,7 +8758,7 @@
   // ============================================================
   // 2026-11-26 WLF Push Notifications (separate from opening announcements)
   // ============================================================
-  const WLF_PUSH_VIEWS = new Set(['home','dashboard','mytasks','search','gantt','chat','notebook','queries','installfb']);
+  const WLF_PUSH_VIEWS = new Set(['devfb','home','dashboard','mytasks','search','gantt','chat','notebook','queries','installfb']);
   const wlfPushRequestedView = (() => {
     try{const v=new URL(location.href).searchParams.get('wlf_push_view');return WLF_PUSH_VIEWS.has(v)?v:null;}catch{return null;}
   })();
@@ -9606,18 +9608,6 @@
     // notification, just surfaced live here alongside the real ones.
     let pendingCount = 0;
     let pendingListHtml = '';
-    if(currentProfile?.role === 'superadmin'){
-      const { data: pending } = await sb.from('profiles').select('id').eq('status', 'pending');
-      pendingCount = (pending || []).length;
-      if(pendingCount){
-        pendingListHtml = `
-          <div onclick="toggleNotifPanel(); showView('admin'); onViewShown('admin');" style="padding:9px 8px; border-radius:8px; cursor:pointer; margin-bottom:4px; background:color-mix(in srgb, var(--red) 12%, transparent);" onmouseover="this.style.background='var(--surface-alt)'" onmouseout="this.style.background='color-mix(in srgb, var(--red) 12%, transparent)'">
-            <div style="font-size:12.5px; font-weight:600;">${pendingCount} account${pendingCount===1?'':'s'} waiting for your approval</div>
-            <div style="font-size:10.5px; color:var(--text-faint); margin-top:3px;">Tap to review in Admin</div>
-          </div>`;
-      }
-    }
-
     if(currentUser?.id!==targetUserId || requestId!==wlfNotificationLoadId)return;
     const totalBadgeCount = unread + pendingCount;
     badge.style.display = totalBadgeCount > 0 ? 'flex' : 'none';
@@ -18445,7 +18435,7 @@ for a competing inline style first.`;
 (function(){
   const shell=document.getElementById('appShell'), nav=document.getElementById('tabs'), header=document.querySelector('header.topnav');
   if(!shell||!nav||!header) return;
-  const labels={home:'Home',search:'Lift Trace',mytasks:'My Tasks',chat:'Team Chat',dashboard:'Dashboard',notebook:'Notebook',gantt:'Project Manager',calc:'Calculator',queries:'Sales Queries',installfb:'Installation Feedback',prodlog:'Production Log',admin:'Admin',formbuilder:'Query Form',access:'Access Control',status:'Database Status'};
+  const labels={home:'Home',search:'Lift Trace',mytasks:'My Tasks',chat:'Team Chat',dashboard:'Dashboard',notebook:'Notebook',gantt:'Project Manager',calc:'Calculator',queries:'Sales Queries',installfb:'Installation Feedback',devfb:'Development Feedback',prodlog:'Production Log',admin:'Admin',formbuilder:'Query Form',access:'Access Control',status:'Database Status'};
   nav.querySelectorAll('button[data-view]').forEach(b=>{ const t=document.createElement('span'); t.className='ws-label'; t.textContent=labels[b.dataset.view]||b.title; const badge=b.querySelector('#chatUnreadBadge'); badge?b.insertBefore(t,badge):b.appendChild(t); });
   const group=(text,view)=>{ const d=document.createElement('div'); d.className='ws-group'; d.textContent=text; nav.insertBefore(d,nav.querySelector('[data-view="'+view+'"]')); return d; };
   group('WORKSPACE','home'); const adminGroup=group('ADMINISTRATION','admin');
@@ -18715,6 +18705,7 @@ for a competing inline style first.`;
     ['queries','Sales Queries',[['send','Send a query','#pqNew'],['list','Query list','#view-queries .pq > .panel:not(#pqNew):not(#pqPreview)']]],
     ['installfb','Installation Feedback',[['send','Send feedback','#ifNew'],['list','Feedback list','#ifListPanel']]],
     ['prodlog','Production Log',[]],
+    ['devfb','Development Feedback (send)',[]],
     ['quicklinks','Quick Links (top-right menu)',[]],
     ['live','LIVE bar',[['sales','Sales query work','#wlfLive .wl-k-sales'],['install','Installation feedback work','#wlfLive .wl-k-install'],['projects','Project work','#wlfLive .wl-k-proj'],['recent','Recent activity','#wlfRecent']]]
   ];
@@ -18722,7 +18713,7 @@ for a competing inline style first.`;
   const LABEL={}; TREE.forEach(([k,t,subs])=>{ LABEL[k]=t; subs.forEach(x=>LABEL[k+'.'+x[0]]=t+' › '+x[1]); });
   const allKeys=()=>Object.keys(LABEL);
   // The layers of the organisation. "show" is the starting tick list until the Superadmin saves their own.
-  const keysExcept=(show)=>allKeys().filter(k=>!show.includes(k.split('.')[0]));
+  const keysExcept=(show)=>allKeys().filter(k=>k!=='devfb'&&!show.includes(k.split('.')[0]));
   const LIVE_OFF={sales:['live.install','live.projects','live.recent'],installation:['live.sales','live.projects','live.recent'],production:['live','live.sales','live.install','live.projects','live.recent']};
   const notLive=k=>k!=='live'&&!k.startsWith('live.');
   const LAYERS={
@@ -18750,7 +18741,7 @@ for a competing inline style first.`;
   // The tick list. "hidden" is a Set that is edited in place.
   function checklist(box,hidden,only){
     box.textContent=''; box.className='wpm-grid';
-    TREE.filter(g=>!only||only.includes(g[0])||g[0]==='quicklinks'||g[0]==='live').forEach(([key,title,subs])=>{
+    TREE.filter(g=>!only||only.includes(g[0])||g[0]==='devfb'||g[0]==='quicklinks'||g[0]==='live').forEach(([key,title,subs])=>{
       const g=el('div','wpm-group'), head=el('label','head'), h=el('input'); h.type='checkbox'; h.dataset.key=key;
       h.checked=!hidden.has(key); head.append(el('span','',title),h); g.appendChild(head);
       const kids=subs.map(([sub,name])=>{
@@ -19933,6 +19924,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'4.1',date:'29 Dec 2026',notes:['Price mail is grouped into the same sections as the form.','New sales query makes the Sales Queries menu blink until you open it.','New Development Feedback menu.','Device notification helper and test button.','Account approvals show on the Admin menu.']},
     {v:'4.0',date:'29 Dec 2026',notes:['“Client / Project name” can be renamed and moved in Admin → Forms.','Hydraulic Lift query form is grouped into sections.','Price request mail names the lift type.']},
     {v:'3.9',date:'29 Dec 2026',notes:['New query: the calculator result and the query form open and close smoothly, one at a time']},
     {v:'3.8',date:'29 Dec 2026',notes:['Query and feedback forms can have section headers','Superadmin adds, renames, orders and deletes sections in Admin → Forms']},
@@ -20053,7 +20045,7 @@ window.wlfBoss=function(kind,q){
   function toast(text){
     let box=document.getElementById('wlfToasts'); if(!box){ box=document.createElement('div'); box.id='wlfToasts'; box.setAttribute('role','status'); document.body.appendChild(box); }
     const t=document.createElement('button'); t.type='button'; t.textContent='🔔 '+text;
-    const view=/feedback/i.test(text)?'installfb':/quer/i.test(text)?'queries':null;
+    const view=/development/i.test(text)?'devfb':/feedback/i.test(text)?'installfb':/quer/i.test(text)?'queries':null;
     t.onclick=()=>{ t.remove(); if(view){ showView(view); onViewShown(view); } };
     box.appendChild(t); while(box.children.length>3) box.firstChild.remove();
     setTimeout(()=>t.remove(),9000);
@@ -20368,12 +20360,25 @@ window.wlfBoss=function(kind,q){
   async function loadMail(){
     try{ const { data } = await sb.from('wlf_price_mail').select('to_list, cc_list').maybeSingle(); if(data) mail = data; }catch(e){}
   }
+  let mailSecs = [];
+  const SHAFT_Q = ['Shaft width (mm)','Shaft depth (mm)','Number of floors','Speed (m/s)','Motor brand','Door type'];
+  // the answers under the same headings, in the same order, as the form
+  function sectioned(q){
+    const left = new Map(Object.entries(q.answers || {}).filter(([k,v]) => v && k !== 'Request type' && k !== 'Lift category'));
+    const out = [], block = (title, keys) => { const mine = keys.filter(k => left.has(k)); if(!mine.length) return; out.push('', '== ' + title.toUpperCase() + ' =='); mine.forEach(k => { out.push(k + ': ' + left.get(k)); left.delete(k); }); };
+    const secs = mailSecs.filter(x => !x.key), shaft = mailSecs.find(x => x.key === 'shaft');
+    if(!secs.length) return ['', ...[...left].map(([k,v]) => k + ': ' + v)];
+    if(!hyd(q)) block((shaft && shaft.t) || 'Shaft check', SHAFT_Q.filter(k => !secs.some(x => x.f.includes(k))));
+    secs.forEach(x => block(x.t, x.f));
+    block('Other details', [...left.keys()]);
+    return out;
+  }
   function textOf(q){
-    const lines = Object.entries(q.answers || {}).filter(([k,v]) => v && k !== 'Request type' && k !== 'Lift category').map(([k,v]) => k + ': ' + v);
+    const lines = sectioned(q);
     const calc = q.calc_summary && q.calc_summary !== 'Not a shaft size question.' ? q.calc_summary.split('\n').slice(1).join('\n') : '';
     return ['Dear R&I Team,', '', 'Please share the price (BOM) for the following ' + (hyd(q) ? 'hydraulic lift' : 'traction lift') + ' query.', '',
-      'Query code: ' + (q.code || '#' + q.serial), 'Project: ' + q.project_name, 'Requested by: ' + q.sales_name, '', ...lines,
-      ...(calc ? ['', 'Calculator check:', calc] : []), '', 'Regards,', q.sales_name].join('\n');
+      'Query code: ' + (q.code || '#' + q.serial), 'Project: ' + q.project_name, 'Requested by: ' + q.sales_name, ...lines,
+      ...(calc ? ['', '== CALCULATOR CHECK ==', calc] : []), '', 'Regards,', q.sales_name].join('\n');
   }
   const hyd = q => (q.answers || {})['Lift category'] === 'Hydraulic';
   const subjectOf = q => 'Price request (' + (hyd(q) ? 'Hydraulic' : 'Traction') + ') - ' + (q.code || '#' + q.serial) + ' - ' + q.project_name;
@@ -20395,7 +20400,8 @@ window.wlfBoss=function(kind,q){
     copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
     x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
   };
-  window.wlfPriceMail = function(q){
+  window.wlfPriceMail = async function(q){
+    try{ mailSecs = await window.wlfSections(hyd(q) ? 'hydraulic' : 'sales'); }catch(e){ mailSecs = []; }
     document.getElementById('wlfMailShade')?.remove();
     const e = v => escapeHtml(String(v)), back = document.activeElement;
     const s = document.createElement('div'); s.id = 'wlfMailShade';
@@ -21017,5 +21023,131 @@ window.wlfBoss=function(kind,q){
     html body #appShell #wlfQGrid>label:not(#_a){grid-column:span var(--span,2);}
   }
 </style>
+<style id="wlfV41Css">
+  @media(max-width:600px){body:has(#view-devfb.active) #wlfPageTitle{font-size:16px !important;}}
+  nav.tabs button.wlf-new{animation:wlfGlow 1.6s ease-out infinite;}
+  nav.tabs button.wlf-new .wlf-badge{animation:wlfPop 1.6s ease-in-out infinite;}
+  nav.tabs button.wlf-new::after{content:'নতুন';background:#FFC93C;color:#412402;border-radius:999px;font-size:11px;font-weight:700;padding:2px 9px;margin-left:6px;order:1;}
+  nav.tabs button.wlf-new .wlf-badge{order:2;}
+  .wlf-menu-new{animation:wlfGlow 1.6s ease-out infinite;position:relative;}
+  .wlf-menu-new::after{content:'';position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#FFC93C;border:2px solid var(--surface,#fff);}
+  @keyframes wlfGlow{0%{box-shadow:0 0 0 0 rgba(255,176,0,.95)}70%,100%{box-shadow:0 0 0 10px rgba(255,176,0,0)}}
+  @keyframes wlfPop{0%,100%{transform:scale(1)}30%{transform:scale(1.28)}}
+  @media(prefers-reduced-motion:reduce){nav.tabs button.wlf-new,.wlf-menu-new{animation:none;box-shadow:0 0 0 3px #FFB000;} nav.tabs button.wlf-new .wlf-badge{animation:none;}}
+  #wlfAlertBar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid #E0A23D;background:color-mix(in srgb,#E0A23D 12%,var(--surface));color:var(--text);font-size:13px;}
+  #wlfAlertBar[hidden]{display:none;} #wlfAlertBar span{flex:1;min-width:190px;}
+  #wlfAlertBar button,#wlfTestAlert{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:8px 14px;font:700 12px 'IBM Plex Sans',sans-serif;cursor:pointer;}
+  #wlfAlertBar button.on{background:#0B62B8;border-color:#0B62B8;color:#fff;}
+  #wlfTestAlert{display:block;width:100%;margin:6px 0 2px;} #wlfTestAlert[hidden]{display:none;}
+  .dvf{max-width:760px;margin:0 auto;}
+  .dvf textarea{width:100%;box-sizing:border-box;min-height:110px;padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font:500 14px/1.5 'IBM Plex Sans',sans-serif;}
+  .dvf .note{font-size:12.5px;color:var(--text-dim);margin:4px 0 10px;}
+  .dvf .send{border:0;border-radius:9px;background:#0B62B8;color:#fff;font-weight:700;padding:11px 20px;cursor:pointer;margin-top:10px;}
+  .dvf .item{border:1px solid var(--border);border-left:4px solid #0B62B8;border-radius:0 12px 12px 0;padding:10px 12px;margin-top:8px;background:var(--surface);}
+  .dvf .item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;}
+  .dvf .item small{display:flex;justify-content:space-between;align-items:center;color:var(--text-faint);margin-top:6px;}
+  .dvf .item button{border:0;background:none;color:#C0141A;font-weight:600;font-size:12px;cursor:pointer;}
+</style>
+<script id="wlfV41Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  const me=()=>(typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.status==='active')?currentProfile:null;
+  const nav=v=>document.querySelector('nav.tabs button[data-view="'+v+'"]');
+  const shown=el=>el&&el.style.display!=='none'&&getComputedStyle(el).display!=='none';
+  const make=(tag,cls,text)=>{ const d=document.createElement(tag); if(cls) d.className=cls; if(text!=null) d.textContent=text; return d; };
+  let rni=null, rniFor=null;
+
+  // ---- new sales query: the menu button blinks until this person clicks it (remembered on the server) ----
+  const menuButton=()=>document.querySelector('#wlfMenuBtn,.ws-toggle,#wlfSideToggle,[data-wlf-menu]')||[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='☰'||/open menu/i.test(b.getAttribute('aria-label')||''));
+  function blink(on){
+    nav('queries')?.classList.toggle('wlf-new',on);
+    menuButton()?.classList.toggle('wlf-menu-new',on&&innerWidth<=900);
+  }
+  async function checkNew(){
+    const p=me(); if(!p||p.role==='sales'||p.discipline!=='mechanical'||!shown(nav('queries'))){ blink(false); return; }
+    const { data:seen, error }=await sb.from('wlf_query_seen').select('seen_at').eq('user_id',p.id).maybeSingle(); if(error) return;
+    const { data }=await sb.from('presales_queries').select('id').eq('status','waiting').gt('created_at',seen?.seen_at||'2000-01-01').limit(1);
+    blink(!!data?.length);
+  }
+  async function seenNow(){ if(!nav('queries')?.classList.contains('wlf-new')) return; blink(false); await sb.rpc('wlf_mark_queries_seen'); }
+  nav('queries')?.addEventListener('click',seenNow);
+  const baseViewShown=window.onViewShown;
+  window.onViewShown=function(name){ if(name==='queries') seenNow(); if(name==='devfb') loadFeedback(); if(name==='access') coverage(); return baseViewShown(name); };
+
+  // ---- accounts waiting for approval: a number on the Admin menu, not in the bell ----
+  async function pendingBadge(){
+    const b=nav('admin'); if(!b) return; let n=0;
+    if(me()?.role==='superadmin'){ const { data }=await sb.from('profiles').select('id').eq('status','pending'); n=(data||[]).length; }
+    let t=b.querySelector('.wlf-badge'); if(!t){ t=make('span','wlf-badge'); b.appendChild(t); }
+    t.hidden=!n; if(t.textContent!==String(n)) t.textContent=n;
+    t.title=n+' account'+(n===1?'':'s')+' waiting for approval';
+  }
+
+  // ---- device alerts: tell R&I when this device will not ring ----
+  async function isRni(){
+    const p=me(); if(!p) return false;
+    if(rniFor!==p.id){ const { data, error }=await sb.rpc('wlf_is_rni'); if(error) return false; rni=!!data; rniFor=p.id; }
+    return rni;
+  }
+  const bar=make('div'); bar.id='wlfAlertBar'; bar.hidden=true;
+  const barText=make('span'), barOn=make('button','on','Turn on'), barLater=make('button','','Later');
+  barOn.type=barLater.type='button'; bar.append(barText,barOn,barLater);
+  barOn.onclick=async()=>{ await toggleWlfDevicePushSwitch(); setTimeout(alertState,1500); };
+  barLater.onclick=()=>{ try{ sessionStorage.setItem('wlfAlertLater','1'); }catch(e){} bar.hidden=true; };
+  const test=make('button','','Send a test notification'); test.type='button'; test.id='wlfTestAlert'; test.hidden=true;
+  test.onclick=async()=>{ test.disabled=true; const { error }=await sb.rpc('wlf_test_notification'); if(!error) await sb.functions.invoke('wlf-alert',{body:{}}).catch(()=>{}); test.textContent=error?error.message:'Sent. It should appear within a few seconds.'; setTimeout(()=>{ test.textContent='Send a test notification'; test.disabled=false; loadNotifications(); },6000); };
+  $('notifList')?.before(test);
+  $('view-home')?.before(bar);
+  async function alertState(){
+    const yes=await isRni(), on=$('wlfPushDeviceSwitch')?.getAttribute('aria-checked')==='true';
+    test.hidden=!yes||!on;
+    let later=false; try{ later=sessionStorage.getItem('wlfAlertLater')==='1'; }catch(e){}
+    const blocked=('Notification' in window)&&Notification.permission==='denied';
+    barText.textContent=!('Notification' in window)?'This browser cannot show notifications. On iPhone, add the site to the Home Screen and open it from there.':blocked?'Notifications are blocked in this browser. Allow them in the site settings, then turn them on.':'Notifications are off on this device, so new sales queries will not ring here.';
+    barOn.hidden=blocked||!('Notification' in window);
+    bar.hidden=!yes||on||later;
+  }
+
+  // ---- Access Control: who will actually receive device alerts ----
+  async function coverage(){
+    if(me()?.role!=='superadmin') return;
+    const view=$('view-access'); if(!view) return;
+    const { data, error }=await sb.rpc('wlf_push_coverage'); if(error) return;
+    let box=$('wlfPushCover'); if(!box){ box=make('div','panel'); box.id='wlfPushCover'; view.appendChild(box); }
+    box.textContent=''; const on=data.filter(x=>x.devices>0).length;
+    box.append(make('div','block-title','Device notifications ('+on+' of '+data.length+' R&I on)'));
+    data.sort((a,b)=>a.devices-b.devices).forEach(x=>{ const l=make('div','wac-line',x.name); l.append(make('small','',x.devices?'On · '+x.devices+' device'+(x.devices>1?'s':''):'Off: will not get phone or desktop alerts')); box.appendChild(l); });
+  }
+
+  // ---- Development Feedback: anyone allowed can send, only R&I can read, no sender is stored ----
+  const view=$('view-devfb'), wrap=view?.querySelector('.dvf');
+  if(wrap){
+    const form=make('form','panel'); const title=make('h3','','Send feedback for development');
+    const note=make('div','note','Your name is not saved. Only the R&I engineers can read this.');
+    const box=document.createElement('textarea'); box.maxLength=2000; box.required=true; box.placeholder='What should be better, or what is missing?'; box.setAttribute('aria-label','Your feedback');
+    const send=make('button','send','Send'); send.type='submit'; const msg=make('div','note'); msg.setAttribute('aria-live','polite');
+    form.append(title,note,box,send,msg);
+    form.onsubmit=async e=>{ e.preventDefault(); if(box.value.trim().length<5){ msg.textContent='Please write a little more.'; return; } send.disabled=true; const { error }=await sb.rpc('wlf_feedback_send',{p_body:box.value.trim()}); send.disabled=false; msg.textContent=error?error.message:'Sent. Thank you.'; if(!error){ box.value=''; loadFeedback(); } };
+    const list=make('div','panel'); list.id='dvfList'; list.hidden=true;
+    wrap.append(form,list);
+  }
+  async function loadFeedback(){
+    const list=$('dvfList'); if(!list) return;
+    const yes=await isRni(); list.hidden=!yes; if(!yes) return;
+    const { data, error }=await sb.from('wlf_dev_feedback').select('id,body,day').order('seq',{ascending:false}).limit(200);
+    list.textContent=''; list.append(make('h3','','Received'+(data?.length?' ('+data.length+')':'')));
+    if(error){ list.append(make('div','note','Could not load: '+error.message)); return; }
+    if(!data.length) list.append(make('div','note','No feedback yet.'));
+    data.forEach(f=>{ const item=make('div','item'), foot=make('small'); item.append(make('p','',f.body));
+      foot.append(make('span','',new Date(f.day).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})));
+      if(me()?.role==='superadmin'){ const del=make('button','','Delete'); del.type='button'; del.onclick=async()=>{ if(!confirm('Delete this feedback?')) return; const { error }=await sb.from('wlf_dev_feedback').delete().eq('id',f.id); if(error) alert(error.message); loadFeedback(); }; foot.appendChild(del); }
+      item.appendChild(foot); list.appendChild(item); });
+  }
+
+  const round=()=>{ if(!me()) return; checkNew(); pendingBadge(); alertState(); };
+  setTimeout(round,2000); setInterval(round,15000);
+  const badge=$('notifBadge'); if(badge) new MutationObserver(checkNew).observe(badge,{childList:true,attributes:true});
+})();
+</script>
 </body>
 </html>
