@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-29', summary:'Version 4.9: compact My Tasks list; animated notification icons (block wlfV49).' },
     { date:'2026-12-29', summary:'Version 4.8: the notification banner follows the profile switch at once, the device reconnects after sign-in, and the banner waits for the connection check.' },
-    { date:'2026-12-29', summary:'Version 4.7: calculator rules editable by Superadmin (table wlf_calc_rules), Traction/Home/Hydraulic tabs, sizes up to 5000 kg.' },
-    { date:'2026-12-29', summary:'Version 4.6: new look for Team Chat and Project Manager.' }
+    { date:'2026-12-29', summary:'Version 4.7: calculator rules editable by Superadmin (table wlf_calc_rules), Traction/Home/Hydraulic tabs, sizes up to 5000 kg.' }
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19766,11 +19766,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=29; // updates since Version 2.0
+  const TOTAL=30; // updates since Version 2.0
   const LOG=[
+    {v:'4.9',date:'29 Dec 2026',notes:['My Tasks: a compact, cleaner list of your entries.','Animated icons for notifications and waiting work.']},
     {v:'4.8',date:'29 Dec 2026',notes:['The notification message goes away as soon as notifications are on.','Notifications reconnect by themselves after you sign in again.']},
     {v:'4.7',date:'29 Dec 2026',notes:['Calculator: Traction, Home and Hydraulic Lift tabs.','Calculator: Superadmin can change the size and door rules.','Calculator: solutions up to 5000 kg.']},
-    {v:'4.6',date:'29 Dec 2026',notes:['Team Chat: day labels, grouped bubbles and a cleaner message box.','Project Manager: days left, work done and time used on each project.']}
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -21783,6 +21783,97 @@ window.wlfBoss=function(kind,q){
       const el=e.target; set(p, el.type==='checkbox' ? el.checked : el.type==='number' ? (el.value==='' ? null : Number(el.value)) : el.value); say('');
     });
   };
+})();
+</script>
+<style id="wlfV49Css">
+/* 4.9 (1): My Tasks "Submitted by me", compact timeline. Looks only. */
+html body #appShell #wxMyTools .wx-sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:4px 0 8px;}
+html body #appShell #wxMyTools .wx-sum>div{background:none;border:0;border-radius:0;border-left:1px solid var(--border);padding:7px 4px;text-align:center;}
+html body #appShell #wxMyTools .wx-sum>div:first-child{border-left:0;}
+html body #appShell #wxMyTools .wx-sum b{font-size:17px;} html body #appShell #wxMyTools .wx-sum small{font-size:11.5px;}
+html body #appShell #wxMyTools .wx-mix{height:3px;margin-bottom:8px;}
+html body #appShell #wxMyTools .wx-find input:not(#_a):not(#_b){padding:8px 11px;}
+html body #appShell #wxMyTools .wx-chips button:not(#_a):not(#_b){white-space:nowrap;flex:none;padding:5px 11px;}
+@media(max-width:700px){html body #appShell #wxMyTools .wx-find .wx-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}}
+html body #appShell #myTasksList .wx-month{margin:12px 0 4px;font:700 11.5px/1.2 'IBM Plex Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);}
+html body #appShell #myTasksList .wx-month span{background:none;padding:0;color:var(--text-faint);letter-spacing:0;text-transform:none;}
+html body #appShell #myTasksList.wx-line>.wx-card.mytask-item{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;margin:0 0 0 20px !important;padding:8px 0 !important;background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;transform:none !important;}
+html body #appShell #myTasksList.wx-line>.wx-card.mytask-item::before{left:-18px !important;top:14px !important;width:9px !important;height:9px !important;border:0 !important;background:var(--wx,#1D6FD9) !important;}
+html body #appShell #myTasksList.wx-line>.wx-card.mytask-item::after{left:-14px !important;top:27px !important;bottom:-12px !important;width:1px !important;background:var(--border) !important;}
+html body #appShell #myTasksList.wx-line>.wx-card.mytask-item.wx-last::after{display:none !important;}
+#myTasksList>.mytask-item .mt-title{grid-area:1/1;margin:0;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere;}
+#myTasksList>.mytask-item .mt-top{grid-area:2/1;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;column-gap:6px;margin:1px 0 0;}
+html body #appShell #myTasksList>.mytask-item .mt-top .tag{background:none !important;border:0 !important;padding:0 !important;text-transform:none !important;letter-spacing:0 !important;font-weight:600;}
+#myTasksList>.mytask-item .t-date{white-space:nowrap;} #myTasksList>.mytask-item .t-date::before{content:'\00b7  ';}
+#myTasksList>.mytask-item .mt-desc{display:none;grid-column:1/-1;margin-top:5px;}
+#myTasksList>.mytask-item.wx-open .mt-desc:not(:empty){display:block;}
+#myTasksList>.mytask-item>div:nth-of-type(4){grid-area:1/2/3/3;margin:0 !important;gap:2px !important;}
+#myTasksList>.mytask-item>div:nth-of-type(4) .btn{background:transparent !important;border:1px solid transparent !important;border-radius:8px !important;padding:6px !important;opacity:.7;transition:opacity .15s,background .15s;}
+#myTasksList>.mytask-item>div:nth-of-type(4) .btn:is(:hover,:focus-visible){opacity:1;border-color:var(--border) !important;}
+#myTasksList>.mytask-item>.search-result-details{grid-column:1/-1;}
+@media(max-width:700px){
+  #myTasksList>.mytask-item{cursor:pointer;}
+  #myTasksList>.mytask-item>div:nth-of-type(4){display:none !important;}
+  #myTasksList>.mytask-item.wx-open>div:nth-of-type(4){display:flex !important;grid-area:3/1/4/3;justify-content:flex-end;margin-top:4px !important;gap:6px !important;animation:n9In .2s ease both;}
+  #myTasksList>.mytask-item.wx-open>div:nth-of-type(4) .btn{opacity:1;border-color:var(--border) !important;padding:6px 14px !important;}
+}
+/* 4.9 (2): animated icons. Motion only where something is waiting. */
+#notifBell.n9-has svg{transform-origin:50% 8%;animation:n9Ring 3.4s ease-in-out infinite;color:#C8102E;}
+#notifBell.n9-new svg{animation:n9Ring 1s ease-in-out 3;}
+#notifBell.n9-has #notifBadge::after{content:'';position:absolute;inset:0;border-radius:inherit;border:2px solid var(--red);animation:n9Ping 1.8s ease-out infinite;}
+button[data-view]:has(>.wlf-badge:not([hidden])) .wlf-badge{animation:n9Halo 2s ease-out infinite;}
+button[data-view="queries"]:has(>.wlf-badge:not([hidden])) svg{animation:n9Hop 2.6s ease-in-out infinite;}
+button[data-view="installfb"]:has(>.wlf-badge:not([hidden])) svg{animation:n9Wrench 2.8s ease-in-out infinite;}
+button[data-view]:not([data-view="queries"]):not([data-view="installfb"]):has(>.wlf-badge:not([hidden])) svg{animation:n9Beat 2.4s ease-in-out infinite;}
+#wlfSide nav button svg{transition:transform .2s cubic-bezier(.3,1.8,.5,1);}
+@media(hover:hover){ #wlfSide nav button:hover svg{transform:scale(1.12) rotate(-6deg);} }
+#wlfAlertBar .n9-bell{flex:0 0 34px;min-width:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#E0A23D;color:#fff;}
+#wlfAlertBar .n9-bell svg{width:18px;height:18px;transform-origin:50% 8%;animation:n9Ring 2.6s ease-in-out infinite;}
+.wlf-push-toast:not([hidden]) .wlf-push-toast-icon{animation:n9Pop .5s cubic-bezier(.3,1.8,.5,1) both;}
+.wlf-push-toast.is-error:not([hidden]) .wlf-push-toast-icon{animation:n9Shake .5s ease both;}
+.pq .pqx-age::before{content:'';display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12M6 21h12M7 3c0 5 10 7 10 0M7 21c0-5 10-7 10 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12M6 21h12M7 3c0 5 10 7 10 0M7 21c0-5 10-7 10 0'/%3E%3C/svg%3E") center/contain no-repeat;animation:n9Flip 3s ease-in-out infinite;}
+#view-gantt .wx-due:is(.late,.soon)::before{content:'';display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2 2M5 3 2 6M22 6l-3-3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2 2M5 3 2 6M22 6l-3-3'/%3E%3C/svg%3E") center/contain no-repeat;animation:n9Shake 2.4s ease-in-out infinite;}
+@keyframes n9Ring{0%,62%,100%{transform:rotate(0)}68%{transform:rotate(17deg)}74%{transform:rotate(-15deg)}80%{transform:rotate(10deg)}86%{transform:rotate(-6deg)}92%{transform:rotate(3deg)}}
+@keyframes n9Ping{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(2.1);opacity:0}}
+@keyframes n9Halo{0%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}70%,100%{box-shadow:0 0 0 8px rgba(200,16,46,0)}}
+@keyframes n9Hop{0%,60%,100%{transform:translateY(0)}70%{transform:translateY(-4px) rotate(-6deg)}80%{transform:translateY(0)}88%{transform:translateY(-2px)}}
+@keyframes n9Wrench{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-22deg)}78%{transform:rotate(20deg)}88%{transform:rotate(-8deg)}}
+@keyframes n9Beat{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.18)}}
+@keyframes n9Flip{0%,70%{transform:rotate(0)}85%,100%{transform:rotate(180deg)}}
+@keyframes n9Shake{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-14deg)}84%{transform:rotate(12deg)}92%{transform:rotate(-6deg)}}
+@keyframes n9Pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes n9In{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){
+  #notifBell svg,#notifBadge::after,button[data-view] .wlf-badge,button[data-view] svg,#wlfAlertBar .n9-bell svg,.wlf-push-toast-icon,.pq .pqx-age::before,#view-gantt .wx-due::before,#myTasksList>.mytask-item>div:nth-of-type(4){animation:none !important;transition:none !important;}
+}
+</style>
+<script id="wlfV49Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  // header bell: ring while something is unread, a quicker ring when the number goes up
+  const bell=$('notifBell'), badge=$('notifBadge');
+  if(bell&&badge){
+    let last=0, timer;
+    const sync=()=>{ const shown=badge.style.display!=='none', n=shown?(parseInt(badge.textContent,10)||0):0;
+      bell.classList.toggle('n9-has',n>0);
+      if(n>last){ bell.classList.add('n9-new'); clearTimeout(timer); timer=setTimeout(()=>bell.classList.remove('n9-new'),3100); }
+      last=n; };
+    new MutationObserver(sync).observe(badge,{attributes:true,attributeFilter:['style'],childList:true,characterData:true,subtree:true}); sync();
+  }
+  // bell icon inside the "notifications are off" banner
+  const bar=$('wlfAlertBar');
+  if(bar){ const i=document.createElement('i'); i.className='n9-bell'; i.setAttribute('aria-hidden','true');
+    i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+    bar.prepend(i); }
+  // phone: tap an entry in My Tasks to show Edit, View and Delete
+  const list=$('myTasksList');
+  if(list){
+    const toggle=row=>{ const on=!row.classList.contains('wx-open'); row.classList.toggle('wx-open',on); row.setAttribute('aria-expanded',String(on)); };
+    list.addEventListener('click',e=>{ if(e.target.closest('button,a,input,summary,.search-result-details')) return; const row=e.target.closest('.mytask-item'); if(row&&matchMedia('(max-width:700px)').matches) toggle(row); });
+    list.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('mytask-item')){ e.preventDefault(); toggle(e.target); } });
+    const focusable=()=>list.querySelectorAll(':scope>.mytask-item').forEach(r=>{ if(matchMedia('(max-width:700px)').matches) r.tabIndex=0; });
+    new MutationObserver(focusable).observe(list,{childList:true}); focusable();
+  }
 })();
 </script>
 </body>
