@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 5.9: Light / Dark sky switch (block wlfV59).' },
     { date:'2026-12-30', summary:'Version 5.8: light icon buttons across pages, single card stripe (block wlfV58).' },
-    { date:'2026-12-30', summary:'Version 5.7: compact project cards, one progress bar, light action buttons (block wlfV57).' },
-    { date:'2026-12-30', summary:'Version 5.6: new task schedule inside each project (block wlfV56).' }
+    { date:'2026-12-30', summary:'Version 5.7: compact project cards, one progress bar, light action buttons (block wlfV57).' }
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19768,11 +19768,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=39; // updates since Version 2.0
+  const TOTAL=40; // updates since Version 2.0
   const LOG=[
+    {v:'5.9',date:'30 Dec 2026',notes:['New Light / Dark sky switch.']},
     {v:'5.8',date:'30 Dec 2026',notes:['Same light View / Edit / Delete buttons across pages.','One slim status line on project cards.']},
     {v:'5.7',date:'30 Dec 2026',notes:['Compact project cards with one progress bar and a time mark.','New light action buttons on projects and tasks.']},
-    {v:'5.6',date:'30 Dec 2026',notes:['New Task Timeline inside each project: progress, owner, status colours and a today line.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22444,6 +22444,25 @@ html body:not(#_a):not(#_b) button.wlf-ib.wlf-ib[aria-label="Hide details"]>svg{
   let queued=false;
   new MutationObserver(()=>{ if(queued) return; queued=true; requestAnimationFrame(()=>{queued=false; style();}); }).observe(document.body,{childList:true,subtree:true});
   style();
+})();
+</script>
+<style id="wlfV59Css">
+/* 5.9: Light / Dark as a small sky switch */
+html body #wlfThemeBtn#wlfThemeBtn#wlfThemeBtn#wlfThemeBtn{position:relative;width:56px;height:30px;flex:0 0 56px;padding:0;border-radius:99px;background:linear-gradient(135deg,#dcecff,#fff4dc)!important;border:1px solid #d5dfee!important;box-shadow:inset 0 1px 3px #1a2b4a1f!important;}
+#wlfThemeBtn .kn{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#f5b836);box-shadow:0 2px 6px #c98a0a66;transition:left .45s cubic-bezier(.3,1.35,.5,1),box-shadow .3s;}
+#wlfThemeBtn .st{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#fff;opacity:0;transition:opacity .4s;}
+#wlfThemeBtn .s1{left:10px;top:8px} #wlfThemeBtn .s2{left:18px;top:18px} #wlfThemeBtn .s3{left:23px;top:7px}
+html[data-theme="dark"] body #wlfThemeBtn#wlfThemeBtn#wlfThemeBtn#wlfThemeBtn{background:linear-gradient(135deg,#1a2038,#2b3356)!important;border-color:#3a4468!important;}
+html[data-theme="dark"] #wlfThemeBtn .kn{left:28px;background:#e6e9f5;box-shadow:inset -7px -3px 0 1px #b9c0da,0 0 8px #c9d2ff55;}
+html[data-theme="dark"] #wlfThemeBtn .st{opacity:.9;}
+@media(prefers-reduced-motion:reduce){#wlfThemeBtn .kn,#wlfThemeBtn .st{transition:none;}}
+</style>
+<script id="wlfV59Js">
+/* Same button and click action; only its picture changes. */
+(function(){
+  const b=document.getElementById('wlfThemeBtn'); if(!b) return;
+  b.innerHTML='<span class="kn"></span><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i>';
+  if(!b.getAttribute('aria-label')) b.setAttribute('aria-label','Light / Dark');
 })();
 </script>
 </body>
