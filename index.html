@@ -18889,15 +18889,41 @@ for a competing inline style first.`;
     hydraulic:{table:'presales_hyd_fields',rpc:'presales_save_hyd_fields',fixed:FIXED,help:'Form for Hydraulic Lift queries. "Client / Project name" is always first. "Sales Wing" must stay; every other field can be renamed, made optional or removed.',saved:'Saved. Sales will see the new form under Hydraulic Lift.'},
     install:{table:'installfb_form_fields',rpc:'installfb_save_fields',fixed:['What happened?'],help:'"Lift ID / Project" is always first. "What happened?" must stay.',saved:'Saved. Installation will see the new form when they open Installation Feedback.'}
   };
-  let cols=2, sel=-1;
+  let cols=2, sel=-1, secs=[], shaftTitle='';
+  // fields are kept in section order, so the saved order is the order people see
+  const arrange=()=>{ const keep=fields[sel], at=f=>f.sec?secs.indexOf(f.sec):secs.length; fields=[...fields].sort((a,b)=>at(a)-at(b)); sel=keep?fields.indexOf(keep):-1; };
+  function sectionRow(g){
+    const row=el('div','wfs-row'+(g?'':' other'));
+    if(!g){ row.append(el('b','','Not in a section (shown as “Other details”)')); return row; }
+    const i=secs.indexOf(g), name=el('input','wfb-input'); name.type='text'; name.value=g.t; name.maxLength=60; name.placeholder='Section name'; name.setAttribute('aria-label','Section name'); name.oninput=()=>{ g.t=name.value; };
+    name.onchange=()=>draw();
+    const tool=(t,off,fn,cls)=>{ const b=el('button',cls||'',t); b.type='button'; b.disabled=off; b.onclick=fn; return b; };
+    row.append(name,
+      tool('↑',i===0,()=>{ secs.splice(i-1,0,secs.splice(i,1)[0]); draw(); }),
+      tool('↓',i===secs.length-1,()=>{ secs.splice(i+1,0,secs.splice(i,1)[0]); draw(); }),
+      tool('Delete section',false,()=>{ const to=secs[i-1]||secs[i+1]||null; if(!confirm('Delete the section “'+(g.t||'New section')+'”? Its fields are kept and move to '+(to?'“'+to.t+'”':'no section')+'.')) return; fields.forEach(f=>{ if(f.sec===g) f.sec=to; }); secs.splice(i,1); draw(); },'del'));
+    if(i===0) row.append(el('small','','“'+(kind==='install'?'Lift ID / Project':'Client / Project name')+'” is always the first field here.'));
+    return row;
+  }
+  function shaftRow(){
+    const row=el('div','wfs-row shaft'), name=el('input','wfb-input'); name.type='text'; name.value=shaftTitle; name.maxLength=60; name.placeholder='Header for the calculator step (optional)'; name.setAttribute('aria-label','Calculator step header'); name.oninput=()=>{ shaftTitle=name.value; };
+    row.append(name,el('small','','Step 1 calculator fields: shaft width, depth, floors, speed, motor, door. Only the header can be renamed.'));
+    return row;
+  }
   const autoSpan=(f,n)=>Math.min(n, f.width || (f.type==='textarea'?n:1));
   function draw(){
     const list=$('wfbList'); list.textContent='';
     const bar=el('div','wfl-bar'); bar.append(el('span','wfl-cap','Columns on desktop'));
     [1,2,3].forEach(n=>{ const b=el('button',n===cols?'on':'',String(n)); b.type='button'; b.onclick=()=>{ cols=n; draw(); }; bar.appendChild(b); });
     bar.append(el('span','wst-dim','Mobile always shows 1 column. Drag ⠿ to move a field.'));
+    const add=el('button','wfs-add','+ Add section'); add.type='button'; add.onclick=()=>{ const n={t:'New section'}; if(!secs.length) fields.forEach(f=>f.sec=n); secs.push(n); draw(); }; bar.appendChild(add);
+    arrange();
     const grid=el('div','wfl-grid'); grid.style.setProperty('--cols',cols);
+    if(kind==='sales') grid.appendChild(shaftRow());
+    [...secs,null].forEach(g=>{
+    if(secs.length&&(g||fields.some(f=>!f.sec))) grid.appendChild(sectionRow(g));
     fields.forEach((f,i)=>{
+      if((f.sec||null)!==g) return;
       const fixed=FORMS[kind].fixed.includes(f.label)&&f.fixed, span=autoSpan(f,cols);
       const card=el('div','wfl-card'+(sel===i?' sel':'')); card.style.setProperty('--span',span); card.dataset.i=i;
       const head=el('div','wfl-head');
@@ -18920,24 +18946,31 @@ for a competing inline style first.`;
         const row=el('div','wfl-row'); const req=el('label'); const c=el('input'); c.type='checkbox'; c.checked=f.required||fixed; c.disabled=fixed; c.onchange=()=>{ f.required=c.checked; draw(); }; req.append(c,' Required');
         const tool=(t,off,fn,cls)=>{ const b=el('button',cls||'',t); b.type='button'; b.disabled=off; b.onclick=fn; return b; };
         row.append(req,
-          tool('↑ Up',i===0,()=>{ fields.splice(i-1,0,fields.splice(i,1)[0]); sel=i-1; draw(); }),
-          tool('↓ Down',i===fields.length-1,()=>{ fields.splice(i+1,0,fields.splice(i,1)[0]); sel=i+1; draw(); }),
+          tool('↑ Up',i===0,()=>{ if(fields[i-1].sec!==f.sec) f.sec=fields[i-1].sec; else { fields.splice(i-1,0,fields.splice(i,1)[0]); sel=i-1; } draw(); }),
+          tool('↓ Down',i===fields.length-1,()=>{ if(fields[i+1].sec!==f.sec) f.sec=fields[i+1].sec; else { fields.splice(i+1,0,fields.splice(i,1)[0]); sel=i+1; } draw(); }),
           tool('Remove',fixed,()=>{ fields.splice(i,1); sel=-1; draw(); },'del'));
         box.appendChild(row); card.appendChild(box);
       }
+      if(secs.length){ const w=el('div','wfl-row2'), pick=el('select','wfb-input'); pick.setAttribute('aria-label','Section of this field');
+        secs.forEach((x,n)=>{ const o=el('option','',x.t||'New section'); o.value=n; pick.appendChild(o); }); const none=el('option','','No section'); none.value=-1; pick.appendChild(none);
+        pick.value=f.sec?secs.indexOf(f.sec):-1; pick.onchange=()=>{ f.sec=secs[Number(pick.value)]||null; draw(); }; w.append(el('span','','Section'),pick); card.appendChild(w); }
       grip.addEventListener('pointerdown',e=>drag(e,card,grid));
       grid.appendChild(card);
     });
+    });
+    grid.querySelectorAll('.wfs-row').forEach((r,n)=>{ if(!r.classList.contains('shaft')) r._sec=[...secs,null].filter(g=>g||fields.some(f=>!f.sec))[n-(kind==='sales'?1:0)]; });
     list.append(bar,grid);
   }
   // drag with mouse or finger
   function drag(e,card,grid){
     e.preventDefault(); card.classList.add('drag');
     let target=null, after=false;
-    const clear=()=>grid.querySelectorAll('.before,.after').forEach(x=>x.classList.remove('before','after'));
+    const clear=()=>grid.querySelectorAll('.before,.after,.over').forEach(x=>x.classList.remove('before','after','over'));
+    let row=null;
     const move=ev=>{
       if(ev.clientY<90) scrollBy(0,-14); else if(ev.clientY>innerHeight-90) scrollBy(0,14);
-      const over=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.wfl-card'); clear(); target=null;
+      const point=document.elementFromPoint(ev.clientX,ev.clientY), over=point?.closest('.wfl-card'); clear(); target=null;
+      const r2=point?.closest('.wfs-row:not(.shaft)'); row=r2&&r2.parentElement===grid?r2:null; if(row){ row.classList.add('over'); return; }
       if(!over||over===card||over.parentElement!==grid) return;
       const r=over.getBoundingClientRect(), wide=r.width>grid.clientWidth*0.75;
       after=wide?ev.clientY>r.top+r.height/2:ev.clientX>r.left+r.width/2;
@@ -18946,9 +18979,10 @@ for a competing inline style first.`;
     const up=()=>{
       removeEventListener('pointermove',move); removeEventListener('pointerup',up); removeEventListener('pointercancel',up);
       card.classList.remove('drag'); clear();
+      if(row){ fields[Number(card.dataset.i)].sec=row._sec||null; sel=-1; draw(); return; }
       if(!target) return;
       const from=Number(card.dataset.i); let to=Number(target.dataset.i)+(after?1:0);
-      const item=fields.splice(from,1)[0]; if(from<to) to--; fields.splice(to,0,item); sel=-1; draw();
+      const item=fields.splice(from,1)[0]; item.sec=fields[Number(target.dataset.i)-(from<Number(target.dataset.i)?1:0)]?.sec||null; if(from<to) to--; fields.splice(to,0,item); sel=-1; draw();
     };
     addEventListener('pointermove',move); addEventListener('pointerup',up); addEventListener('pointercancel',up);
   }
@@ -18958,17 +18992,25 @@ for a competing inline style first.`;
     const { data, error }=await sb.from(FORMS[kind].table).select('*').eq('is_active',true).order('sort_order');
     if(error){ $('wfbMsg').textContent='Could not load the form: '+error.message; return; }
     fields=(data||[]).map(f=>({label:f.label,type:f.field_type,options:f.options||[],required:f.required,width:f.width||null,fixed:FORMS[kind].fixed.includes(f.label)}));
-    cols=await wlfCols(kind); sel=-1; draw();
+    cols=await wlfCols(kind); sel=-1;
+    window.wlfSectionsReset(); const stored=await window.wlfSections(kind);
+    secs=stored.filter(x=>!x.key).map(x=>({t:x.t,names:x.f||[]})); fields.forEach(f=>f.sec=secs.find(x=>x.names.includes(f.label))||null);
+    shaftTitle=stored.find(x=>x.key==='shaft')?.t||''; draw();
   };
-  $('wfbAdd').onclick=()=>{ fields.push({label:'',type:'text',options:[],required:false,width:null}); sel=fields.length-1; draw(); };
+  $('wfbAdd').onclick=()=>{ fields.push({label:'',type:'text',options:[],required:false,width:null,sec:secs[secs.length-1]||null}); sel=fields.length-1; draw(); };
   $('wfbSave').onclick=async()=>{
     $('wfbSave').disabled=true;
     const { error }=await sb.rpc(FORMS[kind].rpc,{ p_fields: fields.map(f=>({label:f.label.trim(),type:f.type,options:f.options,required:f.required,width:f.width})) });
-    const colRes=error?null:await sb.rpc('wlf_save_form_cols',{p_form:kind,p_cols:cols});
+    let colRes=error?null:await sb.rpc('wlf_save_form_cols',{p_form:kind,p_cols:cols});
+    if(!error&&!colRes?.error){
+      const list=secs.filter(x=>x.t.trim()).map(x=>({t:x.t.trim(),f:fields.filter(f=>f.sec===x).map(f=>f.label.trim())}));
+      if(kind==='sales'&&shaftTitle.trim()) list.push({t:shaftTitle.trim(),key:'shaft',f:[]});
+      colRes=await sb.rpc('wlf_save_form_sections',{p_form:kind,p_sections:list});
+    }
     $('wfbSave').disabled=false;
     const bad=error||colRes?.error;
     $('wfbMsg').textContent=bad?'Not saved: '+bad.message:FORMS[kind].saved;
-    if(!bad) window.wlfLayoutReload();
+    if(!bad){ window.wlfLayoutReload(); window.wlfSectionsApply(); }
   };
   document.querySelectorAll('.wfb-tabs button').forEach(b=>b.onclick=()=>{ kind=b.dataset.form; document.querySelectorAll('.wfb-tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('ifLinkBox').hidden=kind!=='install'; window.wfbLoad(); });
 
@@ -19880,6 +19922,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'3.8',date:'29 Dec 2026',notes:['Query and feedback forms can have section headers','Superadmin adds, renames, orders and deletes sections in Admin → Forms']},
     {v:'3.7',date:'29 Dec 2026',notes:['Sales Queries: status tiles, one Filter box, separate Waiting and Solved lists','Sales Queries: Superadmin sees team performance']},
     {v:'3.6',date:'29 Dec 2026',notes:['Home: each category card shows its 30 day trend','Home: Needs attention folds to one line; Superadmin chooses who sees it','Home: the two cards in each group sit side by side']},
     {v:'3.5',date:'29 Dec 2026',notes:['Home: Needs attention now always stays above Task Categories','Home on phone: search bar matches the desktop design']},
@@ -20101,7 +20144,7 @@ window.wlfBoss=function(kind,q){
     const box=$(id); if(!box||!box.children.length) return;
     const [cols,res]=await Promise.all([window.wlfFormCols(kind), sb.from(table).select('*').eq('is_active',true).order('sort_order')]);
     const list=res.data||[]; box.style.setProperty('--cols',cols);
-    [...box.children].forEach((lab,i)=>{ const f=list[i-lead]; const span=!f?cols:Math.min(cols, f.width||(f.field_type==='textarea'?cols:1)); lab.style.setProperty('--span',span); });
+    [...box.querySelectorAll(':scope>label')].forEach((lab,n)=>{ if(lab.dataset.i===undefined) lab.dataset.i=n; const f=list[Number(lab.dataset.i)-lead]; const span=!f?cols:Math.min(cols, f.width||(f.field_type==='textarea'?cols:1)); lab.style.setProperty('--span',span); });
   }
   window.wlfLayoutReload=()=>BOXES.forEach(layout);
   BOXES.forEach(b=>{ const box=$(b[0]); if(box) new MutationObserver(()=>layout(b)).observe(box,{childList:true}); });
@@ -20777,6 +20820,92 @@ window.wlfBoss=function(kind,q){
     else { status=''; paint(); done.scrollIntoView({behavior:'smooth',block:'start'}); } };
   setInterval(()=>{ if($('view-queries').classList.contains('active')&&!document.hidden) paint(); },60000);
   later();
+})();
+</script>
+<style id="wlfV38Css">
+  .wfs-h{grid-column:1/-1 !important;display:flex;align-items:center;gap:10px;margin:14px 0 8px;font:700 16px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text,#14233D);text-transform:uppercase;letter-spacing:.04em;}
+  .wfs-h::before{content:'';width:4px;height:17px;border-radius:4px;background:#0B62B8;flex:none;}
+  .wfs-h::after{content:'';flex:1;height:1px;background:var(--border,#d7dfe4);}
+  .pq .pq-item .wfs-h{font-size:12.5px;margin:12px 0 4px;} .pq .pq-item .wfs-h::before{height:13px;}
+  /* builder */
+  .wfl-grid .wfs-row{grid-column:1/-1;display:flex;gap:6px;align-items:center;margin-top:12px;padding:8px 10px;border-radius:11px;background:rgba(11,98,184,.09);border-left:4px solid #0B62B8;flex-wrap:wrap;}
+  .wfs-row input{flex:1;min-width:150px;margin:0 !important;font-weight:700;}
+  .wfs-row button{padding:7px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;}
+  .wfs-row button:disabled{opacity:.4;} .wfs-row button.del{color:#C8102E;}
+  .wfs-row.other,.wfs-row.shaft{background:var(--surface-alt);border-left-color:var(--text-faint);}
+  .wfs-row small{width:100%;color:var(--text-faint);font-size:11.5px;} .wfs-row.other b{flex:1;font-size:13.5px;}
+  .wfl-row2{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--text-faint);} .wfl-row2 select{flex:1;min-width:0;margin:0 !important;padding:6px 8px !important;font-size:12.5px !important;}
+  .wfs-add{margin-left:auto;padding:7px 13px;border-radius:9px;border:0;background:#0B62B8;color:#fff;font-weight:700;cursor:pointer;}
+  .wfl-card.over,.wfs-row.over{outline:2px dashed #0B62B8;}
+</style>
+<script id="wlfV38Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  let cache=null, at=0;
+  window.wlfSectionsReset=()=>{ cache=null; };
+  window.wlfSections=async kind=>{
+    if(!cache||Date.now()-at>60000){ const { data, error }=await sb.from('wlf_form_layout').select('form,sections'); if(error) return []; cache=Object.fromEntries((data||[]).map(r=>[r.form,r.sections||[]])); at=Date.now(); }
+    return cache[kind]||[];
+  };
+  const head=(text,id)=>{ const h=document.createElement('div'); h.className='wfs-h'; h.textContent=text; if(id) h.id=id; return h; };
+  const SHAFT=['Shaft width (mm)','Shaft depth (mm)','Number of floors','Speed (m/s)','Motor brand','Door type'];
+  // headers inside a form; every field keeps its own id, so sending works as before
+  const BOXES=[['pqFields','sales',0],['pqPreviewFields','sales',1],['pqHydFields','hydraulic',0],['ifFields','install',0],['ifPreviewFields','install',1]];
+  const obs={};
+  async function group([id,kind,lead]){
+    const box=$(id); if(!box) return;
+    const secs=(await window.wlfSections(kind)).filter(s=>!s.key);
+    obs[id].disconnect();
+    box.querySelectorAll(':scope>.wfs-h').forEach(x=>x.remove());
+    const labels=[...box.querySelectorAll(':scope>label')];
+    labels.forEach((l,i)=>{ if(l.dataset.i===undefined) l.dataset.i=i; });
+    labels.sort((a,b)=>a.dataset.i-b.dataset.i);
+    const name=l=>(l.firstChild?.textContent||'').replace(/\s*\*\s*$/,'').trim();
+    const order=[];
+    if(secs.length&&labels.length){
+      const rest=new Set(labels.slice(lead));
+      order.push(...labels.slice(0,lead)); if(lead) order.unshift(head(secs[0].t));
+      secs.forEach((s,i)=>{ const mine=[...rest].filter(l=>s.f.includes(name(l))); mine.forEach(l=>rest.delete(l)); if(mine.length){ if(i) order.push(head(s.t)); else if(!lead) order.push(...[]); order.push(...mine); } });
+      if(rest.size) order.push(head('Other details'),...rest);
+    } else order.push(...labels);
+    order.forEach(n=>box.appendChild(n));
+    obs[id].observe(box,{childList:true});
+    projectHeads();
+  }
+  // the first header sits above "Client / Project name", which is always the first field
+  async function projectHeads(){
+    const hyd=$('pqNew')?.classList.contains('hyd');
+    for(const [input,kind] of [['pqProject',hyd?'hydraulic':'sales'],['ifProject','install']]){
+      const lab=$(input)?.closest('label'); if(!lab) continue;
+      const secs=(await window.wlfSections(kind)).filter(s=>!s.key), id='wfs-'+input; let h=$(id);
+      if(!secs.length){ h?.remove(); continue; }
+      if(!h){ h=head('',id); lab.before(h); } if(h.textContent!==secs[0].t) h.textContent=secs[0].t;
+    }
+    const shaft=$('pqShaft'), t=(await window.wlfSections('sales')).find(s=>s.key==='shaft')?.t; let h=$('wfs-shaft');
+    if(!shaft||!t||hyd){ h?.remove(); } else { if(!h){ h=head('','wfs-shaft'); shaft.before(h); } if(h.textContent!==t) h.textContent=t; }
+  }
+  BOXES.forEach(b=>{ const box=$(b[0]); if(!box) return; obs[b[0]]=new MutationObserver(()=>group(b)); obs[b[0]].observe(box,{childList:true}); });
+  if($('pqNew')) new MutationObserver(projectHeads).observe($('pqNew'),{attributes:true,attributeFilter:['class']});
+  window.wlfSectionsApply=()=>{ window.wlfSectionsReset(); BOXES.forEach(group); projectHeads(); };
+
+  // the same headers over the answers inside each query
+  async function answers(list,kinds){
+    const maps=await Promise.all(kinds.map(async k=>{ const all=await window.wlfSections(k), secs=all.filter(s=>!s.key), shaft=all.find(s=>s.key==='shaft')?.t, m=new Map(); secs.forEach((s,i)=>s.f.forEach(f=>m.set(f,[i,s.t]))); if(shaft&&secs.length) SHAFT.forEach(f=>{ if(!m.has(f)) m.set(f,[-1,shaft]); }); return m; }));
+    list.querySelectorAll('.pq-item:not([data-wfs])').forEach(item=>{
+      item.dataset.wfs='1';
+      const rows=[...item.querySelectorAll('.pq-pre')].filter(d=>d.firstElementChild?.textContent!=='Request type:'&&d.firstElementChild?.tagName==='B'&&d.firstElementChild.textContent.endsWith(':')&&!d.closest('details:not(.pq-item)')&&!d.textContent.startsWith('✅'));
+      if(!rows.length) return;
+      const key=d=>d.firstElementChild.textContent.slice(0,-1);
+      const hit=m=>rows.filter(d=>m.has(key(d))&&!SHAFT.includes(key(d))).length;
+      const map=maps.reduce((a,b)=>hit(b)>hit(a)?b:a); if(!map.size||!hit(map)) return;
+      const where=d=>map.get(key(d))||[999,'Other details'];
+      const sorted=[...rows].sort((a,b)=>where(a)[0]-where(b)[0]);
+      const mark=document.createComment(''); rows[0].before(mark); let last=null;
+      const ask=[...item.querySelectorAll('.pq-pre')].find(d=>d.firstElementChild?.textContent==='Request type:'); if(ask) mark.before(ask);
+      sorted.forEach(d=>{ const t=where(d)[1]; if(t!==last){ mark.before(head(t)); last=t; } mark.before(d); }); mark.remove();
+    });
+  }
+  [['pqList',['sales','hydraulic']],['pqHistList',['sales','hydraulic']],['ifList',['install']]].forEach(([id,kinds])=>{ const l=$(id); if(l) new MutationObserver(()=>answers(l,kinds)).observe(l,{childList:true}); });
 })();
 </script>
 </body>
