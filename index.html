@@ -9949,7 +9949,7 @@
   }
   async function pqOpen(){
     document.getElementById('pqNew').style.display = pqIsSales() ? '' : 'none';
-    document.getElementById('pqListTitle').textContent = pqIsSales() ? 'My requests and solutions' : 'Waiting list and queries';
+    document.getElementById('pqListTitle').textContent = pqIsSales() ? 'My open requests' : 'Waiting list';
     if(pqIsSales()){
       const { data } = await sb.from('presales_form_fields').select('*').eq('is_active', true).order('sort_order');
       // Only rebuild when the form changed, so typed text is not lost
@@ -9993,7 +9993,7 @@
   let pqRows = [];
   function pqHistory(){
     const boss = currentProfile.role === 'superadmin';
-    document.getElementById('pqHistTitle').textContent = pqIsSales() ? 'My history' : boss ? 'All finished queries' : 'Solved by me';
+    document.getElementById('pqHistTitle').textContent = pqIsSales() ? 'My solutions' : boss ? 'Solved queries' : 'Solved by me';
     const mine = pqRows.filter(q => (q.status === 'done' || q.status === 'cancelled') && (pqIsSales() ? q.sales_id === currentUser.id : boss || q.assigned_to === currentUser.id));
     const v = id => document.getElementById(id).value.trim().toLowerCase();
     const has = (q, key, want) => !want || String((q.answers || {})[key] || '').toLowerCase().includes(want);
@@ -10001,7 +10001,7 @@
     const found = mine.filter(q => has(q,'Shaft width (mm)',v('pqhW')) && has(q,'Shaft depth (mm)',v('pqhD')) && has(q,'Motor brand',v('pqhB')) &&
       (!text || [q.code, '#' + q.serial, q.project_name, q.solution, q.sales_name, ...Object.values(q.answers || {})].join(' ').toLowerCase().includes(text)));
     document.getElementById('pqhCount').textContent = `${mine.filter(q => q.status === 'done').length} solved in total · showing ${Math.min(found.length, 50)} of ${mine.length}`;
-    document.getElementById('pqHistList').innerHTML = found.slice(0, 50).map(pqItem).join('') || '<div class="pq-meta">Nothing found.</div>';
+    document.getElementById('pqHistList').innerHTML = found.filter(q => has(q,'Request type',(document.getElementById('pqhT')?.value || '').toLowerCase())).slice(0, 50).map(pqItem).join('') || '<div class="pq-meta">Nothing found.</div>';
   }
   ['pqhQ','pqhW','pqhD','pqhB'].forEach(id => document.getElementById(id).addEventListener('input', pqHistory));
   // 6 the whole conversation in one window
@@ -19581,7 +19581,7 @@ function wlfMotorUpdate(head, frame){
     return d;
   }
   const pq=document.querySelector('#view-queries .pq'), fb=document.querySelector('#view-installfb .pq');
-  const qb=banner('sales','Sales support','Sales Queries','Questions from Sales to Mechanical R&amp;I',[['New query','pqNew'],['Open queries','pqList'],['History','pqHist']]);
+  const qb=banner('sales','Sales support','Sales Queries','Questions from Sales to Mechanical R&amp;I',[['New query','pqNew'],['Open queries','pqList'],['Solved','pqDone']]);
   const ib=banner('install','Site support','Installation Feedback','Problems from site, solved by R&amp;I',[['New feedback','ifNew'],['Feedback list','ifListPanel']]);
   if(pq) pq.prepend(qb); if(fb) fb.prepend(ib);
   function segments(){
@@ -19880,6 +19880,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   const LOG=[
+    {v:'3.7',date:'29 Dec 2026',notes:['Sales Queries: status tiles, one Filter box, separate Waiting and Solved lists','Sales Queries: Superadmin sees team performance']},
     {v:'3.6',date:'29 Dec 2026',notes:['Home: each category card shows its 30 day trend','Home: Needs attention folds to one line; Superadmin chooses who sees it','Home: the two cards in each group sit side by side']},
     {v:'3.5',date:'29 Dec 2026',notes:['Home: Needs attention now always stays above Task Categories','Home on phone: search bar matches the desktop design']},
     {v:'3.4',date:'28 Dec 2026',notes:['Home: Needs attention list of waiting queries, feedback, late projects and your due notes','Search from any page with the search button at the top','Shorter page headers']},
@@ -20638,6 +20639,144 @@ window.wlfBoss=function(kind,q){
   $('view-home')&&new MutationObserver(()=>{ const on=$('view-home').classList.contains('active'); if(on&&!wasOn){ document.querySelectorAll('#view-home .wg .cat-tile').forEach(t=>delete t.dataset.tr); trend(); } wasOn=on; }).observe($('view-home'),{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',trend);
   [900,2200,6500].forEach(t=>setTimeout(trend,t)); setInterval(trend,60000);
+})();
+</script>
+<style id="wlfV37Css">
+  #view-queries .pq>.wlf-counts,html body #view-queries .pq>.wlf-banner{display:none !important;}
+  #view-queries .pq>[hidden]{display:none !important;}
+  #pqxTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  html body #appShell .pq #pqxTiles button:not(#_a){display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;padding:12px 14px;border:1px solid var(--border);border-top:4px solid var(--c);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer;text-align:left;box-shadow:0 4px 12px rgba(10,42,85,.07);min-width:0;transition:transform .15s,box-shadow .15s;}
+  html body #appShell .pq #pqxTiles button:not(#_a):hover{transform:translateY(-2px);}
+  html body #appShell .pq #pqxTiles button.on:not(#_a){background:color-mix(in srgb,var(--c) 10%,var(--surface));box-shadow:inset 0 0 0 1px var(--c);}
+  #pqxTiles b{font:700 30px/1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--c);}
+  #pqxTiles span{font-size:12px;font-weight:700;} #pqxTiles small{font-size:11px;color:var(--text-faint);min-height:1.3em;}
+  .pq details.pqx-fold{padding:0 !important;overflow:hidden;}
+  .pq details.pqx-fold>summary{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;list-style:none;font:700 17px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text);}
+  .pq details.pqx-fold>summary::-webkit-details-marker{display:none;}
+  .pq details.pqx-fold>summary>span{flex:1;} .pq details.pqx-fold>summary svg{width:19px;height:19px;flex:none;}
+  .pq details.pqx-fold>summary .chev{transition:transform .3s;} .pq details.pqx-fold[open]>summary .chev{transform:rotate(180deg);}
+  .pqx-on{font:700 12px/1 'IBM Plex Sans',sans-serif;background:#0B62B8;color:#fff;border-radius:99px;padding:5px 9px;font-style:normal;}
+  .pqx-on:empty{display:none;}
+  .pqx-body{padding:4px 16px 12px;border-top:1px solid var(--border);animation:pqxIn .3s ease;} @keyframes pqxIn{from{opacity:0;transform:translateY(-6px);}}
+  .pq .pqx-body .pqs-grid{margin-top:8px;}
+  .pq #pqListTitle,.pq #pqHistTitle{display:flex;align-items:center;gap:9px;font:700 19px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;margin:0 0 4px;}
+  .pq #pqListTitle::after,.pq #pqHistTitle::after{content:attr(data-n);font:700 12px/1 'IBM Plex Sans',sans-serif;border-radius:99px;padding:5px 9px;color:#fff;background:var(--c);}
+  .pq #pqOpenPanel{--c:#B45309;border-top:4px solid var(--c);} .pq #pqDone{--c:#12875A;border-top:4px solid var(--c);}
+  .pq #pqDone #pqHist{margin:0;border:0;padding:0;}
+  html body #appShell .pq button.pqx-btn[hidden]:not(#_a){display:none;} .pq #pqhCount{display:none;}
+  .pq .pqx-age{font:700 11px/1 'IBM Plex Sans',sans-serif;padding:5px 8px;border-radius:99px;background:rgba(180,83,9,.13);color:#B45309;white-space:nowrap;}
+  .pq .pqx-age.late{background:rgba(200,16,46,.12);color:#C8102E;}
+  .pq .pq-item.pqx-off{display:none !important;} .pq .pq-item.wlf-hit{display:block !important;}
+  html body #appShell .pq button.pqx-btn:not(#_a){display:block;width:100%;margin:8px 0 0;padding:10px;border:1px dashed var(--border);border-radius:10px;background:none;color:var(--text);font-weight:700;cursor:pointer;}
+  .pqx-none{font-size:12.5px;color:var(--text-faint);padding:12px 0;}
+  .pqx-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}
+  .pqx-kpi div{border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--text-faint);} .pqx-kpi b{display:block;font:700 24px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text);}
+  .pqx-eng{display:grid;grid-template-columns:minmax(80px,1.2fr) 2fr 132px;gap:10px;align-items:center;padding:7px 0;font-size:13px;color:var(--text);}
+  .pqx-eng i{display:block;height:10px;border-radius:99px;background:color-mix(in srgb,#12875A 16%,transparent);overflow:hidden;} .pqx-eng i::after{content:'';display:block;height:100%;width:var(--w);border-radius:99px;background:#12875A;animation:pqxGrow .7s cubic-bezier(.2,.8,.2,1);} @keyframes pqxGrow{from{width:0;}}
+  .pqx-eng small{color:var(--text-faint);white-space:nowrap;text-align:right;font-size:11px;}
+  @media (max-width:700px){ #pqxTiles{grid-template-columns:1fr 1fr;} }
+</style>
+<script id="wlfV37Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  const wrap=document.querySelector('#view-queries .pq'), list=$('pqList'), hist=$('pqHist'), histList=$('pqHistList');
+  if(!wrap||!list||!hist) return;
+  const make=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+  const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>';
+  const open=list.closest('.panel'); open.id='pqOpenPanel';
+  const done=make('div','panel'); done.id='pqDone'; open.after(done); done.appendChild(hist);
+
+  const tiles=make('div'); tiles.id='pqxTiles'; open.before(tiles);
+  const TILES=[['waiting','#B45309'],['progress','#0B62B8'],['solved','#12875A'],['total','#3D34BE']];
+  TILES.forEach(([k,c])=>{ const b=make('button'); b.type='button'; b.dataset.k=k; b.style.setProperty('--c',c); b.append(make('b','','–'),make('span'),make('small')); tiles.appendChild(b); });
+
+  // one Filter box for both lists
+  const filter=make('details','panel pqx-fold'); filter.id='pqxFilter';
+  filter.innerHTML='<summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg><span>Filter</span><em class="pqx-on"></em>'+CHEV+'</summary><div class="pqx-body"></div>';
+  const body=filter.lastElementChild, grid=hist.querySelector('.pqs-grid'); body.appendChild(grid);
+  const type=make('label','','Request'); type.innerHTML+='<select id="pqhT"><option value="">All requests</option><option value="Only solution">Only solution</option><option value="Price (BOM)">Price (BOM)</option></select>'; grid.appendChild(type);
+  const clear=make('button','pqx-btn','Clear filter'); clear.type='button'; body.appendChild(clear);
+  open.before(filter);
+
+  const perf=make('details','panel pqx-fold'); perf.id='pqxPerf'; perf.hidden=true;
+  perf.innerHTML='<summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Team performance · last 30 days</span>'+CHEV+'</summary><div class="pqx-body"></div>';
+  done.after(perf);
+  const openNone=make('div','pqx-none','Nothing matches the filter.'); openNone.hidden=true; list.after(openNone);
+  const more=make('button','pqx-btn'); more.type='button'; more.hidden=true; histList.after(more);
+
+  const IDS=['pqhQ','pqhW','pqhD','pqhB','pqhT'];
+  const val=id=>$(id).value.trim().toLowerCase();
+  let status='', shown=5;
+  const byId=()=>new Map(pqRows.map(q=>[q.id,q]));
+  function match(q){
+    const has=(key,want)=>!want||String((q.answers||{})[key]||'').toLowerCase().includes(want);
+    const text=val('pqhQ');
+    return has('Shaft width (mm)',val('pqhW'))&&has('Shaft depth (mm)',val('pqhD'))&&has('Motor brand',val('pqhB'))&&has('Request type',val('pqhT'))&&
+      (!text||[q.code,'#'+q.serial,q.project_name,q.solution,q.sales_name,q.assigned_name,...Object.values(q.answers||{})].join(' ').toLowerCase().includes(text));
+  }
+  const mins=m=>m==null?'—':m<60?Math.round(m)+'m':Math.floor(m/60)+'h '+Math.round(m%60)+'m';
+  const age=t=>{ const m=Math.max(1,Math.round((Date.now()-new Date(t))/60000)); return m<60?m+'m':m<1440?Math.floor(m/60)+'h':Math.floor(m/1440)+'d'; };
+  const avg=a=>{ const v=a.filter(x=>x!=null); return v.length?v.reduce((x,y)=>x+y,0)/v.length:null; };
+  const set=(el,v)=>{ if(el.textContent!==v) el.textContent=v; };
+  function paint(){
+    if(!currentProfile) return;
+    const sales=pqIsSales(), boss=currentProfile.role==='superadmin', rows=byId();
+    // open list: what needs me comes first, oldest at the top
+    const rank=sales?{clarify:0,working:1,waiting:2}:{waiting:0,working:1,clarify:2};
+    const items=[...list.querySelectorAll('.pq-item')];
+    const sorted=[...items].sort((a,b)=>(rank[a.dataset.status]-rank[b.dataset.status])||String(rows.get(a.dataset.id)?.created_at).localeCompare(String(rows.get(b.dataset.id)?.created_at)));
+    if(sorted.some((e,i)=>e!==items[i])) list.append(...sorted);
+    let visible=0;
+    sorted.forEach(el=>{
+      const q=rows.get(el.dataset.id); if(!q) return;
+      const ok=match(q)&&(!status||(status==='waiting'?q.status==='waiting':q.status!=='waiting'));
+      el.classList.toggle('pqx-off',!ok); if(ok) visible++;
+      if(q.status==='waiting'){
+        const sum=el.querySelector('summary'); let chip=sum.querySelector('.pqx-age');
+        if(!chip){ chip=make('span','pqx-age'); sum.appendChild(chip); }
+        set(chip,age(q.created_at)); chip.classList.toggle('late',Date.now()-new Date(q.created_at)>864e5); chip.title='Waiting since it was sent';
+      }
+    });
+    openNone.hidden=!items.length||visible>0;
+    let n=0, hidden=0;
+    histList.querySelectorAll('.pq-item').forEach(el=>{ const q=rows.get(el.dataset.id); const ok=!q||match(q); const fits=ok&&n<shown; if(ok){ n++; if(!fits) hidden++; } el.classList.toggle('pqx-off',!fits); });
+    more.hidden=!hidden; set(more,'Show more ('+hidden+')');
+    $('pqListTitle').dataset.n=String(items.length);
+    const fin=pqRows.filter(q=>q.status==='done'&&(sales?q.sales_id===currentUser.id:boss||q.assigned_to===currentUser.id));
+    $('pqHistTitle').dataset.n=String(fin.length);
+    const on=IDS.filter(id=>val(id)).length+(status?1:0); set(filter.querySelector('.pqx-on'),on?on+' on':'');
+    // tiles
+    const month=fin.filter(q=>Date.now()-new Date(q.finished_at)<30*864e5);
+    const waiting=pqRows.filter(q=>q.status==='waiting').length, working=pqRows.filter(q=>q.status==='working').length, clar=pqRows.filter(q=>q.status==='clarify').length;
+    const total=wrap.querySelector('.wlf-counts>div:nth-child(2) b')?.textContent||'–';
+    const data={waiting:[waiting,sales?'Waiting':'Waiting to accept',waiting?'oldest first':'all clear'],
+      progress:[working+clar,sales?'Being solved':'In progress',clar?clar+(sales?(clar>1?' need your reply':' needs your reply'):' waiting for reply'):''],
+      solved:[month.length,sales||boss?'Solved in 30 days':'Solved by me, 30 days',month.length?'avg '+mins(avg(month.map(q=>q.work_minutes))):''],
+      total:[total,sales?'Total sent':'Total submitted','all time']};
+    [...tiles.children].forEach(b=>{ const d=data[b.dataset.k]; [...b.children].forEach((c,i)=>set(c,String(d[i]))); b.classList.toggle('on',status===b.dataset.k); });
+    // superadmin only
+    perf.hidden=!boss;
+    if(boss){
+      const key=month.map(q=>q.id).join(); if(perf.dataset.k!==key||!perf.lastElementChild.firstChild){
+        perf.dataset.k=key; const who={};
+        month.forEach(q=>{ const k=q.assigned_name||'—'; (who[k]=who[k]||[]).push(q); });
+        const ranks=Object.entries(who).sort((a,b)=>b[1].length-a[1].length), top=ranks.length?ranks[0][1].length:1;
+        const kpi=make('div','pqx-kpi'); [['Average wait before accept',avg(month.map(q=>q.waiting_minutes))],['Average time to solve',avg(month.map(q=>q.work_minutes))]].forEach(([t,v])=>{ const d=make('div','',t); d.prepend(make('b','',mins(v))); kpi.appendChild(d); });
+        perf.lastElementChild.replaceChildren(kpi,...(ranks.length?ranks.map(([name,qs])=>{ const r=make('div','pqx-eng'), bar=make('i'); bar.style.setProperty('--w',Math.round(qs.length/top*100)+'%'); r.append(make('span','',name),bar,make('small','',qs.length+' solved · avg '+mins(avg(qs.map(q=>q.work_minutes))))); return r; }):[make('div','pqx-none','No query solved in the last 30 days.')]),make('div','pqx-none','Times are counted in office hours.'));
+      }
+    }
+  }
+  let t=null; const later=()=>{ clearTimeout(t); t=setTimeout(paint,30); };
+  [list,histList].forEach(el=>new MutationObserver(later).observe(el,{childList:true}));
+  const counts=wrap.querySelector('.wlf-counts'); if(counts) new MutationObserver(later).observe(counts,{childList:true,subtree:true,characterData:true});
+  IDS.forEach(id=>$(id).addEventListener('input',()=>{ shown=5; if(id==='pqhT') pqHistory(); later(); }));
+  clear.onclick=()=>{ IDS.forEach(id=>$(id).value=''); status=''; shown=5; pqHistory(); later(); };
+  more.onclick=()=>{ shown+=10; later(); };
+  tiles.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k;
+    if(k==='waiting'||k==='progress'){ status=status===k?'':k; paint(); open.scrollIntoView({behavior:'smooth',block:'start'}); }
+    else { status=''; paint(); done.scrollIntoView({behavior:'smooth',block:'start'}); } };
+  setInterval(()=>{ if($('view-queries').classList.contains('active')&&!document.hidden) paint(); },60000);
+  later();
 })();
 </script>
 </body>
