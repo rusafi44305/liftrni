@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.26: Task fields names read normally on phones again.' },
     { date:'2026-12-30', summary:'Version 6.25: Admin tools use one box level, tighter phone spacing, side-by-side on computers, small animations.' },
     { date:'2026-12-30', summary:'Version 6.24: phone Back returns to the Admin list; tools inside Admin match the new look.' },
-    { date:'2026-12-30', summary:'Version 6.23: Admin in a calm Settings style with plain thin-line icons.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19867,11 +19867,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=66; // updates since Version 2.0
+  const TOTAL=67; // updates since Version 2.0
   const LOG=[
+    {v:'6.26',date:'30 Dec 2026',notes:['Task fields: field names no longer break one letter per line on phones.']},
     {v:'6.25',date:'30 Dec 2026',notes:['Admin tools: one clean box instead of boxes inside boxes; phones use the full width.','Plain small buttons; Quick links colours only in a dot; side by side on computers; small animations.']},
     {v:'6.24',date:'30 Dec 2026',notes:['Phone Back goes from an Admin tool to the Admin list, then Home.','Task fields and the other Admin tools match the new Settings look.']},
-    {v:'6.23',date:'30 Dec 2026',notes:['Admin looks like a calm settings page: grouped lists and clear thin-line icons.','Phone: large Admin title and a back link inside each tool.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -24462,6 +24462,15 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
     html body #appShell #adminMinimalRoot .admin-minimal-panes *{animation:none !important;transition:none !important;}
     html body #appShell #adminMinimalRoot .ah-hub button.ah-tile{transition:none !important;}
   }
+</style>
+<style id="wlfV85Css">
+  /* 6.26: Task fields rows keep the name readable on phones (the old phone rule made the buttons full width and squeezed the name) */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row:not(#_a):not(#_b):not(#_c){display:flex !important;align-items:center !important;flex-wrap:nowrap !important;gap:8px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row > div:first-child:not(#_a):not(#_b):not(#_c){flex:1 1 auto !important;min-width:0 !important;width:auto !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row > div:first-child > div:not(#_a):not(#_b):not(#_c){min-width:0;flex:1 1 auto;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row > div:last-child:not(#_a):not(#_b):not(#_c){flex:0 0 auto !important;width:auto !important;justify-content:flex-end !important;gap:4px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row span:not(#_a):not(#_b):not(#_c){overflow-wrap:normal !important;word-break:normal !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row > div:first-child span:first-child:not(#_a):not(#_b):not(#_c){overflow-wrap:break-word !important;}
 </style>
 </body>
 </html>
