@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.25: Admin tools use one box level, tighter phone spacing, side-by-side on computers, small animations.' },
     { date:'2026-12-30', summary:'Version 6.24: phone Back returns to the Admin list; tools inside Admin match the new look.' },
     { date:'2026-12-30', summary:'Version 6.23: Admin in a calm Settings style with plain thin-line icons.' },
-    { date:'2026-12-30', summary:'Version 6.22: Admin menu loads again (fix for 6.21).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19867,11 +19867,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=65; // updates since Version 2.0
+  const TOTAL=66; // updates since Version 2.0
   const LOG=[
+    {v:'6.25',date:'30 Dec 2026',notes:['Admin tools: one clean box instead of boxes inside boxes; phones use the full width.','Plain small buttons; Quick links colours only in a dot; side by side on computers; small animations.']},
     {v:'6.24',date:'30 Dec 2026',notes:['Phone Back goes from an Admin tool to the Admin list, then Home.','Task fields and the other Admin tools match the new Settings look.']},
     {v:'6.23',date:'30 Dec 2026',notes:['Admin looks like a calm settings page: grouped lists and clear thin-line icons.','Phone: large Admin title and a back link inside each tool.']},
-    {v:'6.22',date:'30 Dec 2026',notes:['Admin menu loads again after the 6.21 clean-up.','Category Links stays hidden.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -24340,5 +24340,128 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   if(!hook()){ let n=0; const iv=setInterval(()=>{ if(hook()||++n>200) clearInterval(iv); },300); }
 })();
 </script>
+<style id="wlfV83Css">
+  /* 6.25: one box level inside every Admin tool, tighter spacing on phones, plain neutral controls */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.admin-minimal-pane,.admin-minimal-workspace,.admin-minimal-items,.admin-accordion-item,.admin-accordion-body):not(#_a):not(#_b):not(#_c){background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important;border-radius:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-accordion-body > .admin-section-card:not(#_a):not(#_b):not(#_c),html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-section-card:not(#_a):not(#_b):not(#_c){background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 0 14px !important;border-radius:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-section-card .admin-fold-panel:not(#_a):not(#_b):not(#_c){background:transparent !important;border:0 !important;padding:0 !important;margin:0 !important;box-shadow:none !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-fold-panel > .panel:not(#_a):not(#_b):not(#_c),html body #appShell #adminMinimalRoot .admin-minimal-panes .announcement-admin-shell:not(#_a):not(#_b):not(#_c){background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .block-head.wlfC-empty:not(#_a):not(#_b):not(#_c){display:none !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .block-head:not(#_a):not(#_b):not(#_c){margin:0 0 10px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.panel-title,.admin-config-title,.announcement-admin-heading,.announcement-card-title,.announcement-list-title,.wlf-push-card-title):not(#_a):not(#_b):not(#_c){font:600 15px/1.3 'IBM Plex Sans',system-ui,sans-serif !important;color:var(--text) !important;letter-spacing:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.announcement-admin-sub,.admin-config-sub,.admin-permission-sub,.wlf-push-muted):not(#_a):not(#_b):not(#_c){font-size:12.5px !important;line-height:1.5 !important;color:var(--text-faint) !important;}
+  /* the one box */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.quick-links-admin-card,.admin-field-category,.wlf-push-edit-card,.wlf-push-campaign-list):not(#_a):not(#_b):not(#_c){background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:14px !important;box-shadow:none !important;padding:14px 16px !important;margin:0 0 10px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.quick-links-admin-card,.admin-field-category):not(#_a):not(#_b):not(#_c){padding:0 !important;overflow:hidden;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-score-layout:not(#_a):not(#_b):not(#_c){gap:10px !important;}
+  /* plain small icon buttons */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.announcement-icon-action,.quick-admin-group-row .btn,.quick-links-admin-tools .btn,.quick-link-admin-actions .btn,.draggable-field-row .btn):not(#_a):not(#_b):not(#_c){width:32px !important;height:32px !important;min-height:32px !important;padding:0 !important;display:inline-grid !important;place-items:center;border-radius:9px !important;border:1px solid var(--border) !important;background:var(--surface) !important;color:var(--text-dim) !important;box-shadow:none !important;font-size:13px !important;line-height:1 !important;transition:background .15s ease,color .15s ease,border-color .15s ease;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.announcement-icon-action,.quick-admin-group-row .btn,.quick-links-admin-tools .btn,.quick-link-admin-actions .btn,.draggable-field-row .btn):hover:not(#_a):not(#_b):not(#_c){background:color-mix(in srgb,var(--text) 6%,var(--surface)) !important;color:var(--text) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.quick-admin-group-row,.quick-links-admin-tools,.quick-link-admin-actions,.draggable-field-row) .btn.remove:not(#_a):not(#_b):not(#_c),html body #appShell #adminMinimalRoot .admin-minimal-panes .announcement-icon-action:is(.danger,.delete,[title*="Delete" i]):not(#_a):not(#_b):not(#_c){color:var(--red) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.quick-admin-group-row,.quick-links-admin-tools) .btn:disabled:not(#_a):not(#_b):not(#_c){opacity:.35 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row .btn:not(.edit):not(.remove):not(#_a):not(#_b):not(#_c){width:auto !important;padding:0 10px !important;font:600 11.5px/1 'IBM Plex Sans',sans-serif !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row .btn svg:not(#_a):not(#_b):not(#_c),html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-admin-actions .btn svg:not(#_a):not(#_b):not(#_c){width:14px !important;height:14px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .announcement-meta-chip:not(#_a):not(#_b):not(#_c){font-size:11.5px !important;padding:4px 9px !important;border-radius:8px !important;background:color-mix(in srgb,var(--text) 5%,transparent) !important;color:var(--text-dim) !important;font-weight:600 !important;}
+  /* Announcements */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .announcement-list:not(#_a):not(#_b):not(#_c){display:grid;gap:10px;margin-top:12px;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .announcement-list-item:not(#_a):not(#_b):not(#_c){margin:0 !important;}
+  /* Quick links: neutral groups, the colour stays only in the dot */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-admin-group-row:not(#_a):not(#_b):not(#_c){display:flex;align-items:center;gap:6px;padding:8px 0 !important;border-bottom:1px solid var(--border) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-admin-group-row:last-child:not(#_a):not(#_b):not(#_c){border-bottom:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-group-color-dot:not(#_a):not(#_b):not(#_c){width:10px !important;height:10px !important;box-shadow:none !important;margin-right:4px;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-group-create:not(#_a):not(#_b):not(#_c){margin-top:12px !important;gap:8px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-links-admin-head:not(#_a):not(#_b):not(#_c){background:color-mix(in srgb,var(--text) 3%,var(--surface)) !important;border-bottom:1px solid var(--border) !important;padding:8px 12px !important;flex-wrap:nowrap !important;align-items:center !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-links-admin-title:not(#_a):not(#_b):not(#_c){flex:1;min-width:0;font:600 13.5px/1.3 'IBM Plex Sans',sans-serif !important;color:var(--text) !important;display:flex;align-items:center;gap:8px;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-links-admin-title > span:last-child:not(#_a):not(#_b):not(#_c){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-links-admin-tools:not(#_a):not(#_b):not(#_c){display:flex;gap:4px;flex:none;flex-wrap:nowrap !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-group-heading-icon:not(#_a):not(#_b):not(#_c){background:var(--ql-color) !important;box-shadow:none !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-links-admin-body:not(#_a):not(#_b):not(#_c){padding:0 !important;background:transparent !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-links-admin-list:not(#_a):not(#_b):not(#_c){display:block !important;gap:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-admin-row:not(#_a):not(#_b):not(#_c){background:transparent !important;border:0 !important;border-bottom:1px solid var(--border) !important;border-radius:0 !important;padding:9px 12px !important;gap:8px !important;transition:background .15s ease;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-admin-row:last-child:not(#_a):not(#_b):not(#_c){border-bottom:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-admin-row:hover:not(#_a):not(#_b):not(#_c){background:color-mix(in srgb,var(--text) 3%,transparent) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-admin-main:not(#_a):not(#_b):not(#_c){flex:1;min-width:0;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-admin-label:not(#_a):not(#_b):not(#_c){font-size:13px !important;font-weight:600 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-admin-url:not(#_a):not(#_b):not(#_c){font-size:11.5px !important;color:var(--text-faint) !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-admin-actions:not(#_a):not(#_b):not(#_c){display:flex;align-items:center;gap:4px;flex:none;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes select.quick-link-group-select:not(#_a):not(#_b):not(#_c){min-height:32px !important;height:32px;padding:0 26px 0 8px !important;font-size:12px !important;max-width:120px;}
+  /* Task fields */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-head:not(#_a):not(#_b):not(#_c){padding:12px 14px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-arrow:not(#_a):not(#_b):not(#_c){margin-left:auto !important;width:28px !important;height:28px !important;border:0 !important;background:transparent !important;box-shadow:none !important;display:grid;place-items:center;transition:transform .2s ease;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category.open .admin-field-category-arrow:not(#_a):not(#_b):not(#_c){transform:rotate(180deg);}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-arrow svg:not(#_a):not(#_b):not(#_c){width:16px;height:16px;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-body:not(#_a):not(#_b):not(#_c){padding:0 14px 12px !important;border-top:1px solid var(--border);}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-actions:not(#_a):not(#_b):not(#_c){margin:10px 0 4px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-actions .btn:not(#_a):not(#_b):not(#_c){width:auto !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-subtype-card:not(#_a):not(#_b):not(#_c){background:transparent !important;border:0 !important;border-radius:0 !important;padding:10px 0 0 !important;margin:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-subtype-card + .admin-field-subtype-card:not(#_a):not(#_b):not(#_c){border-top:1px solid var(--border) !important;margin-top:6px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row:not(#_a):not(#_b):not(#_c){flex-wrap:nowrap !important;padding:8px 2px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row > div:first-child:not(#_a):not(#_b):not(#_c){flex:1;min-width:0;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row > div:last-child:not(#_a):not(#_b):not(#_c){gap:4px !important;flex-wrap:nowrap !important;}
+  @media(max-width:899px){
+    html body #appShell #adminMinimalRoot .ah-bar:not(#_a){margin:0 0 10px !important;}
+    html body #appShell #adminMinimalRoot .ah-bar h2:not(#_a):not(#_b){font-size:24px !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.wlf-push-edit-card,.wlf-push-campaign-list):not(#_a):not(#_b):not(#_c){padding:12px !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row > div:last-child > span:not(#_a):not(#_b):not(#_c){display:none !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row span[style*="margin-left:8px"]:not(#_a):not(#_b):not(#_c){display:block;margin:1px 0 0 !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-link-admin-row:not(#_a):not(#_b):not(#_c){flex-wrap:nowrap !important;padding:9px 10px !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes select.quick-link-group-select:not(#_a):not(#_b):not(#_c){max-width:92px;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-weight-row:not(#_a):not(#_b):not(#_c){grid-template-columns:minmax(0,1fr) 88px !important;padding:6px 0 !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-target-row:not(#_a):not(#_b):not(#_c){display:grid !important;grid-template-columns:minmax(0,1fr) 110px auto;align-items:center;gap:8px;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-target-row .submit-btn:not(#_a):not(#_b):not(#_c){width:auto !important;}
+  }
+  @media(prefers-reduced-motion:reduce){html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-arrow{transition:none !important;}}
+</style>
+<script id="wlfV83Js">
+(function(){
+  // hide a tool's top line when nothing in it is left to show
+  function empty(){
+    document.querySelectorAll('#adminMinimalRoot .admin-minimal-pane.active .admin-section-card > .block-head').forEach(h=>{
+      h.classList.remove('wlfC-empty');
+      const seen=[...h.querySelectorAll('.block-title,.block-sub,button')].some(el=>el.offsetParent!==null||el.getClientRects().length);
+      h.classList.toggle('wlfC-empty',!seen);
+    });
+  }
+  let t=0; const later=()=>{ clearTimeout(t); t=setTimeout(empty,160); };
+  function hook(){ const r=document.getElementById('adminMinimalRoot'); if(!r) return false; if(r.dataset.wlfC3) return true; r.dataset.wlfC3='1';
+    new MutationObserver(later).observe(r,{subtree:true,attributes:true,attributeFilter:['class','data-wlf'],childList:true}); later(); return true; }
+  if(!hook()){ let n=0; const iv=setInterval(()=>{ if(hook()||++n>200) clearInterval(iv); },300); }
+})();
+</script>
+<style id="wlfV84Css">
+  /* 6.25: computers use the width (side by side where it reads well); small motion everywhere, still when the device asks for less motion */
+  @media(min-width:1100px){
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .announcement-list:not(#_a):not(#_b):not(#_c){display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-links-admin-groups:not(#_a):not(#_b):not(#_c){display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px !important;align-items:start;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .quick-links-admin-groups > .quick-links-admin-card:not(#_a):not(#_b):not(#_c){margin:0 !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-score-layout:not(#_a):not(#_b):not(#_c){grid-template-columns:repeat(2,minmax(0,1fr)) !important;align-items:start;}
+  }
+  @media(min-width:900px){
+    html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.quick-links-admin-card,.admin-field-category,.wlf-push-edit-card,.wlf-push-campaign-list,.admin-accordion-body > .panel):not(#_a):not(#_b):not(#_c){padding:14px 16px !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.quick-links-admin-card,.admin-field-category):not(#_a):not(#_b):not(#_c){padding:0 !important;}
+    html body #appShell #adminMinimalRoot .admin-minimal-panes .announcement-list-item:not(#_a):not(#_b):not(#_c){display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  }
+  /* motion */
+  @keyframes wlfRise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes.wlfC-in :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.quick-links-admin-card,.admin-field-category,.wlf-push-edit-card,.wlf-push-campaign-list,.admin-accordion-body > .panel):not(#_a):not(#_b):not(#_c){animation:wlfRise .34s cubic-bezier(.2,.8,.2,1) both;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes.wlfC-in :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.quick-links-admin-card,.admin-field-category,.wlf-push-edit-card,.wlf-push-campaign-list,.admin-accordion-body > .panel):nth-child(2):not(#_a):not(#_b):not(#_c){animation-delay:.04s;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes.wlfC-in :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.quick-links-admin-card,.admin-field-category,.wlf-push-edit-card,.wlf-push-campaign-list,.admin-accordion-body > .panel):nth-child(3):not(#_a):not(#_b):not(#_c){animation-delay:.08s;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes.wlfC-in :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.quick-links-admin-card,.admin-field-category,.wlf-push-edit-card,.wlf-push-campaign-list,.admin-accordion-body > .panel):nth-child(4):not(#_a):not(#_b):not(#_c){animation-delay:.12s;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes.wlfC-in :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.quick-links-admin-card,.admin-field-category,.wlf-push-edit-card,.wlf-push-campaign-list,.admin-accordion-body > .panel):nth-child(n+5):not(#_a):not(#_b):not(#_c){animation-delay:.16s;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.quick-links-admin-card,.admin-field-category,.wlf-push-edit-card,.wlf-push-campaign-list,.admin-accordion-body > .panel):not(#_a):not(#_b):not(#_c){transition:border-color .2s ease,box-shadow .2s ease;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.admin-config-card,.announcement-list-item,.quick-group-admin,.quick-links-admin-card,.admin-field-category,.wlf-push-edit-card,.wlf-push-campaign-list,.admin-accordion-body > .panel):hover:not(#_a):not(#_b):not(#_c){border-color:color-mix(in srgb,var(--accent) 28%,var(--border)) !important;box-shadow:0 6px 18px -12px rgba(15,23,42,.35) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category.open > .admin-field-category-body:not(#_a):not(#_b):not(#_c){animation:wlfRise .26s cubic-bezier(.2,.8,.2,1);}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(button,.btn,.queue-btn,.submit-btn,.wfb-save,.announcement-icon-action):active:not(#_a):not(#_b):not(#_c){transform:scale(.96) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(button,.btn,.queue-btn,.submit-btn,.wfb-save,.announcement-icon-action):not(#_a):not(#_b):not(#_c){transition:transform .12s ease,background-color .18s ease,color .18s ease,border-color .18s ease,filter .18s ease !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.quick-link-admin-row,.draggable-field-row,.quick-admin-group-row,.admin-weight-row,.admin-permission-row):not(#_a):not(#_b):not(#_c){animation:wlfRise .3s cubic-bezier(.2,.8,.2,1) both;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .switch-track:not(#_a):not(#_b):not(#_c){transition:background-color .2s ease !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .switch-track::after:not(#_a):not(#_b):not(#_c){transition:transform .22s cubic-bezier(.2,.8,.2,1) !important;}
+  html body #appShell #adminMinimalRoot .ah-hub button.ah-tile:not(#_a):not(#_b){transition:background-color .18s ease,color .18s ease,transform .12s ease !important;}
+  html body #appShell #adminMinimalRoot .ah-hub button.ah-tile:active:not(#_a):not(#_b){transform:scale(.985) !important;}
+  @media(prefers-reduced-motion:reduce){
+    html body #appShell #adminMinimalRoot .admin-minimal-panes *{animation:none !important;transition:none !important;}
+    html body #appShell #adminMinimalRoot .ah-hub button.ah-tile{transition:none !important;}
+  }
+</style>
 </body>
 </html>
