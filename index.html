@@ -8435,9 +8435,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.12: Sales Queries Insights: the four status cards and the query mix (lift type, capacity, MR/MRL, speed, request, usage) in one folding panel, with a running status line when folded (block wlfV71).' },
     { date:'2026-12-30', summary:'Version 6.11: Shaft guide in Sales Queries Step 2: code-drawn shaft that lights up and zooms to the measurement a field asks for (block wlfV70); solution rows show capacity and number of cabins, no kW.' },
     { date:'2026-12-30', summary:'Version 6.10: Page size 80/90/100% in the account menu (saved per device); MR/MRL shown alone, centered under the lift tabs (Traction only).' },
-    { date:'2026-12-30', summary:'Version 6.9: Send query to R&I also next to a calculator solution, for custom requests.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19868,11 +19868,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=52; // updates since Version 2.0
+  const TOTAL=53; // updates since Version 2.0
   const LOG=[
+    {v:'6.12',date:'30 Dec 2026',notes:['Sales Queries: one Insights panel with the four status numbers and which lift type, capacity, MR/MRL, speed and request come most.','Tap Insights to open or fold it; folded, the four numbers run along in one line.']},
     {v:'6.11',date:'30 Dec 2026',notes:['Sales Queries: a shaft guide drawing beside the form shows what Pit, Overhead, Travel height and the other shaft fields measure.','Solution rows show the capacity and number of cabins, without kW.']},
     {v:'6.10',date:'30 Dec 2026',notes:['Page size 80%, 90% or 100% in the account menu, saved on each device.','Sales Queries: MR and MRL buttons sit centered under the lift pictures, for Traction only.']},
-    {v:'6.9',date:'30 Dec 2026',notes:['Sales Queries: Send query to R&I also shows next to a calculator solution, for a custom request.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -23500,6 +23500,195 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   // draw it when the form opens
   new MutationObserver(() => { if(form.style.display !== 'none'){ render(); paint(); } }).observe(form, {attributes:true, attributeFilter:['style']});
   render(); light('');
+})();
+</script>
+
+<style id="wlfV71Css">
+  /* Insights (6.12): the four status cards and what kind of lift is asked about, in one panel */
+  html body #appShell .pq #pqxTiles:not(#_a).pqi-merged{display:none;}
+  #pqxStats{position:relative;overflow:hidden;padding:0;border-radius:16px;background:var(--surface);}
+  #pqxStats::before{content:'';position:absolute;inset:0 0 auto 0;height:120px;pointer-events:none;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,#12875A 10%,transparent),transparent 55%);}
+  .pqi-head{position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;}
+  .pqi-head:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:16px;}
+  .pqi-head>b{font:700 17px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text);display:flex;align-items:center;gap:9px;letter-spacing:.2px;flex:none;}
+  .pqi-head>b i{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#12875A));box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent);}
+  .pqi-head>b i svg{width:15px;height:15px;color:#fff;}
+  .pqi-chev{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--text-dim);transition:transform .45s cubic-bezier(.3,1.3,.5,1),background .2s;}
+  .pqi-head:hover .pqi-chev{background:color-mix(in srgb,var(--text-faint) 12%,transparent);}
+  #pqxStats.open .pqi-chev{transform:rotate(180deg);}
+  .pqi-chev svg{width:16px;height:16px;}
+  /* folded: the four numbers run along like a news line */
+  .pqi-tick{position:relative;flex:1;min-width:0;overflow:hidden;height:20px;transition:opacity .3s,transform .35s;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 24px),transparent);}
+  .pqi-tick>div{position:absolute;left:0;top:0;display:flex;white-space:nowrap;}
+  .pqi-tick.run>div{animation:pqiRun var(--t,22s) linear infinite;}
+  .pqi-head:hover .pqi-tick.run>div{animation-play-state:paused;}
+  @keyframes pqiRun{to{transform:translateX(-50%);}}
+  .pqi-tick span{display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 4px;font:500 12px/20px 'IBM Plex Sans',sans-serif;color:var(--text-dim);}
+  .pqi-tick span::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent);}
+  .pqi-tick span em{font-style:normal;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;}
+  .pqi-tick span.live::before{animation:pqiPulse 1.8s ease-in-out infinite;} @keyframes pqiPulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 6%,transparent);}}
+  #pqxStats.open .pqi-tick{opacity:0;transform:translateY(-6px);pointer-events:none;}
+  .pqi-head .pqi-seg{position:absolute;right:50px;top:50%;transform:translateY(-50%) scale(.96);opacity:0;pointer-events:none;transition:opacity .3s .05s,transform .35s;}
+  #pqxStats.open .pqi-head .pqi-seg{opacity:1;pointer-events:auto;transform:translateY(-50%);}
+  .pqi-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.4,0,.2,1);}
+  #pqxStats.open .pqi-fold{grid-template-rows:1fr;}
+  .pqi-fold>div{min-height:0;overflow:hidden;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);}
+  #pqxStats.open .pqi-fold>div{opacity:1;transform:none;transition-delay:.08s;}
+  .pqi-seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:color-mix(in srgb,var(--text-faint) 10%,transparent);border-radius:99px;padding:2px;}
+  html body #appShell .pqi-seg button:not(#_a){position:relative;z-index:1;border:0;background:none;color:var(--text-dim);font:600 11.5px 'IBM Plex Sans',sans-serif;padding:5px 10px;border-radius:99px;cursor:pointer;margin:0;min-height:0;transition:color .25s;}
+  html body #appShell .pqi-seg button.on:not(#_a){color:var(--text);}
+  .pqi-seg i{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3);border-radius:99px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);transform:translateX(calc(100% * var(--i,0)));transition:transform .35s cubic-bezier(.3,1.3,.5,1);}
+  /* status strip: the four cards, slim */
+  .pqi-kpi{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:2px 12px 0;border:1px solid var(--border);border-radius:13px;background:color-mix(in srgb,var(--surface) 75%,transparent);backdrop-filter:blur(6px);}
+  html body #appShell .pqi-kpi button:not(#_a){position:relative;display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border:0;border-radius:0;background:none;color:var(--text);cursor:pointer;text-align:left;min-width:0;transition:background .2s;}
+  html body #appShell .pqi-kpi button:not(#_a)+button{border-left:1px solid var(--border);}
+  html body #appShell .pqi-kpi button:not(#_a):hover{background:color-mix(in srgb,var(--c) 6%,transparent);}
+  html body #appShell .pqi-kpi button.on:not(#_a){background:color-mix(in srgb,var(--c) 11%,transparent);}
+  .pqi-kpi button:first-child{border-radius:12px 0 0 12px;} .pqi-kpi button:last-child{border-radius:0 12px 12px 0;}
+  .pqi-kpi b{font:700 26px/1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--c);font-variant-numeric:tabular-nums;}
+  .pqi-kpi span{display:flex;flex-direction:column;min-width:0;font:600 12px/1.25 'IBM Plex Sans',sans-serif;color:var(--text);}
+  .pqi-kpi small{font:500 11px/1.25 'IBM Plex Sans',sans-serif;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pqi-kpi button.on::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:2.5px;border-radius:2px;background:var(--c);}
+  /* the mix of queries */
+  .pqi-body{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:12px 22px;padding:12px 16px 14px;align-items:center;}
+  .pqi-card{min-width:0;}
+  .pqi-card>small,.pqi-split>small{display:flex;justify-content:space-between;gap:8px;font:600 10.5px 'IBM Plex Sans',sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--text-faint);margin-bottom:8px;}
+  .pqi-card>small em,.pqi-split>small em{font-style:normal;letter-spacing:0;text-transform:none;font-weight:600;color:var(--text-dim);}
+  .pqi-donut{display:flex;align-items:center;gap:12px;}
+  .pqi-donut svg{width:104px;height:104px;flex:none;transform:rotate(-90deg);}
+  .pqi-donut circle{fill:none;stroke-width:12;}
+  .pqi-donut circle.bg{stroke:color-mix(in srgb,var(--text-faint) 14%,transparent);}
+  .pqi-donut circle.seg{stroke:var(--c);stroke-linecap:butt;animation:pqiArc .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0) * 90ms);}
+  @keyframes pqiArc{from{stroke-dasharray:0 999;}}
+  .pqi-donut .mid{position:relative;}
+  .pqi-donut .mid>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;transform:none;}
+  .pqi-donut .mid b{font:700 24px/1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text);}
+  .pqi-donut .mid small{font:500 10.5px 'IBM Plex Sans',sans-serif;color:var(--text-faint);}
+  .pqi-legend{display:flex;flex-direction:column;gap:6px;min-width:112px;font:500 12.5px/1.2 'IBM Plex Sans',sans-serif;color:var(--text-dim);min-width:0;}
+  .pqi-legend span{display:flex;align-items:center;gap:7px;white-space:nowrap;}
+  .pqi-legend span::before{content:'';width:8px;height:8px;border-radius:3px;background:var(--c);flex:none;}
+  .pqi-legend b{margin-left:auto;padding-left:8px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums;}
+  .pqi-cap{display:flex;flex-direction:column;gap:6px;}
+  .pqi-cap div{display:grid;grid-template-columns:58px minmax(0,1fr) 26px;align-items:center;gap:9px;font:600 12.5px 'IBM Plex Sans',sans-serif;color:var(--text);}
+  .pqi-cap i{display:block;height:9px;border-radius:99px;background:color-mix(in srgb,var(--text-faint) 12%,transparent);overflow:hidden;}
+  .pqi-cap i::after{content:'';display:block;height:100%;width:var(--w);border-radius:99px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#12875A));transform-origin:left;animation:pqiGrow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0) * 70ms + 100ms);}
+  .pqi-cap div:first-child i::after{box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);}
+  .pqi-cap em{font-style:normal;text-align:right;color:var(--text-dim);font-variant-numeric:tabular-nums;}
+  @keyframes pqiGrow{from{transform:scaleX(0);}}
+  .pqi-splits{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
+  .pqi-split>small{margin-bottom:5px;}
+  .pqi-bar{display:flex;height:20px;border-radius:7px;overflow:hidden;gap:2px;}
+  .pqi-bar i{display:flex;align-items:center;justify-content:center;min-width:0;flex:var(--f) 1 0;background:var(--c);color:#fff;font:600 11px 'IBM Plex Sans',sans-serif;font-style:normal;white-space:nowrap;overflow:hidden;transform-origin:left;animation:pqiGrow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0) * 60ms + 150ms);}
+  .pqi-none{padding:4px 16px 18px;font-size:12.5px;color:var(--text-faint);}
+  #pqxStats .pqi-body.swap{animation:pqiIn .4s ease both;} @keyframes pqiIn{from{opacity:.2;transform:translateY(4px);}}
+  @media(max-width:900px){
+    .pqi-body{grid-template-columns:auto minmax(0,1fr);}
+    .pqi-body .pqi-splits{grid-column:1/-1;}
+  }
+  @media(max-width:600px){
+    .pqi-head{padding:11px 10px 11px 12px;gap:8px;}
+    .pqi-head .pqi-seg{right:44px;}
+    .pqi-head b{font-size:16px;} .pqi-head b i{width:25px;height:25px;}
+    html body #appShell .pqi-seg button:not(#_a){padding:4px 8px;font-size:11px;}
+    .pqi-kpi{margin:0 10px;}
+    html body #appShell .pqi-kpi button:not(#_a){flex-direction:column;align-items:flex-start;gap:3px;padding:9px 8px;}
+    .pqi-kpi b{font-size:22px;} .pqi-kpi span{font-size:11px;} .pqi-kpi small{display:none;}
+    .pqi-body{grid-template-columns:1fr;gap:14px;padding:12px 12px 14px;}
+    .pqi-donut svg{width:92px;height:92px;}
+    .pqi-body .pqi-splits{grid-template-columns:1fr;}
+    .pqi-donut{justify-content:flex-start;}
+  }
+  @media(prefers-reduced-motion:reduce){#pqxStats *{animation:none !important;transition:none !important;}}
+</style>
+<script id="wlfV71Js">
+(function(){
+  const tiles = document.getElementById('pqxTiles'); if(!tiles) return;
+  const box = document.createElement('div'); box.className = 'panel'; box.id = 'pqxStats';
+  box.innerHTML = '<div class="pqi-head" role="button" tabindex="0" aria-expanded="false"><b><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></i>Insights</b><div class="pqi-tick" aria-live="off"><div></div></div>'
+    + '<div class="pqi-seg" role="radiogroup" aria-label="Period"><button type="button" class="on" data-d="0" role="radio" aria-checked="true">All</button><button type="button" data-d="90" role="radio" aria-checked="false">90 days</button><button type="button" data-d="30" role="radio" aria-checked="false">30 days</button><i></i></div>'
+    + '<span class="pqi-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></div>'
+    + '<div class="pqi-fold"><div><div class="pqi-kpi" role="group" aria-label="Queries by status"></div><div class="pqi-main"></div></div></div>';
+  tiles.after(box); tiles.classList.add('pqi-merged');
+  const kpi = box.querySelector('.pqi-kpi'), main = box.querySelector('.pqi-main'), seg = box.querySelector('.pqi-seg'), head = box.querySelector('.pqi-head'), tick = box.querySelector('.pqi-tick');
+  // fold and unfold; the choice is kept on this device
+  const setOpen = o => { box.classList.toggle('open', o); head.setAttribute('aria-expanded', o); try{ localStorage.setItem('wlfInsightsOpen', o ? '1' : ''); }catch(e){} if(!o) setTimeout(fitTick, 60); };
+  head.addEventListener('click', e => { if(e.target.closest('.pqi-seg')) return; setOpen(!box.classList.contains('open')); });
+  head.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.pqi-seg')){ e.preventDefault(); setOpen(!box.classList.contains('open')); } });
+  // the running line: it only runs when the four numbers do not fit
+  let tickKey = '';
+  function fitTick(){
+    const row = tick.firstElementChild, one = row.firstElementChild; if(!one) return;
+    tick.classList.remove('run'); row.querySelectorAll('.dup').forEach(x => x.remove());
+    if(one.scrollWidth > tick.clientWidth + 2){ const d = one.cloneNode(true); d.classList.add('dup'); d.setAttribute('aria-hidden', 'true'); row.appendChild(d); tick.style.setProperty('--t', Math.max(12, one.scrollWidth / 38) + 's'); tick.classList.add('run'); }
+  }
+  function ticker(){
+    const items = [...tiles.children].map(t => { const [n, l] = [...t.children].map(x => x.textContent); return [n, l, t.style.getPropertyValue('--c') || 'var(--accent)', t.dataset.k]; });
+    const key = items.map(x => x[0] + x[1]).join('|'); if(key === tickKey) return; tickKey = key;
+    const esc2 = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    tick.firstElementChild.innerHTML = '<div>' + items.map(([n, l, c, k]) => `<span class="${k === 'waiting' && +n ? 'live' : ''}" style="--c:${c}">${esc2(l)} <em>${esc2(n)}</em></span>`).join('') + '</div>';
+    tick.firstElementChild.firstElementChild.style.display = 'flex';
+    fitTick();
+  }
+  addEventListener('resize', () => { clearTimeout(fitTick.t); fitTick.t = setTimeout(fitTick, 150); });
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  // status strip: mirrors the four cards, and a tap still filters the lists
+  [...tiles.children].forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = t.dataset.k || ''; b.style.setProperty('--c', t.style.getPropertyValue('--c') || 'var(--accent)'); b.innerHTML = '<b>–</b><span><em></em><small></small></span>'; b.onclick = () => t.click(); kpi.appendChild(b); });
+  function count(el, to){
+    const from = +el.dataset.v || 0; el.dataset.v = to; if(!isFinite(+to)){ el.textContent = to; return; }
+    if(from === +to || matchMedia('(prefers-reduced-motion:reduce)').matches){ el.textContent = to; return; }
+    const t0 = performance.now(), run = now => { const p = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (to - from) * e); if(p < 1) requestAnimationFrame(run); }; requestAnimationFrame(run);
+  }
+  function mirror(){
+    [...tiles.children].forEach((t, i) => { const b = kpi.children[i]; if(!b) return; const [n, l, s] = [...t.children].map(x => x.textContent);
+      if(b.querySelector('b').dataset.v !== n) count(b.querySelector('b'), n);
+      if(b.querySelector('em').textContent !== l) b.querySelector('em').textContent = l;
+      if(b.querySelector('small').textContent !== s) b.querySelector('small').textContent = s || ' ';
+      b.classList.toggle('on', t.classList.contains('on')); });
+    ticker();
+  }
+  // what kind of lift is asked about
+  const COL = ['var(--accent)', '#12875A', '#D97706', '#8B5CF6', '#94A3B8'];
+  const A = (q, k) => String((q.answers || {})[k] ?? '').trim();
+  const num = v => { const n = parseFloat(String(v).replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; };
+  const cat = q => ({'Hydraulic':'Hydraulic', 'Home Lift':'Home'})[A(q, 'Lift category')] || 'Traction';
+  const tally = (list, f, max) => { const c = {}; list.forEach(q => { const v = f(q); if(v) c[v] = (c[v] || 0) + 1; }); let r = Object.entries(c).sort((a, b) => b[1] - a[1]);
+    if(max && r.length > max){ const rest = r.slice(max - 1).reduce((s, x) => s + x[1], 0); r = r.slice(0, max - 1).concat([['Other', rest]]); } return r; };
+  const SPLITS = [
+    ['MR or MRL', q => { if(cat(q) !== 'Traction') return ''; const r = A(q, 'Machine room') || A(q, 'Lift Type'); return /^MRL$/i.test(r) ? 'MRL' : /^MR$/i.test(r) ? 'MR' : ''; }],
+    ['Speed', q => { const s = A(q, 'Speed (m/s)'); return !s ? '' : /other/i.test(s) ? 'Other' : num(s) ? num(s).toFixed(1) + ' m/s' : ''; }],
+    ['Request', q => ({'Only solution':'Solution', 'Price (BOM)':'Price', 'Draft layout':'Layout'})[A(q, 'Request type')] || ''],
+    ['Usage', q => A(q, 'Usage Type').replace(/Passenger Cum Cargo/i, 'Pass.+Cargo')]
+  ];
+  function donut(list){
+    const r = tally(list, cat), n = list.length, C = 2 * Math.PI * 40; let off = 0;
+    const arcs = r.map(([, v], i) => { const len = v / n * C, gap = r.length > 1 ? 2 : 0, s = `<circle class="seg" r="40" cx="52" cy="52" style="--c:${COL[i]};--n:${i}" stroke-dasharray="${Math.max(0, len - gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`; off += len; return s; }).join('');
+    return `<div class="pqi-card"><small>Lift type</small><div class="pqi-donut"><div class="mid"><svg viewBox="0 0 104 104"><circle class="bg" r="40" cx="52" cy="52"/>${arcs}</svg><div><b>${n}</b><small>${n === 1 ? 'query' : 'queries'}</small></div></div>`
+      + `<div class="pqi-legend">${r.map(([k, v], i) => `<span style="--c:${COL[i]}">${esc(k)}<b>${Math.round(v / n * 100)}%</b></span>`).join('')}</div></div></div>`;
+  }
+  function capacity(list){
+    const r = tally(list, q => { const c = num(A(q, 'Capacity (KG)')); return c >= 100 && c <= 10000 ? Math.round(c) + ' kg' : ''; }), top = r.slice(0, 5), max = top.length ? top[0][1] : 1;
+    return `<div class="pqi-card"><small>Most asked capacity <em>${r.length ? r.reduce((s, x) => s + x[1], 0) + ' with capacity' : ''}</em></small><div class="pqi-cap">`
+      + (top.length ? top.map(([k, v], i) => `<div style="--n:${i}"><span>${esc(k)}</span><i style="--w:${(v / max * 100).toFixed(1)}%"></i><em>${v}</em></div>`).join('') : '<div><span>—</span><i></i><em></em></div>') + '</div></div>';
+  }
+  function splits(list){
+    return '<div class="pqi-splits">' + SPLITS.map(([t, f], j) => { const r = tally(list, f, 4), n = r.reduce((s, x) => s + x[1], 0);
+      return `<div class="pqi-split"><small>${t}${n ? ` <em>${esc(r[0][0])} ${Math.round(r[0][1] / n * 100)}%</em>` : ''}</small><div class="pqi-bar" title="${esc(r.map(x => x[0] + ': ' + x[1]).join(', '))}">`
+        + (n ? r.map(([k, v], i) => `<i style="--f:${v};--c:${COL[i]};--n:${j}">${v / n >= .18 ? esc(k) : ''}</i>`).join('') : '<i style="--f:1;--c:color-mix(in srgb,var(--text-faint) 18%,transparent)"></i>') + '</div></div>'; }).join('') + '</div>';
+  }
+  let days = 0, last = null, lastDays = -1;
+  function paint(force){
+    mirror();
+    let rows; try{ rows = pqRows; }catch(e){ return; }
+    if(!force && rows === last && days === lastDays) return; last = rows; lastDays = days;
+    const list = (rows || []).filter(q => q.status !== 'cancelled' && (!days || Date.now() - new Date(q.created_at) < days * 864e5));
+    main.innerHTML = list.length ? `<div class="pqi-body swap">${donut(list)}${capacity(list)}${splits(list)}</div>` : `<div class="pqi-none">No queries ${days ? 'in the last ' + days + ' days' : 'yet'}.</div>`;
+  }
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+    days = +b.dataset.d; seg.querySelectorAll('button').forEach((x, i) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); if(on) seg.style.setProperty('--i', i); });
+    paint(true); });
+  new MutationObserver(mirror).observe(tiles, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class']});
+  try{ if(localStorage.getItem('wlfInsightsOpen')) setOpen(true); }catch(e){}
+  setInterval(() => paint(false), 1000); paint(true);
 })();
 </script>
 
