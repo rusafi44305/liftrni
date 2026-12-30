@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.20: Admin with left tool menu on computers; compact People list.' },
     { date:'2026-12-30', summary:'Version 6.19: Backup page shows the data date range (wlf_backup_info); Other tools removed from the screen.' },
     { date:'2026-12-30', summary:'Version 6.18: Admin shows all tools on one screen; Backup page with safe delete (wlf_old_data).' },
-    { date:'2026-12-30', summary:'Version 6.17: one soft round style for all open and close buttons.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19867,11 +19867,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=60; // updates since Version 2.0
+  const TOTAL=61; // updates since Version 2.0
   const LOG=[
+    {v:'6.20',date:'30 Dec 2026',notes:['Admin: tool menu on the left on computers.','People list is now compact, one line per person on computers.']},
     {v:'6.19',date:'30 Dec 2026',notes:['Backup page shows the dates covered by the Excel file.','Old backup tools removed from the Backup page.']},
     {v:'6.18',date:'30 Dec 2026',notes:['New Admin: all tools on one screen.','Backup page shows the last backup and can delete old records safely.']},
-    {v:'6.17',date:'30 Dec 2026',notes:['The open and close buttons now share one soft round style.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -23859,6 +23859,32 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   #wlfBk .ah-safe{margin-top:10px;}
   #wlfBk .ah-red{color:#C0362C !important;border-color:rgba(192,54,44,.45) !important;} #wlfBk .ah-red:disabled{opacity:.45;cursor:not-allowed;}
   #adminMinimalRoot #wlfBk .ah-type{display:inline-block;width:170px;margin:0;}
+  /* computer: tool menu on the left, the chosen tool on the right */
+  .ah-head{display:none;margin:0 0 12px;} .ah-head h2{margin:0;font-size:19px;color:var(--text);} .ah-head p{margin:2px 0 0;font-size:12.5px;color:var(--text-faint);}
+  @media(min-width:900px){
+    #adminMinimalRoot[data-wlf]{display:grid;grid-template-columns:246px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;align-items:start;}
+    #adminMinimalRoot[data-wlf] > .ah-hub{display:block !important;grid-column:1;grid-row:1 / span 2;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:19px;padding:10px 8px;scrollbar-width:thin;}
+    #adminMinimalRoot[data-wlf] > .ah-bar{display:none !important;}
+    #adminMinimalRoot[data-wlf] > .ah-head{display:block;grid-column:2;grid-row:1;}
+    #adminMinimalRoot[data-wlf] > .admin-minimal-panes{display:block !important;grid-column:2;grid-row:2;min-width:0;}
+    #adminMinimalRoot .ah-hub .ah-search{max-width:none;margin:0 0 4px;border-radius:11px;} #adminMinimalRoot .ah-hub .ah-search input{padding:8px 0 !important;}
+    #adminMinimalRoot .ah-hub .ah-wait, #adminMinimalRoot .ah-hub .ah-tx small, #adminMinimalRoot .ah-hub .ah-go{display:none;}
+    #adminMinimalRoot .ah-hub .ah-cols{display:block;margin:0;}
+    #adminMinimalRoot .ah-hub .ah-group{background:none;border:0;box-shadow:none;padding:0;margin:0;}
+    #adminMinimalRoot .ah-hub .ah-group h3{margin:13px 9px 4px;}
+    #adminMinimalRoot .ah-hub button.ah-tile{gap:10px;padding:5px 7px;}
+    #adminMinimalRoot .ah-hub button.ah-tile.on{background:color-mix(in srgb,var(--ah) 13%,transparent);}
+    #adminMinimalRoot .ah-hub .ah-ic{width:28px;height:28px;border-radius:9px;} #adminMinimalRoot .ah-hub .ah-ic svg{width:16px;height:16px;}
+    #adminMinimalRoot .ah-hub .ah-tx b{font-size:13px;}
+    #adminMinimalRoot .ah-hub .ah-pill{font-size:10.5px;padding:1px 7px;}
+    /* Permissions and Database status open beside the same menu */
+    .wlf-adm2{display:grid !important;grid-template-columns:246px minmax(0,1fr);column-gap:16px;align-items:start;}
+    .wlf-adm2 > *{grid-column:1 / -1;}
+    .wlf-adm2 > #view-admin{display:block !important;grid-column:1;position:sticky;top:84px;align-self:start;}
+    .wlf-adm2 > .view.active:not(#view-admin){grid-column:2;min-width:0;}
+    .wlf-adm2 #adminMinimalRoot[data-wlf]{display:block;}
+    .wlf-adm2 #adminMinimalRoot[data-wlf] > .ah-head, .wlf-adm2 #adminMinimalRoot[data-wlf] > .admin-minimal-panes{display:none !important;}
+  }
   /* deleting is done only from the Backup page, which checks the backup and keeps projects */
   #dataArchiveBlock label:has(#archiveAlsoDelete), #dataArchiveBlock button[onclick^="deleteArchivedDataNow"]{display:none !important;}
 </style>
@@ -23876,8 +23902,8 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   const GROUPS=[
     ['People',[
       ['users','users','#7C5AD9','People','Sign-ins, roles and teams',()=>adminMinimalOpen('users'),'approve employee pending account'],
-      ['perm','lock','#7C5AD9','Permissions','Who sees what',()=>showViewAt('access'),'access control layer tick'],
-      ['permlog','clock','#64748B','Permission log','Who changed access, and when',()=>showViewAt('access','wacLog'),'history trace change']]],
+      ['perm','lock','#7C5AD9','Permissions','Who sees what',()=>showViewAt('access',null,false,'perm'),'access control layer tick'],
+      ['permlog','clock','#64748B','Permission log','Who changed access, and when',()=>showViewAt('access','wacLog',false,'permlog'),'history trace change']]],
     ['Work setup',[
       ['forms','form','#2F6BD6','Forms','Sales, Hydraulic, Installation',open('forms'),'query field section viber'],
       ['rules','calc','#2F6BD6','Calculator rules','Shaft and door rules',()=>showViewAt('calc','wlfRulesBtn',true),'traction hydraulic home motor'],
@@ -23890,10 +23916,10 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
       ['announcements','bell','#C2790F','Announcements','Opening notices',open('announcements'),'popup notice'],
       ['push','send','#C2790F','Push messages','Send or schedule',open('push'),'notification'],
       ['archive','db','#178A5C','Backup','Monthly Excel to Google Drive',open('archive'),'excel archive schema download'],
-      ['status','pulse','#178A5C','Database status','Size, tables and accounts',()=>showViewAt('status'),'supabase storage size']]]
+      ['status','pulse','#178A5C','Database status','Size, tables and accounts',()=>showViewAt('status',null,false,'status'),'supabase storage size']]]
   ];
-  function showViewAt(view,id,click){
-    showView(view); if(typeof onViewShown==='function') onViewShown(view);
+  function showViewAt(view,id,click,key){
+    beside=key||''; showView(view); if(typeof onViewShown==='function') onViewShown(view);
     let n=0; const t=setInterval(()=>{ const el=id&&document.getElementById(id); if(el){ click?el.click():el.scrollIntoView({behavior:'smooth',block:'center'}); clearInterval(t); } if(!id||++n>25) clearInterval(t); },150);
   }
   function backupPanel(){
@@ -23967,7 +23993,7 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
       items.forEach(([key,icon,col,name,about,go,words])=>{
         const b=document.createElement('button'); b.type='button'; b.className='ah-tile'; b.dataset.ah=key; b.style.setProperty('--ah',col); b.dataset.q=(name+' '+about+' '+words).toLowerCase(); b.dataset.name=name;
         b.innerHTML=`<span class="ah-ic">${svg(I[icon])}</span><span class="ah-tx"><b>${name}</b><small>${about}</small></span><span class="ah-pill"></span><span class="ah-go">${svg('<path d="m9 6 6 6-6 6"/>',14)}</span>`;
-        b.onclick=go; g.querySelector('.ah-list').appendChild(b);
+        b.onclick=()=>{ if(!document.getElementById('view-admin').classList.contains('active')) showView('admin'); go(); }; g.querySelector('.ah-list').appendChild(b);
       });
       cols.appendChild(g);
     });
@@ -23977,13 +24003,21 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
       none.hidden=any; };
     const bar=document.createElement('div'); bar.className='ah-bar'; bar.innerHTML=`<button type="button" class="ah-glass">${svg('<path d="m15 6-6 6 6 6"/>',14)}All tools</button><h2></h2>`;
     bar.querySelector('button').onclick=()=>adminMinimalSelectTab('overview');
-    root.prepend(hub,bar);
+    const head=document.createElement('div'); head.className='ah-head'; head.innerHTML='<h2></h2><p></p>';
+    root.prepend(hub,bar,head);
     hub.querySelector('.ah-wait button').onclick=()=>adminMinimalOpen('users','pending');
     const pending=()=>{ const n=+(document.getElementById('adminUsersPendingBadge')?.textContent||0), w=hub.querySelector('.ah-wait');
       w.hidden=!n; w.querySelector('b').textContent=n===1?'1 sign-in is waiting':n+' sign-ins are waiting';
       hub.querySelector('[data-ah="users"] .ah-pill').textContent=n?n+' waiting':''; };
     const badge=document.getElementById('adminUsersPendingBadge'); if(badge) new MutationObserver(pending).observe(badge,{childList:true,characterData:true,subtree:true});
-    pending(); backupPanel(); mode('overview');
+    pending(); backupPanel(); mode('overview'); if(wide()) window.adminMinimalSelectTab('people','users');
+  }
+  const wide=()=>window.matchMedia('(min-width:900px)').matches;
+  function mark(k){
+    const root=document.getElementById('adminMinimalRoot'); if(!root) return;
+    root.querySelectorAll('.ah-tile').forEach(t=>{ t.classList.toggle('on',t.dataset.ah===k); if(t.dataset.ah===k) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
+    const t=root.querySelector(`.ah-tile[data-ah="${k}"]`), h=root.querySelector('.ah-head');
+    if(t&&h){ h.querySelector('h2').textContent=t.dataset.name; h.querySelector('p').textContent=t.querySelector('small').textContent; }
   }
   function mode(tab,key){
     const root=document.getElementById('adminMinimalRoot'); if(!root||!root.querySelector('.ah-hub')) return;
@@ -23992,11 +24026,154 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
     const k=key||adminMinimalCurrentTools[tab];
     if(k==='archive'){ check(); range(); }
     root.querySelector('.ah-bar h2').textContent=root.querySelector(`.ah-tile[data-ah="${k}"]`)?.dataset.name||'';
+    mark(k);
   }
   const select=window.adminMinimalSelectTab;
-  window.adminMinimalSelectTab=function(tab,key){ select(tab,key); mode(tab,key); };
+  window.adminMinimalSelectTab=function(tab,key){
+    select(tab,key); mode(tab,key);
+    if(tab==='overview'&&wide()&&document.querySelector('#adminMinimalRoot .ah-hub')) window.adminMinimalSelectTab('people','users');
+  };
+  // Permissions, its log and Database status live on their own pages: keep the menu beside them
+  let beside='';
+  const plain=window.showView;
+  window.showView=function(name){
+    plain(name);
+    const admin=document.getElementById('view-admin'), box=admin.parentElement;
+    const two=!!beside&&(name==='access'||name==='status')&&wide();
+    box.classList.toggle('wlf-adm2',two);
+    if(two) mark(beside);
+    beside='';
+  };
   const view=document.getElementById('view-admin');
   new MutationObserver(build).observe(view,{childList:true,subtree:true}); build();
+})();
+</script>
+<style id="wlfV79Css">
+  /* Admin > People: cards instead of boxed tables */
+  html body #appShell #adminMinimalRoot .admin-accordion-item[data-admin-key="users"],
+  html body #appShell #adminMinimalRoot #adminAccordionBody-users,
+  html body #appShell #adminMinimalRoot #pendingSigninsPanel,
+  html body #appShell #adminMinimalRoot #approvedUsersPanel,
+  html body #appShell #adminMinimalRoot .admin-approved-section{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-users-tabs{display:inline-flex !important;gap:3px !important;padding:4px !important;margin:0 0 14px !important;max-width:100%;overflow:auto;background:color-mix(in srgb,var(--text) 6%,transparent);border-radius:14px;}
+  html body #appShell #adminMinimalRoot button.admin-users-tab{border:0 !important;background:transparent !important;color:var(--text-faint) !important;border-radius:11px !important;padding:8px 14px !important;font-size:12.5px !important;font-weight:600;white-space:nowrap;box-shadow:none !important;}
+  html body #appShell #adminMinimalRoot button.admin-users-tab.active{background:var(--surface) !important;color:var(--text) !important;box-shadow:0 2px 8px rgba(17,26,51,.12) !important;}
+  html body #appShell #adminMinimalRoot .admin-users-tab-badge{background:rgba(217,140,20,.16) !important;color:#B4730E !important;border-radius:20px;padding:1px 7px;margin-left:4px;}
+  html body #appShell #adminMinimalRoot .approve-row,
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody tr{background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:18px !important;box-shadow:0 6px 18px rgba(17,26,51,.055);transition:box-shadow .22s,transform .22s;}
+  html body #appShell #adminMinimalRoot .approve-row:hover,
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody tr:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(17,26,51,.1);}
+  html body #appShell #adminMinimalRoot .approve-row{display:flex !important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px !important;margin:0 0 10px !important;animation:wlfPpl .35s ease both;}
+  @keyframes wlfPpl{from{opacity:0;transform:translateY(8px);}}
+  html body #appShell #adminMinimalRoot .au-left{flex:1;min-width:210px;}
+  html body #appShell #adminMinimalRoot :is(.au-avatar,.admin-approved-avatar){width:44px;height:44px;flex:none;border-radius:15px !important;border:0 !important;display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:13px;color:#fff !important;background:linear-gradient(135deg,hsl(var(--h,230) 62% 62%),hsl(calc(var(--h,230) + 35) 58% 48%)) !important;}
+  html body #appShell #adminMinimalRoot .au-name{font-size:14.5px;font-weight:700;} html body #appShell #adminMinimalRoot .au-email{font-size:12px;overflow-wrap:anywhere;}
+  html body #appShell #adminMinimalRoot .approve-row > div:last-child{display:flex !important;flex-wrap:wrap;align-items:flex-end;gap:8px !important;}
+  .wlf-teamwrap{display:flex;flex-direction:column;gap:3px;margin:0 !important;font-size:10px !important;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);}
+  html body #appShell #adminMinimalRoot select.wlf-team:not(#_a):not(#_b){height:38px;border-radius:12px !important;border:1px solid var(--border) !important;background-color:color-mix(in srgb,var(--text) 4%,transparent) !important;font-size:12.5px !important;font-weight:600;padding:0 12px !important;box-shadow:none !important;}
+  html body #appShell #adminMinimalRoot .approve-row .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;margin:0 !important;padding:0 16px !important;border-radius:12px !important;font-size:12.5px;font-weight:700;box-shadow:none !important;}
+  html body #appShell #adminMinimalRoot .approve-row .btn.approve{background:rgba(23,138,92,.12) !important;color:#14794F !important;border:1px solid rgba(23,138,92,.35) !important;}
+  html body #appShell #adminMinimalRoot .approve-row .btn.approve::before{content:"✓";}
+  html body #appShell #adminMinimalRoot .approve-row .btn.approve:hover{background:rgba(23,138,92,.2) !important;}
+  html body #appShell #adminMinimalRoot .approve-row .btn.reject{background:transparent !important;color:var(--text-faint) !important;border:1px solid transparent !important;}
+  html body #appShell #adminMinimalRoot .approve-row .btn.reject:hover{color:#C0362C !important;background:rgba(192,54,44,.08) !important;}
+  html[data-theme="dark"] body #appShell #adminMinimalRoot .approve-row .btn.approve{color:#5FD3A0 !important;}
+  /* approved people: one card each; the ID is already part of the name and everyone listed is active */
+  html body #appShell #adminMinimalRoot .admin-approved-table-wrap{border:0 !important;background:transparent !important;overflow:visible !important;}
+  html body #appShell #adminMinimalRoot table.admin-approved-table,
+  html body #appShell #adminMinimalRoot table.admin-approved-table tbody{display:block !important;min-width:0 !important;width:100%;background:transparent !important;}
+  html body #appShell #adminMinimalRoot table.admin-approved-table thead{display:none !important;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody tr{display:flex !important;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:13px 16px !important;margin:0 0 9px !important;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td{display:block;border:0 !important;padding:0 !important;background:transparent !important;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td::before{content:none !important;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[colspan]{width:100%;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td:is([data-label="Employee ID"],[data-label="Status"]){display:none !important;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="User"]{flex:1 1 250px;min-width:0;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody .admin-approved-user{display:flex;align-items:center;gap:12px;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Last active"]{flex:0 0 110px;font-size:12px;color:var(--text-faint);}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Actions"]{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Actions"] .btn{margin:0 !important;height:34px;display:inline-flex;align-items:center;border-radius:11px !important;border:1px solid var(--border) !important;background:var(--surface) !important;color:var(--text) !important;padding:0 11px !important;box-shadow:none !important;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Actions"] .btn.remove{color:#C0362C !important;width:34px;justify-content:center;padding:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-users-search{border-radius:13px !important;}
+  #adminMinimalRoot .role-card{border-radius:18px;box-shadow:0 6px 18px rgba(17,26,51,.055);}
+  @media(max-width:700px){
+    html body #appShell #adminMinimalRoot .admin-users-tabs{display:flex !important;}
+    html body #appShell #adminMinimalRoot .approve-row{flex-direction:column !important;align-items:stretch !important;}
+    html body #appShell #adminMinimalRoot .au-left{justify-content:flex-start;width:100%;min-width:0;flex:none;}
+    html body #appShell #adminMinimalRoot .approve-row select.wlf-team:not(#_a):not(#_b){height:42px !important;min-height:42px !important;flex:none !important;}
+    html body #appShell #adminMinimalRoot .approve-row > div:last-child{width:100%;} .wlf-teamwrap{flex:1 1 100%;}
+    html body #appShell #adminMinimalRoot .approve-row .btn{flex:1;}
+    html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Team"]{flex:1 1 100%;}
+  }
+  @media(prefers-reduced-motion:reduce){html body #appShell #adminMinimalRoot .approve-row{animation:none;}}
+  /* compact: one slim row per person, a single list with thin dividers */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.admin-accordion-body#adminAccordionBody-users){padding:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-users-tabs{margin:0 0 8px !important;padding:3px !important;border-radius:11px;}
+  html body #appShell #adminMinimalRoot button.admin-users-tab{padding:6px 11px !important;border-radius:9px !important;}
+  html body #appShell #adminMinimalRoot #pendingSigninsPanel,
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody{background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:14px !important;overflow:hidden;}
+  html body #appShell #adminMinimalRoot .approve-row,
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody tr{border:0 !important;border-bottom:1px solid var(--border) !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;background:transparent !important;transform:none !important;}
+  html body #appShell #adminMinimalRoot .approve-row:last-child,
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody tr:last-child{border-bottom:0 !important;}
+  html body #appShell #adminMinimalRoot .approve-row:hover,
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody tr:hover{background:color-mix(in srgb,var(--text) 3.5%,transparent) !important;}
+  html body #appShell #adminMinimalRoot .approve-row{flex-wrap:nowrap;gap:10px;padding:7px 10px !important;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody tr{flex-wrap:nowrap;gap:10px;padding:6px 10px !important;}
+  html body #appShell #adminMinimalRoot .au-left,
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="User"]{flex:1 1 0;min-width:0;gap:9px;}
+  html body #appShell #adminMinimalRoot :is(.au-avatar,.admin-approved-avatar){width:30px;height:30px;border-radius:10px !important;font-size:11px;}
+  html body #appShell #adminMinimalRoot .au-left > div:last-child,
+  html body #appShell #adminMinimalRoot .admin-approved-user > div:last-child{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;}
+  html body #appShell #adminMinimalRoot :is(.au-name,.admin-approved-name){font-size:13px;flex:none;}
+  html body #appShell #adminMinimalRoot :is(.au-email,.admin-approved-email){font-size:11.5px;margin:0 !important;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--text-faint);}
+  .wlf-teamwrap{display:block;font-size:0 !important;flex:none;}
+  html body #appShell #adminMinimalRoot select.wlf-team:not(#_a):not(#_b){height:30px !important;min-height:30px !important;min-width:150px;width:160px;border-radius:9px !important;font-size:12px !important;padding:0 8px !important;margin:0 !important;}
+  html body #appShell #adminMinimalRoot .approve-row > div:last-child{flex:none;flex-wrap:nowrap;align-items:center;gap:6px !important;}
+  html body #appShell #adminMinimalRoot .approve-row .btn{height:30px;padding:0 11px !important;border-radius:9px !important;font-size:12px;}
+  html body #appShell #adminMinimalRoot .approve-row .btn.reject{width:30px;padding:0 !important;font-size:0 !important;}
+  html body #appShell #adminMinimalRoot .approve-row .btn.reject::before{content:"✕";font-size:13px;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Last active"]{flex:0 0 70px;font-size:11.5px;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Actions"] .btn{height:30px;border-radius:9px !important;font-size:11.5px !important;}
+  html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Actions"] .btn.remove{width:30px;}
+  @media(max-width:700px){
+    html body #appShell #adminMinimalRoot .approve-row{flex-direction:column !important;gap:6px;padding:9px 10px !important;}
+    html body #appShell #adminMinimalRoot .au-left{flex:none;}
+    html body #appShell #adminMinimalRoot .au-left > div:last-child,
+    html body #appShell #adminMinimalRoot .admin-approved-user > div:last-child{flex-direction:column;align-items:flex-start;gap:0;}
+    html body #appShell #adminMinimalRoot .au-left :is(.au-name,.au-email),
+    html body #appShell #adminMinimalRoot .admin-approved-user :is(.admin-approved-name,.admin-approved-email){max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+    html body #appShell #adminMinimalRoot .approve-row > div:last-child{display:flex !important;width:100%;padding-left:39px;}
+    html body #appShell #adminMinimalRoot .approve-row .wlf-teamwrap{flex:1 1 0;min-width:0;}
+    html body #appShell #adminMinimalRoot .approve-row select.wlf-team:not(#_a):not(#_b){height:32px !important;min-height:32px !important;width:100%;min-width:0;}
+    html body #appShell #adminMinimalRoot .approve-row .btn.approve{flex:none;}
+    html body #appShell #adminMinimalRoot .approve-row .btn.reject{flex:none;}
+    html body #appShell #adminMinimalRoot .approve-row .btn.approve:not(#_a):not(#_b){width:auto !important;flex:none !important;height:32px;}
+    html body #appShell #adminMinimalRoot .approve-row .btn.reject:not(#_a):not(#_b){width:32px !important;flex:none !important;height:32px;}
+    html body #appShell #adminMinimalRoot #adminApprovedUsersBody tr{flex-wrap:wrap;gap:6px 8px;}
+    html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="User"]{flex:1 1 100%;}
+    html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Team"]{flex:1 1 0;min-width:0;padding-left:39px !important;}
+    html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Team"] select.wlf-team:not(#_a):not(#_b){width:100%;min-width:0;}
+    html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Last active"]:not(#_a):not(#_b){display:none !important;}
+    html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Team"]:not(#_a):not(#_b){display:block !important;flex:1 1 130px !important;width:auto !important;}
+    html body #appShell #adminMinimalRoot #adminApprovedUsersBody td[data-label="Team"] select.wlf-team:not(#_a):not(#_b){width:100% !important;max-width:none !important;height:32px !important;}
+    html body #appShell #adminMinimalRoot button.admin-users-tab:not(#_a):not(#_b){padding:6px 8px !important;font-size:11.5px !important;flex:1 1 auto;}
+  }
+</style>
+<script id="wlfV79Js">
+(function(){
+  const hue=s=>[...s].reduce((t,c)=>(t*31+c.charCodeAt(0))%360,7);
+  function dress(){
+    const root=document.getElementById('adminMinimalRoot'); if(!root) return;
+    root.querySelectorAll('.approve-row, #adminApprovedUsersBody tr').forEach(row=>{
+      const av=row.querySelector('.au-avatar, .admin-approved-avatar'), nm=row.querySelector('.au-name, .admin-approved-name');
+      if(av&&nm&&!av.style.getPropertyValue('--h')) av.style.setProperty('--h',hue(nm.textContent));
+      const pick=row.classList.contains('approve-row')&&row.querySelector('select.wlf-team');
+      if(pick&&!pick.closest('.wlf-teamwrap')){ const l=document.createElement('label'); l.className='wlf-teamwrap'; l.textContent='Team'; pick.before(l); l.appendChild(pick); }
+    });
+  }
+  const view=document.getElementById('view-admin');
+  new MutationObserver(dress).observe(view,{childList:true,subtree:true}); dress();
 })();
 </script>
 </body>
