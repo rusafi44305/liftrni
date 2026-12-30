@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.38: Calculator banner buttons moved to the right on computers.' },
     { date:'2026-12-31', summary:'Version 6.37: Compact Task fields and Work schedule; Calculator rules open inside Admin.' },
     { date:'2026-12-31', summary:'Version 6.36: One Excel backup file for each month; automatic clean-up at 250 MB keeps the latest 3 months.' },
-    { date:'2026-12-30', summary:'Version 6.35: Computer header in one row (floor number, then page name); header line aligned with the side menu line.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19870,11 +19870,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=78; // updates since Version 2.0
+  const TOTAL=79; // updates since Version 2.0
   const LOG=[
+    {v:'6.38',date:'31 Dec 2026',notes:['Calculator on computers: Unit converter and Update motor data now sit on the right of the banner.']},
     {v:'6.37',date:'31 Dec 2026',notes:['Admin: Calculator rules open beside the menu, with door rules grouped and a live sill width example.','Task fields and Work schedule are more compact.']},
     {v:'6.36',date:'31 Dec 2026',notes:['Backup: each month gets its own Excel file in Google Drive.','At 250 MB the site keeps the latest 3 months and removes older records that are already saved in Drive.']},
-    {v:'6.35',date:'30 Dec 2026',notes:['Computer header: floor number first, then the page name, in one row.','The header line now meets the side menu line.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -25077,5 +25077,13 @@ html body #appShell #adminMinimalRoot #wlfRules.inpane .cr-msg{flex:1 1 100%;tex
   setInterval(()=>{ if(panel.offsetParent) draw(); },400);
 })();
 </script>
+<style id="wlfV98Css">
+/* 6.38: computers: Calculator banner buttons sit on the right */
+@media(min-width:901px){
+html body #appShell #view-calc .wlf-banner.wlf-lift:not(#_a):not(#_b):not(#_c){min-height:112px;}
+html body #appShell #view-calc .wlf-lift .wlf-calc-head:not(#_a):not(#_b):not(#_c):not(#_d){position:absolute !important;right:20px;top:50%;transform:translateY(-50%);margin:0 !important;grid-auto-columns:176px;z-index:2;}
+html body #appShell #view-calc .wlf-banner.wlf-lift .lart:not(#_a):not(#_b):not(#_c){right:392px !important;}
+}
+</style>
 </body>
 </html>
