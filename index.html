@@ -5214,6 +5214,7 @@
           <div class="wfb-tabs"><button type="button" data-form="sales" class="on">Sales: Traction + Home</button><button type="button" data-form="hydraulic">Sales: Hydraulic</button><button type="button" data-form="install">Installation Feedback</button></div>
           <div class="wst-dim" id="wfbHelp"></div>
           <div id="wfbList"></div>
+          <div id="ifTextBox" hidden><div class="block-title">First box and popup</div><div class="wst-dim">Leave a box empty to use the standard words. Press "Save form" to keep changes.</div><label>Name of the first box<input id="ifTxtProject" class="wfb-input" maxlength="80" placeholder="Lift ID / Project"></label><label>Popup title<input id="ifTxtTitle" class="wfb-input" maxlength="60" placeholder="Feedback submitted"></label><label>Popup message<input id="ifTxtMsg" class="wfb-input" maxlength="160" placeholder="Mechanical R&amp;I has received it."></label><label>Viber button text<input id="ifTxtBtn" class="wfb-input" maxlength="40" placeholder="Copy code &amp; open Viber"></label><label>Popup steps (one per line)<textarea id="ifTxtSteps" class="wfb-input" rows="3" maxlength="400" placeholder="Attach your photo or video in Viber.&#10;Paste the code in the message and send."></textarea></label></div>
           <div class="wfb-actions"><button type="button" class="queue-btn" id="wfbAdd">+ Add field</button><button type="button" class="wfb-save" id="wfbSave">Save form</button></div>
           <div class="wst-dim" id="wfbMsg" role="status"></div>
           <div id="ifLinkBox" hidden>
@@ -8422,9 +8423,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.5: Installation Feedback submit popup with code and Viber button; first box name and popup words editable in Admin (block wlfV65).' },
     { date:'2026-12-30', summary:'Version 6.4: activity card visibility set by Superadmin in Access Control (block wlfV61, table wlf_kpi_access).' },
     { date:'2026-12-30', summary:'Version 6.3: simpler professional wording on the activity card (block wlfV61).' },
-    { date:'2026-12-30', summary:'Version 6.2: activity health card in category logs, smoother entry animation (block wlfV61).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -18723,7 +18724,7 @@ for a competing inline style first.`;
   const FORMS={
     sales:{table:'presales_form_fields',rpc:'presales_save_fields',fixed:FIXED,help:'"Client / Project name" can be renamed and moved; it is always required because it is the query title. "Sales Wing" must stay; every other field can be renamed, made optional or removed.',saved:'Saved. Sales will see the new form when they open Sales Queries.'},
     hydraulic:{table:'presales_hyd_fields',rpc:'presales_save_hyd_fields',fixed:FIXED,help:'Form for Hydraulic Lift queries. "Client / Project name" can be renamed and moved; it is always required. "Sales Wing" must stay; every other field can be renamed, made optional or removed.',saved:'Saved. Sales will see the new form under Hydraulic Lift.'},
-    install:{table:'installfb_form_fields',rpc:'installfb_save_fields',fixed:['What happened?'],help:'"Lift ID / Project" is always first. "What happened?" must stay.',saved:'Saved. Installation will see the new form when they open Installation Feedback.'}
+    install:{table:'installfb_form_fields',rpc:'installfb_save_fields',fixed:['What happened?'],help:'The first box (Lift ID / Project) is always first; you can rename it below. "What happened?" must stay.',saved:'Saved. Installation will see the new form when they open Installation Feedback.'}
   };
   let cols=2, sel=-1, secs=[], shaftTitle='';
   // fields are kept in section order, so the saved order is the order people see
@@ -18831,6 +18832,8 @@ for a competing inline style first.`;
     cols=await wlfCols(kind); sel=-1;
     window.wlfSectionsReset(); const stored=await window.wlfSections(kind);
     secs=stored.filter(x=>!x.key).map(x=>({t:x.t,names:x.f||[]})); fields.forEach(f=>f.sec=secs.find(x=>x.names.includes(f.label))||null);
+    if(kind==='install'){ const nm=stored.find(x=>x.key==='project'), pop=stored.find(x=>x.key==='popup')||{};
+      $('ifTxtProject').value=nm?.t||''; $('ifTxtTitle').value=pop.title||''; $('ifTxtMsg').value=pop.msg||''; $('ifTxtBtn').value=pop.btn||''; $('ifTxtSteps').value=pop.steps||''; }
     if(kind!=='install'){
       const meta=stored.find(x=>x.key==='project'), p={proj:true,label:meta?.t||'Client / Project name',type:'text',options:[],required:true,width:meta?.w||cols,fixed:true};
       const home=secs.find(x=>x.names.includes('__project'));
@@ -18852,6 +18855,9 @@ for a competing inline style first.`;
       const p=fields.find(f=>f.proj);
       if(p) list.push({t:p.label.trim()||'Client / Project name',key:'project',f:[],w:p.width||cols,at:fields.indexOf(p)});
       if(kind==='sales'&&shaftTitle.trim()) list.push({t:shaftTitle.trim(),key:'shaft',f:[]});
+      if(kind==='install'){ const v=id=>$(id).value.trim();
+        list.push({t:v('ifTxtProject'),key:'project',f:[]});
+        list.push({t:'',key:'popup',f:[],title:v('ifTxtTitle'),msg:v('ifTxtMsg'),btn:v('ifTxtBtn'),steps:v('ifTxtSteps')}); }
       colRes=await sb.rpc('wlf_save_form_sections',{p_form:kind,p_sections:list});
     }
     $('wfbSave').disabled=false;
@@ -18859,7 +18865,7 @@ for a competing inline style first.`;
     $('wfbMsg').textContent=bad?'Not saved: '+bad.message:FORMS[kind].saved;
     if(!bad){ window.wlfLayoutReload(); window.wlfSectionsApply(); }
   };
-  document.querySelectorAll('.wfb-tabs button').forEach(b=>b.onclick=()=>{ kind=b.dataset.form; document.querySelectorAll('.wfb-tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('ifLinkBox').hidden=kind!=='install'; window.wfbLoad(); });
+  document.querySelectorAll('.wfb-tabs button').forEach(b=>b.onclick=()=>{ kind=b.dataset.form; document.querySelectorAll('.wfb-tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('ifLinkBox').hidden=kind!=='install'; $('ifTextBox').hidden=kind!=='install'; window.wfbLoad(); });
 
 //ACCESS
   // ---- access control ----
@@ -19189,7 +19195,7 @@ function wlfMotorUpdate(head, frame){
     if(error){ alert(error.message); return; }
     $('ifForm').reset();
     const sent=await sb.from('installfb_items').select('code').eq('id',newId).maybeSingle();
-    alert('Sent to R&I.'+(sent.data?.code?'\nFeedback code: '+sent.data.code:'')); lastList=''; refresh();
+    if(window.wlfFbDone) window.wlfFbDone(sent.data?.code); else alert('Sent to R&I.'+(sent.data?.code?'\nFeedback code: '+sent.data.code:'')); lastList=''; refresh();
   };
 
   async function open(){
@@ -19201,8 +19207,10 @@ function wlfMotorUpdate(head, frame){
     $('ifListTitle').textContent=installer()?'My feedback':'Feedback list';
     if(installer()||boss()){
       const next=await activeFields('installfb_form_fields');
+      const first=(await window.wlfSections?.('install'))?.find(x=>x.key==='project')?.t||'Lift ID / Project';
+      $('ifProject').closest('label').firstChild.textContent=first+' *';
       if(installer() && JSON.stringify(next)!==JSON.stringify(fields)){ fields=next; $('ifFields').innerHTML=inputs(fields,'ifF'); }
-      if(boss()) $('ifPreviewFields').innerHTML='<label>Lift ID / Project *<input disabled></label>'+inputs(next,'ifP',true);
+      if(boss()) $('ifPreviewFields').innerHTML='<label>'+esc(first)+' *<input disabled></label>'+inputs(next,'ifP',true);
     }
     showLink();
     lastList=''; refresh();
@@ -19769,11 +19777,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=45; // updates since Version 2.0
+  const TOTAL=46; // updates since Version 2.0
   const LOG=[
+    {v:'6.5',date:'30 Dec 2026',notes:['Installation Feedback: new form, and a popup with the code and a Viber button.']},
     {v:'6.4',date:'30 Dec 2026',notes:['Superadmin can choose who sees the activity card.']},
     {v:'6.3',date:'30 Dec 2026',notes:['Clearer wording on the category activity card.']},
-    {v:'6.2',date:'30 Dec 2026',notes:['Category logs show whether activity is on track.','Smoother open and close of log entries.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22697,6 +22705,58 @@ window.toggleSearchResultDetails=btn=>{
   /* measure closed, show open again, fold, then close for real */
   slide(row,()=>plain(btn),false,380).then(()=>{ out.cancel(); done(); });
 };
+})();
+</script>
+<style id="wlfV65Css">
+#wlfFb{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(8,18,38,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:wlfFbIn .25s ease both}
+#wlfFb .bx{width:min(360px,100%);max-height:100%;overflow:auto;background:var(--surface,#fff);color:var(--text,#14233D);border:1px solid var(--border,#d7dfe4);border-radius:20px;padding:22px 20px 16px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:wlfFbUp .35s cubic-bezier(.2,.8,.2,1) both}
+#wlfFb .ok{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:rgba(24,138,90,.14);color:#188A5A}
+#wlfFb h4{margin:0;font:700 21px/1.25 'Barlow Semi Condensed','IBM Plex Sans',sans-serif}
+#wlfFb p{margin:4px 0 14px;font-size:13px;color:var(--text-dim,#5b677a)}
+#wlfFb .cd{display:flex;align-items:center;gap:10px;border:1px dashed var(--border,#c5d0da);border-radius:14px;padding:10px 10px 10px 14px;text-align:left}
+#wlfFb .cd span{flex:1;min-width:0}
+#wlfFb .cd small{display:block;font-size:11.5px;color:var(--text-faint,#7b8794)}
+#wlfFb .cd b{display:block;font:700 22px/1.3 'IBM Plex Sans',sans-serif;letter-spacing:.5px;user-select:all;overflow-wrap:anywhere}
+html body #wlfFb button:not(#_a),html body #wlfFb a.vb{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;border-radius:12px;font:600 14px/1 'IBM Plex Sans',sans-serif;cursor:pointer;text-decoration:none;box-shadow:none}
+html body #wlfFb .cp:not(#_a){flex:none;width:auto;padding:11px 14px;background:var(--surface,#fff);color:var(--text,#14233D);border:1px solid var(--border,#d7dfe4)}
+html body #wlfFb a.vb{margin-top:12px;padding:15px;background:#5B4BB7;color:#fff;border:0}
+html body #wlfFb .x:not(#_a){width:100%;margin-top:8px;padding:12px;background:none;color:var(--text-dim,#5b677a);border:0}
+#wlfFb ol{margin:12px 0 0;padding:0 0 0 18px;text-align:left;font-size:12.5px;line-height:1.7;color:var(--text-dim,#5b677a)}
+@keyframes wlfFbIn{from{opacity:0}}
+@keyframes wlfFbUp{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){#wlfFb,#wlfFb .bx{animation:none}}
+</style>
+<script id="wlfV65Js">
+/* Installation Feedback: after sending, show the code with Copy and Open Viber */
+(function(){
+  function copy(text){
+    const old=()=>{ const t=document.createElement('textarea'); t.value=text; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(e){} t.remove(); };
+    if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(text).catch(old); else old();
+  }
+  window.wlfFbDone=async function(code){
+    let t={}; try{ t=(await window.wlfSections('install')).find(x=>x.key==='popup')||{}; }catch(e){}
+    document.getElementById('wlfFb')?.remove();
+    const link=document.getElementById('ifLink')?.getAttribute('href')||'';
+    const d=document.createElement('div'); d.id='wlfFb';
+    d.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-labelledby="wlfFbT">'
+      +'<div class="ok"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>'
+      +'<h4 id="wlfFbT"></h4><p></p>'
+      +(code?'<div class="cd"><span><small>Feedback code</small><b></b></span><button type="button" class="cp">Copy</button></div>':'')
+      +(link?'<a class="vb" target="_blank" rel="noopener noreferrer">'+'</a><ol></ol>':'')
+      +'<button type="button" class="x">Close</button></div>';
+    document.body.appendChild(d);
+    if(code) d.querySelector('b').textContent=code;
+    d.querySelector('h4').textContent=t.title||'Feedback submitted';
+    d.querySelector('p').textContent=t.msg||'Mechanical R&I has received it.';
+    if(link){ d.querySelector('a.vb').textContent=t.btn||(code?'Copy code & open Viber':'Open Viber');
+      (t.steps||'Attach your photo or video in Viber.\nPaste the code in the message and send.').split('\n').map(x=>x.trim()).filter(Boolean)
+        .forEach(x=>{ const li=document.createElement('li'); li.textContent=x; d.querySelector('ol').appendChild(li); }); }
+    const cp=d.querySelector('.cp'), vb=d.querySelector('.vb');
+    const done=()=>{ if(cp){ cp.textContent='Copied ✓'; } };
+    if(cp) cp.onclick=()=>{ copy(code); done(); };
+    if(vb){ vb.href=link; vb.addEventListener('click',()=>{ if(code){ copy(code); done(); } }); }
+    d.querySelector('.x').onclick=()=>d.remove();
+  };
 })();
 </script>
 </body>
