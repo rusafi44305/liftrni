@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.33: Red dot matrix floor display in the menu button, with a smooth lift-style count.' },
     { date:'2026-12-30', summary:'Version 6.32: New colour-tile menu icons, a lift-style moving highlight, and the floor display beside the page title.' },
     { date:'2026-12-30', summary:'Version 6.31: Side menu has new matching icons on soft tiles and a cleaner selected row.' },
-    { date:'2026-12-30', summary:'Version 6.30: Team Chat fits the screen, so the message box always shows on phones and computers.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19870,11 +19870,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=73; // updates since Version 2.0
+  const TOTAL=74; // updates since Version 2.0
   const LOG=[
+    {v:'6.33',date:'30 Dec 2026',notes:['Floor display: red dot matrix floor number in the centre of the menu button, up arrow above and down arrow below.','The count rolls through every floor with a soft start and stop. Computers show it just before the page name.','Dark theme: the page name is near-white.']},
     {v:'6.32',date:'30 Dec 2026',notes:['Side menu: new icons drawn for each page, white on colour tiles.','The selected row glides like a lift car, shows the floor number, and the icon settles on arrival.','The floor display now sits beside the page title and follows the menu order.']},
     {v:'6.31',date:'30 Dec 2026',notes:['Side menu: one matching set of thin icons on soft colour tiles; the open page fills its tile with colour.','The selected row has an even soft tint and a slim marker, with no uneven edge; rows press in when tapped.']},
-    {v:'6.30',date:'30 Dec 2026',notes:['Team Chat fills the screen on phones and computers, so the message box always shows.','One rounded message box with Send inside; it grows as you type. LIVE strip hidden on this page only.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -24582,17 +24582,20 @@ html.wlf-hid .lart *{animation-play-state:paused !important}
   function label(v){ const n=lvl(v); return n?String(n):'G'; }
   let cur=(document.querySelector('#appShell .view.active')||{}).id||'view-home'; cur=cur.replace('view-','');
   no.textContent=label(cur); box.title='Floor '+label(cur)+' · '+(names[cur]||cur);
-  let timer=null;
+  // the count rolls through every floor like a lift: slow start, quicker middle, soft stop
+  let fRun=0;
+  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  const inv=y=>{ let lo=0,hi=1; for(let k=0;k<22;k++){ const m=(lo+hi)/2; if(ease(m)<y) lo=m; else hi=m; } return (lo+hi)/2; };
   function go(v){
-    if(v===cur) return; const from=lvl(cur), to=lvl(v); cur=v;
-    clearInterval(timer); const up=to>=from; ar.className='ar'+(up?'':' dn'); void ar.offsetWidth; ar.classList.add('go');
+    if(v===cur) return; const from=lvl(cur), to=lvl(v); cur=v; const id=++fRun;
     const target=label(v); box.title='Floor '+target+' · '+(names[v]||v);
-    const steps=[];
-    { for(let k=from+(up?1:-1); up?k<=to:k>=to; k+=up?1:-1) steps.push(k===0?'G':String(k)); }
-    const list=steps.slice(-4); let i=0;
-    const tick=()=>{ no.textContent=list[i]; no.classList.remove('tick'); void no.offsetWidth; no.classList.add('tick'); if(++i>=list.length) clearInterval(timer); };
-    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ no.textContent=target; return; }
-    tick(); if(list.length>1) timer=setInterval(tick,160);
+    if(from===to){ no.textContent=target; return; }
+    const up=to>from; ar.className='ar'+(up?'':' dn'); box.classList.add('moving');
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ no.textContent=target; box.classList.remove('moving'); return; }
+    const n=Math.abs(to-from), T=Math.min(1700,380+120*n);
+    for(let k=1;k<=n;k++){ const f=from+(up?k:-k), at=T*inv(k/n);
+      setTimeout(()=>{ if(id!==fRun) return; no.textContent=f===0?'G':String(f); no.classList.remove('up','dn'); void no.offsetWidth; no.classList.add(up?'up':'dn');
+        if(k===n) setTimeout(()=>{ if(id===fRun) box.classList.remove('moving'); },260); }, at); }
   }
   const mo=new MutationObserver(()=>{ const a=document.querySelector('#appShell .view.active'); if(a) go(a.id.replace('view-','')); });
   document.querySelectorAll('#appShell .view').forEach(v=>mo.observe(v,{attributes:true,attributeFilter:['class']}));
@@ -24813,6 +24816,66 @@ html[data-theme="dark"] body.wlf-side-b #wlfSide:not(#_a) nav.tabs.headernav.wlf
   new MutationObserver(()=>place(false)).observe(document.body,{attributes:true,attributeFilter:['class']});
   // the floor display shows the right floor once the menu knows who you are
   setTimeout(()=>{ const n=document.querySelector('.wlf-floor .n'), a=document.querySelector('#appShell .view.active'); if(n&&a&&window.wlfFloorOf) n.textContent=window.wlfFloorOf(a.id.slice(5)); },2500);
+})();
+</script>
+<style id="wlfV93Css">
+/* 6.33: red dot matrix floor display inside the menu button (phones) and before the page title (computers) */
+html body #appShell header.topnav .wlf-floor:not(#_a){display:none !important}
+.wlf-dm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;--u:2.4px;--ua:1.5px}
+.wlf-dm.two{--u:1.6px}
+.wlf-dm svg{display:block;overflow:visible}
+.wlf-dm .d{fill:rgba(255,60,48,.11)}
+.wlf-dm .o{fill:#FF3B2F;filter:drop-shadow(0 0 1.1px rgba(255,59,47,.9))}
+.wlf-dm .au,.wlf-dm .ad{height:calc(var(--ua)*3);width:auto;opacity:.28;transition:opacity .3s ease}
+.wlf-dm .ad{transform:rotate(180deg)}
+.wlf-dm.mv-up .au{opacity:1;animation:wlfDmUp .6s ease-in-out infinite}
+.wlf-dm.mv-dn .ad{opacity:1;animation:wlfDmDn .6s ease-in-out infinite}
+@keyframes wlfDmUp{0%,100%{transform:translateY(1px)}50%{transform:translateY(-1.5px)}}
+@keyframes wlfDmDn{0%,100%{transform:rotate(180deg) translateY(1px)}50%{transform:rotate(180deg) translateY(-1.5px)}}
+.wlf-dm .nw{display:flex;align-items:center;justify-content:center;height:calc(2.4px*7)}
+.wlf-dm .num{height:calc(var(--u)*7);width:auto}
+.wlf-dm .num.r-up{animation:wlfDmRollUp .22s cubic-bezier(.3,.7,.3,1)}
+.wlf-dm .num.r-dn{animation:wlfDmRollDn .22s cubic-bezier(.3,.7,.3,1)}
+@keyframes wlfDmRollUp{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+@keyframes wlfDmRollDn{from{opacity:0;transform:translateY(-60%)}to{opacity:1;transform:none}}
+html body #wlfMenuBtn.wlf-dmbtn:not(#_a):not(#_b){background:linear-gradient(180deg,#151A22,#090C11) !important;border:0 !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 -8px 14px rgba(255,40,30,.05) !important;color:#FF3B2F !important;padding:0 !important;overflow:hidden;transition:transform .15s ease}
+html[data-theme="dark"] body #wlfMenuBtn.wlf-dmbtn:not(#_a):not(#_b){background:linear-gradient(180deg,#2A3346,#1A2131) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16) !important}
+html[data-theme="dark"] .wlf-dm .d{fill:rgba(255,90,80,.17)}
+html body #wlfMenuBtn.wlf-dmbtn:active:not(#_a):not(#_b){transform:translateY(-50%) scale(.94)}
+.wlf-dmbtn.arrive,.wlf-dmbox.arrive{animation:wlfDmGlow .6s ease}
+@keyframes wlfDmGlow{40%{box-shadow:inset 0 0 0 1px rgba(255,59,47,.55),0 0 0 3px rgba(255,59,47,.16)}}
+.wlf-dmbox{display:none;width:40px;height:40px;flex:0 0 40px;border-radius:11px;background:linear-gradient(180deg,#151A22,#090C11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);margin-right:12px;align-items:center;justify-content:center}
+html[data-theme="dark"] .wlf-dmbox{background:linear-gradient(180deg,#2A3346,#1A2131);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+@media (min-width:901px){ #appShell header.topnav .wlf-dmbox{display:flex} }
+html[data-theme="dark"] body #appShell header.topnav #wlfPageTitle:not(#_a):not(#_b){color:#F1F4FA !important;-webkit-text-fill-color:#F1F4FA}
+html[data-theme="dark"] body #appShell header.topnav #wlfPageTitle span:not(#_a):not(#_b){color:#8DB4FF !important;-webkit-text-fill-color:#8DB4FF}
+@media (prefers-reduced-motion:reduce){ .wlf-dm *,.wlf-dmbtn,.wlf-dmbox{animation:none !important} }
+</style>
+<script id="wlfV93Js">
+(function(){
+  const F={G:['01110','10001','10000','10111','10001','10001','01111'],0:['01110','10001','10011','10101','11001','10001','01110'],1:['00100','01100','00100','00100','00100','00100','01110'],2:['01110','10001','00001','00010','00100','01000','11111'],3:['11110','00001','00001','01110','00001','00001','11110'],4:['00010','00110','01010','10010','11111','00010','00010'],5:['11111','10000','11110','00001','00001','10001','01110'],6:['00110','01000','10000','11110','10001','10001','01110'],7:['11111','00001','00010','00100','01000','01000','01000'],8:['01110','10001','10001','01110','10001','10001','01110'],9:['01110','10001','10001','01111','00001','00010','01100']};
+  const ARW=['00100','01110','11111'];
+  const svg=(rows,cls)=>{ let s='<svg class="'+cls+'" viewBox="0 0 '+rows[0].length+' '+rows.length+'" aria-hidden="true">'; rows.forEach((r,y)=>[...r].forEach((c,x)=>{ s+='<circle cx="'+(x+.5)+'" cy="'+(y+.5)+'" r=".38" class="'+(c==='1'?'o':'d')+'"/>'; })); return s+'</svg>'; };
+  const text=t=>{ const ch=[...t].filter(c=>F[c]); if(!ch.length) ch.push('G'); return Array(7).fill(0).map((_,y)=>ch.map(c=>F[c][y]).join('0')); };
+  const model=document.querySelector('header.topnav .wlf-floor'); if(!model) return;
+  const shells=[];
+  function make(host){ const d=document.createElement('span'); d.className='wlf-dm'; d.innerHTML=svg(ARW,'au')+'<span class="nw"></span>'+svg(ARW,'ad'); host.appendChild(d); shells.push({host,d}); }
+  const btn=document.getElementById('wlfMenuBtn');
+  if(btn){ btn.textContent=''; btn.classList.add('wlf-dmbtn'); btn.setAttribute('aria-label','Menu'); make(btn); }
+  const title=document.getElementById('wlfPageTitle');
+  if(title){ const box=document.createElement('span'); box.className='wlf-dmbox'; box.setAttribute('aria-hidden','true'); title.before(box); make(box); }
+  let last=null, wasMoving=false;
+  function paint(){
+    const t=(model.querySelector('.n')||{}).textContent||'G', moving=model.classList.contains('moving'), dn=!!model.querySelector('.ar.dn');
+    shells.forEach(({host,d})=>{
+      d.classList.toggle('two',t.length>1); d.classList.toggle('mv-up',moving&&!dn); d.classList.toggle('mv-dn',moving&&dn);
+      if(t!==last){ d.querySelector('.nw').innerHTML=svg(text(t),'num'+(last===null?'':(dn?' r-dn':' r-up'))); }
+      if(wasMoving&&!moving){ host.classList.remove('arrive'); void host.offsetWidth; host.classList.add('arrive'); }
+    });
+    last=t; wasMoving=moving;
+  }
+  new MutationObserver(paint).observe(model,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+  paint();
 })();
 </script>
 </body>
