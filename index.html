@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.4: activity card visibility set by Superadmin in Access Control (block wlfV61, table wlf_kpi_access).' },
     { date:'2026-12-30', summary:'Version 6.3: simpler professional wording on the activity card (block wlfV61).' },
     { date:'2026-12-30', summary:'Version 6.2: activity health card in category logs, smoother entry animation (block wlfV61).' },
-    { date:'2026-12-30', summary:'Version 6.1: category log chart and smooth entry open / close (block wlfV61).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19769,11 +19769,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=44; // updates since Version 2.0
+  const TOTAL=45; // updates since Version 2.0
   const LOG=[
+    {v:'6.4',date:'30 Dec 2026',notes:['Superadmin can choose who sees the activity card.']},
     {v:'6.3',date:'30 Dec 2026',notes:['Clearer wording on the category activity card.']},
     {v:'6.2',date:'30 Dec 2026',notes:['Category logs show whether activity is on track.','Smoother open and close of log entries.']},
-    {v:'6.1',date:'30 Dec 2026',notes:['Category numbers shown as a chart you can tap to switch.','Smooth open and close of log entries.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22547,9 +22547,22 @@ html[data-theme="dark"] #wlfKpi{--ok:#4ecb94;--wa:#e6ac4f;--no:#ff7a70}
     box=document.createElement('div'); box.id='wlfKpi';
     box.innerHTML='<div class="hd"><span class="st na">Loading…</span><span class="per"></span></div><div class="say"></div><div class="body"><div class="ch"></div><div class="m"></div></div>'
       +'<div class="ft"><span></span><button type="button" aria-expanded="false">How to read this</button></div><div class="ru">'+RULES+'</div>';
-    grid.after(box); grid.classList.add('wlf-off');
+    grid.after(box); box.style.display='none';
     const b=box.querySelector('button'); b.onclick=()=>b.setAttribute('aria-expanded',String(box.classList.toggle('r')));
     if(window.ResizeObserver){ let w=0; new ResizeObserver(e=>{ const n=Math.round(e[0].contentRect.width); if(n&&n!==w){ w=n; chart(false); } }).observe(box.querySelector('.ch')); }
+  }
+  // ---- who may see the card: the Superadmin, and whoever the Superadmin ticks; others keep the plain numbers ----
+  const seen={};
+  const show=ok=>{ box.style.display=ok?'':'none'; grid.classList.toggle('wlf-off',ok); };
+  async function gate(){
+    if(!currentUser||!currentProfile) return show(false);
+    if(currentProfile.role==='superadmin') return show(true);
+    const id=currentUser.id, c=seen[id];
+    show(!!(c&&c.ok));
+    if(c&&Date.now()-c.at<60000) return;
+    const { data, error }=await sb.from('wlf_kpi_access').select('user_id').eq('user_id',id).maybeSingle();
+    seen[id]={ok:!error&&!!data,at:Date.now()};
+    if(currentUser&&currentUser.id===id) show(seen[id].ok);
   }
   const avg=a=>a.reduce((s,v)=>s+v,0)/(a.length||1);
   const grade=(v,ok,wa)=>v>=ok?'ok':v>=wa?'wa':'no';
@@ -22616,12 +22629,35 @@ html[data-theme="dark"] #wlfKpi{--ok:#4ecb94;--wa:#e6ac4f;--no:#ff7a70}
       +k('Top 3 Workload',d.act>4?Math.round(d.top3*100)+'%':'—',d.G.top==='na'?'—':d.G.top==='ok'?'Balanced':'Uneven',d.G.top);
     const ft=box.querySelector('.ft span'); ft.innerHTML='Overall: <b></b> tasks · <b></b> engineers · <b></b>';
     ['catKpiTotal','catKpiEngineers','catKpiTime'].forEach((id,i)=>{ ft.querySelectorAll('b')[i].textContent=$(id).textContent; });
-    chart(!drawn); drawn=true;
+    chart(!drawn); drawn=true; gate();
   };
   // a new category is loading: clear the card, never show the last category's numbers
-  new MutationObserver(()=>{ if($('catKpiTotal').textContent!=='—') return; build(); data=null; drawn=false; box.classList.remove('r');
+  new MutationObserver(()=>{ if($('catKpiTotal').textContent!=='—') return; build(); gate(); data=null; drawn=false; box.classList.remove('r');
     const st=box.querySelector('.st'); st.className='st na'; st.textContent='Loading…';
     ['.per','.say','.m','.ft span'].forEach(q=>{ box.querySelector(q).textContent=''; }); chart(false); }).observe($('catKpiTotal'),{childList:true});
+
+/* ---------- Access Control: tick who may see the activity card ---------- */
+const anchor=$('wacUser')&&$('wacUser').closest('.panel');
+if(anchor){
+  const make=(t,c,x)=>{ const d=document.createElement(t); if(c) d.className=c; if(x!=null) d.textContent=x; return d; };
+  const panel=make('div','panel'), list=make('div','wpm-grid'), msg=make('div','wst-dim'); panel.id='wacKpiPanel';
+  panel.append(make('div','block-title','Activity card: who can see it'),make('div','wst-dim','Tick a person to show them the activity card in the category logs. Superadmin always sees it.'),list,msg);
+  anchor.parentNode.insertBefore(panel,anchor);
+  const load=async()=>{
+    const [u,a,w]=await Promise.all([sb.from('profiles').select('id, nickname, full_name, employee_id, role, status').eq('status','active'), sb.from('wlf_kpi_access').select('user_id'), sb.from('wlf_workspace_access').select('user_id, layer')]);
+    if(u.error||a.error){ msg.textContent='Could not load: '+(u.error||a.error).message; return; }
+    const on=new Set((a.data||[]).map(r=>r.user_id));
+    // Sales, Installation and Production cannot open the category logs, so they are not listed
+    const out=new Set((w.data||[]).filter(r=>r.layer==='installation'||r.layer==='production').map(r=>r.user_id));
+    list.replaceChildren(...(u.data||[]).filter(p=>p.role!=='superadmin'&&p.role!=='sales'&&!(p.role==='engineer'&&out.has(p.id))).sort((x,y)=>String(x.nickname||x.full_name).localeCompare(String(y.nickname||y.full_name))).map(p=>{
+      const l=make('label','wpm-group need-person'), c=make('input'); c.type='checkbox'; c.checked=on.has(p.id);
+      c.onchange=async()=>{ c.disabled=true;
+        const r=c.checked?await sb.from('wlf_kpi_access').insert({user_id:p.id}):await sb.from('wlf_kpi_access').delete().eq('user_id',p.id);
+        c.disabled=false; if(r.error){ c.checked=!c.checked; msg.textContent='Not saved: '+r.error.message; } else msg.textContent='Saved.'; };
+      l.append(c,' '+displayName(p)); return l; }));
+  };
+  const base=window.wacLoad; window.wacLoad=async function(k){ await base(k); await load(); };
+}
 
 /* ---------- smooth open / close of a log entry ----------
    The list is laid out once; then only the rows on screen slide, so a long list stays fluid.
