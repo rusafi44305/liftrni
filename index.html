@@ -8423,9 +8423,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.6: sliding theme switch, notification drops into the bell, animated announcement card (block wlfV66).' },
     { date:'2026-12-30', summary:'Version 6.5: Installation Feedback submit popup with code and Viber button; first box name and popup words editable in Admin (block wlfV65).' },
     { date:'2026-12-30', summary:'Version 6.4: activity card visibility set by Superadmin in Access Control (block wlfV61, table wlf_kpi_access).' },
-    { date:'2026-12-30', summary:'Version 6.3: simpler professional wording on the activity card (block wlfV61).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -13696,10 +13696,10 @@ for a competing inline style first.`;
           <h2 class="announcement-title" id="announcementPopupTitle">${escapeHtml(a.title || 'Announcement')}</h2>
           <div class="announcement-accent"></div>
           ${desc ? `<p class="announcement-description">${escapeHtml(desc)}</p>` : ''}
+          <button type="button" class="wa-ok" onclick="closeAnnouncementPopup()">Close</button>
         </div>
         <svg class="announcement-waves" viewBox="0 0 660 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38C90 22 146 79 238 74c103-6 131-56 229-42 78 11 115 48 193 27v41H0Z" fill="#ebe4ff"/><path d="M0 61c89-3 143 38 238 34 117-5 155-45 253-40 69 3 110 25 169 18v27H0Z" fill="#cfdcff" fill-opacity=".88"/><path d="M0 76c92 18 154 18 245 7 106-13 170-38 274-26 54 6 94 22 141 25v18H0Z" fill="#a9c9f4" fill-opacity=".68"/></svg>
       </div>`;
-    overlay.addEventListener('click', e => { if(e.target === overlay) closeAnnouncementPopup(); });
     document.body.appendChild(overlay);
     overlay.querySelector('.announcement-close')?.focus({preventScroll:true});
   }
@@ -19777,11 +19777,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=46; // updates since Version 2.0
+  const TOTAL=47; // updates since Version 2.0
   const LOG=[
+    {v:'6.6',date:'30 Dec 2026',notes:['Smoother theme switch, new notification animation and announcement popup.']},
     {v:'6.5',date:'30 Dec 2026',notes:['Installation Feedback: new form, and a popup with the code and a Viber button.']},
     {v:'6.4',date:'30 Dec 2026',notes:['Superadmin can choose who sees the activity card.']},
-    {v:'6.3',date:'30 Dec 2026',notes:['Clearer wording on the category activity card.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -19883,6 +19883,7 @@ window.wlfBoss=function(kind,q){
     let box=document.getElementById('wlfToasts'); if(!box){ box=document.createElement('div'); box.id='wlfToasts'; box.setAttribute('role','status'); document.body.appendChild(box); }
     const t=document.createElement('button'); t.type='button'; t.textContent='🔔 '+text;
     const view=/development/i.test(text)?'devfb':/feedback/i.test(text)?'installfb':/quer/i.test(text)?'queries':null;
+    if(window.wlfNote&&window.wlfNote(text,view?()=>{ showView(view); onViewShown(view); }:null)) return;
     t.onclick=()=>{ t.remove(); if(view){ showView(view); onViewShown(view); } };
     box.appendChild(t); while(box.children.length>3) box.firstChild.remove();
     setTimeout(()=>t.remove(),9000);
@@ -22756,6 +22757,125 @@ html body #wlfFb .x:not(#_a){width:100%;margin-top:8px;padding:12px;background:n
     if(cp) cp.onclick=()=>{ copy(code); done(); };
     if(vb){ vb.href=link; vb.addEventListener('click',()=>{ if(code){ copy(code); done(); } }); }
     d.querySelector('.x').onclick=()=>d.remove();
+  };
+})();
+</script>
+<style id="wlfV66Css">
+/* 6.6: sliding theme switch, notification that drops into the bell, animated announcement card */
+html.wlf-tt::view-transition-group(wlfsw),html.wlf-tt::view-transition-new(wlfsw){animation:none;mix-blend-mode:normal}
+html.wlf-tt::view-transition-old(wlfsw){animation:none;opacity:0}
+html.wlf-tt #wlfThemeBtn{view-transition-name:wlfsw}
+#wlfThemeBtn .kn{transition:box-shadow .3s!important}
+#wlfFly{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));z-index:100001;width:min(420px,calc(100vw - 24px));height:62px;margin:0 0 0 calc(min(420px,100vw - 24px)/-2);display:flex;align-items:center;gap:12px;padding:0 14px 0 9px;box-sizing:border-box;overflow:hidden;border:1px solid rgba(201,164,92,.55);border-radius:31px;background:#0B1F45;color:#fff;box-shadow:0 14px 34px rgba(5,15,40,.34);font:600 13.5px/1.35 "IBM Plex Sans",sans-serif;text-align:left;cursor:pointer}
+#wlfFly i{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#E6C57E}#wlfFly i svg{width:22px;height:22px}
+#wlfFly span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.announcement-waves,.announcement-alert-rays,.announcement-accent{display:none!important}
+.announcement-popup::before{display:none}
+.announcement-popup{display:block!important;max-height:calc(100vh - 28px);overflow-x:hidden!important;overflow-y:auto!important;width:min(440px,calc(100vw - 30px))!important;min-height:0!important;padding:0 0 20px!important;border-radius:22px!important;background:var(--surface,#fff)!important;color:var(--text,#14233D)!important;border:1px solid var(--border,#d7dfe4)!important;box-shadow:0 30px 70px rgba(5,15,40,.38)!important;animation:wlfAnn .65s cubic-bezier(.2,.9,.25,1.1) both!important}
+.announcement-icon-halo{width:100%!important;height:104px!important;border-radius:0!important;margin:0 0 18px!important;background:linear-gradient(125deg,#0B1F45,#17356e)!important;box-shadow:none!important;border-bottom:3px solid #C9A45C}
+.announcement-icon-tile{width:54px!important;height:54px!important;border-radius:50%!important;transform:none!important;box-shadow:none!important;background:rgba(255,255,255,.1)!important;border:1px solid rgba(201,164,92,.7);color:#E6C57E!important}
+.announcement-icon-tile svg{width:28px!important;height:28px!important;filter:none!important}
+.announcement-title{color:var(--text,#14233D)!important;font-size:25px!important;padding:0 22px;letter-spacing:-.01em!important}
+.announcement-description{color:var(--text-dim,#5b677a)!important;font-size:14.5px!important;margin-top:10px!important;padding:0 24px}
+.announcement-close{background:rgba(255,255,255,.14)!important;color:#fff!important;outline:none}
+html body .wa-ok:not(#_a){display:block;width:calc(100% - 44px);margin:18px 22px 0;padding:13px;border:0;border-radius:12px;background:#0B1F45;color:#fff;font:600 14px/1 "IBM Plex Sans",sans-serif;cursor:pointer}
+.announcement-icon-halo{position:relative!important;overflow:hidden;height:124px!important;background:radial-gradient(120% 140% at 50% 0%,#24488c 0,#122b5c 45%,#0B1F45 100%)!important}
+.announcement-icon-halo::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,226,160,.16) 50%,transparent 62%) no-repeat;background-size:260% 100%;animation:wlfShine 3.6s ease-in-out .7s infinite}
+.announcement-icon-halo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 16% 30%,#E6C57E 1.3px,transparent 2px),radial-gradient(circle at 27% 72%,#fff 1px,transparent 1.8px),radial-gradient(circle at 74% 24%,#E6C57E 1px,transparent 1.8px),radial-gradient(circle at 85% 66%,#fff 1.3px,transparent 2px);animation:wlfTwinkle 1.6s ease-in-out infinite alternate}
+.announcement-icon-tile{width:62px!important;height:62px!important;position:relative;z-index:1;overflow:visible;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important}
+.announcement-icon-tile::before,.announcement-icon-tile::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid rgba(230,197,126,.75);animation:wlfRing 2.4s ease-out infinite;pointer-events:none}
+.announcement-icon-tile::after{animation-delay:1.2s}
+.announcement-icon-tile svg{width:32px!important;height:32px!important;transform-origin:50% 8%;animation:wlfSwing 2.4s ease-in-out .5s infinite}
+.announcement-icon-tile svg path:last-of-type{animation:wlfClap 2.4s ease-in-out .5s infinite}
+.announcement-title,.announcement-description,.wa-ok{animation:wlfUp .6s cubic-bezier(.2,.8,.2,1) both}
+.announcement-title{animation-delay:.3s}
+.announcement-description{animation-delay:.42s}
+.wa-ok{animation-delay:.55s}
+.announcement-title::after{content:"";display:block;width:44px;height:3px;border-radius:3px;margin:12px auto 0;background:linear-gradient(90deg,#C9A45C,#F0D9A0,#C9A45C);animation:wlfLine .7s ease .6s both}
+@keyframes wlfSwing{0%{rotate:0deg}
+8%{rotate:20deg}
+18%{rotate:-17deg}
+28%{rotate:13deg}
+38%{rotate:-9deg}
+48%{rotate:5deg}
+58%{rotate:-2deg}
+66%,100%{rotate:0deg}
+}
+@keyframes wlfClap{0%{translate:0 0}
+8%{translate:-2.5px 0}
+18%{translate:2.5px 0}
+28%{translate:-2px 0}
+38%{translate:1.5px 0}
+48%{translate:-1px 0}
+58%,100%{translate:0 0}
+}
+@keyframes wlfRing{from{transform:scale(1);opacity:.9}
+70%,to{transform:scale(1.75);opacity:0}
+}
+@keyframes wlfShine{0%{background-position:120% 0}
+55%,100%{background-position:-20% 0}
+}
+@keyframes wlfTwinkle{from{opacity:.25}
+to{opacity:.9}
+}
+@keyframes wlfUp{from{opacity:0;transform:translateY(12px)}
+to{opacity:1;transform:none}
+}
+@keyframes wlfLine{from{width:0;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.announcement-popup,.announcement-popup *,.announcement-popup *::before,.announcement-popup *::after{animation:none!important}
+}
+@keyframes wlfAnn{from{opacity:0;transform:translateY(-46vh) scale(.92)}
+to{opacity:1;transform:none}
+}
+</style>
+<script id="wlfV66Js">
+(function(){
+  const $=id=>document.getElementById(id), root=document.documentElement;
+  const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* the switch: whenever the theme changes, the knob glides across, stretching on the way */
+  let dark=root.getAttribute('data-theme')==='dark';
+  new MutationObserver(()=>{
+    const now=root.getAttribute('data-theme')==='dark'; if(now===dark) return; dark=now;
+    const k=$('wlfThemeBtn')&&$('wlfThemeBtn').querySelector('.kn'); if(!k||!k.animate||calm()) return;
+    k.animate([{left:(dark?2:28)+'px',width:'24px'},{left:(dark?11:9)+'px',width:'35px',offset:.45},{left:(dark?28:2)+'px',width:'24px'}],{duration:900,delay:120,easing:'cubic-bezier(.6,0,.25,1)',fill:'backwards'});
+  }).observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+  /* a new notification: drops from the top, stays 1.5 seconds, folds and flies into the bell */
+  const queue=[]; let busy=false;
+  const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
+  const run=a=>Promise.race([a.finished,new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
+  async function show({text,go}){
+    const bell=$('notifBell');
+    const t=document.createElement('button'); t.id='wlfFly'; t.type='button';
+    t.innerHTML='<i>'+ICON+'</i><span></span>'; t.querySelector('span').textContent=text;
+    let tapped=false; t.onclick=()=>{ tapped=true; t.remove(); if(go) go(); };
+    document.body.appendChild(t);
+    await run(t.animate([{transform:'translateY(-130%)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.9,.25,1.12)',fill:'both'}));
+    await new Promise(r=>setTimeout(r,1500));
+    if(tapped) return;
+    const a=t.getBoundingClientRect(), c=bell.getBoundingClientRect(), w=a.width, x0=w/2-31;
+    const dx=c.left+c.width/2-(a.left+31), dy=c.top+c.height/2-(a.top+31);
+    t.querySelector('span').animate([{opacity:1},{opacity:0}],{duration:160,fill:'both'});
+    await run(t.animate([{clipPath:'inset(0 0px 0 0 round 31px)',transform:'translateX(0)'},{clipPath:'inset(0 '+(w-62)+'px 0 0 round 31px)',transform:'translateX('+x0+'px)'}],{duration:380,easing:'cubic-bezier(.6,0,.3,1)',fill:'both'}));
+    const o='31px 31px';
+    await run(t.animate([{transform:'translate('+x0+'px,0) scale(1)',transformOrigin:o,opacity:1},
+      {transform:'translate('+(x0+(dx-x0)*.55)+'px,'+(dy*.3+22)+'px) scale(.6)',transformOrigin:o,opacity:1,offset:.55},
+      {transform:'translate('+dx+'px,'+dy+'px) scale(.12)',transformOrigin:o,opacity:.2}],{duration:520,easing:'cubic-bezier(.45,0,.7,1)',fill:'both'}));
+    t.remove();
+    bell.animate([{rotate:'0deg',scale:'1'},{rotate:'18deg',scale:'1.22'},{rotate:'-14deg',scale:'1.12'},{rotate:'8deg'},{rotate:'0deg',scale:'1'}],{duration:620});
+    const badge=$('notifBadge'); if(badge&&badge.style.display!=='none') badge.animate([{scale:'1'},{scale:'1.5'},{scale:'1'}],{duration:450});
+  }
+  async function next(){
+    if(busy) return; busy=true;
+    while(queue.length){ try{ await show(queue.shift()); }catch(e){ $('wlfFly')?.remove(); } }
+    busy=false;
+  }
+  // returns false when it cannot animate, so the old message box is used instead
+  window.wlfNote=(text,go)=>{
+    const bell=$('notifBell');
+    if(!bell||!bell.offsetParent||!Element.prototype.animate||calm()||document.hidden) return false;
+    queue.push({text:String(text||''),go}); if(queue.length>3) queue.shift(); next(); return true;
   };
 })();
 </script>
