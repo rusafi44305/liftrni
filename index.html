@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.36: One Excel backup file for each month; automatic clean-up at 250 MB keeps the latest 3 months.' },
     { date:'2026-12-30', summary:'Version 6.35: Computer header in one row (floor number, then page name); header line aligned with the side menu line.' },
     { date:'2026-12-30', summary:'Version 6.34: Menu floor number moves left of the icon; long page names fit the top bar.' },
-    { date:'2026-12-30', summary:'Version 6.33: Red dot matrix floor display in the menu button, with a smooth lift-style count.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19870,11 +19870,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=76; // updates since Version 2.0
+  const TOTAL=77; // updates since Version 2.0
   const LOG=[
+    {v:'6.36',date:'31 Dec 2026',notes:['Backup: each month gets its own Excel file in Google Drive.','At 250 MB the site keeps the latest 3 months and removes older records that are already saved in Drive.']},
     {v:'6.35',date:'30 Dec 2026',notes:['Computer header: floor number first, then the page name, in one row.','The header line now meets the side menu line.']},
     {v:'6.34',date:'30 Dec 2026',notes:['Menu: the floor number is a small red dot matrix left of the icon, riding in the lift car, clear of the new-query counts.','Phones: the red dot matrix menu button is smaller, so long page names fit at 100%; very long names shrink a little instead of running over the buttons.']},
-    {v:'6.33',date:'30 Dec 2026',notes:['Floor display: red dot matrix floor number in the centre of the menu button, up arrow above and down arrow below.','The count rolls through every floor with a soft start and stop. Computers show it just before the page name.','Dark theme: the page name is near-white.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -23931,17 +23931,17 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
     if(!body||!block||document.getElementById('wlfBk')) return;
     const sets=[['Work logs',['Pre-Sales','Post-Sales','R&amp;I','Technical Support','Survey &amp; Issues','General Support']],['Sales and site',['Sales Queries','Installation Feedback']],['Projects',['Projects','Project Tasks']],['Records',['Activity Log','Development Feedback','Announcements','Users']]];
     const box=document.createElement('div'); box.id='wlfBk';
-    box.innerHTML=`<section><div class="ah-hero"><span class="ah-ic" style="--ah:#178A5C">${svg(I.db,22)}</span><span class="ah-tx"><h4>Monthly backup</h4><p>Everything important goes into one Excel file in your Google Drive.</p></span>
-      <a class="ah-glass" target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/search?q=Walton%20Lift%20R%26I%20Data">Find the file in Drive</a></div>
-      <div class="ah-range"><div><small>Data in the file</small><b id="ahRange">Checking…</b></div><div><small>Added in the last backup</small><b id="ahAdded">–</b></div></div>
-      <div class="ah-flow"><div><small>Last backup</small><b id="ahLast">Checking…</b></div><div><small>When</small><b>Day 1 of every month, about 11 PM</b></div><div><small>File</small><b>Walton Lift R&amp;I Data.xlsx</b></div><div><small>Folder</small><b>Lift RnI Website Archive</b></div></div></section>
-      <section><h4>Inside the file: 14 tabs</h4><p>A record removed from the website stays in the file.</p>
+    box.innerHTML=`<section><div class="ah-hero"><span class="ah-ic" style="--ah:#178A5C">${svg(I.db,22)}</span><span class="ah-tx"><h4>Monthly backup</h4><p>Every finished month is saved as its own Excel file in your Google Drive.</p></span>
+      <a class="ah-glass" target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/search?q=Walton%20Lift%20R%26I">Find the file in Drive</a></div>
+      <div class="ah-range"><div><small>Monthly files hold data from</small><b id="ahRange">Checking…</b></div><div><small>Auto clean-up at 250 MB, keeps the latest 3 months</small><b id="ahAdded">–</b></div></div>
+      <div class="ah-flow"><div><small>Last backup</small><b id="ahLast">Checking…</b></div><div><small>When</small><b>Day 1 of every month, about 11 PM</b></div><div><small>File</small><b>One file for each month</b></div><div><small>Folder</small><b>Lift RnI Website Archive</b></div></div></section>
+      <section><h4>Inside each month’s file: 14 tabs</h4><p>Projects, Project Tasks and Users are the full list. A record removed from the website stays in its file.</p>
       <div class="ah-sheets">${sets.map(([t,l])=>`<div><b>${t}</b>${l.map(x=>`<span>${x}</span>`).join('')}</div>`).join('')}</div>
       <p class="ah-not">Not included: Team Chat, Notebook, passwords and unpublished projects.</p></section>`;
-    box.insertAdjacentHTML('beforeend',`<section class="ah-del"><h4>Delete old data</h4><p>Removes records from the website only. They stay in the Excel file.</p>
+    box.insertAdjacentHTML('beforeend',`<section class="ah-del"><h4>Delete old data</h4><p>Removes records from the website only. They stay in the Drive files.</p>
       <div class="ah-dates"><label>From<input type="date" id="ahFrom"></label><label>To<input type="date" id="ahTo"></label></div>
       <div class="ah-pick">${[['work','Work logs'],['sales','Solved sales queries'],['install','Solved installation feedback'],['log','Activity log']].map(([k,n])=>`<label><input type="checkbox" value="${k}">${n}<em>–</em></label>`).join('')}</div>
-      <p class="ah-safe">Never deleted: projects and users. Only records already in the last backup can be deleted.</p>
+      <p class="ah-safe">This button never deletes projects or users. Only records already backed up can be deleted.</p>
       <p class="ah-safe" id="ahMsg" role="status"></p>
       <div class="ah-row"><input class="ah-type" id="ahType" placeholder="Type DELETE" aria-label="Type DELETE to confirm" autocomplete="off"><button type="button" class="ah-glass ah-red" id="ahDel" disabled>Delete selected</button></div></section>`);
     block.before(box);
@@ -23954,12 +23954,13 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   const ready=()=>{ $('ahDel').disabled=!(hasBackup&&chosen().length&&$('ahType').value.trim()==='DELETE'); };
   const day=v=>new Date(v+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   async function range(){
-    const { data, error }=await sb.rpc('wlf_backup_info');
+    const { data, error }=await sb.rpc('wlf_backup_months');
     const r=$('ahRange'), a=$('ahAdded'); if(!r) return;
-    if(error){ r.textContent='Not available'; a.textContent='–'; return; }
-    if(!data){ r.textContent='No backup yet'; a.textContent='–'; return; }
-    r.textContent=day(data.from)+' to '+day(data.to);
-    a.textContent=data.previous?day(data.previous)+' to '+day(data.to):'First backup: all data';
+    if(error||!data){ r.textContent='Not available'; a.textContent='–'; return; }
+    const m=(data.months||[]).map(x=>x.month).sort();
+    const end=v=>{ const [y,n]=v.split('-'); return v+'-'+new Date(+y,+n,0).getDate(); };
+    r.textContent=m.length?day(m[0]+'-01')+' to '+day(end(m[m.length-1])):'No monthly file yet: run the new script once';
+    a.textContent=Math.round(data.bytes/1048576)+' MB used'+(data.last_trim?' · last cleaned '+new Date(data.last_trim.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dhaka'}):'');
   }
   async function check(){
     if(!$('ahFrom')) return; const n=++asked; counts={}; picks().forEach(c=>c.nextElementSibling.textContent='–'); ready();
@@ -23972,12 +23973,12 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
     $('ahMsg').textContent=hasBackup?'':'Delete opens after the first backup is saved to Drive.'; ready();
   }
   function wireDelete(){
-    const y=new Date().getFullYear()-1; $('ahFrom').value='2025-01-01'; $('ahTo').value=(y<2025?2025:y)+'-12-31';
+    $('ahFrom').value='2026-08-01'; $('ahTo').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
     $('ahFrom').onchange=$('ahTo').onchange=check; $('ahType').oninput=ready; picks().forEach(c=>c.onchange=ready);
     $('ahDel').onclick=async()=>{
       const kinds=chosen(); if(!kinds.length) return;
       const total=kinds.reduce((t,k)=>t+counts[k],0);
-      if(!confirm(`Delete ${total} records from the website, dated ${$('ahFrom').value} to ${$('ahTo').value}? This cannot be undone here; the records remain in the Excel file.`)) return;
+      if(!confirm(`Delete ${total} records from the website, dated ${$('ahFrom').value} to ${$('ahTo').value}? This cannot be undone here; the records remain in the Drive files.`)) return;
       $('ahDel').disabled=true; $('ahMsg').textContent='Deleting…';
       const { data, error }=await sb.rpc('wlf_old_data',{ p_from:$('ahFrom').value, p_to:$('ahTo').value, p_kinds:kinds, p_confirm:'DELETE' });
       if(error){ $('ahMsg').textContent=error.message; ready(); return; }
