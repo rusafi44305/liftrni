@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.35: Computer header in one row (floor number, then page name); header line aligned with the side menu line.' },
     { date:'2026-12-30', summary:'Version 6.34: Menu floor number moves left of the icon; long page names fit the top bar.' },
     { date:'2026-12-30', summary:'Version 6.33: Red dot matrix floor display in the menu button, with a smooth lift-style count.' },
-    { date:'2026-12-30', summary:'Version 6.32: New colour-tile menu icons, a lift-style moving highlight, and the floor display beside the page title.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19870,11 +19870,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=75; // updates since Version 2.0
+  const TOTAL=76; // updates since Version 2.0
   const LOG=[
+    {v:'6.35',date:'30 Dec 2026',notes:['Computer header: floor number first, then the page name, in one row.','The header line now meets the side menu line.']},
     {v:'6.34',date:'30 Dec 2026',notes:['Menu: the floor number is a small red dot matrix left of the icon, riding in the lift car, clear of the new-query counts.','Phones: the red dot matrix menu button is smaller, so long page names fit at 100%; very long names shrink a little instead of running over the buttons.']},
     {v:'6.33',date:'30 Dec 2026',notes:['Floor display: red dot matrix floor number in the centre of the menu button, up arrow above and down arrow below.','The count rolls through every floor with a soft start and stop. Computers show it just before the page name.','Dark theme: the page name is near-white.']},
-    {v:'6.32',date:'30 Dec 2026',notes:['Side menu: new icons drawn for each page, white on colour tiles.','The selected row glides like a lift car, shows the floor number, and the icon settles on arrival.','The floor display now sits beside the page title and follows the menu order.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -24928,6 +24928,26 @@ html body #appShell header.topnav #wlfPageTitle:not(#_a){min-width:0;flex:0 1 au
   addEventListener('resize',()=>setTimeout(fit,50));
   new MutationObserver(()=>setTimeout(fit,60)).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
   [0,500,2000].forEach(ms=>setTimeout(fit,ms));
+})();
+</script>
+<style id="wlfV95Css">
+/* 6.35: computer header in one row (floor number, then page name); its line meets the side menu's line */
+@media (min-width:901px){
+  html body #wlfSide:not(#_a) .ws-brand{box-sizing:border-box !important;height:72px !important;min-height:72px !important;flex:0 0 72px !important;border-bottom-width:2px !important;}
+  html body #appShell header.topnav:not(#_a):not(#_b){box-sizing:border-box !important;height:72px !important;min-height:72px !important;padding-top:0 !important;padding-bottom:0 !important;border-bottom-width:2px !important;align-items:center !important;}
+  html body #appShell header.topnav .nav-center:not(#_a):not(#_b){display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;height:auto !important;min-height:0 !important;}
+  html body #appShell header.topnav #wlfPageTitle:not(#_a):not(#_b){margin:0 !important;line-height:1.25 !important;}
+  html[data-theme="dark"] body #wlfSide:not(#_a):not(#_b) .ws-brand{border-bottom-color:#0B57A6 !important;}
+  #wlfPageTitle.wlf-after{animation:wlfAfter .34s cubic-bezier(.3,.7,.3,1) .28s both;}
+  @keyframes wlfAfter{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:none;}}
+}
+@media (prefers-reduced-motion:reduce){#wlfPageTitle.wlf-after{animation:none !important;}}
+</style>
+<script id="wlfV95Js">
+(function(){
+  const t=document.getElementById('wlfPageTitle'); if(!t) return;
+  let last=t.textContent;
+  new MutationObserver(()=>{ if(t.textContent===last) return; last=t.textContent; t.classList.remove('wlf-after'); void t.offsetWidth; t.classList.add('wlf-after'); }).observe(t,{childList:true,characterData:true,subtree:true});
 })();
 </script>
 </body>
