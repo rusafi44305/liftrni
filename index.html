@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.28: Page banners show a light moving lift drawing, and the top bar has a floor display.' },
     { date:'2026-12-30', summary:'Version 6.27: Needs attention shows your own items first, with a You tag.' },
     { date:'2026-12-30', summary:'Version 6.26: Task fields names read normally on phones again.' },
-    { date:'2026-12-30', summary:'Version 6.25: Admin tools use one box level, tighter phone spacing, side-by-side on computers, small animations.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19870,11 +19870,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=68; // updates since Version 2.0
+  const TOTAL=69; // updates since Version 2.0
   const LOG=[
+    {v:'6.28',date:'30 Dec 2026',notes:['Sales Queries, Installation Feedback, Calculator and Project Manager banners show a faint moving lift drawing: traction, hydraulic and home lift.','A small lift floor display in the top bar changes floor when you open another page.']},
     {v:'6.27',date:'30 Dec 2026',notes:['Needs attention: your own items come first, with a small You tag.','Then items anyone can accept, then the rest, oldest first.']},
     {v:'6.26',date:'30 Dec 2026',notes:['Task fields: field names no longer break one letter per line on phones.']},
-    {v:'6.25',date:'30 Dec 2026',notes:['Admin tools: one clean box instead of boxes inside boxes; phones use the full width.','Plain small buttons; Quick links colours only in a dot; side by side on computers; small animations.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -24481,5 +24481,119 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   @keyframes wlfYouIn{from{opacity:0;transform:scale(.8);}to{opacity:1;transform:none;}}
   @media(prefers-reduced-motion:reduce){#wlfNeed .nr .nyou{animation:none;}}
 </style>
+<style id="wlfV87Css">
+/* 6.28 lift line art behind page banners + floor display */
+html body #appShell .view .wlf-lift:not(#_a):not(#_b):not(#_c){position:relative !important;overflow:hidden !important;isolation:isolate;display:block !important;border-radius:16px !important;border:0 !important;border-left:4px solid #D71920 !important;color:#fff !important;padding:14px 18px !important;margin:0 0 12px !important;box-shadow:0 8px 20px rgba(6,41,85,.14) !important;min-height:0 !important}
+html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c){display:flex !important;align-items:center;justify-content:space-between;gap:12px}
+html body #appShell .view .wlf-lift.sales:not(#_a):not(#_b):not(#_c){background:linear-gradient(120deg,#0A2B48,#0C6E68 70%,#0E9186) !important}
+html body #appShell .view .wlf-lift.install:not(#_a):not(#_b):not(#_c){background:linear-gradient(120deg,#2A2440,#A8460A 70%,#D9770B) !important}
+html body #appShell .view .wlf-lift.calc:not(#_a):not(#_b):not(#_c){background:linear-gradient(120deg,#171A4A,#3D34BE 70%,#6356D9) !important}
+html body #appShell .view .wlf-lift.pm:not(#_a):not(#_b):not(#_c){background:linear-gradient(120deg,#08214A,#0B4A93 55%,#1E72C8) !important}
+html[data-theme="dark"] body #appShell .view .wlf-lift:not(#_a):not(#_b):not(#_c){box-shadow:none !important;filter:saturate(.9) brightness(.92)}
+html body #appShell #view-queries .pq>.wlf-banner.wlf-lift:not(#_a):not(#_b):not(#_c){display:block !important}
+html body #appShell .view .wlf-lift>small:not(#_a):not(#_b){display:block !important;font-size:12px;opacity:.85;color:#fff !important;position:relative}
+html body #appShell .view .wlf-lift .wb-title:not(#_a):not(#_b),html body #appShell .view .wlf-lift .project-page-title:not(#_a):not(#_b){display:block !important;font:700 23px/1.15 'IBM Plex Sans',sans-serif !important;color:#fff !important;margin:1px 0 !important;letter-spacing:0 !important}
+html body #appShell .view .wlf-lift .project-page-sub:not(#_a):not(#_b){display:block !important;color:#fff !important;opacity:.85;font-size:12px !important;margin:0 !important;max-width:520px}
+html body #appShell .view .wlf-lift.sales .wb-seg:not(#_a):not(#_b){display:none !important}
+html body #appShell .view .wlf-lift .wb-seg:not(#_a):not(#_b){margin:10px 0 0 !important;position:relative}
+html body #appShell #view-calc .wlf-lift .wlf-calc-head:not(#_a):not(#_b){margin:10px 0 0 !important;position:relative}
+html body #appShell .view .wlf-lift .project-add-btn:not(#_a):not(#_b){background:#fff !important;color:#0B4A93 !important;border:0 !important;flex:0 0 auto;position:relative}
+.wlf-lift .lart{position:absolute;right:0;top:0;bottom:0;width:min(46%,420px);z-index:-1;pointer-events:none;color:#fff;opacity:.24;-webkit-mask-image:linear-gradient(90deg,transparent,#000 32%);mask-image:linear-gradient(90deg,transparent,#000 32%)}
+#view-gantt .wlf-lift .lart{right:150px;width:min(40%,380px)}
+.wlf-lift.calc .lart{width:min(68%,640px)}
+.wlf-lift .lart svg{width:100%;height:100%;display:block}
+.wlf-lift .lart *{vector-effect:non-scaling-stroke}
+@keyframes wlfCar{0%,8%{transform:translateY(0)}46%,58%{transform:translateY(-58px)}96%,100%{transform:translateY(0)}}
+@keyframes wlfCwt{0%,8%{transform:translateY(0)}46%,58%{transform:translateY(58px)}96%,100%{transform:translateY(0)}}
+@keyframes wlfSpin{to{transform:rotate(360deg)}}
+@keyframes wlfRam{0%,8%{transform:scaleY(1)}46%,58%{transform:scaleY(2.43)}96%,100%{transform:scaleY(1)}}
+@keyframes wlfHcar{0%,8%{transform:translateY(0)}46%,58%{transform:translateY(-40px)}96%,100%{transform:translateY(0)}}
+@keyframes wlfRope{0%,8%{transform:scaleY(1)}46%,58%{transform:scaleY(.134)}96%,100%{transform:scaleY(1)}}
+@keyframes wlfRope2{0%,8%{transform:scaleY(1)}46%,58%{transform:scaleY(15.5)}96%,100%{transform:scaleY(1)}}
+@keyframes wlfBlink{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes wlfDoors{0%,40%{transform:scaleX(1)}50%,62%{transform:scaleX(.15)}72%,100%{transform:scaleX(1)}}
+.lart .mv-car{animation:wlfCar 14s cubic-bezier(.45,0,.25,1) infinite}
+.lart .mv-cwt{animation:wlfCwt 14s cubic-bezier(.45,0,.25,1) infinite}
+.lart .mv-sheave{transform-box:fill-box;transform-origin:center;animation:wlfSpin 6s linear infinite}
+.lart .mv-ram{transform-box:fill-box;transform-origin:bottom;animation:wlfRam 14s cubic-bezier(.45,0,.25,1) infinite}
+.lart .mv-hcar{animation:wlfHcar 14s cubic-bezier(.45,0,.25,1) infinite}
+.lart .mv-rope{transform-box:fill-box;transform-origin:top;animation:wlfRope 14s cubic-bezier(.45,0,.25,1) infinite}
+.lart .mv-rope2{transform-box:fill-box;transform-origin:top;animation:wlfRope2 14s cubic-bezier(.45,0,.25,1) infinite}
+.lart .mv-led{animation:wlfBlink 2.4s ease-in-out infinite}
+.lart .mv-door{transform-box:fill-box;transform-origin:center;animation:wlfDoors 14s ease-in-out infinite}
+html.wlf-hid .lart *{animation-play-state:paused !important}
+.wlf-lift .wb-title::after,.wlf-lift .project-page-title::after{content:'';display:block;height:3px;width:42px;margin-top:5px;border-radius:3px;background:linear-gradient(90deg,#D71920 50%,#fff 50%);transform-origin:left}
+#appShell .view.active .wlf-lift :is(.wb-title,.project-page-title,small,.project-page-sub){animation:wlfLiftRise .5s cubic-bezier(.2,.8,.2,1) both}
+#appShell .view.active .wlf-lift :is(small:last-of-type,.project-page-sub){animation-delay:.06s}
+#appShell .view.active .wlf-lift :is(.wb-title,.project-page-title)::after{animation:wlfDraw .7s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wlfLiftRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes wlfDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:600px){
+ html body #appShell .view .wlf-lift:not(#_a):not(#_b):not(#_c){padding:12px 14px !important;border-radius:14px !important}
+ html body #appShell .view .wlf-lift .wb-title:not(#_a):not(#_b),html body #appShell .view .wlf-lift .project-page-title:not(#_a):not(#_b){font-size:19px !important}
+ .wlf-lift .lart,#view-gantt .wlf-lift .lart{width:60%;right:0;opacity:.18}
+ #view-gantt .wlf-lift .project-page-sub{display:none !important}
+}
+/* floor display */
+.wlf-floor{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:7px;background:#0B0F16;color:#FFB020;font:700 13.5px/1 'IBM Plex Sans',monospace;letter-spacing:.04em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);flex:0 0 auto;cursor:default;user-select:none}
+.wlf-floor .ar{display:inline-block;width:10px;font-size:10px;opacity:.9;transition:transform .3s}
+.wlf-floor .ar.dn{transform:rotate(180deg)}
+.wlf-floor .ar.go{animation:wlfArr .5s ease-in-out 3}.wlf-floor .ar.dn.go{animation-name:wlfArrD}
+@keyframes wlfArr{50%{transform:translateY(-3px)}}@keyframes wlfArrD{0%,100%{transform:rotate(180deg)}50%{transform:rotate(180deg) translateY(-3px)}}
+.wlf-floor .n{display:inline-block;min-width:16px;text-align:center}.wlf-floor .n.tick{animation:wlfTick .3s ease}
+@keyframes wlfTick{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media (max-width:600px){.wlf-floor{height:24px;padding:0 7px;font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.lart *,.wlf-lift *,.wlf-lift *::after,.wlf-floor *{animation:none !important}}
+</style>
+<script id="wlfV87Js">
+(function(){
+  const ART={"traction": "<svg viewBox=\"0 0 220 150\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"40\" y=\"6\" width=\"150\" height=\"22\" rx=\"2\"/><path d=\"M40 28v122M190 28v122\"/><g class=\"mv-sheave\"><circle cx=\"96\" cy=\"17\" r=\"8\"/><path d=\"M96 9v16M88 17h16\"/></g><circle cx=\"150\" cy=\"17\" r=\"4\"/><path d=\"M96 9h54\" opacity=\".7\"/><rect x=\"118\" y=\"11\" width=\"20\" height=\"12\" rx=\"2\" opacity=\".8\"/><circle cx=\"128\" cy=\"17\" r=\"2\" class=\"mv-led\" fill=\"currentColor\"/><path class=\"mv-rope\" d=\"M89 25v67\"/><path class=\"mv-rope2\" d=\"M154 21v4\"/><g class=\"mv-car\"><rect x=\"58\" y=\"92\" width=\"62\" height=\"50\" rx=\"3\"/><path d=\"M89 92v50\"/><path d=\"M66 100h14M66 106h10\"/></g><g class=\"mv-cwt\"><rect x=\"146\" y=\"25\" width=\"16\" height=\"40\" rx=\"2\"/><path d=\"M146 35h16M146 45h16M146 55h16\"/></g><path d=\"M14 150h200\" opacity=\".7\"/></svg>", "hydraulic": "<svg viewBox=\"0 0 220 150\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 6v144M170 6v144\"/><path d=\"M50 6h120\" opacity=\".6\"/><g class=\"mv-hcar\"><rect x=\"66\" y=\"52\" width=\"66\" height=\"48\" rx=\"3\"/><path d=\"M99 52v48M74 60h14M74 66h10\"/></g><rect x=\"93\" y=\"100\" width=\"12\" height=\"28\" rx=\"1\" class=\"mv-ram\"/><rect x=\"89\" y=\"128\" width=\"20\" height=\"22\" rx=\"2\"/><rect x=\"182\" y=\"120\" width=\"30\" height=\"24\" rx=\"3\"/><path d=\"M182 138h-73\"/><circle cx=\"197\" cy=\"128\" r=\"2.5\" class=\"mv-led\" fill=\"currentColor\"/><path d=\"M14 150h200\" opacity=\".7\"/></svg>", "home": "<svg viewBox=\"0 0 220 150\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"78\" y=\"6\" width=\"64\" height=\"144\" rx=\"4\"/><path d=\"M84 6v144M136 6v144\" opacity=\".4\"/><path d=\"M30 52h48M142 52h50M30 100h48M142 100h50\" opacity=\".6\"/><path d=\"M40 52v-6h14v6M160 100v-8h18v8\" opacity=\".5\"/><g class=\"mv-car\"><rect x=\"90\" y=\"104\" width=\"40\" height=\"40\" rx=\"3\"/><g class=\"mv-door\"><path d=\"M110 108v32\"/><rect x=\"94\" y=\"108\" width=\"32\" height=\"32\" rx=\"2\"/></g></g><path d=\"M14 150h200\" opacity=\".7\"/></svg>"};
+  const pick={sales:'traction',install:'hydraulic',pm:'home'};
+  function dress(el,kind){
+    if(!el||el.querySelector(':scope>.lart')) return;
+    el.classList.add('wlf-lift');
+    const a=document.createElement('div'); a.className='lart'; a.setAttribute('aria-hidden','true');
+    if(kind==='calc'){ a.innerHTML='<svg viewBox="0 0 660 150" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+['traction','hydraulic','home'].map((k,i)=>'<g transform="translate('+(i*220)+',0)" data-d="'+(i*-4)+'s">'+ART[k].replace(/<\/?svg[^>]*>/g,'')+'</g>').join('')+'</svg>';
+      a.querySelectorAll('g[data-d]').forEach(g=>g.querySelectorAll('[class^="mv-"]').forEach(e=>e.style.animationDelay=g.dataset.d)); }
+    else a.innerHTML=ART[pick[kind]];
+    el.prepend(a);
+  }
+  function run(){
+    ['sales','install','calc'].forEach(k=>document.querySelectorAll('#appShell .wlf-banner.'+k).forEach(b=>dress(b,k)));
+    const pm=document.querySelector('#view-gantt .project-page-head'); if(pm){ pm.classList.add('pm'); dress(pm,'pm'); }
+  }
+  run(); setTimeout(run,1200); setTimeout(run,4000);
+  document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('wlf-hid',document.hidden));
+  // floor display
+  const left=document.querySelector('header.topnav .nav-left'); if(!left) return;
+  const box=document.createElement('span'); box.className='wlf-floor'; box.setAttribute('aria-hidden','true');
+  box.innerHTML='<span class="ar">▲</span><span class="n">G</span>';
+  const mark=left.querySelector('.brand-mark'); mark?mark.after(box):left.prepend(box);
+  const ar=box.querySelector('.ar'), no=box.querySelector('.n');
+  const names={};
+  document.querySelectorAll('#tabs button[data-view]').forEach(b=>{ names[b.dataset.view]=b.title||b.textContent.trim(); });
+  const ORDER=(()=>{ const seen=[]; const add=v=>{ if(v&&v!=='home'&&v!=='myhome'&&seen.indexOf(v)<0) seen.push(v); };
+    document.querySelectorAll('#tabs button[data-view]').forEach(b=>add(b.dataset.view));
+    document.querySelectorAll('#appShell .view[id^="view-"]').forEach(x=>add(x.id.slice(5))); return seen; })();
+  function lvl(v){ if(v==='home'||v==='myhome') return 0; const i=ORDER.indexOf(v); return i<0?0:i+1; }
+  function label(v){ const n=lvl(v); return n?String(n):'G'; }
+  let cur=(document.querySelector('#appShell .view.active')||{}).id||'view-home'; cur=cur.replace('view-','');
+  no.textContent=label(cur); box.title='Floor '+label(cur)+' · '+(names[cur]||cur);
+  let timer=null;
+  function go(v){
+    if(v===cur) return; const from=lvl(cur), to=lvl(v); cur=v;
+    clearInterval(timer); const up=to>=from; ar.className='ar'+(up?'':' dn'); void ar.offsetWidth; ar.classList.add('go');
+    const target=label(v); box.title='Floor '+target+' · '+(names[v]||v);
+    const steps=[];
+    { for(let k=from+(up?1:-1); up?k<=to:k>=to; k+=up?1:-1) steps.push(k===0?'G':String(k)); }
+    const list=steps.slice(-4); let i=0;
+    const tick=()=>{ no.textContent=list[i]; no.classList.remove('tick'); void no.offsetWidth; no.classList.add('tick'); if(++i>=list.length) clearInterval(timer); };
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ no.textContent=target; return; }
+    tick(); if(list.length>1) timer=setInterval(tick,160);
+  }
+  const mo=new MutationObserver(()=>{ const a=document.querySelector('#appShell .view.active'); if(a) go(a.id.replace('view-','')); });
+  document.querySelectorAll('#appShell .view').forEach(v=>mo.observe(v,{attributes:true,attributeFilter:['class']}));
+})();
+</script>
 </body>
 </html>
