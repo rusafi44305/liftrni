@@ -8422,9 +8422,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.3: simpler professional wording on the activity card (block wlfV61).' },
     { date:'2026-12-30', summary:'Version 6.2: activity health card in category logs, smoother entry animation (block wlfV61).' },
     { date:'2026-12-30', summary:'Version 6.1: category log chart and smooth entry open / close (block wlfV61).' },
-    { date:'2026-12-30', summary:'Version 6.0: sunset / moonrise theme transition (block wlfV60).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19769,11 +19769,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=43; // updates since Version 2.0
+  const TOTAL=44; // updates since Version 2.0
   const LOG=[
+    {v:'6.3',date:'30 Dec 2026',notes:['Clearer wording on the category activity card.']},
     {v:'6.2',date:'30 Dec 2026',notes:['Category logs show whether activity is on track.','Smoother open and close of log entries.']},
     {v:'6.1',date:'30 Dec 2026',notes:['Category numbers shown as a chart you can tap to switch.','Smooth open and close of log entries.']},
-    {v:'6.0',date:'30 Dec 2026',notes:['Smooth sunset and moonrise effect when switching Light / Dark.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22521,8 +22521,9 @@ html[data-theme="dark"] #wlfKpi{--ok:#4ecb94;--wa:#e6ac4f;--no:#ff7a70}
 #wlfKpi .ch{padding:6px 14px 2px;min-width:0;height:112px}
 #wlfKpi svg{display:block;width:100%;overflow:visible} #wlfKpi svg text{font:600 10px 'IBM Plex Sans',sans-serif;fill:var(--text-faint)} #wlfKpi svg text.now{fill:var(--text);font-weight:750}
 #wlfKpi .m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border)}
-#wlfKpi .k{padding:7px 8px;border-left:1px solid var(--border);border-bottom:1px solid var(--border);min-width:0} #wlfKpi .k:first-child{border-left:0}
-#wlfKpi .k span{display:block;font-size:12px;color:var(--text-faint);white-space:nowrap} #wlfKpi .k b{font-size:16px;color:var(--text)} #wlfKpi .k em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--s);white-space:nowrap}
+#wlfKpi .k{padding:7px 6px;border-left:1px solid var(--border);border-bottom:1px solid var(--border);min-width:0} #wlfKpi .k:first-child{border-left:0}
+#wlfKpi .k span{display:block;font-size:12px;line-height:1.25;color:var(--text-faint)}
+@media(max-width:899px){#wlfKpi .k span{min-height:30px}} #wlfKpi .k b{font-size:16px;color:var(--text)} #wlfKpi .k em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--s);white-space:nowrap}
 #wlfKpi .ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:7px 14px;font-size:12px;color:var(--text-faint)} #wlfKpi .ft b{color:var(--text)}
 #wlfKpi .ft button{border:0;background:none;padding:0;color:var(--text-dim);font:600 12px 'IBM Plex Sans',sans-serif;cursor:pointer;text-decoration:underline dotted}
 #wlfKpi .ru{display:none;padding:0 14px 9px;font-size:12px;line-height:1.6;color:var(--text-faint)} #wlfKpi.r .ru{display:block}
@@ -22540,12 +22541,12 @@ html[data-theme="dark"] #wlfKpi{--ok:#4ecb94;--wa:#e6ac4f;--no:#ff7a70}
   const EASE='cubic-bezier(.22,.8,.24,1)';
   let box=null, data=null, drawn=false;
   /* "usual" = average of the last 3 months, counted over the same days of the month */
-  const RULES='Usual = average of the last 3 months over the same days.<br>Pace: on track from 90%, watch from 70%, else behind.<br>Team: watch below 90% of usual. Hours per entry: watch beyond ±15%. Top 3 share: watch above 45%.<br>No status in the first 3 days of a month.';
+  const RULES='<b>Average</b>: the last 3 months, counted up to the same date.<br><b>Tasks Logged</b>: on track at 90% of average or higher.<br><b>Active Engineers</b>: engineers who logged a task this month.<br><b>Time per Task</b>: review if it moves more than 15% from average.<br><b>Top 3 Workload</b>: review if three engineers handle over 45% of tasks.';
   function build(){
     if(box) return;
     box=document.createElement('div'); box.id='wlfKpi';
     box.innerHTML='<div class="hd"><span class="st na">Loading…</span><span class="per"></span></div><div class="say"></div><div class="body"><div class="ch"></div><div class="m"></div></div>'
-      +'<div class="ft"><span></span><button type="button" aria-expanded="false">How is this judged?</button></div><div class="ru">'+RULES+'</div>';
+      +'<div class="ft"><span></span><button type="button" aria-expanded="false">How to read this</button></div><div class="ru">'+RULES+'</div>';
     grid.after(box); grid.classList.add('wlf-off');
     const b=box.querySelector('button'); b.onclick=()=>b.setAttribute('aria-expanded',String(box.classList.toggle('r')));
     if(window.ResizeObserver){ let w=0; new ResizeObserver(e=>{ const n=Math.round(e[0].contentRect.width); if(n&&n!==w){ w=n; chart(false); } }).observe(box.querySelector('.ch')); }
@@ -22574,13 +22575,13 @@ html[data-theme="dark"] #wlfKpi{--ok:#4ecb94;--wa:#e6ac4f;--no:#ff7a70}
       if(act>4) G.top=grade(-top3,-.45,-.6);
     }
     const overall=G.pace==='na'?'na':G.pace==='no'?'no':Object.values(G).some(v=>v==='wa'||v==='no')?'wa':'ok';
-    const say=early?'The month has just started. A status appears from day 4.'
-      :few?'Not enough entries in the last 3 months to compare.'
-      :G.pace!=='ok'?'Work pace is '+pct(pace)+' against usual. Check pending or unlogged jobs.'
-      :(G.act==='wa'||G.act==='no')?'Only '+act+' of '+team+' engineers logged work this month.'
-      :(G.hpe==='wa'||G.hpe==='no')?'Pace is fine, but hours per entry are '+pct(hpe/usualH)+'. Check that time is logged fully.'
-      :(G.top==='wa'||G.top==='no')?'Pace is fine, but 3 engineers carry '+Math.round(top3*100)+'% of the work.'
-      :'Pace, team and time logging are all in the usual range.';
+    const say=early?'A new month has started. Status will appear from the 4th.'
+      :few?'Not enough past data to compare.'
+      :G.pace!=='ok'?'Task output is below average. Please check for pending or unlogged work.'
+      :(G.act==='wa'||G.act==='no')?(team-act)+(team-act===1?' engineer has':' engineers have')+' not logged any task this month.'
+      :(G.hpe==='wa'||G.hpe==='no')?'Output is good, but time per task is '+(hpe<usualH?'below':'above')+' average. Please review time entries.'
+      :(G.top==='wa'||G.top==='no')?'Output is good, but the workload rests mainly on 3 engineers.'
+      :'Output, team activity and time entries are all healthy.';
     return {M,cur,day,usual,G,overall,say,pace,act,team,hpe,usualH,top3,judged:!early&&!few};
   }
   /* monthly entries against the usual level and its ±10% band */
@@ -22604,15 +22605,16 @@ html[data-theme="dark"] #wlfKpi{--ok:#4ecb94;--wa:#e6ac4f;--no:#ff7a70}
   window.wlfKpiDraw=function(rows,labels){
     build(); data=analyse(rows,labels);
     const d=data, st=box.querySelector('.st');
-    st.className='st '+d.overall; st.textContent={ok:'On track',wa:'Watch',no:'Behind',na:'No status yet'}[d.overall];
-    box.querySelector('.per').textContent=d.cur.name+', day '+(d.day>1?'1–'+d.day:'1')+' · usual '+Math.round(d.usual)+'/month';
+    st.className='st '+d.overall; st.textContent={ok:'On Track',wa:'Needs Attention',no:'Below Target',na:'Awaiting Data'}[d.overall];
+    box.querySelector('.per').textContent='1–'+d.day+' '+d.cur.name+' · Monthly average: '+Math.round(d.usual);
     box.querySelector('.say').textContent=d.say;
     const k=(label,val,note,g)=>'<div class="k '+g+'"><span>'+label+'</span><div><b>'+val+'</b><em>'+note+'</em></div></div>';
-    box.querySelector('.m').innerHTML=k('Pace',d.cur.mtd.length,d.judged?pct(d.pace):'this month',d.G.pace)
-      +k('Team active',d.act+'/'+d.team,d.G.act==='na'?'this month':d.G.act==='ok'?'normal':'low',d.G.act)
-      +k('Hrs / entry',d.hpe?d.hpe.toFixed(1)+'h':'—',d.G.hpe==='na'?'—':pct(d.hpe/d.usualH),d.G.hpe)
-      +k('Top 3 share',d.act>4?Math.round(d.top3*100)+'%':'—',d.G.top==='na'?'—':d.G.top==='ok'?'balanced':'heavy',d.G.top);
-    const ft=box.querySelector('.ft span'); ft.innerHTML='All time <b></b> entries · <b></b> engineers · <b></b>';
+    const diff=v=>Math.abs(Math.round((v-1)*100))+'% '+(v>=1?'more':'less'), miss=d.team-d.act;
+    box.querySelector('.m').innerHTML=k('Tasks Logged',d.cur.mtd.length,d.judged?(d.pace>=1?'▲ ':'▼ ')+Math.abs(Math.round((d.pace-1)*100))+'%':'This month',d.G.pace)
+      +k('Active Engineers',d.act+' of '+d.team,d.G.act==='na'?'this month':miss?miss+' inactive':'All active',d.G.act)
+      +k('Time per Task',d.hpe?d.hpe.toFixed(1)+'h':'—',d.G.hpe==='na'?'—':(d.hpe>=d.usualH?'▲ ':'▼ ')+Math.abs(Math.round((d.hpe/d.usualH-1)*100))+'%',d.G.hpe)
+      +k('Top 3 Workload',d.act>4?Math.round(d.top3*100)+'%':'—',d.G.top==='na'?'—':d.G.top==='ok'?'Balanced':'Uneven',d.G.top);
+    const ft=box.querySelector('.ft span'); ft.innerHTML='Overall: <b></b> tasks · <b></b> engineers · <b></b>';
     ['catKpiTotal','catKpiEngineers','catKpiTime'].forEach((id,i)=>{ ft.querySelectorAll('b')[i].textContent=$(id).textContent; });
     chart(!drawn); drawn=true;
   };
