@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.40: Needs attention rows open the exact item.' },
     { date:'2026-12-31', summary:'Version 6.39: Calculator Configurator and 2/4/6 panel choice for Traction.' },
     { date:'2026-12-31', summary:'Version 6.38: Calculator banner buttons moved to the right on computers.' },
-    { date:'2026-12-31', summary:'Version 6.37: Compact Task fields and Work schedule; Calculator rules open inside Admin.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -12105,7 +12105,7 @@
         <span style="flex:1; font-size:12.5px; ${s.done ? 'text-decoration:line-through; color:var(--text-faint);' : ''}">${escapeHtml(s.text)}</span>
         <span style="font-size:11px; color:var(--text-faint); cursor:pointer;" onclick="deleteSubtask('${t.id}', ${i})">✕</span>
       </div>`).join('');
-    return `<div style="padding:11px 14px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; background:var(--surface);">
+    return `<div data-note="${t.id}" style="padding:11px 14px; border:1px solid var(--border); border-radius:10px; margin-bottom:8px; background:var(--surface);">
       <div style="display:flex; align-items:center; gap:12px;">
         <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleNotebookTask('${t.id}')" style="width:16px; height:16px; cursor:pointer; flex-shrink:0;">
         <div style="flex:1; min-width:0;">
@@ -16738,7 +16738,7 @@ for a competing inline style first.`;
       const impact = escapeHtml(p.impact_type || 'Other');
       const visibilityText = p.published ? 'Visible to team' : 'Private to owner / lead';
 
-      return `<div class="gantt-project-card" style="--project-accent:${impactColor}; --project-status-color:${statusColor};">
+      return `<div class="gantt-project-card" data-proj="${p.id}" style="--project-accent:${impactColor}; --project-status-color:${statusColor};">
         <div class="proj-zone">
           <div class="proj-zone-fill" id="projFill-${p.id}" style="width:${progressWidth}%;"></div>
           <div class="project-summary-row">
@@ -19594,6 +19594,7 @@ function wlfMotorUpdate(head, frame){
       if(el.tagName==='DETAILS') el.open=true; el.classList.add('wlf-hit'); setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),120); setTimeout(()=>el.classList.remove('wlf-hit'),6000);
     })();
   }
+  window.wlfOpenJob=openJob;
   function pick(person){
     const jobs=person.jobs||[];
     if(!jobs.length){ if((person.projects||[]).length&&can('gantt')) go('gantt'); return; }
@@ -19644,21 +19645,21 @@ function wlfMotorUpdate(head, frame){
       const jobs=async(table,view,kind,label,color,owner)=>{ if(!can(view)) return;
         const r=await sb.from(table).select('serial,code,project_name,status,created_at,assigned_to,'+owner).in('status',open).order('created_at',{ascending:true}).limit(50);
         (r.data||[]).forEach(q=>{ const mine=q.assigned_to===me||(q.status==='clarify'&&q[owner]===me);
-          rows.push({mine,rank:mine?0:q.status==='waiting'?1:2,at:+new Date(q.created_at),color,title:(q.code||'#'+q.serial)+' · '+q.project_name,sub:label+' · '+statusText[q.status],right:age(q.created_at),run:()=>openJob(kind,q.serial)}); });
+          rows.push({mine,rank:mine?0:q.status==='waiting'?1:2,at:+new Date(q.created_at),color,title:(q.code||'#'+q.serial)+' · '+q.project_name,sub:label+' · '+statusText[q.status],right:age(q.created_at),run:()=>window.wlfFocus(kind,q.serial)}); });
       };
       const today=new Date(); const day=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
       await Promise.all([
         jobs('presales_queries','queries','sales','Sales query','#B45309','sales_id'),
         jobs('installfb_items','installfb','install','Installation problem','#A8460A','sender_id'),
         (async()=>{ if(!can('gantt')) return;
-          const r=await sb.from('dev_projects').select('name,status,target_date,lead_id,collaborators').in('status',['In Progress','On Hold']).lt('target_date',day).limit(50);
+          const r=await sb.from('dev_projects').select('id,name,status,target_date,lead_id,collaborators').in('status',['In Progress','On Hold']).lt('target_date',day).limit(50);
           (r.data||[]).forEach(p=>{ const late=Math.max(1,Math.round((new Date(day)-new Date(p.target_date))/864e5)), mine=p.lead_id===me||(Array.isArray(p.collaborators)&&p.collaborators.map(String).includes(String(me)));
-            rows.push({mine,rank:mine?0:3,at:+new Date(p.target_date),color:'#3D34BE',title:p.name,sub:'Project · past its target date',right:late+(late===1?' day late':' days late'),run:()=>go('gantt')}); });
+            rows.push({mine,rank:mine?0:3,at:+new Date(p.target_date),color:'#3D34BE',title:p.name,sub:'Project · past its target date',right:late+(late===1?' day late':' days late'),run:()=>window.wlfFocus('project',p.id)}); });
         })(),
         (async()=>{ if(!can('notebook')) return;
           const end=new Date(); end.setHours(23,59,59,999);
-          const r=await sb.from('notebook_tasks').select('text,due_at').eq('user_id',currentUser.id).eq('done',false).lte('due_at',end.toISOString()).limit(50);
-          (r.data||[]).forEach(n=>rows.push({mine:true,rank:0,at:+new Date(n.due_at),color:'#0C7C73',title:n.text,sub:'Your notebook · '+(new Date(n.due_at)<new Date()?'overdue':'due today'),right:new Date(n.due_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),run:()=>go('notebook')}));
+          const r=await sb.from('notebook_tasks').select('id,text,due_at').eq('user_id',currentUser.id).eq('done',false).lte('due_at',end.toISOString()).limit(50);
+          (r.data||[]).forEach(n=>rows.push({mine:true,rank:0,at:+new Date(n.due_at),color:'#0C7C73',title:n.text,sub:'Your notebook · '+(new Date(n.due_at)<new Date()?'overdue':'due today'),right:new Date(n.due_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),run:()=>window.wlfFocus('note',n.id)}));
         })()
       ]);
       rows.sort((a,b)=>a.rank-b.rank||a.at-b.at);
@@ -19870,11 +19871,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=80; // updates since Version 2.0
+  const TOTAL=81; // updates since Version 2.0
   const LOG=[
+    {v:'6.40',date:'31 Dec 2026',notes:['Needs attention: tapping a row now opens only that project, query, feedback or note.','Home button returns you to the list you came from.']},
     {v:'6.39',date:'31 Dec 2026',notes:['Calculator Configurator (new name): side counterweight, door panels by capacity and real shaft sizes.','Calculator results can switch between 2, 4 and 6 panel doors once those are switched on.']},
     {v:'6.38',date:'31 Dec 2026',notes:['Calculator on computers: Unit converter and Update motor data now sit on the right of the banner.']},
-    {v:'6.37',date:'31 Dec 2026',notes:['Admin: Calculator rules open beside the menu, with door rules grouped and a live sill width example.','Task fields and Work schedule are more compact.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -25110,5 +25111,81 @@ html body #appShell #adminMinimalRoot #wlfRules.inpane .cr-quick button:active{t
 html body #appShell #adminMinimalRoot #wlfRules.inpane .cr-real{margin:6px 0 0;font-size:12px;color:var(--text-muted)}
 html body #appShell #adminMinimalRoot #wlfRules.inpane .cr-caps input[type=checkbox]{width:16px;height:16px}
 </style>
+<style id="wlfV100Css">
+/* 6.40: a Needs attention row opens only that item */
+.wlf-fhide,html body #appShell .wlf-fhide:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){display:none !important}
+.wlf-fbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;animation:wlfFin .25s ease}
+.wlf-fbar button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:7px 13px;font:600 12.5px/1 inherit;cursor:pointer;transition:border-color .2s,transform .12s}
+.wlf-fbar button:hover{border-color:#4f46e5}.wlf-fbar button:active{transform:scale(.96)}
+.wlf-fbar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wlf-fitem{animation:wlfFin .3s ease}
+@keyframes wlfFin{from{opacity:0;transform:translateY(6px)}}
+</style>
+<script id="wlfV100Js">
+(function(){
+  const VIEW={project:'gantt',note:'notebook',sales:'queries',install:'installfb'};
+  const ALL={project:'All projects',note:'All notes',sales:'All sales queries',install:'All feedback'};
+  let cur=null;
+  const show=v=>{ window.showView(v); window.onViewShown(v); };
+  function find(root){
+    if(cur.type==='project') return root.querySelector('.gantt-project-card[data-proj="'+CSS.escape(String(cur.id))+'"]');
+    if(cur.type==='note') return root.querySelector('[data-note="'+CSS.escape(String(cur.id))+'"]');
+    return root.querySelector('.pq-item[data-serial="'+Number(cur.id)+'"]');
+  }
+  function clear(){
+    if(!cur) return; const c=cur; cur=null; c.watch&&c.watch.disconnect(); clearTimeout(c.timer);
+    c.root.querySelectorAll('.wlf-fhide').forEach(e=>e.classList.remove('wlf-fhide'));
+    c.root.querySelectorAll('.wlf-fbar').forEach(e=>e.remove());
+  }
+  // hide everything on the page that is not on the way to the item (pop-ups are left alone)
+  function isolate(el){
+    for(let n=el; n && n!==cur.root; n=n.parentElement){
+      if(n.classList.contains('wlf-fhide')) n.classList.remove('wlf-fhide');
+      for(const sib of n.parentElement.children){
+        if(sib===n || sib.classList.contains('wlf-fbar') || sib.classList.contains('wlf-fhide')) continue;
+        if(getComputedStyle(sib).position==='fixed') continue;
+        sib.classList.add('wlf-fhide');
+      }
+    }
+  }
+  function bar(){
+    if(cur.root.querySelector(':scope > .wlf-fbar')) return;
+    const b=document.createElement('div'); b.className='wlf-fbar';
+    b.innerHTML='<button type="button" data-f="home"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Home</button><button type="button" data-f="all">'+ALL[cur.type]+'</button>';
+    b.onclick=e=>{ const x=e.target.closest('button'); if(!x) return; if(x.dataset.f==='home'){ clear(); show('home'); } else { clear(); window.scrollTo({top:0,behavior:'smooth'}); } };
+    cur.root.prepend(b);
+  }
+  function apply(){
+    if(!cur) return false; const el=find(cur.root); if(!el) return false;
+    bar(); isolate(el);
+    if(el!==cur.el){ cur.el=el; el.classList.add('wlf-fitem');
+      if(el.tagName==='DETAILS') el.open=true;
+      if(cur.type==='project'){ const shell=document.getElementById('projExpanded-'+cur.id); if(shell && getComputedStyle(shell).display==='none') window.toggleProjectDetailsInline(cur.id); }
+      window.scrollTo({top:0}); document.querySelector('.main')?.scrollTo({top:0});
+    }
+    return true;
+  }
+  window.wlfFocus=function(type,id){
+    const view=VIEW[type];
+    show(view);
+    const root=document.getElementById('view-'+view);
+    if(!root || !root.classList.contains('active')) return;   // no access to this section
+    clear();
+    cur={type,id,root,el:null};
+    let tries=0, cleared=false;
+    (function wait(){
+      if(!cur) return;
+      if(apply()){ cur.watch=new MutationObserver(()=>{ if(!cur) return; if(!cur.root.classList.contains('active')) clear(); else apply(); }); cur.watch.observe(cur.root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); return; }
+      // a project may be hidden by a filter: clear the filters once
+      if(type==='project' && !cleared && tries===6){ cleared=true; ['devFilterLead','devFilterCollab','devFilterImpact','devFilterStatus'].forEach(i=>{ const f=document.getElementById(i); if(f && f.value){ f.value=''; f.dispatchEvent(new Event('change',{bubbles:true})); } }); }
+      if(++tries<50) cur.timer=setTimeout(wait,150); else cur=null;
+    })();
+  };
+  // any other move through the app, or editing the item, returns the full page
+  const plain=window.showView;
+  window.showView=function(){ clear(); return plain.apply(this,arguments); };
+  document.addEventListener('click',e=>{ if(cur && cur.root.contains(e.target) && e.target.closest('.btn.edit')) clear(); },true);
+})();
+</script>
 </body>
 </html>
