@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var wz=localStorage.getItem('wlfZoom');if(!wz)wz=matchMedia('(min-width:901px)').matches?'0.9':'1';document.documentElement.style.zoom=wz;document.documentElement.style.setProperty('--wlfz',wz);}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Walton Lift R&I</title>
@@ -4301,6 +4302,10 @@
             <button class="theme-dot" data-theme-name="dark" style="background:linear-gradient(135deg, #0D1218, #282828);" onclick="setTheme('dark', this)" title="Dark"></button>
           </div>
         </div>
+        <div id="wlfZoomRow">
+          <span class="wz-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/></svg>Page size</span>
+          <div class="wz-seg" role="radiogroup" aria-label="Page size"><button type="button" role="radio" data-z="0.8">80%</button><button type="button" role="radio" data-z="0.9">90%</button><button type="button" role="radio" data-z="1">100%</button></div>
+        </div>
         <!-- Device push setting lives beside Theme in the account menu. The bell is for messages only. -->
         <div id="wlfPushDeviceArea">
           <span class="wlf-push-device-title" id="wlfPushDeviceLabel">
@@ -5483,8 +5488,8 @@
       <div class="panel" id="pqNew" style="display:none;">
         <h3>New query</h3>
         <div class="pqk" role="tablist" aria-label="Lift type"><button type="button" role="tab" data-kind="traction" class="on" aria-selected="true"><svg class="la la-traction" viewBox="0 0 56 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="44" height="59" rx="2" fill="#dfe5ee" stroke="#8a97a8" stroke-width="1"/><rect x="8" y="4" width="3" height="56" rx="0" fill="#c3ccd9"/><rect x="45" y="4" width="3" height="56" rx="0" fill="#c3ccd9"/><rect x="3" y="60" width="50" height="3" rx="1" fill="#6b7788"/><rect x="13" y="5" width="30" height="2" rx="0.5" fill="#475467"/><circle cx="24" cy="11" r="5" fill="#3f4b5e"/><circle cx="24" cy="11" r="2.9" fill="#8d9bb0"/><circle cx="24" cy="11" r="1" fill="#1f2937"/><rect x="29" y="8" width="8" height="6" rx="1.5" fill="#0B62B8"/><circle cx="40" cy="11" r="2.6" fill="#8d9bb0" stroke="#3f4b5e" stroke-width="1.2"/><path d="M19.2 11V26M28.8 11V16" stroke="#2b3341" stroke-width="0.9" class="la-rope"/><path d="M22 11V26" stroke="#2b3341" stroke-width="0.9" class="la-rope"/><path d="M42.4 11V36" stroke="#2b3341" stroke-width="0.9" class="la-rope"/><g class="la-cw"><rect x="38.5" y="35" width="7" height="15" rx="1" fill="#4b5668"/><path d="M39.5 39h5M39.5 43h5M39.5 47h5" stroke="#aab4c3" stroke-width="1"/></g><g class="la-car"><rect x="11" y="26" width="24" height="27" rx="2" fill="#56657a"/><rect x="12" y="27" width="22" height="4" rx="1" fill="#3b475a"/><rect x="18.0" y="27.7" width="10" height="2.4" rx="0.6" fill="#101826"/><circle cx="21.0" cy="28.9" r="0.8" fill="#ffb22e"/><rect x="23.0" y="28.3" width="3.6" height="1.2" rx="0" fill="#ffb22e"/><rect x="13.5" y="32" width="19" height="20" rx="0" fill="#ffe9b0"/><g class="la-d0"><rect x="14" y="32.4" width="8.6" height="19.6" rx="0" fill="#c4ccd8" stroke="#7d899b" stroke-width="0.6"/><rect x="15.4" y="33" width="2.2" height="18" rx="0" fill="#f4f7fb"/><rect x="20.0" y="33" width="1.2" height="18" rx="0" fill="#a3aebe"/></g><g class="la-d1"><rect x="23.4" y="32.4" width="8.6" height="19.6" rx="0" fill="#c4ccd8" stroke="#7d899b" stroke-width="0.6"/><rect x="24.799999999999997" y="33" width="2.2" height="18" rx="0" fill="#f4f7fb"/><rect x="29.4" y="33" width="1.2" height="18" rx="0" fill="#a3aebe"/></g><rect x="10" y="52.6" width="26" height="2.4" rx="0.8" fill="#2c3646"/></g></svg><span>Traction Lift</span></button><button type="button" role="tab" data-kind="home" aria-selected="false"><svg class="la la-home" viewBox="0 0 56 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="23" width="36" height="38" rx="1" fill="#f7efe2" stroke="#b79f7c" stroke-width="1"/><path d="M3 25 28 4l25 21-3 3L28 10 6 28Z" fill="#c2553a"/><rect x="40" y="8" width="4" height="9" rx="0" fill="#8f3f2c"/><rect x="11" y="42" width="34" height="2" rx="0" fill="#c9ab80"/><rect x="3" y="60" width="50" height="3" rx="1" fill="#6b7788"/><rect x="36" y="48" width="6" height="12" rx="0.6" fill="#9a7650"/><circle cx="37.5" cy="54" r="0.6" fill="#f3d27a"/><rect x="14" y="47" width="5" height="5" rx="0.6" fill="#a9d3f2" stroke="#8a6f4c" stroke-width="0.8"/><rect x="19" y="14" width="17" height="46" rx="2" fill="#d3ecfb" stroke="#7fa9c6" stroke-width="1"/><path d="M22 16V58M33 16V58" stroke="#ffffff" stroke-width="0.8"/><g class="la-car"><rect x="20" y="37" width="15" height="22" rx="4" fill="#eaf6ff" stroke="#1f5f93" stroke-width="1.4"/><rect x="20" y="37" width="15" height="4" rx="2" fill="#1f5f93"/><rect x="20" y="55.5" width="15" height="3.5" rx="1" fill="#1f5f93"/><circle cx="27.5" cy="39" r="0.9" fill="#ffe28a"/><circle cx="27.5" cy="45.5" r="2.3" fill="#3b4a63"/><path d="M23.800 55.500v-3.200a3.700 3.700 0 0 1 7.400 0v3.200Z" fill="#0B62B8"/><path d="M22.3 43v10" stroke="#ffffff" stroke-width="1.2"/></g></svg><span>Home Lift</span></button><button type="button" role="tab" data-kind="hydraulic" aria-selected="false"><svg class="la la-hydraulic" viewBox="0 0 56 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="44" height="59" rx="2" fill="#dfe5ee" stroke="#8a97a8" stroke-width="1"/><rect x="8" y="4" width="3" height="56" rx="0" fill="#c3ccd9"/><rect x="45" y="4" width="3" height="56" rx="0" fill="#c3ccd9"/><rect x="3" y="60" width="50" height="3" rx="1" fill="#6b7788"/><rect x="13" y="5" width="2" height="54" rx="0" fill="#9aa6b7"/><rect x="37" y="5" width="2" height="54" rx="0" fill="#9aa6b7"/><rect x="22.5" y="45" width="5" height="9" rx="0.4" fill="#eef2f7" stroke="#8b97a9" stroke-width="0.7" class="la-rod"/><rect x="21" y="51" width="8" height="9" rx="1" fill="#394457"/><rect x="20" y="50" width="10" height="2.2" rx="0.6" fill="#1f2937"/><path d="M29 57h8" stroke="#20262f" stroke-width="1.8" class="la-hose"/><path d="M29 57h8" stroke="#f59e0b" stroke-width="0.7" class="la-flow"/><rect x="36" y="48" width="12" height="12" rx="1.5" fill="#f08c1d" stroke="#9a5408" stroke-width="0.8"/><rect x="38" y="44.5" width="8" height="4" rx="1" fill="#475467"/><circle cx="42" cy="54" r="2.6" fill="#fff" stroke="#9a5408" stroke-width="0.8"/><path d="M42 54l1.400-1.300" stroke="#d03030" stroke-width="0.8"/><g class="la-car"><rect x="12" y="18" width="24" height="26" rx="2" fill="#56657a"/><rect x="13" y="19" width="22" height="4" rx="1" fill="#3b475a"/><rect x="19.0" y="19.7" width="10" height="2.4" rx="0.6" fill="#101826"/><circle cx="22.0" cy="20.9" r="0.8" fill="#ffb22e"/><rect x="24.0" y="20.3" width="3.6" height="1.2" rx="0" fill="#ffb22e"/><rect x="14.5" y="24" width="19" height="19" rx="0" fill="#ffe9b0"/><g class="la-d0"><rect x="15" y="24.4" width="8.6" height="18.6" rx="0" fill="#c4ccd8" stroke="#7d899b" stroke-width="0.6"/><rect x="16.4" y="25" width="2.2" height="17" rx="0" fill="#f4f7fb"/><rect x="21.0" y="25" width="1.2" height="17" rx="0" fill="#a3aebe"/></g><g class="la-d1"><rect x="24.4" y="24.4" width="8.6" height="18.6" rx="0" fill="#c4ccd8" stroke="#7d899b" stroke-width="0.6"/><rect x="25.799999999999997" y="25" width="2.2" height="17" rx="0" fill="#f4f7fb"/><rect x="30.4" y="25" width="1.2" height="17" rx="0" fill="#a3aebe"/></g><rect x="11" y="43.6" width="26" height="2.4" rx="0.8" fill="#2c3646"/></g></svg><span>Hydraulic Lift</span></button></div>
-        <div class="pq-meta">Step 1: enter the shaft data. The calculator checks it for you. Its results are preliminary.</div>
         <div id="pqsVar" class="pqs-var" hidden></div>
+        <div class="pq-meta">Step 1: enter the shaft data. The calculator checks it for you. Its results are preliminary.</div>
         <div id="pqShaft" class="pqs-grid">
           <label>Shaft width (mm)<input id="pqsW" type="number" inputmode="numeric" min="1"></label>
           <label>Shaft depth (mm)<input id="pqsD" type="number" inputmode="numeric" min="1"></label>
@@ -8430,9 +8435,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.10: Page size 80/90/100% in the account menu (saved per device); MR/MRL shown alone, centered under the lift tabs (Traction only).' },
     { date:'2026-12-30', summary:'Version 6.9: Send query to R&I also next to a calculator solution, for custom requests.' },
     { date:'2026-12-30', summary:'Version 6.8: Sales Queries checks the calculator first for all lift types, Ask for draft layout mail, motor details on solutions, MR/MRL rule sets, dashboard at 90% on computers (block wlfV68).' },
-    { date:'2026-12-30', summary:'Version 6.7: push campaign inbox messages arrive in real time (wlf_push_deliveries).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -10025,7 +10030,7 @@
       const fields = ((c.getCalcRules().types[kind] || {}).fields) || [], box = document.getElementById('pqsVar'), was2 = window.pqsVariant || {};
       window.pqsVariant = {};
       fields.forEach(f => { const o = f.options || []; window.pqsVariant[f.name] = o.includes(was2[f.name]) ? was2[f.name] : o[0]; });
-      box.innerHTML = fields.map(f => '<div class="pqs-seg" role="radiogroup" aria-label="' + escapeHtml(f.name) + '"><span>' + escapeHtml(f.name) + '</span>' + (f.options || []).map(o => '<button type="button" role="radio" data-f="' + escapeHtml(f.name) + '" data-v="' + escapeHtml(o) + '" aria-checked="' + (o === window.pqsVariant[f.name]) + '" class="' + (o === window.pqsVariant[f.name] ? 'on' : '') + '">' + escapeHtml(o) + '</button>').join('') + '</div>').join('');
+      box.innerHTML = fields.map(f => '<div class="pqs-seg" role="radiogroup" aria-label="' + escapeHtml(f.name) + '">' + (f.options || []).map(o => '<button type="button" role="radio" data-f="' + escapeHtml(f.name) + '" data-v="' + escapeHtml(o) + '" aria-checked="' + (o === window.pqsVariant[f.name]) + '" class="' + (o === window.pqsVariant[f.name] ? 'on' : '') + '">' + escapeHtml(o) + '</button>').join('') + '</div>').join('');
       box.hidden = !fields.length;
       box.querySelectorAll('button').forEach(b => b.onclick = () => {
         window.pqsVariant[b.dataset.f] = b.dataset.v;
@@ -19863,11 +19868,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=50; // updates since Version 2.0
+  const TOTAL=51; // updates since Version 2.0
   const LOG=[
+    {v:'6.10',date:'30 Dec 2026',notes:['Page size 80%, 90% or 100% in the account menu, saved on each device.','Sales Queries: MR and MRL buttons sit centered under the lift pictures, for Traction only.']},
     {v:'6.9',date:'30 Dec 2026',notes:['Sales Queries: Send query to R&I also shows next to a calculator solution, for a custom request.']},
     {v:'6.8',date:'30 Dec 2026',notes:['Sales Queries: calculator check first for every lift type, then Send query, Ask for price or Ask for draft layout.','Solutions show motor, rope, controller and AVR; MR and MRL rules for Traction; dashboard at 90% on computers.']},
-    {v:'6.7',date:'30 Dec 2026',notes:['Admin push messages now arrive at once with the new notification animation.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -23018,6 +23023,21 @@ to{opacity:1;transform:none}
   };
 })();
 </script>
+<script id="wlfZoomJs">
+document.addEventListener('DOMContentLoaded',()=>{
+  const row=document.getElementById('wlfZoomRow'); if(!row) return;
+  const btns=[...row.querySelectorAll('button')], seg=row.querySelector('.wz-seg');
+  const cur=()=>String(parseFloat(document.documentElement.style.zoom)||1);
+  const mark=()=>{ const z=cur(); btns.forEach((b,i)=>{ const on=parseFloat(b.dataset.z)===parseFloat(z); b.classList.toggle('on',on); b.setAttribute('aria-checked',on); if(on) seg.style.setProperty('--wzi',i); }); };
+  btns.forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation(); const z=b.dataset.z, h=document.documentElement;
+    try{ localStorage.setItem('wlfZoom',z); }catch(x){}
+    h.classList.remove('wlf-zooming'); void h.offsetWidth; h.classList.add('wlf-zooming');
+    h.style.zoom=z; h.style.setProperty('--wlfz',z); mark();
+  }));
+  mark();
+});
+</script>
 <style id="wlfV68Css">
 /* 6.8: the three lift pictures always sit in the middle */
 html body #appShell .pq .pqk:not(#_a),html body #appShell .wlf-pvk:not(#_a){margin:0 auto 14px;width:100%;}
@@ -23077,14 +23097,25 @@ html body #appShell .pq .pqs-top:not(#_a){all:unset;box-sizing:border-box;displa
 }
 @media(max-width:700px){.pqs-cards{grid-template-columns:1fr;}}
 @media (prefers-reduced-motion:reduce){.pqs-card,.pqs-more,.pqs-chev{animation:none;transition:none;}}
-/* the whole dashboard at 90% size on computers, like the browser at 90% zoom */
+/* page size (80, 90 or 100%) is chosen in the account menu; full-height parts keep filling the screen */
 @media (min-width:901px){
-  html{zoom:.9;}
-  #view-chat .chat-conversation-panel{height:calc(100dvh / .9 - 142px);}
-  #wlfCalcFrame{height:calc(100dvh / .9 - 190px);}
+  #view-chat .chat-conversation-panel{height:calc(100dvh / var(--wlfz,1) - 142px);}
+  #wlfCalcFrame{height:calc(100dvh / var(--wlfz,1) - 190px);}
 }
+#accountMenu #wlfZoomRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:10px;font-size:13px;}
+#accountMenu #wlfZoomRow:hover{background:var(--surface-alt);}
+#wlfZoomRow .wz-l{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;}
+#wlfZoomRow .wz-l svg{opacity:.65;flex:none;}
+#wlfZoomRow .wz-seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);isolation:isolate;}
+#wlfZoomRow .wz-seg::before{content:'';position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 3);border-radius:8px;background:var(--surface,#fff);box-shadow:0 2px 8px rgba(10,42,85,.18);transform:translateX(calc(var(--wzi,1) * 100%));transition:transform .4s cubic-bezier(.22,1,.36,1);}
+#wlfZoomRow .wz-seg button{position:relative;z-index:1;border:0;background:transparent;padding:5px 9px;font:700 11.5px 'IBM Plex Sans',sans-serif;color:var(--text-dim);cursor:pointer;transition:color .25s;}
+#wlfZoomRow .wz-seg button.on{color:#0B62B8;}
+@keyframes wlfZoomIn{from{opacity:.55;}to{opacity:1;}}
+html.wlf-zooming body{animation:wlfZoomIn .35s ease;}
+@media (prefers-reduced-motion:reduce){#wlfZoomRow .wz-seg::before{transition:none;}html.wlf-zooming body{animation:none;}}
 /* MR / MRL choice above the shaft data */
-.pqs-var{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
+.pqs-var{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-4px auto 12px;}
+.pqs-var:not([hidden]){animation:wlfKindIn .4s cubic-bezier(.22,1,.36,1);}
 .pqs-var[hidden]{display:none;}
 .pqs-seg{display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);}
 .pqs-seg span{font-size:12px;font-weight:600;color:var(--text-dim);padding:0 8px;}

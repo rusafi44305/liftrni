@@ -1982,7 +1982,7 @@ function setLiftType(type){
     if(!box){ box=document.createElement('div'); box.className='lift-vars'; n.before(box); }
     box.hidden=!fields.length;
     box.innerHTML=fields.map(f=>{ const cur=(f.options||[]).includes(liftVariant[f.name]) ? liftVariant[f.name] : (f.options||[])[0];
-      return `<div class="lift-var" role="radiogroup" aria-label="${f.name}"><span>${f.name}</span>${(f.options||[]).map(o=>`<button type="button" role="radio" aria-checked="${o===cur}" class="${o===cur?'on':''}" data-f="${f.name}" data-v="${o}">${o}</button>`).join('')}</div>`; }).join('');
+      return `<div class="lift-var" role="radiogroup" aria-label="${f.name}">${(f.options||[]).map(o=>`<button type="button" role="radio" aria-checked="${o===cur}" class="${o===cur?'on':''}" data-f="${f.name}" data-v="${o}">${o}</button>`).join('')}</div>`; }).join('');
     box.querySelectorAll('button').forEach(b=>b.onclick=()=>window.setLiftVariant({ [b.dataset.f]:b.dataset.v }));
   });
   ['speed','brand','speed2','brand2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.parentElement.hidden=!t.motorData; });
