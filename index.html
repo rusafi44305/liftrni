@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.24: phone Back returns to the Admin list; tools inside Admin match the new look.' },
     { date:'2026-12-30', summary:'Version 6.23: Admin in a calm Settings style with plain thin-line icons.' },
     { date:'2026-12-30', summary:'Version 6.22: Admin menu loads again (fix for 6.21).' },
-    { date:'2026-12-30', summary:'Version 6.21: Category Links removed; no LIVE strip on Admin pages.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19867,11 +19867,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=64; // updates since Version 2.0
+  const TOTAL=65; // updates since Version 2.0
   const LOG=[
+    {v:'6.24',date:'30 Dec 2026',notes:['Phone Back goes from an Admin tool to the Admin list, then Home.','Task fields and the other Admin tools match the new Settings look.']},
     {v:'6.23',date:'30 Dec 2026',notes:['Admin looks like a calm settings page: grouped lists and clear thin-line icons.','Phone: large Admin title and a back link inside each tool.']},
     {v:'6.22',date:'30 Dec 2026',notes:['Admin menu loads again after the 6.21 clean-up.','Category Links stays hidden.']},
-    {v:'6.21',date:'30 Dec 2026',notes:['Category Links removed from Admin and task forms.','LIVE R&I strip no longer shows on Admin pages.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22208,6 +22208,8 @@ html body #appShell #catLogCards .cat-row-actions .btn:is(:hover,:focus-visible)
     close:()=>{ const w=calcFrame().contentWindow, c=w.document.getElementById('converterOverlay'); if(c&&!c.classList.contains('hidden')) w.closeConverterOverlay(); else w.backToSelection(); }
   };
   LAYERS.push(calcLayer);
+  // 6.24: on a phone, Back inside an Admin tool returns to the Admin list instead of leaving Admin
+  LAYERS.push({ open:()=>current()==='admin'&&!window.matchMedia('(min-width:900px)').matches&&$('adminMinimalRoot')?.dataset.wlf==='tool', close:()=>window.adminMinimalSelectTab('overview') });
   const top=()=>signedIn()?LAYERS.find(l=>{ try{ return l.open(); }catch(e){ return false; } }):null;
   // ---- keep the phone's history as deep as what is on screen ----
   const depth=()=>(history.state&&history.state.wlf)||0;
@@ -24265,6 +24267,77 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
     head(root); return true;
   }
   if(!setup()){ let n=0; const t=setInterval(()=>{ if(setup()||++n>200) clearInterval(t); },300); }
+})();
+</script>
+<style id="wlfV82Css">
+  /* 6.24: everything inside the Admin tools and their popups uses the same calm Settings look, light and dark */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-section-card:not(#_a):not(#_b){background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:14px !important;box-shadow:none !important;padding:16px !important;margin:0 0 12px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-section-card .admin-section-card:not(#_a){border:0 !important;padding:0 !important;margin:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .block-head:not(#_a){display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px !important;padding:0 !important;border:0 !important;background:transparent !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .block-title:not(#_a):not(#_b){font:600 15px/1.3 'IBM Plex Sans',system-ui,sans-serif !important;letter-spacing:0 !important;text-transform:none !important;color:var(--text) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .block-sub:not(#_a){font-size:12.5px !important;line-height:1.5 !important;color:var(--text-faint) !important;margin-top:2px;max-width:640px;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .wlfC-dup:not(#_a){display:none !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-fold-panel.open:not(#_a):not(#_b){background:transparent !important;border-top:1px solid var(--border) !important;padding-top:12px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .placeholder-note:not(#_a){font-size:12.5px;color:var(--text-faint);}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .field-label:not(#_a){font-size:12px;font-weight:600;color:var(--text-dim);letter-spacing:0;text-transform:none;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes label:has(> .wfb-input):not(#_a){font-size:12px;font-weight:600;color:var(--text-dim);}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) :is(input:not([type]),input[type=text],input[type=url],input[type=email],input[type=number],input[type=time],input[type=date],input[type=month],input[type=search],select,textarea):not(#wlfBk *):not(.wlf-team):not(.ah-search input):not(#_a){min-height:38px;border:1px solid var(--border) !important;border-radius:10px !important;background:var(--surface) !important;color:var(--text) !important;font:400 13px/1.4 'IBM Plex Sans',system-ui,sans-serif !important;padding:8px 11px !important;box-shadow:none !important;transition:border-color .18s ease,box-shadow .18s ease;}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) textarea:not(#_a){min-height:84px;}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) :is(input,select,textarea):focus:not(#_a){outline:0 !important;border-color:var(--accent) !important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent) !important;}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) :is(.queue-btn,.submit-btn,.wfb-save):not(#_a):not(#_b){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px !important;border:0 !important;border-radius:10px !important;background:var(--accent) !important;color:#fff !important;font:600 12.5px/1 'IBM Plex Sans',system-ui,sans-serif !important;box-shadow:none !important;text-transform:none !important;letter-spacing:0 !important;transition:filter .18s ease,transform .12s ease;}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) :is(.queue-btn,.submit-btn,.wfb-save):hover:not(#_a){filter:brightness(1.08);}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) :is(.queue-btn,.submit-btn,.wfb-save):active:not(#_a){transform:scale(.97);}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) .btn-toggle:not(#_a):not(#_b){min-height:32px;padding:0 12px !important;border:1px solid var(--border) !important;border-radius:9px !important;background:var(--surface) !important;color:var(--text-dim) !important;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif !important;box-shadow:none !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .btn-toggle.wlfC-auto:not(#_a):not(#_b){display:none !important;}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) table:not(.admin-approved-table):not(#_a){width:100%;border-collapse:collapse;background:transparent !important;}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) table:not(.admin-approved-table) th:not(#_a){font:600 11px/1.3 'IBM Plex Sans',sans-serif !important;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint) !important;background:transparent !important;border:0 !important;border-bottom:1px solid var(--border) !important;padding:8px 10px !important;text-align:left;}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) table:not(.admin-approved-table) td:not(#_a){font-size:13px;color:var(--text);background:transparent !important;border:0 !important;border-bottom:1px solid var(--border) !important;padding:9px 10px !important;}
+  :is(html body #appShell #adminMinimalRoot .admin-minimal-panes,:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay)) table:not(.admin-approved-table) tr:last-child td:not(#_a){border-bottom:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .role-card:not(#_a):not(#_b){background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:12px !important;box-shadow:none !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category:not(#_a):not(#_b){background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:12px !important;box-shadow:none !important;margin:0 0 8px !important;overflow:hidden;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-head:not(#_a):not(#_b){background:transparent !important;border:0 !important;padding:11px 14px !important;display:flex;align-items:center;gap:10px;width:100%;transition:background .18s ease;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-head:hover:not(#_a){background:color-mix(in srgb,var(--text) 4%,transparent) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-name:not(#_a){font:600 14px/1.3 'IBM Plex Sans',sans-serif !important;color:var(--text) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-meta:not(#_a){font-size:12px !important;color:var(--text-faint) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-arrow svg:not(#_a){fill:none;stroke:var(--text-faint);stroke-width:1.6;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-subtype-card:not(#_a):not(#_b){background:color-mix(in srgb,var(--text) 3%,transparent) !important;border:1px solid var(--border) !important;border-left:1px solid var(--border) !important;border-radius:12px !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.admin-field-subtype-card,.draggable-field-row,.admin-field-category-actions) :is(.queue-btn,.btn):not(.approve):not(.reject):not(#_a):not(#_b):not(#_c){min-height:28px;padding:0 10px !important;border-radius:8px !important;font:600 11.5px/1 'IBM Plex Sans',sans-serif !important;box-shadow:none !important;display:inline-flex;align-items:center;gap:5px;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-subtype-card .queue-btn:not(#_a):not(#_b):not(#_c){background:color-mix(in srgb,var(--accent) 12%,transparent) !important;color:var(--accent) !important;border:0 !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.draggable-field-row,.admin-field-category-actions,.admin-field-subtype-card) .btn:not(.approve):not(.reject):not(#_a):not(#_b):not(#_c){background:var(--surface) !important;color:var(--text-dim) !important;border:1px solid var(--border) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes :is(.draggable-field-row,.admin-field-subtype-card) .btn.remove:not(#_a):not(#_b):not(#_c){color:var(--red) !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row:not(#_a){transition:background .15s ease;border-radius:6px;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .draggable-field-row:hover:not(#_a){background:color-mix(in srgb,var(--text) 3%,transparent);}
+  :is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay) > .panel:not(#_a){background:var(--surface) !important;color:var(--text);border:1px solid var(--border) !important;border-radius:18px !important;box-shadow:0 24px 60px -24px rgba(0,0,0,.45) !important;padding:20px !important;animation:wlfCPop .26s cubic-bezier(.2,.8,.2,1);}
+  :is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay) .panel-title:not(#_a){font:700 20px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;color:var(--text) !important;}
+  :is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay) .btn:not(#_a):not(#_b){min-height:36px;padding:0 14px !important;border:1px solid var(--border) !important;border-radius:10px !important;background:var(--surface) !important;color:var(--text) !important;font:600 12.5px/1 'IBM Plex Sans',sans-serif !important;box-shadow:none !important;}
+  @keyframes wlfCPop{from{opacity:0;transform:translateY(8px) scale(.98);}to{opacity:1;transform:none;}}
+  @media(prefers-reduced-motion:reduce){:is(#addFieldModalOverlay,#editQuickLinkOverlay,#quickGroupEditOverlay) > .panel{animation:none !important;}}
+</style>
+<script id="wlfV82Js">
+(function(){
+  // Each Admin tool opens with its content already shown; the title is not repeated and "Superadmin only —" is dropped from the line under it.
+  function tidy(){
+    const root=document.getElementById('adminMinimalRoot'); if(!root) return;
+    const pane=root.querySelector('.admin-minimal-pane.active'); if(!pane) return;
+    const title=(root.querySelector('.ah-head h2')?.textContent||'').trim().toLowerCase();
+    pane.querySelectorAll('.block-sub').forEach(el=>{ const t=el.firstChild; if(t&&t.nodeType===3&&/^\s*Superadmin only\s*[—-]\s*/.test(t.textContent)){ t.textContent=t.textContent.replace(/^\s*Superadmin only\s*[—-]\s*/,''); t.textContent=t.textContent.charAt(0).toUpperCase()+t.textContent.slice(1); } });
+    pane.querySelectorAll('.block-title').forEach(el=>{ el.classList.toggle('wlfC-dup', !!title && el.textContent.trim().toLowerCase()===title); });
+    pane.querySelectorAll('.admin-section-card .btn-toggle').forEach(b=>{
+      if(/guide/i.test(b.textContent)) return;
+      const card=b.closest('.admin-section-card'), fold=card&&card.querySelector('.admin-fold-panel'); if(!fold) return;
+      if(card.offsetParent===null) return;
+      if(!fold.classList.contains('open')&&/^\s*show/i.test(b.textContent)) b.click();
+      if(fold.classList.contains('open')) b.classList.add('wlfC-auto');
+    });
+  }
+  let t=0; const later=()=>{ clearTimeout(t); t=setTimeout(tidy,120); };
+  function hook(){
+    const root=document.getElementById('adminMinimalRoot'); if(!root||root.dataset.wlfC2) return !!root;
+    root.dataset.wlfC2='1';
+    new MutationObserver(later).observe(root,{subtree:true,attributes:true,attributeFilter:['class','data-wlf'],childList:true,characterData:true});
+    later(); return true;
+  }
+  if(!hook()){ let n=0; const iv=setInterval(()=>{ if(hook()||++n>200) clearInterval(iv); },300); }
 })();
 </script>
 </body>
