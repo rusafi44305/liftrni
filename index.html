@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.19: Backup page shows the data date range (wlf_backup_info); Other tools removed from the screen.' },
     { date:'2026-12-30', summary:'Version 6.18: Admin shows all tools on one screen; Backup page with safe delete (wlf_old_data).' },
     { date:'2026-12-30', summary:'Version 6.17: one soft round style for all open and close buttons.' },
-    { date:'2026-12-30', summary:'Version 6.16: real manifest.webmanifest with any and maskable icons for Android app install.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19867,11 +19867,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=59; // updates since Version 2.0
+  const TOTAL=60; // updates since Version 2.0
   const LOG=[
+    {v:'6.19',date:'30 Dec 2026',notes:['Backup page shows the dates covered by the Excel file.','Old backup tools removed from the Backup page.']},
     {v:'6.18',date:'30 Dec 2026',notes:['New Admin: all tools on one screen.','Backup page shows the last backup and can delete old records safely.']},
     {v:'6.17',date:'30 Dec 2026',notes:['The open and close buttons now share one soft round style.']},
-    {v:'6.16',date:'30 Dec 2026',notes:['Android installs the site as a full app, without the Chrome mark on the icon.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -23839,6 +23839,7 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   #adminMinimalRoot .ah-ic{width:36px;height:36px;border-radius:11px;}
   #wlfBk .ah-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;} #wlfBk .ah-hero .ah-tx{min-width:200px;}
   #wlfBk .ah-hero h4{font-size:17px;}
+  #wlfBk .ah-range{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px;} #wlfBk .ah-range div{flex:1;min-width:220px;border-radius:13px;padding:12px 14px;border:1px solid rgba(23,138,92,.3);background:rgba(23,138,92,.08);} #wlfBk .ah-range small{display:block;color:var(--text-faint);font-size:11px;} #wlfBk .ah-range b{font-size:16px;}
   #wlfBk .ah-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px;}
   #wlfBk .ah-flow div{border-radius:13px;padding:10px 12px;background:color-mix(in srgb,var(--text) 4%,transparent);}
   #wlfBk .ah-flow small{display:block;color:var(--text-faint);font-size:11px;} #wlfBk .ah-flow b{font-size:13px;}
@@ -23848,7 +23849,7 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   #wlfBk .ah-sheets span{display:block;font-size:13px;padding:3px 0;}
   #wlfBk .ah-not{margin-top:11px;}
   @media(max-width:700px){#wlfBk .ah-flow{grid-template-columns:1fr;} #wlfBk .ah-sheets{grid-template-columns:repeat(2,minmax(0,1fr));}}
-  #wlfBk > details > section{border:0;padding:12px 0 0;} #wlfBk .admin-section-card{margin:8px 0 0;}
+  #dataArchiveBlock{display:none !important;}
   nav.tabs button.wlf-new::after{content:none !important;}
   #wlfBk .ah-del h4{color:#C0362C;} #wlfBk .ah-dates{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;} #wlfBk .ah-dates label{flex:1;min-width:140px;font-size:11px;color:var(--text-faint);}
   #adminMinimalRoot #wlfBk .ah-dates input, #adminMinimalRoot #wlfBk .ah-type{display:block;width:100%;margin:4px 0 0;border:1px solid var(--border);border-radius:11px;padding:9px 11px;background:var(--surface);color:var(--text);}
@@ -23902,6 +23903,7 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
     const box=document.createElement('div'); box.id='wlfBk';
     box.innerHTML=`<section><div class="ah-hero"><span class="ah-ic" style="--ah:#178A5C">${svg(I.db,22)}</span><span class="ah-tx"><h4>Monthly backup</h4><p>Everything important goes into one Excel file in your Google Drive.</p></span>
       <a class="ah-glass" target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/search?q=Walton%20Lift%20R%26I%20Data">Find the file in Drive</a></div>
+      <div class="ah-range"><div><small>Data in the file</small><b id="ahRange">Checking…</b></div><div><small>Added in the last backup</small><b id="ahAdded">–</b></div></div>
       <div class="ah-flow"><div><small>Last backup</small><b id="ahLast">Checking…</b></div><div><small>When</small><b>Day 1 of every month, about 11 PM</b></div><div><small>File</small><b>Walton Lift R&amp;I Data.xlsx</b></div><div><small>Folder</small><b>Lift RnI Website Archive</b></div></div></section>
       <section><h4>Inside the file: 14 tabs</h4><p>A record removed from the website stays in the file.</p>
       <div class="ah-sheets">${sets.map(([t,l])=>`<div><b>${t}</b>${l.map(x=>`<span>${x}</span>`).join('')}</div>`).join('')}</div>
@@ -23912,11 +23914,7 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
       <p class="ah-safe">Never deleted: projects and users. Only records already in the last backup can be deleted.</p>
       <p class="ah-safe" id="ahMsg" role="status"></p>
       <div class="ah-row"><input class="ah-type" id="ahType" placeholder="Type DELETE" aria-label="Type DELETE to confirm" autocomplete="off"><button type="button" class="ah-glass ah-red" id="ahDel" disabled>Delete selected</button></div></section>`);
-    const other=document.createElement('details'); other.className='wlf-fold panel';
-    other.innerHTML=`<summary>Other tools</summary><section><h4>Restore points</h4><p>A copy inside the database, kept for 30 days.</p><div class="ah-row"><button type="button" class="ah-glass" data-a="createBackup">Create now</button><button type="button" class="ah-glass" data-a="openImportBackupModal">View and restore</button></div></section>
-      <section><h4>Developer files</h4><div class="ah-row"><button type="button" class="ah-glass" data-a="downloadSchemaSql">SQL schema</button><button type="button" class="ah-glass" data-a="downloadRunningHtml">index.html</button><button type="button" class="ah-glass" data-a="downloadProjectBriefing">Project briefing</button></div></section><section><h4>Old manual archive</h4><p>Copies one chosen period to Drive as a separate file. Nothing is deleted.</p></section>`;
-    other.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>window[b.dataset.a]());
-    block.before(box); box.appendChild(other); other.lastElementChild.appendChild(block);
+    block.before(box);
     wireDelete();
   }
   let counts={}, hasBackup=false, asked=0;
@@ -23924,6 +23922,15 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   const picks=()=>[...document.querySelectorAll('#wlfBk .ah-pick input')];
   const chosen=()=>picks().filter(c=>c.checked&&counts[c.value]>0).map(c=>c.value);
   const ready=()=>{ $('ahDel').disabled=!(hasBackup&&chosen().length&&$('ahType').value.trim()==='DELETE'); };
+  const day=v=>new Date(v+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  async function range(){
+    const { data, error }=await sb.rpc('wlf_backup_info');
+    const r=$('ahRange'), a=$('ahAdded'); if(!r) return;
+    if(error){ r.textContent='Not available'; a.textContent='–'; return; }
+    if(!data){ r.textContent='No backup yet'; a.textContent='–'; return; }
+    r.textContent=day(data.from)+' to '+day(data.to);
+    a.textContent=data.previous?day(data.previous)+' to '+day(data.to):'First backup: all data';
+  }
   async function check(){
     if(!$('ahFrom')) return; const n=++asked; counts={}; picks().forEach(c=>c.nextElementSibling.textContent='–'); ready();
     const { data, error }=await sb.rpc('wlf_old_data',{ p_from:$('ahFrom').value||null, p_to:$('ahTo').value||null });
@@ -23983,7 +23990,7 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
     root.dataset.wlf=tab==='overview'?'hub':'tool';
     if(tab==='overview') return;
     const k=key||adminMinimalCurrentTools[tab];
-    if(k==='archive') check();
+    if(k==='archive'){ check(); range(); }
     root.querySelector('.ah-bar h2').textContent=root.querySelector(`.ah-tile[data-ah="${k}"]`)?.dataset.name||'';
   }
   const select=window.adminMinimalSelectTab;
