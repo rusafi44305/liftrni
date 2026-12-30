@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.41: Project Manager summary numbers inside the banner, tap to filter.' },
     { date:'2026-12-31', summary:'Version 6.40: Needs attention rows open the exact item.' },
     { date:'2026-12-31', summary:'Version 6.39: Calculator Configurator and 2/4/6 panel choice for Traction.' },
-    { date:'2026-12-31', summary:'Version 6.38: Calculator banner buttons moved to the right on computers.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -16476,7 +16476,8 @@ for a competing inline style first.`;
       (!leadFilter || p.lead_id === leadFilter) &&
       (!collabFilter || (p.collaborators || []).includes(collabFilter)) &&
       (!impactFilter || p.impact_type === impactFilter) &&
-      (!statusFilter || p.status === statusFilter)
+      (!statusFilter || p.status === statusFilter) &&
+      (!window.wlfKpiMatch || window.wlfKpiMatch(p))
     );
   }
 
@@ -16686,7 +16687,7 @@ for a competing inline style first.`;
     const statusFilter = document.getElementById('devFilterStatus').value;
     const sortMode = document.getElementById('devProjectSort')?.value || 'newest';
 
-    const activeFilters = [leadFilter, collabFilter, impactFilter, statusFilter].filter(Boolean).length;
+    const activeFilters = [leadFilter, collabFilter, impactFilter, statusFilter, window.wlfKpiMatch].filter(Boolean).length;
     const filterBadge = document.getElementById('devFilterActiveCount');
     if(filterBadge) filterBadge.textContent = `${activeFilters} applied`;
 
@@ -16694,7 +16695,8 @@ for a competing inline style first.`;
       (!leadFilter || p.lead_id === leadFilter) &&
       (!collabFilter || (p.collaborators || []).includes(collabFilter)) &&
       (!impactFilter || p.impact_type === impactFilter) &&
-      (!statusFilter || p.status === statusFilter)
+      (!statusFilter || p.status === statusFilter) &&
+      (!window.wlfKpiMatch || window.wlfKpiMatch(p))
     );
 
     rows = rows.slice().sort((a,b) => {
@@ -19871,11 +19873,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=81; // updates since Version 2.0
+  const TOTAL=82; // updates since Version 2.0
   const LOG=[
+    {v:'6.41',date:'31 Dec 2026',notes:['Project Manager: the four summary numbers now sit inside the top banner.','Tap a number to see only those projects; tap Total to see all.']},
     {v:'6.40',date:'31 Dec 2026',notes:['Needs attention: tapping a row now opens only that project, query, feedback or note.','Home button returns you to the list you came from.']},
     {v:'6.39',date:'31 Dec 2026',notes:['Calculator Configurator (new name): side counterweight, door panels by capacity and real shaft sizes.','Calculator results can switch between 2, 4 and 6 panel doors once those are switched on.']},
-    {v:'6.38',date:'31 Dec 2026',notes:['Calculator on computers: Unit converter and Update motor data now sit on the right of the banner.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -25177,7 +25179,7 @@ html body #appShell #adminMinimalRoot #wlfRules.inpane .cr-caps input[type=check
       if(!cur) return;
       if(apply()){ cur.watch=new MutationObserver(()=>{ if(!cur) return; if(!cur.root.classList.contains('active')) clear(); else apply(); }); cur.watch.observe(cur.root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); return; }
       // a project may be hidden by a filter: clear the filters once
-      if(type==='project' && !cleared && tries===6){ cleared=true; ['devFilterLead','devFilterCollab','devFilterImpact','devFilterStatus'].forEach(i=>{ const f=document.getElementById(i); if(f && f.value){ f.value=''; f.dispatchEvent(new Event('change',{bubbles:true})); } }); }
+      if(type==='project' && !cleared && tries===6){ cleared=true; window.wlfKpiClear&&window.wlfKpiClear(); ['devFilterLead','devFilterCollab','devFilterImpact','devFilterStatus'].forEach(i=>{ const f=document.getElementById(i); if(f && f.value){ f.value=''; f.dispatchEvent(new Event('change',{bubbles:true})); } }); }
       if(++tries<50) cur.timer=setTimeout(wait,150); else cur=null;
     })();
   };
@@ -25185,6 +25187,70 @@ html body #appShell #adminMinimalRoot #wlfRules.inpane .cr-caps input[type=check
   const plain=window.showView;
   window.showView=function(){ clear(); return plain.apply(this,arguments); };
   document.addEventListener('click',e=>{ if(cur && cur.root.contains(e.target) && e.target.closest('.btn.edit')) clear(); },true);
+})();
+</script>
+<style id="wlfV101Css">
+/* 6.41 Project Manager: summary numbers live in a navy card inside the banner */
+html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:flex !important;flex-wrap:wrap;align-items:center;justify-content:flex-start !important;gap:18px;padding:16px 20px !important}
+html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h)>.lart{right:auto !important;left:36% !important}
+html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .wlf-pmt{flex:1;min-width:0}
+html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .wlf-kick{font-size:11.5px;opacity:.8;line-height:1.3}
+html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-page-title{font:700 27px/1.1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;margin:1px 0 0 !important}
+html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-page-sub{display:block !important;font-size:12px !important;margin:0 !important;opacity:.85}
+html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){display:flex;gap:0;margin:0;padding:10px 4px;background:#0F1F3A;border-radius:12px;box-shadow:0 8px 18px rgba(3,15,40,.35)}
+html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h)[style*="none"]{display:none}
+html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card{display:block;min-height:0;min-width:74px;margin:0;padding:0 15px !important;text-align:center;background:transparent !important;border:0 !important;border-left:1px solid rgba(255,255,255,.14) !important;border-radius:0 !important;box-shadow:none !important;cursor:pointer;transform:none;position:relative;overflow:visible !important}
+html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card:first-child{border-left:0 !important}
+html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card::after{content:'';display:block !important;position:absolute;left:14px;right:14px;top:auto;bottom:-6px;height:3px;border-radius:3px;background:var(--k);opacity:0;transform:scaleX(.3);transition:opacity .2s,transform .2s}
+html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card:is(:hover,:focus-visible)::after{opacity:.45;transform:scaleX(.7)}
+html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card.wlf-on::after{opacity:1;transform:none}
+html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card .project-kpi-value{font:700 28px/1.05 'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important}
+html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card .project-kpi-label{margin:0 !important;font-size:10.5px !important;font-weight:600;color:var(--k) !important;white-space:nowrap}
+#view-gantt .project-kpi-icon,#view-gantt .project-kpi-note{display:none !important}
+#view-gantt .project-kpi-card:nth-child(1){--k:#F5B942}#view-gantt .project-kpi-card:nth-child(2){--k:#6FA8FF}#view-gantt .project-kpi-card:nth-child(3){--k:#4FD6A0}#view-gantt .project-kpi-card:nth-child(4){--k:#B9A4FF}
+html[data-theme="dark"] body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){background:#0B1528;box-shadow:none}
+@media (max-width:700px){
+ html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){gap:10px;padding:12px 13px !important}
+ html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h)>.lart{left:auto !important;right:0 !important}
+ html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .wlf-kick,html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-page-sub{display:none !important}
+ html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-page-title{font-size:19px !important}
+ html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h)>.project-add-btn{font-size:11.5px !important;padding:8px 9px !important}
+ html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){order:3;width:100%;padding:8px 0}
+ html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card{flex:1;min-width:0;padding:0 3px !important}
+ html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card::after{left:10px;right:10px}
+ html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card .project-kpi-value{font-size:22px !important}
+ html body #appShell #view-gantt .project-page-head .project-kpi-grid:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .project-kpi-card .project-kpi-label{font-size:9.5px !important}
+}
+</style>
+<script id="wlfV101Js">
+(function(){
+  const view=document.getElementById('view-gantt'); if(!view) return;
+  const head=view.querySelector('.project-page-head'), grid=view.querySelector('.project-kpi-grid'); if(!head||!grid) return;
+  const title=head.querySelector('.project-page-title'), btn=head.querySelector('.project-add-btn'); if(!title||!btn) return;
+  const box=title.parentElement; box.classList.add('wlf-pmt');
+  title.insertAdjacentHTML('beforebegin','<div class="wlf-kick">R&amp;I workspace</div>');
+  const sub=box.querySelector('.project-page-sub'); if(sub) sub.textContent='Development, improvement and business projects, concept to completion';
+  head.insertBefore(grid,btn);
+  const cards=[...grid.querySelectorAll('.project-kpi-card')];
+  ['Total','In progress','Completed','Financial'].forEach((t,i)=>{ const l=cards[i]&&cards[i].querySelector('.project-kpi-label'); if(l) l.textContent=t; });
+  let on=0; // 0 = Total (everything)
+  const status=()=>document.getElementById('devFilterStatus');
+  function mark(){ cards.forEach((c,i)=>{ const a=i>0&&i===on; c.classList.toggle('wlf-on',a); c.setAttribute('aria-pressed',a); }); }
+  const match={2:p=>p.status==='Done'&&new Date(p.created_at).getFullYear()===new Date().getFullYear(), 3:p=>p.financial_outcome==='Yes'};
+  function pick(i){
+    on=i===on?0:i;
+    window.wlfKpiMatch=match[on]||null;
+    if(i===0) ['devFilterLead','devFilterCollab','devFilterImpact'].forEach(id=>{ const f=document.getElementById(id); if(f) f.value=''; });
+    status().value=on===1?'In Progress':'';
+    mark(); renderGanttRows();
+  }
+  window.wlfKpiClear=function(){ on=0; window.wlfKpiMatch=null; mark(); };
+  const tips=['Show all projects','Show projects in progress','Completed this year','Projects with a financial outcome'];
+  cards.forEach((c,i)=>{ c.setAttribute('role','button'); c.tabIndex=0; c.title=tips[i];
+    c.addEventListener('click',()=>pick(i));
+    c.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(i); } }); });
+  // choosing a status by hand replaces the tapped number
+  status().addEventListener('change',()=>{ window.wlfKpiClear(); if(status().value==='In Progress'){ on=1; mark(); } renderGanttRows(); });
 })();
 </script>
 </body>
