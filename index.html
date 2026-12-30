@@ -5210,7 +5210,7 @@
           <label>Office opens<input type="time" id="pqStart" class="wfb-input"></label>
           <label>Office closes<input type="time" id="pqEnd" class="wfb-input"></label>
           <label>Weekly off</label><div id="pqDays" style="margin:6px 0 10px;"></div>
-          <label>Other holidays (YYYY-MM-DD, separated by commas)<input id="pqHolidays" class="wfb-input"></label>
+          <label>Other holidays<input id="pqHolidays" class="wfb-input"></label>
           <button type="button" class="wfb-save" onclick="pqSaveSettings()">Save schedule</button>
         </div>
         <div class="panel wfb pq-admin" id="wlfFormsPanel" style="display:none;">
@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.37: Compact Task fields and Work schedule; Calculator rules open inside Admin.' },
     { date:'2026-12-31', summary:'Version 6.36: One Excel backup file for each month; automatic clean-up at 250 MB keeps the latest 3 months.' },
     { date:'2026-12-30', summary:'Version 6.35: Computer header in one row (floor number, then page name); header line aligned with the side menu line.' },
-    { date:'2026-12-30', summary:'Version 6.34: Menu floor number moves left of the icon; long page names fit the top bar.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19870,11 +19870,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=77; // updates since Version 2.0
+  const TOTAL=78; // updates since Version 2.0
   const LOG=[
+    {v:'6.37',date:'31 Dec 2026',notes:['Admin: Calculator rules open beside the menu, with door rules grouped and a live sill width example.','Task fields and Work schedule are more compact.']},
     {v:'6.36',date:'31 Dec 2026',notes:['Backup: each month gets its own Excel file in Google Drive.','At 250 MB the site keeps the latest 3 months and removes older records that are already saved in Drive.']},
     {v:'6.35',date:'30 Dec 2026',notes:['Computer header: floor number first, then the page name, in one row.','The header line now meets the side menu line.']},
-    {v:'6.34',date:'30 Dec 2026',notes:['Menu: the floor number is a small red dot matrix left of the icon, riding in the lift car, clear of the new-query counts.','Phones: the red dot matrix menu button is smaller, so long page names fit at 100%; very long names shrink a little instead of running over the buttons.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -21789,7 +21789,7 @@ window.wlfBoss=function(kind,q){
 #wlfRules .cr-msg{flex:1;font-size:12.5px;font-weight:600;min-width:160px}
 #wlfRules .cr-out{margin-top:10px;font-size:13px;line-height:1.65}
 @media (max-width:640px){#wlfRules{padding:0}#wlfRules .cr-box{height:100%;border-radius:0}#wlfRules .cr-body{padding:10px}#wlfRules .cr-tabs{width:100%}#wlfRules .cr-tabs button{flex:1;padding:8px 4px}
-#wlfRules .cr-doors tr:first-child{display:none}#wlfRules .cr-doors tr.cr-door{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-top:1px solid var(--border,#e2e8f0)}
+#wlfRules .cr-doors tr.cr-h{display:none}#wlfRules .cr-doors tr.cr-door{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-top:1px solid var(--border,#e2e8f0)}
 #wlfRules .cr-doors td{padding:0}#wlfRules .cr-doors td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;opacity:.75}#wlfRules .cr-doors td[data-l="Use"] input{margin-top:6px}}
 </style>
 <script id="wlfRulesEditor">
@@ -21859,8 +21859,9 @@ window.wlfBoss=function(kind,q){
         ${keys.length?`<div class="cr-sets" role="tablist" aria-label="Rule set">${keys.map(k=>`<button type="button" role="tab" data-set="${esc(k)}" class="${k===setKey?'on':''}" aria-selected="${k===setKey}">${esc(k)}</button>`).join('')}</div><p class="cr-hint">Editing the sizes for <b>${esc(setKey)}</b>.</p>`:''}</div>
       ${s.groups.length?'':`<div class="cr-card"><b>No sizes yet for ${esc(t.label)}${setKey?' ('+esc(setKey)+')':''}.</b><p class="cr-hint">Add a size group, or start from a copy of the Traction rules and correct the numbers.</p><button type="button" class="cr-btn" data-a="copy">Copy Traction rules here</button></div>`}
       <div class="cr-card"><b style="font-size:14px">Door rules</b><p class="cr-hint">Sill width = opening &times; factor + extra (mm). The sill has to fit inside the shaft width.</p>
-        <div class="cr-scroll"><table class="cr-doors" style="margin-top:6px"><tr><th>Door</th><th>Use</th><th>Factor</th><th>Regular, up to ${t.floorLimit} floors</th><th>Regular, above</th><th>Glass, up to ${t.floorLimit}</th><th>Glass, above</th></tr>
-        ${['2','4','6'].map(n=>`<tr class="cr-door"><td><b>${n} panel</b></td><td data-l="Use"><input type="checkbox" data-p="${p}.panels.${n}.active" ${t.panels[n].active?'checked':''} aria-label="Use ${n} panel"></td>${lab(cell(`${p}.panels.${n}.mult`),'Factor')}${lab(cell(`${p}.panels.${n}.regular.0`,'—'),`Regular, up to ${t.floorLimit} floors`)}${lab(cell(`${p}.panels.${n}.regular.1`,'—'),`Regular, above ${t.floorLimit}`)}${lab(cell(`${p}.panels.${n}.glass.0`,'—'),`Glass, up to ${t.floorLimit}`)}${lab(cell(`${p}.panels.${n}.glass.1`,'—'),`Glass, above ${t.floorLimit}`)}</tr>`).join('')}</table></div>
+        <div class="cr-scroll"><table class="cr-doors" style="margin-top:6px"><tr class="cr-h"><th></th><th></th><th></th><th class="g" colspan="2">Regular door</th><th class="g" colspan="2">Glass door</th></tr><tr class="cr-h"><th>Door</th><th>Use</th><th>Factor</th><th>Up to ${t.floorLimit} floors</th><th>Above</th><th>Up to ${t.floorLimit}</th><th>Above</th></tr>
+        ${['2','4','6'].map(n=>`<tr class="cr-door${t.panels[n].active?'':' off'}"><td><b>${n} panel</b></td><td data-l="Use"><input type="checkbox" data-p="${p}.panels.${n}.active" ${t.panels[n].active?'checked':''} aria-label="Use ${n} panel"></td>${lab(cell(`${p}.panels.${n}.mult`),'Factor')}${lab(cell(`${p}.panels.${n}.regular.0`,'—'),`Regular, up to ${t.floorLimit} floors`)}${lab(cell(`${p}.panels.${n}.regular.1`,'—'),`Regular, above ${t.floorLimit}`)}${lab(cell(`${p}.panels.${n}.glass.0`,'—'),`Glass, up to ${t.floorLimit}`)}${lab(cell(`${p}.panels.${n}.glass.1`,'—'),`Glass, above ${t.floorLimit}`)}</tr>`).join('')}</table></div>
+        <div class="cr-ex"><span>Try it: opening <b id="crExV"></b> mm</span><input type="range" id="crExOp" min="${t.doorMin||600}" max="${t.doorMax||1200}" step="${t.doorStep||100}" value="900" aria-label="Example opening"><span>Floors</span><input type="number" id="crExFl" value="8" min="1" aria-label="Example floors"><span id="crExN"></span><output id="crExOut"></output></div>
         <div class="cr-grid" style="margin-top:10px">${num(`${p}.floorLimit`,'Floor limit')}${num(`${p}.doorMin`,'Smallest opening')}${num(`${p}.doorMax`,'Largest opening')}${num(`${p}.doorStep`,'Opening step')}${num(`${p}.doorGap`,'Opening below cabin width by','no check')}</div></div>
       <div class="cr-card"><b style="font-size:14px">Usual shaft range (used in messages)</b><div class="cr-grid" style="margin-top:8px">${num(`${sp}.limits.shaftMinW`,'Shaft width from')}${num(`${sp}.limits.shaftMaxW`,'Shaft width to')}${num(`${sp}.limits.shaftMinD`,'Shaft depth from')}</div></div>
       ${s.groups.map(group).join('')}
@@ -21870,6 +21871,7 @@ window.wlfBoss=function(kind,q){
         <label>Door<select id="crDoor"><option>Regular</option><option>Glass</option></select></label><label>Panels<select id="crPanel">${['2','4','6'].filter(n=>t.panels[n].active).map(n=>`<option>${n}</option>`).join('')}</select></label></div>
         <button type="button" class="cr-btn" data-a="test">Show result</button><div class="cr-out" id="crOut" role="status"></div></div>`;
     open.forEach(g=>{ const d=body.querySelector(`details[data-g="${g}"]`); if(d) d.open=true; });
+    example();
     body.scrollTop=top;
   }
   function problems(){
@@ -21932,13 +21934,20 @@ window.wlfBoss=function(kind,q){
     if(error){ say(error.message,'#dc2626'); return; }
     draft=data; dirty=false; frame().contentWindow.applyCalcRules(draft); render(); say('Previous rules restored.','#047857');
   }
-  btn.onclick=()=>{
-    const w=frame() && frame().contentWindow; if(!w || !w.getCalcRules) return;
-    draft=w.getCalcRules(); dirty=false; type='traction';
+  window.wlfOpenRules=async function(host){
+    if(box && box.isConnected && dirty) return;
+    const f=frame(); if(!f) return; if(!f.getAttribute('src')) f.src='calculator.html';
+    if(!host.firstChild) host.textContent='Loading the rules…';
+    const ready=()=>{ try{ return typeof f.contentWindow.getCalcRules==='function'; }catch(e){ return false; } };
+    for(let n=0; !ready() && n<100; n++) await new Promise(r=>setTimeout(r,100));
+    if(!ready()){ host.textContent='The calculator did not load. Open Calculator rules again.'; return; }
+    const w=f.contentWindow; try{ await w.calcRulesReady; }catch(e){}
+    if(box && box.isConnected && dirty) return;
+    draft=w.getCalcRules(); dirty=false; type='traction'; setKey='';
     box=document.createElement('div'); box.id='wlfRules'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','Calculator rules');
     box.innerHTML=`<div class="cr-box"><header><h3>Calculator rules</h3><div class="cr-tabs">${Object.entries(draft.types).map(([k,t])=>`<button type="button" data-t="${k}">${esc(t.label)}</button>`).join('')}</div></header>
       <div class="cr-body"></div><footer><span class="cr-msg" role="status"></span><button type="button" class="cr-btn" data-f="undo" style="margin:0">Undo last save</button><button type="button" class="cr-btn" data-f="close" style="margin:0">Close</button><button type="button" class="cr-main" data-f="save">Save rules</button></footer></div>`;
-    document.body.appendChild(box); render();
+    box.className='inpane'; box.removeAttribute('aria-modal'); box.setAttribute('role','region'); host.textContent=''; host.appendChild(box); render();
     box.addEventListener('click',e=>{
       const b=e.target.closest('button'); if(!b) return;
       if(b.dataset.t){ type=b.dataset.t; setKey=''; box.querySelector('.cr-body').innerHTML=''; say(''); render(); }
@@ -21954,10 +21963,22 @@ window.wlfBoss=function(kind,q){
       dirty=true; render();
     });
     box.addEventListener('input',e=>{
+      if(e.target.id==='crExOp' || e.target.id==='crExFl'){ example(); return; }
       const p=e.target.dataset.p; if(!p) return;
       const el=e.target; set(p, el.type==='checkbox' ? el.checked : el.type==='number' ? (el.value==='' ? null : Number(el.value)) : el.value); say('');
+      const m=p.match(/panels\.(\d)\.active$/); if(m) el.closest('tr').classList.toggle('off',!el.checked);
+      example();
     });
   };
+  // live example under the door rules: sill width = opening x factor + extra (regular door)
+  function example(){
+    const op=box.querySelector('#crExOp'); if(!op) return;
+    const t=T(), n=['2','4','6'].find(k=>t.panels[k].active), fl=+box.querySelector('#crExFl').value, out=box.querySelector('#crExOut');
+    box.querySelector('#crExV').textContent=op.value;
+    const x=n && t.panels[n].regular[fl>t.floorLimit?1:0];
+    box.querySelector('#crExN').textContent=n?n+' panel sill':'sill';
+    out.textContent=n && x!==null && x!==undefined && x!=='' && t.panels[n].mult ? Math.round(+op.value*t.panels[n].mult + +x)+' mm' : '–';
+  }
 })();
 </script>
 <style id="wlfV49Css">
@@ -23911,7 +23932,7 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
       ['permlog','clock','#64748B','Permission log','Who changed access, and when',()=>showViewAt('access','wacLog',false,'permlog'),'history trace change']]],
     ['Work setup',[
       ['forms','form','#2F6BD6','Forms','Sales, Hydraulic, Installation',open('forms'),'query field section viber'],
-      ['rules','calc','#2F6BD6','Calculator rules','Shaft and door rules',()=>showViewAt('calc','wlfRulesBtn',true),'traction hydraulic home motor'],
+      ['rules','calc','#2F6BD6','Calculator rules','Shaft and door rules',()=>rulesPane(),'traction hydraulic home motor'],
       ['schedule','clock','#2F6BD6','Work schedule','Office hours and holidays',open('schedule'),'waiting time weekly off'],
       ['fields','layers','#2F6BD6','Task fields','Six task categories',open('fields'),'dropdown checkbox'],
       ['score','chart','#2F6BD6','Score settings','Weights and targets',open('score'),'kpi'],
@@ -23925,6 +23946,13 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   function showViewAt(view,id,click,key){
     beside=key||''; showView(view); if(typeof onViewShown==='function') onViewShown(view);
     let n=0; const t=setInterval(()=>{ const el=id&&document.getElementById(id); if(el){ click?el.click():el.scrollIntoView({behavior:'smooth',block:'center'}); clearInterval(t); } if(!id||++n>25) clearInterval(t); },150);
+  }
+  function rulesPane(){
+    const root=document.getElementById('adminMinimalRoot'); if(!root) return;
+    let host=document.getElementById('wlfRulesHost'); if(!host){ host=document.createElement('div'); host.id='wlfRulesHost'; root.appendChild(host); }
+    root.dataset.wlf='tool'; root.dataset.rules='1';
+    root.querySelector('.ah-bar h2').textContent='Calculator rules'; mark('rules');
+    if(window.wlfOpenRules) window.wlfOpenRules(host);
   }
   function backupPanel(){
     const body=document.getElementById('adminAccordionBody-archive'), block=document.getElementById('dataArchiveBlock');
@@ -24035,6 +24063,7 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   }
   const select=window.adminMinimalSelectTab;
   window.adminMinimalSelectTab=function(tab,key){
+    document.getElementById('adminMinimalRoot')?.removeAttribute('data-rules');
     select(tab,key); mode(tab,key);
     if(tab==='overview'&&wide()&&document.querySelector('#adminMinimalRoot .ah-hub')) window.adminMinimalSelectTab('people','users');
   };
@@ -24949,6 +24978,103 @@ html body #appShell header.topnav #wlfPageTitle:not(#_a){min-width:0;flex:0 1 au
   const t=document.getElementById('wlfPageTitle'); if(!t) return;
   let last=t.textContent;
   new MutationObserver(()=>{ if(t.textContent===last) return; last=t.textContent; t.classList.remove('wlf-after'); void t.offsetWidth; t.classList.add('wlf-after'); }).observe(t,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<style id="wlfV97Css">
+/* 6.37: Task fields, Work schedule and Calculator rules: compact look; rules editor opens inside Admin */
+#wlfRulesBtn{display:none !important;}
+#wlfRulesHost{display:none;min-width:0;}
+#adminMinimalRoot[data-rules] > #wlfRulesHost{display:block;}
+html body #adminMinimalRoot[data-rules][data-wlf] > .admin-minimal-panes:not(#_a){display:none !important;}
+.wlf-adm2 #adminMinimalRoot > #wlfRulesHost{display:none !important;}
+@media(min-width:900px){#adminMinimalRoot[data-wlf] > #wlfRulesHost{grid-column:2;grid-row:2;}}
+/* task fields: one joined list */
+html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category:not(#_a):not(#_b):not(#_c){margin:0 !important;border-radius:0 !important;border-width:0 1px 1px !important;min-height:0 !important;transform:none !important;box-shadow:none !important;}
+html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category:first-child:not(#_a):not(#_b):not(#_c){border-top-width:1px !important;border-radius:12px 12px 0 0 !important;}
+html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category:last-child:not(#_a):not(#_b):not(#_c){border-radius:0 0 12px 12px !important;}
+html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-head:not(#_a):not(#_b):not(#_c){padding:7px 12px !important;min-height:0 !important;margin:0 !important;}
+html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-head *:not(#_a):not(#_b):not(#_c){margin-top:0 !important;margin-bottom:0 !important;}
+/* work schedule */
+html body #appShell #wlfSchedulePanel:not(#_a):not(#_b){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;row-gap:6px;align-content:start;}
+html body #appShell #wlfSchedulePanel > *:not(#_a){grid-column:1 / -1;margin:0 !important;}
+#wlfSchedulePanel[style*="display: block"], #wlfSchedulePanel:not([style*="none"]){display:grid !important;}
+html body #appShell #wlfSchedulePanel > label:nth-of-type(1):not(#_a):not(#_b){grid-column:1;}
+html body #appShell #wlfSchedulePanel > label:nth-of-type(2):not(#_a):not(#_b){grid-column:2;}
+html body #appShell #wlfSchedulePanel input[type=time]:not(#_a):not(#_b){width:100%;padding:6px 9px !important;min-height:0 !important;margin:3px 0 0 !important;}
+.w97-track{height:7px;border-radius:9px;background:color-mix(in srgb,var(--text) 8%,transparent);position:relative;}
+.w97-track i{position:absolute;top:0;bottom:0;border-radius:9px;background:var(--accent);transition:left .35s,width .35s;}
+.w97-hours{font-size:12px;color:var(--text-faint);margin-top:4px;}
+html body #appShell #pqDays:not(#_a){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:0 !important;}
+html body #appShell #pqDays label:not(#_a):not(#_b){display:flex;align-items:center;justify-content:center;margin:0 !important;padding:6px 0;border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:12px;font-weight:600;transition:background .2s,color .2s,border-color .2s;}
+html body #appShell #pqDays input:not(#_a):not(#_b){position:absolute;opacity:0;width:1px;height:1px;margin:0;}
+html body #appShell #pqDays label:has(input:checked):not(#_a):not(#_b){background:color-mix(in srgb,var(--amber) 16%,transparent);border-color:var(--amber);color:var(--amber);}
+html body #appShell #pqDays label:has(input:focus-visible):not(#_a){outline:2px solid var(--accent);}
+#pqHolidays.w97-src{display:none !important;}
+.w97-hol{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:3px;}
+html body #appShell .w97-hol input[type=date]:not(#_a):not(#_b){width:160px;margin:0 !important;padding:5px 8px !important;min-height:0 !important;}
+html body #appShell .w97-hol button:not(#_a):not(#_b){border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:99px;padding:4px 11px;font:600 12px 'IBM Plex Sans',sans-serif;cursor:pointer;width:auto;margin:0;}
+html body #appShell #wlfSchedulePanel > .wfb-save:not(#_a):not(#_b):not(#_c){justify-self:start;width:auto !important;min-height:32px !important;}
+html body #appShell #wlfSchedulePanel .wlf-wr:not(#_a):not(#_b){padding:9px 12px !important;margin-top:6px !important;border-radius:12px !important;}
+html body #appShell #wlfSchedulePanel .wlf-wr .wfb-save:not(#_a):not(#_b):not(#_c){min-height:30px !important;width:auto !important;}
+/* calculator rules inside Admin */
+html body #wlfRules.inpane{position:static;background:none;padding:0;display:block;z-index:auto;animation:w97in .28s ease;}
+@keyframes w97in{from{opacity:0;transform:translateY(6px);}}
+html body #wlfRules.inpane .cr-box{width:100%;height:auto;background:transparent;box-shadow:none;border:0;border-radius:0;overflow:visible;animation:none;}
+html body #wlfRules.inpane header{padding:0 0 9px;border:0;}
+html body #wlfRules.inpane header h3, html body #wlfRules.inpane [data-f=close]{display:none;}
+html body #wlfRules.inpane .cr-body{overflow:visible;padding:0;background:none;}
+html body #wlfRules.inpane footer{position:sticky;bottom:0;background:var(--bg);padding:8px 0;border:0;z-index:2;}
+html body #wlfRules.inpane .cr-card{padding:10px 12px;margin-bottom:8px;border-radius:12px;box-shadow:none;}
+html body #wlfRules.inpane .cr-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
+html body #wlfRules.inpane input[type=number],html body #wlfRules.inpane input[type=text],html body #wlfRules.inpane select{padding:5px 8px;min-height:0;}
+html body #wlfRules.inpane .cr-main{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent);padding:7px 16px;width:auto;margin:0;}
+#wlfRules .cr-doors th.g{text-align:center;border-bottom:2px solid var(--border);}
+#wlfRules .cr-doors td input[type=number]{text-align:right;font-variant-numeric:tabular-nums;}
+#wlfRules .cr-doors tr.off td:nth-child(n+3){opacity:.35;transition:opacity .25s;}
+html body #wlfRules .cr-doors input[type=checkbox]:not(#_a){appearance:none;-webkit-appearance:none;width:34px !important;height:19px;min-height:0;border-radius:99px;background:color-mix(in srgb,var(--text) 18%,transparent);border:0;padding:0;position:relative;cursor:pointer;margin:0;transition:background .25s;}
+#wlfRules .cr-doors input[type=checkbox]::after{content:'';position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .25s;}
+html body #wlfRules .cr-doors input[type=checkbox]:checked:not(#_a){background:var(--accent);}
+#wlfRules .cr-doors input[type=checkbox]:checked::after{left:17px;}
+#wlfRules .cr-ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:7px 10px;border-radius:10px;background:color-mix(in srgb,var(--text) 5%,transparent);font-size:12px;color:var(--text-faint);}
+#wlfRules .cr-ex input[type=range]{flex:1;min-width:110px;accent-color:var(--accent);margin:0;padding:0;}
+#wlfRules .cr-ex input[type=number]{width:62px;margin:0;}
+#wlfRules .cr-ex output{font:700 18px 'Barlow Semi Condensed',sans-serif;color:var(--accent);}
+@media(prefers-reduced-motion:reduce){html body #wlfRules.inpane{animation:none;}}
+/* slimmer rows and light buttons */
+html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-head:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){padding:6px 12px !important;min-height:0 !important;height:auto !important;}
+html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){padding:0 !important;min-height:0 !important;}
+html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-field-category-arrow:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){width:24px !important;height:24px !important;min-height:0 !important;}
+html body #appShell #adminMinimalRoot .admin-minimal-panes :is(#wlfSchedulePanel .wfb-save,.block-head .queue-btn,.block-head .submit-btn,.block-head .wfb-save):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){background:color-mix(in srgb,var(--accent) 14%,var(--surface)) !important;color:var(--accent) !important;}
+html body #appShell #wlfSchedulePanel .wfb-save:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){background:color-mix(in srgb,var(--accent) 14%,var(--surface)) !important;color:var(--accent) !important;width:auto !important;}
+html body #appShell #adminMinimalRoot #wlfRules.inpane footer:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:7px 0;}
+html body #appShell #adminMinimalRoot #wlfRules.inpane footer button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){width:auto !important;margin:0 !important;min-height:32px;flex:none;}
+html body #appShell #adminMinimalRoot #wlfRules.inpane .cr-msg:empty{display:none;}
+html body #appShell #adminMinimalRoot #wlfRules.inpane .cr-msg{flex:1 1 100%;text-align:right;}
+</style>
+<script id="wlfV97Js">
+(function(){
+  // Work schedule: working-hours bar and holiday chips. Saving still reads the same fields.
+  const panel=document.getElementById('wlfSchedulePanel'); if(!panel) return;
+  const start=document.getElementById('pqStart'), end=document.getElementById('pqEnd'), src=document.getElementById('pqHolidays'); if(!start||!end||!src) return;
+  const bar=document.createElement('div'); bar.innerHTML='<div class="w97-track"><i></i></div><div class="w97-hours"></div>';
+  end.closest('label').after(bar);
+  src.classList.add('w97-src');
+  const row=document.createElement('div'); row.className='w97-hol'; row.innerHTML='<input type="date" class="wfb-input" aria-label="Holiday date"><button type="button">Add holiday</button><span class="w97-hol" style="margin:0"></span>';
+  src.closest('label').after(row);
+  const pick=row.querySelector('input'), chips=row.querySelector('span');
+  const list=()=>src.value.split(',').map(v=>v.trim()).filter(Boolean);
+  const mins=v=>{ const [h,m]=String(v).split(':'); return (+h)*60+(+m||0); };
+  let seen='';
+  function draw(){
+    const key=start.value+'|'+end.value+'|'+src.value; if(key===seen) return; seen=key;
+    const a=start.value?mins(start.value):0, d=end.value?Math.max(mins(end.value)-a,0):0, i=bar.querySelector('i');
+    i.style.left=(a/14.4)+'%'; i.style.width=(d/14.4)+'%';
+    bar.querySelector('.w97-hours').textContent=d?(+(d/60).toFixed(1))+' working hours a day':'';
+    chips.textContent='';
+    list().forEach((v,n)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=v+' ×'; b.setAttribute('aria-label','Remove holiday '+v); b.onclick=()=>{ src.value=list().filter((_,k)=>k!==n).join(', '); draw(); }; chips.appendChild(b); });
+  }
+  row.querySelector('button').onclick=()=>{ const v=pick.value; if(!v) return; if(!list().includes(v)) src.value=[...list(),v].sort().join(', '); pick.value=''; draw(); };
+  setInterval(()=>{ if(panel.offsetParent) draw(); },400);
 })();
 </script>
 </body>
