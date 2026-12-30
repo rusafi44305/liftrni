@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.34: Menu floor number moves left of the icon; long page names fit the top bar.' },
     { date:'2026-12-30', summary:'Version 6.33: Red dot matrix floor display in the menu button, with a smooth lift-style count.' },
     { date:'2026-12-30', summary:'Version 6.32: New colour-tile menu icons, a lift-style moving highlight, and the floor display beside the page title.' },
-    { date:'2026-12-30', summary:'Version 6.31: Side menu has new matching icons on soft tiles and a cleaner selected row.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19870,11 +19870,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=74; // updates since Version 2.0
+  const TOTAL=75; // updates since Version 2.0
   const LOG=[
+    {v:'6.34',date:'30 Dec 2026',notes:['Menu: the floor number is a small red dot matrix left of the icon, riding in the lift car, clear of the new-query counts.','Phones: the red dot matrix menu button is smaller, so long page names fit at 100%; very long names shrink a little instead of running over the buttons.']},
     {v:'6.33',date:'30 Dec 2026',notes:['Floor display: red dot matrix floor number in the centre of the menu button, up arrow above and down arrow below.','The count rolls through every floor with a soft start and stop. Computers show it just before the page name.','Dark theme: the page name is near-white.']},
     {v:'6.32',date:'30 Dec 2026',notes:['Side menu: new icons drawn for each page, white on colour tiles.','The selected row glides like a lift car, shows the floor number, and the icon settles on arrival.','The floor display now sits beside the page title and follows the menu order.']},
-    {v:'6.31',date:'30 Dec 2026',notes:['Side menu: one matching set of thin icons on soft colour tiles; the open page fills its tile with colour.','The selected row has an even soft tint and a slim marker, with no uneven edge; rows press in when tapped.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -24876,6 +24876,58 @@ html[data-theme="dark"] body #appShell header.topnav #wlfPageTitle span:not(#_a)
   }
   new MutationObserver(paint).observe(model,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
   paint();
+})();
+</script>
+<style id="wlfV94Css">
+/* 6.34: menu floor number moves to the left of the icon (red dot matrix riding in the lift car); long page titles fit the top bar */
+#wlfSide nav.tabs.headernav .wlf-car::after{content:none !important;display:none !important}
+#wlfSide nav.tabs.headernav .wlf-car .wlf-mf{position:absolute;left:10px;top:50%;display:flex;align-items:center;justify-content:center;height:15px;transform:translateY(-50%);opacity:0;transition:opacity .3s ease .12s}
+#wlfSide nav.tabs.headernav .wlf-car.on .wlf-mf{opacity:1}
+#wlfSide nav.tabs.headernav .wlf-car .wlf-mf svg{height:13px;width:auto;display:block;overflow:visible}
+#wlfSide nav.tabs.headernav .wlf-car .wlf-mf.two svg{height:11px}
+#wlfSide nav.tabs.headernav .wlf-car .wlf-mf .o{fill:#FF3B2F;filter:drop-shadow(0 0 .9px rgba(255,59,47,.85))}
+#wlfSide nav.tabs.headernav .wlf-car .wlf-mf .d{fill:rgba(255,60,48,.12)}
+#wlfSide nav.tabs.headernav .wlf-car .wlf-mf svg.in{animation:wlfMfIn .3s cubic-bezier(.3,.7,.3,1)}
+@keyframes wlfMfIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+#wlfSide nav.tabs.headernav .wlf-car::before{display:none !important}
+html body #wlfSide:not(#_a) nav.tabs.headernav.wlf-has-car button:not([data-view="myhome"]):not(#_b):not(#_c){transition:padding-left .38s cubic-bezier(.65,.05,.36,1),transform .15s ease !important}
+html body #wlfSide:not(#_a) nav.tabs.headernav.wlf-has-car button.active:not([data-view="myhome"]):not(#_b):not(#_c){padding-left:30px !important}
+html body #wlfSide:not(#_a) nav.tabs.headernav.wlf-has-car.wlf-mf2 button.active:not([data-view="myhome"]):not(#_b):not(#_c){padding-left:36px !important}
+/* long page titles: never run over the buttons on the right */
+html body #appShell header.topnav:not(#_a){grid-template-columns:minmax(0,1fr) auto !important}
+html body #appShell header.topnav .nav-center:not(#_a){min-width:0;overflow:hidden}
+html body #appShell header.topnav #wlfPageTitle:not(#_a){min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){ #wlfSide nav.tabs.headernav .wlf-car .wlf-mf svg{animation:none !important} }
+/* smaller red dot matrix menu button on phones gives the page name more room */
+@media (max-width:900px){
+ html body #wlfMenuBtn.wlf-dmbtn:not(#_a):not(#_b):not(#_c){width:32px !important;height:32px !important;left:8px !important;border-radius:9px !important}
+ html body #appShell header.topnav:not(#_a):not(#_b){padding-left:48px !important}
+ #wlfMenuBtn .wlf-dm{--u:2px;--ua:1.25px;gap:1.5px}
+ #wlfMenuBtn .wlf-dm.two{--u:1.35px}
+ #wlfMenuBtn .wlf-dm .nw{height:14px}
+}
+</style>
+<script id="wlfV94Js">
+(function(){
+  const F={G:['01110','10001','10000','10111','10001','10001','01111'],0:['01110','10001','10011','10101','11001','10001','01110'],1:['00100','01100','00100','00100','00100','00100','01110'],2:['01110','10001','00001','00010','00100','01000','11111'],3:['11110','00001','00001','01110','00001','00001','11110'],4:['00010','00110','01010','10010','11111','00010','00010'],5:['11111','10000','11110','00001','00001','10001','01110'],6:['00110','01000','10000','11110','10001','10001','01110'],7:['11111','00001','00010','00100','01000','01000','01000'],8:['01110','10001','10001','01110','10001','10001','01110'],9:['01110','10001','10001','01111','00001','00010','01100']};
+  const svg=(t,cls)=>{ const ch=[...t].filter(c=>F[c]); if(!ch.length) return ''; const rows=Array(7).fill(0).map((_,y)=>ch.map(c=>F[c][y]).join('0'));
+    let s='<svg class="'+cls+'" viewBox="0 0 '+rows[0].length+' 7" aria-hidden="true">'; rows.forEach((r,y)=>[...r].forEach((c,x)=>{ s+='<circle cx="'+(x+.5)+'" cy="'+(y+.5)+'" r=".38" class="'+(c==='1'?'o':'d')+'"/>'; })); return s+'</svg>'; };
+  // floor number in the lift car, left of the icon
+  const car=document.querySelector('#tabs .wlf-car');
+  if(car){ const mf=document.createElement('span'); mf.className='wlf-mf'; car.appendChild(mf); let last='';
+    const paint=()=>{ const f=car.dataset.f||''; if(f===last) return; last=f; mf.classList.toggle('two',f.length>1); car.parentElement&&car.parentElement.classList.toggle('wlf-mf2',f.length>1); mf.innerHTML=svg(f,'in'); };
+    new MutationObserver(paint).observe(car,{attributes:true,attributeFilter:['data-f']}); paint(); }
+  // page title shrinks a little to fit, then ends with … if it still can't
+  const t=document.getElementById('wlfPageTitle'); if(!t) return;
+  let busy=false;
+  function fit(){ if(busy) return; busy=true; t.style.removeProperty('font-size');
+    let fs=parseFloat(getComputedStyle(t).fontSize)||21; const min=Math.max(14,fs*0.7);
+    while(t.scrollWidth>t.clientWidth+1&&fs>min){ fs-=1; t.style.setProperty('font-size',fs+'px','important'); }
+    requestAnimationFrame(()=>{ busy=false; }); }
+  new MutationObserver(()=>setTimeout(fit,0)).observe(t,{childList:true,characterData:true,subtree:true});
+  addEventListener('resize',()=>setTimeout(fit,50));
+  new MutationObserver(()=>setTimeout(fit,60)).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
+  [0,500,2000].forEach(ms=>setTimeout(fit,ms));
 })();
 </script>
 </body>
