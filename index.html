@@ -8435,9 +8435,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.14: Insights without Speed (Stops, Environment, Motor brand added), phone layout and animations polished; Refresh button beside the theme button on computers (block wlfV71).' },
     { date:'2026-12-30', summary:'Version 6.13: Superadmin chooses who sees query waiting time (Admin Center > Work schedule, presales_settings.wait_roles); Sales see only solve time by default (block wlfV72).' },
     { date:'2026-12-30', summary:'Version 6.12: Sales Queries Insights: the four status cards and the query mix (lift type, capacity, MR/MRL, speed, request, usage) in one folding panel, with a running status line when folded (block wlfV71).' },
-    { date:'2026-12-30', summary:'Version 6.11: Shaft guide in Sales Queries Step 2: code-drawn shaft that lights up and zooms to the measurement a field asks for (block wlfV70); solution rows show capacity and number of cabins, no kW.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19868,11 +19868,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=54; // updates since Version 2.0
+  const TOTAL=55; // updates since Version 2.0
   const LOG=[
+    {v:'6.14',date:'30 Dec 2026',notes:['Insights: Speed is replaced by Stops, Environment and Motor brand from the Sales form; smoother on phones.','A Refresh button sits beside the theme button on computers.']},
     {v:'6.13',date:'30 Dec 2026',notes:['Sales Queries: Sales see how long R&I took to solve a query, not how long it waited.','Superadmin chooses who can see waiting time, in Admin Center > Work schedule.']},
     {v:'6.12',date:'30 Dec 2026',notes:['Sales Queries: one Insights panel with the four status numbers and which lift type, capacity, MR/MRL, speed and request come most.','Tap Insights to open or fold it; folded, the four numbers run along in one line.']},
-    {v:'6.11',date:'30 Dec 2026',notes:['Sales Queries: a shaft guide drawing beside the form shows what Pit, Overhead, Travel height and the other shaft fields measure.','Solution rows show the capacity and number of cabins, without kW.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -23582,26 +23582,67 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   .pqi-bar i{display:flex;align-items:center;justify-content:center;min-width:0;flex:var(--f) 1 0;background:var(--c);color:#fff;font:600 11px 'IBM Plex Sans',sans-serif;font-style:normal;white-space:nowrap;overflow:hidden;transform-origin:left;animation:pqiGrow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0) * 60ms + 150ms);}
   .pqi-none{padding:4px 16px 18px;font-size:12.5px;color:var(--text-faint);}
   #pqxStats .pqi-body.swap{animation:pqiIn .4s ease both;} @keyframes pqiIn{from{opacity:.2;transform:translateY(4px);}}
+  /* small touches: press feedback and a soft lift */
+  html body #appShell .pqi-kpi button:not(#_a):active{transform:scale(.97);}
+  html body #appShell .pqi-kpi button:not(#_a){transition:background .2s,transform .15s;}
+  .pqi-card,.pqi-split{transition:transform .25s;}
+  @media(hover:hover){.pqi-split:hover .pqi-bar i{filter:saturate(1.15) brightness(1.04);}.pqi-cap div:hover em{color:var(--text);}}
+  .pqi-bar i{transition:filter .2s;}
+  .pqi-card>small,.pqi-split>small{white-space:nowrap;overflow:hidden;}
+  .pqi-card>small em,.pqi-split>small em{overflow:hidden;text-overflow:ellipsis;}
+  #pqxStats.open .pqi-kpi button{animation:pqiIn .45s cubic-bezier(.2,.8,.2,1) both;}
+  #pqxStats.open .pqi-kpi button:nth-child(2){animation-delay:.04s} #pqxStats.open .pqi-kpi button:nth-child(3){animation-delay:.08s} #pqxStats.open .pqi-kpi button:nth-child(4){animation-delay:.12s}
+  .pqi-body>*{animation:pqiIn .5s cubic-bezier(.2,.8,.2,1) both;} .pqi-body>*:nth-child(2){animation-delay:.06s} .pqi-body>*:nth-child(3){animation-delay:.12s}
   @media(max-width:900px){
     .pqi-body{grid-template-columns:auto minmax(0,1fr);}
     .pqi-body .pqi-splits{grid-column:1/-1;}
   }
   @media(max-width:600px){
-    .pqi-head{padding:11px 10px 11px 12px;gap:8px;}
-    .pqi-head .pqi-seg{right:44px;}
-    .pqi-head b{font-size:16px;} .pqi-head b i{width:25px;height:25px;}
-    html body #appShell .pqi-seg button:not(#_a){padding:4px 8px;font-size:11px;}
-    .pqi-kpi{margin:0 10px;}
-    html body #appShell .pqi-kpi button:not(#_a){flex-direction:column;align-items:flex-start;gap:3px;padding:9px 8px;}
-    .pqi-kpi b{font-size:22px;} .pqi-kpi span{font-size:11px;} .pqi-kpi small{display:none;}
-    .pqi-body{grid-template-columns:1fr;gap:14px;padding:12px 12px 14px;}
-    .pqi-donut svg{width:92px;height:92px;}
-    .pqi-body .pqi-splits{grid-template-columns:1fr;}
-    .pqi-donut{justify-content:flex-start;}
+    #pqxStats{border-radius:14px;}
+    .pqi-head{padding:10px 8px 10px 11px;gap:8px;}
+    .pqi-head .pqi-seg{right:42px;}
+    .pqi-head>b{font-size:15.5px;gap:7px;} .pqi-head>b i{width:24px;height:24px;border-radius:8px;} .pqi-head>b i svg{width:13px;height:13px;}
+    .pqi-chev{width:26px;height:26px;}
+    html body #appShell .pqi-seg button:not(#_a){padding:4px 8px;font-size:10.5px;}
+    .pqi-tick span{font-size:11.5px;padding:0 10px 0 3px;}
+    .pqi-kpi{margin:2px 8px 0;border-radius:11px;}
+    html body #appShell .pqi-kpi button:not(#_a){flex-direction:column;align-items:flex-start;gap:2px;padding:8px 8px 9px;}
+    .pqi-kpi b{font-size:21px;} .pqi-kpi span{font-size:10.5px;line-height:1.2;} .pqi-kpi small{display:none;}
+    .pqi-kpi button.on::after{left:8px;right:8px;}
+    .pqi-body{grid-template-columns:1fr;gap:12px;padding:12px 10px 12px;}
+    .pqi-donut{gap:14px;} .pqi-donut svg{width:84px;height:84px;}
+    .pqi-donut .mid b{font-size:20px;}
+    .pqi-legend{flex-direction:row;flex-wrap:wrap;gap:5px 12px;min-width:0;font-size:12px;}
+    .pqi-legend b{margin-left:4px;padding-left:0;}
+    .pqi-cap{gap:5px;} .pqi-cap div{grid-template-columns:54px minmax(0,1fr) 24px;font-size:12px;gap:8px;} .pqi-cap i{height:8px;}
+    .pqi-body .pqi-splits{grid-template-columns:1fr 1fr;gap:9px 10px;}
+    .pqi-bar{height:18px;border-radius:6px;} .pqi-bar i{font-size:10px;}
+    .pqi-card>small,.pqi-split>small{font-size:9.5px;letter-spacing:.6px;margin-bottom:4px;}
+    .pqi-card>small em,.pqi-split>small em{font-size:10.5px;}
   }
   @media(prefers-reduced-motion:reduce){#pqxStats *{animation:none !important;transition:none !important;}}
+  /* Refresh beside the bell, computers only (phones pull down to refresh) */
+  #wlfRefreshBtn{width:36px;height:36px;flex:0 0 36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--surface);border:1px solid color-mix(in srgb,var(--border) 70%,transparent);box-shadow:0 1px 2px rgba(20,35,61,.08),0 5px 12px -6px rgba(20,35,61,.28);color:var(--text-dim);transition:color .2s,transform .15s;}
+  #wlfRefreshBtn:hover{color:var(--accent);} #wlfRefreshBtn:active{transform:scale(.94);}
+  #wlfRefreshBtn svg{width:18px;height:18px;transition:transform .5s cubic-bezier(.3,1.3,.5,1);}
+  #wlfRefreshBtn:hover svg{transform:rotate(40deg);}
+  #wlfRefreshBtn.spin svg{animation:wlfSpin .7s cubic-bezier(.4,0,.2,1) infinite;}
+  @keyframes wlfSpin{to{transform:rotate(360deg);}}
+  @media(max-width:900px){#wlfRefreshBtn{display:none;}}
 </style>
 <script id="wlfV71Js">
+(function(){
+  // Refresh button for computers
+  const addRefresh = () => {
+    if(document.getElementById('wlfRefreshBtn')) return true;
+    const near = document.getElementById('wlfThemeBtn') || document.getElementById('notifBell')?.parentElement; if(!near) return false;
+    const r = document.createElement('button'); r.type = 'button'; r.id = 'wlfRefreshBtn'; r.title = 'Refresh'; r.setAttribute('aria-label', 'Refresh the page');
+    r.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+    r.onclick = () => { r.classList.add('spin'); r.disabled = true; setTimeout(() => location.reload(), 380); };
+    near.before(r); return true;
+  };
+  if(!addRefresh()){ let n = 0; const t = setInterval(() => { if(addRefresh() || ++n > 20) clearInterval(t); }, 500); }
+})();
 (function(){
   const tiles = document.getElementById('pqxTiles'); if(!tiles) return;
   const box = document.createElement('div'); box.className = 'panel'; box.id = 'pqxStats';
@@ -23612,7 +23653,7 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   tiles.after(box); tiles.classList.add('pqi-merged');
   const kpi = box.querySelector('.pqi-kpi'), main = box.querySelector('.pqi-main'), seg = box.querySelector('.pqi-seg'), head = box.querySelector('.pqi-head'), tick = box.querySelector('.pqi-tick');
   // fold and unfold; the choice is kept on this device
-  const setOpen = o => { box.classList.toggle('open', o); head.setAttribute('aria-expanded', o); try{ localStorage.setItem('wlfInsightsOpen', o ? '1' : ''); }catch(e){} if(!o) setTimeout(fitTick, 60); };
+  const setOpen = o => { box.classList.toggle('open', o); head.setAttribute('aria-expanded', o); try{ localStorage.setItem('wlfInsightsOpen', o ? '1' : ''); }catch(e){} if(o){ try{ paint(true); }catch(e){} } else setTimeout(fitTick, 60); };
   head.addEventListener('click', e => { if(e.target.closest('.pqi-seg')) return; setOpen(!box.classList.contains('open')); });
   head.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.pqi-seg')){ e.preventDefault(); setOpen(!box.classList.contains('open')); } });
   // the running line: it only runs when the four numbers do not fit
@@ -23654,11 +23695,14 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   const cat = q => ({'Hydraulic':'Hydraulic', 'Home Lift':'Home'})[A(q, 'Lift category')] || 'Traction';
   const tally = (list, f, max) => { const c = {}; list.forEach(q => { const v = f(q); if(v) c[v] = (c[v] || 0) + 1; }); let r = Object.entries(c).sort((a, b) => b[1] - a[1]);
     if(max && r.length > max){ const rest = r.slice(max - 1).reduce((s, x) => s + x[1], 0); r = r.slice(0, max - 1).concat([['Other', rest]]); } return r; };
+  const band = n => !n ? '' : n <= 5 ? '2–5' : n <= 10 ? '6–10' : n <= 15 ? '11–15' : n <= 20 ? '16–20' : '21+';
   const SPLITS = [
     ['MR or MRL', q => { if(cat(q) !== 'Traction') return ''; const r = A(q, 'Machine room') || A(q, 'Lift Type'); return /^MRL$/i.test(r) ? 'MRL' : /^MR$/i.test(r) ? 'MR' : ''; }],
-    ['Speed', q => { const s = A(q, 'Speed (m/s)'); return !s ? '' : /other/i.test(s) ? 'Other' : num(s) ? num(s).toFixed(1) + ' m/s' : ''; }],
-    ['Request', q => ({'Only solution':'Solution', 'Price (BOM)':'Price', 'Draft layout':'Layout'})[A(q, 'Request type')] || ''],
-    ['Usage', q => A(q, 'Usage Type').replace(/Passenger Cum Cargo/i, 'Pass.+Cargo')]
+    ['Stops', q => band(Math.round(num(A(q, 'Number of Stops') || A(q, 'Number of Floors') || A(q, 'Number of floors'))))],
+    ['Usage', q => A(q, 'Usage Type').replace(/Passenger Cum Cargo/i, 'Pass.+Cargo')],
+    ['Environment', q => A(q, 'Environment').replace(/^Resindential$/i, 'Residential')],
+    ['Motor brand', q => cat(q) === 'Traction' ? (A(q, 'Traction Motor Brand') || A(q, 'Traction Motor')) : ''],
+    ['Request', q => ({'Only solution':'Solution', 'Price (BOM)':'Price', 'Draft layout':'Layout'})[A(q, 'Request type')] || '']
   ];
   function donut(list){
     const r = tally(list, cat), n = list.length, C = 2 * Math.PI * 40; let off = 0;
