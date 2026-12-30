@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.23: Admin in a calm Settings style with plain thin-line icons.' },
     { date:'2026-12-30', summary:'Version 6.22: Admin menu loads again (fix for 6.21).' },
     { date:'2026-12-30', summary:'Version 6.21: Category Links removed; no LIVE strip on Admin pages.' },
-    { date:'2026-12-30', summary:'Version 6.20: Admin with left tool menu on computers; compact People list.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19867,11 +19867,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=63; // updates since Version 2.0
+  const TOTAL=64; // updates since Version 2.0
   const LOG=[
+    {v:'6.23',date:'30 Dec 2026',notes:['Admin looks like a calm settings page: grouped lists and clear thin-line icons.','Phone: large Admin title and a back link inside each tool.']},
     {v:'6.22',date:'30 Dec 2026',notes:['Admin menu loads again after the 6.21 clean-up.','Category Links stays hidden.']},
     {v:'6.21',date:'30 Dec 2026',notes:['Category Links removed from Admin and task forms.','LIVE R&I strip no longer shows on Admin pages.']},
-    {v:'6.20',date:'30 Dec 2026',notes:['Admin: tool menu on the left on computers.','People list is now compact, one line per person on computers.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -24180,5 +24180,92 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   html body #categoryLinksBlock:not(#_a),html body #categoryLinksWrap:not(#_a),html body .admin-accordion-item[data-admin-key="category"]:not(#_a),html body .admin-nav-item[onclick*="categoryLinksBlock"]:not(#_a),html body .admin-tool-card[onclick*="categoryLinksBlock"]:not(#_a){display:none !important;}
   html body:has(#view-admin.active) #wlfLive:not(#_a),html body:has(.wlf-adm2) #wlfLive:not(#_a){display:none !important;}
 </style>
+<style id="wlfV81Css">
+  /* 6.23: Admin in a calm Settings style (grouped lists, plain thin-line icons, clean boxes). Light and dark use the theme colours. */
+  html body #adminMinimalRoot .ah-me{display:flex;align-items:center;gap:10px;padding:4px 4px 12px;}
+  html body #adminMinimalRoot .ah-me .ah-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-weight:700;font-size:13px;background:linear-gradient(135deg,#0A2B48,#0E9186);}
+  html body #adminMinimalRoot .ah-me b{display:block;font-size:13.5px;color:var(--text);line-height:1.2;} html body #adminMinimalRoot .ah-me small{display:block;font-size:11.5px;color:var(--text-faint);}
+  html body #adminMinimalRoot .ah-hub .ah-group:not(#_a){background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:14px !important;box-shadow:none !important;padding:0 !important;margin:0 0 12px !important;overflow:hidden;}
+  html body #adminMinimalRoot .ah-hub .ah-group h3:not(#_a){display:none !important;}
+  html body #adminMinimalRoot .ah-hub .ah-list{display:block;}
+  html body #adminMinimalRoot .ah-hub button.ah-tile:not(#_a){border-radius:0 !important;border:0 !important;border-bottom:1px solid var(--border) !important;background:transparent !important;box-shadow:none !important;transform:none !important;padding:8px 11px !important;gap:11px !important;transition:background .18s ease,color .18s ease !important;}
+  html body #adminMinimalRoot .ah-hub button.ah-tile:last-child:not(#_a){border-bottom:0 !important;}
+  html body #adminMinimalRoot .ah-hub button.ah-tile:hover:not(#_a){background:color-mix(in srgb,var(--text) 5%,transparent) !important;}
+  html body #adminMinimalRoot .ah-hub .ah-ic:not(#_a){background:transparent !important;color:var(--text-dim) !important;width:24px;height:24px;border-radius:0;box-shadow:none;transition:color .18s ease;}
+  html body #adminMinimalRoot .ah-hub .ah-ic svg{width:18px;height:18px;stroke-width:1.6;}
+  html body #adminMinimalRoot .ah-hub button.ah-tile:hover .ah-ic:not(#_a){color:var(--text) !important;}
+  html body #adminMinimalRoot .ah-hub button.ah-tile.on .ah-ic:not(#_a){color:#fff !important;}
+  html body #adminMinimalRoot .ah-hub .ah-tx b{font-weight:500;font-size:13.5px;}
+  html body #adminMinimalRoot .ah-hub .ah-go:not(#_a){background:transparent !important;color:var(--text-faint);width:18px;}
+  html body #adminMinimalRoot .ah-hub button.ah-tile.on:not(#_a){background:var(--accent) !important;color:#fff !important;}
+  html body #adminMinimalRoot .ah-hub button.ah-tile.on .ah-tx small{color:rgba(255,255,255,.8) !important;}
+  html body #adminMinimalRoot .ah-hub button.ah-tile.on .ah-pill{background:rgba(255,255,255,.24) !important;color:#fff !important;}
+  html body #adminMinimalRoot .ah-hub .ah-search:not(#_a){background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:11px !important;max-width:none;margin:0 0 12px !important;}
+  html body #adminMinimalRoot .ah-wait:not(#_a){background:var(--surface) !important;color:var(--text) !important;border:1px solid color-mix(in srgb,var(--amber) 40%,var(--border)) !important;box-shadow:none !important;border-radius:14px !important;padding:12px 14px !important;margin:0 0 12px;}
+  html body #adminMinimalRoot .ah-wait small{color:var(--text-faint);opacity:1 !important;}
+  html body #adminMinimalRoot .ah-wait b{color:var(--amber);}
+  /* the chosen tool: big icon, title and a short line under it */
+  html body #adminMinimalRoot .ah-head .ah-hic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--text);background:var(--surface);border:1px solid var(--border);}
+  html body #adminMinimalRoot .ah-head .ah-hic svg{width:22px;height:22px;stroke-width:1.5;}
+  html body #adminMinimalRoot .ah-head h2:not(#_a){font:700 23px/1.15 'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;color:var(--text) !important;}
+  /* tool content in clean boxes */
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-accordion-body > :is(.admin-section-card,.panel):not(#_a):not(#_b){background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:14px !important;box-shadow:none !important;}
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-accordion-body > :is(.admin-section-card,.panel) > .block-title:first-child:not(#_a),
+  html body #appShell #adminMinimalRoot .admin-minimal-panes .admin-accordion-body > :is(.admin-section-card,.panel) > .block-head:first-child .block-title:not(#_a){font-size:11px !important;font-weight:700 !important;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint) !important;}
+  html body #adminMinimalRoot .admin-minimal-panes.wlfC-in{animation:wlfCIn .32s cubic-bezier(.2,.8,.2,1);}
+  @keyframes wlfCIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @media(min-width:900px){
+    html body #adminMinimalRoot[data-wlf] > .ah-head.wlfC{display:flex !important;align-items:center;gap:13px;margin:4px 0 14px !important;}
+    html body #adminMinimalRoot[data-wlf]:not(#_a){grid-template-columns:272px minmax(0,1fr) !important;column-gap:22px !important;}
+    html body #adminMinimalRoot[data-wlf] > .ah-hub:not(#_a){background:color-mix(in srgb,var(--surface) 55%,var(--bg)) !important;border:1px solid var(--border) !important;border-radius:18px !important;padding:12px !important;box-shadow:none !important;}
+    html body .wlf-adm2:not(#_a){grid-template-columns:272px minmax(0,1fr) !important;column-gap:22px !important;}
+    html body #adminMinimalRoot .ah-hub .ah-tx small{display:none !important;}
+  }
+  /* phone: a large title, grouped lists, and a back link inside a tool */
+  html body #adminMinimalRoot .ah-ptitle{display:none;}
+  @media(max-width:899px){
+    html body #adminMinimalRoot[data-wlf="hub"] .ah-ptitle{display:block;margin:2px 2px 12px;font:800 28px/1.1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text);}
+    html body #adminMinimalRoot .ah-hub .ah-me{display:none;}
+    html body #adminMinimalRoot .ah-hub .ah-cols:not(#_a){display:block !important;margin:0 !important;}
+    html body #adminMinimalRoot .ah-hub .ah-tx small{display:none !important;}
+    html body #adminMinimalRoot .ah-hub button.ah-tile:not(#_a){padding:10px 12px !important;}
+    html body #adminMinimalRoot .ah-hub button.ah-tile:active:not(#_a){background:color-mix(in srgb,var(--text) 8%,transparent) !important;}
+    html body #adminMinimalRoot .ah-bar:not(#_a){flex-direction:column;align-items:flex-start;gap:4px;}
+    html body #adminMinimalRoot .ah-bar .ah-glass:not(#_a){border:0 !important;background:transparent !important;box-shadow:none !important;padding:2px 0 !important;color:var(--accent) !important;font-size:14px;transform:none !important;}
+    html body #adminMinimalRoot .ah-bar h2:not(#_a){font:800 26px/1.1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;color:var(--text) !important;}
+  }
+  @media(prefers-reduced-motion:reduce){html body #adminMinimalRoot .admin-minimal-panes.wlfC-in{animation:none;}}
+</style>
+<script id="wlfV81Js">
+(function(){
+  function me(hub){
+    if(hub.querySelector('.ah-me')) return;
+    const p=(typeof currentProfile!=='undefined'&&currentProfile)||{};
+    const name=(p.full_name||'').trim()||'Superadmin';
+    const box=document.createElement('div'); box.className='ah-me';
+    box.innerHTML='<span class="ah-av"></span><span><b></b><small>Superadmin · Mech R&amp;I</small></span>';
+    box.querySelector('.ah-av').textContent=name.charAt(0).toUpperCase(); box.querySelector('b').textContent=name;
+    hub.prepend(box);
+    const t=document.createElement('div'); t.className='ah-ptitle'; t.textContent='Admin'; hub.prepend(t);
+  }
+  function head(root){
+    const h=root.querySelector('.ah-head'); if(!h) return;
+    h.classList.add('wlfC');
+    let ic=h.querySelector('.ah-hic'); if(!ic){ ic=document.createElement('span'); ic.className='ah-hic'; h.prepend(ic); const w=document.createElement('div'); w.className='ah-htx'; w.append(h.querySelector('h2'),h.querySelector('p')); h.append(w); }
+    const t=root.querySelector('.ah-tile.on');
+    if(t){ ic.innerHTML=t.querySelector('.ah-ic')?.innerHTML||''; ic.style.setProperty('--ah',t.style.getPropertyValue('--ah')); }
+    const panes=root.querySelector('.admin-minimal-panes'); if(panes){ panes.classList.remove('wlfC-in'); void panes.offsetWidth; panes.classList.add('wlfC-in'); }
+  }
+  function setup(){
+    const root=document.getElementById('adminMinimalRoot'), hub=root&&root.querySelector('.ah-hub'); if(!hub) return false;
+    if(root.dataset.wlfC) return true; root.dataset.wlfC='1';
+    me(hub);
+    const back=root.querySelector('.ah-bar .ah-glass'); if(back&&back.lastChild&&back.lastChild.nodeType===3) back.lastChild.textContent='Admin';
+    const h2=root.querySelector('.ah-head h2'); if(h2) new MutationObserver(()=>head(root)).observe(h2,{childList:true,characterData:true,subtree:true});
+    head(root); return true;
+  }
+  if(!setup()){ let n=0; const t=setInterval(()=>{ if(setup()||++n>200) clearInterval(t); },300); }
+})();
+</script>
 </body>
 </html>
