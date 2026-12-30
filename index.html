@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.18: Admin shows all tools on one screen; Backup page with safe delete (wlf_old_data).' },
     { date:'2026-12-30', summary:'Version 6.17: one soft round style for all open and close buttons.' },
     { date:'2026-12-30', summary:'Version 6.16: real manifest.webmanifest with any and maskable icons for Android app install.' },
-    { date:'2026-12-30', summary:'Version 6.15: new app icon (Walton W in a gear) and Refresh button styled like the theme switch.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -13022,7 +13022,7 @@
 
       if(statusEl) statusEl.innerHTML = alsoDelete
         ? `<span style="color:var(--green);">✓ Archived ${taskRows.length} task(s) and ${projectRows.length} project(s) — uploaded to Drive and removed from the database.</span>`
-        : `<span style="color:var(--green);">✓ Backed up ${taskRows.length} task(s) and ${projectRows.length} project(s) to Drive. Nothing was deleted — verify it below, then delete it separately whenever you're ready.</span>`;
+        : `<span style="color:var(--green);">✓ Backed up ${taskRows.length} task(s) and ${projectRows.length} project(s) to Drive. Nothing was deleted — verify it below.</span>`;
       loadArchivesList();
       return true;
     }catch(err){
@@ -19867,11 +19867,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=58; // updates since Version 2.0
+  const TOTAL=59; // updates since Version 2.0
   const LOG=[
+    {v:'6.18',date:'30 Dec 2026',notes:['New Admin: all tools on one screen.','Backup page shows the last backup and can delete old records safely.']},
     {v:'6.17',date:'30 Dec 2026',notes:['The open and close buttons now share one soft round style.']},
     {v:'6.16',date:'30 Dec 2026',notes:['Android installs the site as a full app, without the Chrome mark on the icon.']},
-    {v:'6.15',date:'30 Dec 2026',notes:['New app icon and a refreshed Refresh button.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -23795,5 +23795,202 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   html body #appShell .pq .pq-row>summary:not(#_a):not(#_b)::after{margin-left:auto;}
   @media(prefers-reduced-motion:reduce){html body #appShell :is(.wlf-fold,.pq .pq-row)>summary::after{transition:none;}}
 </style>
+<style id="wlfV78Css">
+  #view-admin .admin-hero{display:none !important;}
+  #adminMinimalRoot[data-wlf] > .admin-minimal-tabs{display:none !important;}
+  #adminMinimalRoot[data-wlf="hub"] > .admin-minimal-panes, #adminMinimalRoot[data-wlf="hub"] > .ah-bar, #adminMinimalRoot[data-wlf="tool"] > .ah-hub{display:none !important;}
+  #adminMinimalRoot[data-wlf="tool"] .admin-minimal-subnav{display:none !important;}
+  #adminMinimalRoot .ah-hub, #adminMinimalRoot .ah-bar{color:var(--text);}
+  .ah-search{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:0 13px;max-width:420px;margin:0 0 14px auto;color:var(--text-faint);}
+  #adminMinimalRoot .ah-search input{border:0 !important;background:transparent !important;box-shadow:none !important;margin:0 !important;padding:11px 0 !important;width:100%;outline:0;color:var(--text);font-size:13px;}
+  .ah-wait{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#111A33;color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 8px 20px rgba(17,26,51,.18);}
+  .ah-wait[hidden]{display:none;} .ah-wait div{flex:1;min-width:150px;} .ah-wait b{display:block;font-size:15px;} .ah-wait small{opacity:.72;font-size:12px;}
+  .ah-glass{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border) !important;background:var(--surface) !important;color:var(--text) !important;border-radius:11px !important;padding:9px 14px !important;font-weight:600;font-size:12.5px;cursor:pointer;box-shadow:0 2px 7px rgba(17,26,51,.08);transition:transform .2s,box-shadow .2s;}
+  .ah-glass:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(17,26,51,.12);}
+  .ah-group h3{margin:20px 2px 9px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);}
+  .ah-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+  @media(max-width:1000px){.ah-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:640px){.ah-grid{grid-template-columns:1fr;gap:9px;}}
+  #adminMinimalRoot button.ah-tile{display:flex;align-items:center;gap:13px;text-align:left;width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:17px;padding:14px 15px;margin:0;cursor:pointer;box-shadow:0 5px 16px rgba(17,26,51,.05);transition:transform .22s cubic-bezier(.3,1.3,.5,1),box-shadow .22s,border-color .22s;}
+  #adminMinimalRoot button.ah-tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(17,26,51,.11);border-color:color-mix(in srgb,var(--ah) 40%,var(--border));}
+  #adminMinimalRoot button.ah-tile:active{transform:scale(.985);} #adminMinimalRoot button.ah-tile[hidden]{display:none;}
+  .ah-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ah) 13%,transparent);color:var(--ah);}
+  .ah-tx{flex:1;min-width:0;} .ah-tx b{display:block;font-size:14px;} .ah-tx small{display:block;font-size:12px;color:var(--text-faint);}
+  .ah-pill{font-size:11.5px;font-weight:700;border-radius:20px;padding:3px 10px;background:rgba(217,140,20,.15);color:#B4730E;white-space:nowrap;} .ah-pill:empty{display:none;}
+  .ah-go{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--text) 7%,transparent);}
+  .ah-none{color:var(--text-faint);padding:18px 2px;}
+  .ah-bar{display:flex;align-items:center;gap:12px;margin:0 0 12px;} .ah-bar h2{margin:0;font-size:18px;}
+  #wlfBk{display:grid;gap:12px;margin-bottom:12px;color:var(--text);}
+  #wlfBk section{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:16px;}
+  #wlfBk h4{margin:0 0 3px;font-size:15px;} #wlfBk p{margin:0;font-size:12.5px;color:var(--text-faint);line-height:1.55;}
+  #wlfBk .ah-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;} #wlfBk .ah-chips span{border:1px solid var(--border);border-radius:9px;padding:4px 9px;font-size:11.5px;background:color-mix(in srgb,var(--text) 4%,transparent);}
+  #wlfBk .ah-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;}
+  #wlfBk .ah-meter{height:9px;border-radius:9px;background:color-mix(in srgb,var(--text) 9%,transparent);overflow:hidden;margin:9px 0;} #wlfBk .ah-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34B37A,#2F9E8F);transition:width .8s cubic-bezier(.2,.8,.2,1);}
+  #wlfBk .ah-num{font-size:22px;font-weight:700;}
+  @media(prefers-reduced-motion:reduce){#adminMinimalRoot button.ah-tile,.ah-glass,#wlfBk .ah-meter i{transition:none;}}
+  #adminMinimalRoot[data-wlf="tool"] .admin-minimal-workspace-head, #adminMinimalRoot .admin-minimal-data-note{display:none !important;}
+  .ah-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px;}
+  @media(max-width:980px){.ah-cols{grid-template-columns:1fr;gap:11px;}}
+  #adminMinimalRoot .ah-group{background:var(--surface);border:1px solid var(--border);border-radius:19px;padding:6px 7px 7px;box-shadow:0 8px 22px rgba(17,26,51,.06);}
+  #adminMinimalRoot .ah-group[hidden]{display:none;}
+  #adminMinimalRoot .ah-group h3{margin:9px 9px 5px;}
+  #adminMinimalRoot button.ah-tile{border:0;box-shadow:none;background:transparent;border-radius:13px;padding:8px 9px;}
+  #adminMinimalRoot button.ah-tile:hover{transform:none;box-shadow:none;background:color-mix(in srgb,var(--ah) 8%,transparent);}
+  #adminMinimalRoot .ah-ic{width:36px;height:36px;border-radius:11px;}
+  #wlfBk .ah-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;} #wlfBk .ah-hero .ah-tx{min-width:200px;}
+  #wlfBk .ah-hero h4{font-size:17px;}
+  #wlfBk .ah-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px;}
+  #wlfBk .ah-flow div{border-radius:13px;padding:10px 12px;background:color-mix(in srgb,var(--text) 4%,transparent);}
+  #wlfBk .ah-flow small{display:block;color:var(--text-faint);font-size:11px;} #wlfBk .ah-flow b{font-size:13px;}
+  #wlfBk .ah-sheets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px;}
+  #wlfBk .ah-sheets div{border:1px solid var(--border);border-radius:13px;padding:10px 12px;}
+  #wlfBk .ah-sheets b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);margin-bottom:4px;}
+  #wlfBk .ah-sheets span{display:block;font-size:13px;padding:3px 0;}
+  #wlfBk .ah-not{margin-top:11px;}
+  @media(max-width:700px){#wlfBk .ah-flow{grid-template-columns:1fr;} #wlfBk .ah-sheets{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  #wlfBk > details > section{border:0;padding:12px 0 0;} #wlfBk .admin-section-card{margin:8px 0 0;}
+  nav.tabs button.wlf-new::after{content:none !important;}
+  #wlfBk .ah-del h4{color:#C0362C;} #wlfBk .ah-dates{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;} #wlfBk .ah-dates label{flex:1;min-width:140px;font-size:11px;color:var(--text-faint);}
+  #adminMinimalRoot #wlfBk .ah-dates input, #adminMinimalRoot #wlfBk .ah-type{display:block;width:100%;margin:4px 0 0;border:1px solid var(--border);border-radius:11px;padding:9px 11px;background:var(--surface);color:var(--text);}
+  #wlfBk .ah-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} @media(max-width:700px){#wlfBk .ah-pick{grid-template-columns:1fr;}}
+  #adminMinimalRoot #wlfBk .ah-pick label{display:flex;align-items:center;gap:9px;margin:0;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--text);text-transform:none;letter-spacing:0;}
+  #adminMinimalRoot #wlfBk .ah-pick input{width:16px;height:16px;margin:0;flex:none;} #wlfBk .ah-pick em{margin-left:auto;font-style:normal;color:var(--text-faint);font-size:12px;}
+  #wlfBk .ah-safe{margin-top:10px;}
+  #wlfBk .ah-red{color:#C0362C !important;border-color:rgba(192,54,44,.45) !important;} #wlfBk .ah-red:disabled{opacity:.45;cursor:not-allowed;}
+  #adminMinimalRoot #wlfBk .ah-type{display:inline-block;width:170px;margin:0;}
+  /* deleting is done only from the Backup page, which checks the backup and keeps projects */
+  #dataArchiveBlock label:has(#archiveAlsoDelete), #dataArchiveBlock button[onclick^="deleteArchivedDataNow"]{display:none !important;}
+</style>
+<script id="wlfV78Js">
+(function(){
+  const svg=(p,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const I={users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c3 .5 4 3 4 6"/>',
+    lock:'<rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    form:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+    layers:'<path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/>',chart:'<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-6"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>',
+    bell:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21h4"/>',send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4Z"/>',
+    db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'};
+  const open=k=>()=>adminMinimalOpen(k);
+  const GROUPS=[
+    ['People',[
+      ['users','users','#7C5AD9','People','Sign-ins, roles and teams',()=>adminMinimalOpen('users'),'approve employee pending account'],
+      ['perm','lock','#7C5AD9','Permissions','Who sees what',()=>showViewAt('access'),'access control layer tick'],
+      ['permlog','clock','#64748B','Permission log','Who changed access, and when',()=>showViewAt('access','wacLog'),'history trace change']]],
+    ['Work setup',[
+      ['forms','form','#2F6BD6','Forms','Sales, Hydraulic, Installation',open('forms'),'query field section viber'],
+      ['rules','calc','#2F6BD6','Calculator rules','Shaft and door rules',()=>showViewAt('calc','wlfRulesBtn',true),'traction hydraulic home motor'],
+      ['schedule','clock','#2F6BD6','Work schedule','Office hours and holidays',open('schedule'),'waiting time weekly off'],
+      ['fields','layers','#2F6BD6','Task fields','Six task categories',open('fields'),'dropdown checkbox'],
+      ['score','chart','#2F6BD6','Score settings','Weights and targets',open('score'),'kpi'],
+      ['quick','link','#2F6BD6','Quick links','Shortcuts for everyone',open('quick'),'url drive sheet'],
+      ['category','link','#2F6BD6','Category links','Links on task forms',open('category'),'url']]],
+    ['Messages and backup',[
+      ['announcements','bell','#C2790F','Announcements','Opening notices',open('announcements'),'popup notice'],
+      ['push','send','#C2790F','Push messages','Send or schedule',open('push'),'notification'],
+      ['archive','db','#178A5C','Backup','Monthly Excel to Google Drive',open('archive'),'excel archive schema download'],
+      ['status','pulse','#178A5C','Database status','Size, tables and accounts',()=>showViewAt('status'),'supabase storage size']]]
+  ];
+  function showViewAt(view,id,click){
+    showView(view); if(typeof onViewShown==='function') onViewShown(view);
+    let n=0; const t=setInterval(()=>{ const el=id&&document.getElementById(id); if(el){ click?el.click():el.scrollIntoView({behavior:'smooth',block:'center'}); clearInterval(t); } if(!id||++n>25) clearInterval(t); },150);
+  }
+  function backupPanel(){
+    const body=document.getElementById('adminAccordionBody-archive'), block=document.getElementById('dataArchiveBlock');
+    if(!body||!block||document.getElementById('wlfBk')) return;
+    const sets=[['Work logs',['Pre-Sales','Post-Sales','R&amp;I','Technical Support','Survey &amp; Issues','General Support']],['Sales and site',['Sales Queries','Installation Feedback']],['Projects',['Projects','Project Tasks']],['Records',['Activity Log','Development Feedback','Announcements','Users']]];
+    const box=document.createElement('div'); box.id='wlfBk';
+    box.innerHTML=`<section><div class="ah-hero"><span class="ah-ic" style="--ah:#178A5C">${svg(I.db,22)}</span><span class="ah-tx"><h4>Monthly backup</h4><p>Everything important goes into one Excel file in your Google Drive.</p></span>
+      <a class="ah-glass" target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/search?q=Walton%20Lift%20R%26I%20Data">Find the file in Drive</a></div>
+      <div class="ah-flow"><div><small>Last backup</small><b id="ahLast">Checking…</b></div><div><small>When</small><b>Day 1 of every month, about 11 PM</b></div><div><small>File</small><b>Walton Lift R&amp;I Data.xlsx</b></div><div><small>Folder</small><b>Lift RnI Website Archive</b></div></div></section>
+      <section><h4>Inside the file: 14 tabs</h4><p>A record removed from the website stays in the file.</p>
+      <div class="ah-sheets">${sets.map(([t,l])=>`<div><b>${t}</b>${l.map(x=>`<span>${x}</span>`).join('')}</div>`).join('')}</div>
+      <p class="ah-not">Not included: Team Chat, Notebook, passwords and unpublished projects.</p></section>`;
+    box.insertAdjacentHTML('beforeend',`<section class="ah-del"><h4>Delete old data</h4><p>Removes records from the website only. They stay in the Excel file.</p>
+      <div class="ah-dates"><label>From<input type="date" id="ahFrom"></label><label>To<input type="date" id="ahTo"></label></div>
+      <div class="ah-pick">${[['work','Work logs'],['sales','Solved sales queries'],['install','Solved installation feedback'],['log','Activity log']].map(([k,n])=>`<label><input type="checkbox" value="${k}">${n}<em>–</em></label>`).join('')}</div>
+      <p class="ah-safe">Never deleted: projects and users. Only records already in the last backup can be deleted.</p>
+      <p class="ah-safe" id="ahMsg" role="status"></p>
+      <div class="ah-row"><input class="ah-type" id="ahType" placeholder="Type DELETE" aria-label="Type DELETE to confirm" autocomplete="off"><button type="button" class="ah-glass ah-red" id="ahDel" disabled>Delete selected</button></div></section>`);
+    const other=document.createElement('details'); other.className='wlf-fold panel';
+    other.innerHTML=`<summary>Other tools</summary><section><h4>Restore points</h4><p>A copy inside the database, kept for 30 days.</p><div class="ah-row"><button type="button" class="ah-glass" data-a="createBackup">Create now</button><button type="button" class="ah-glass" data-a="openImportBackupModal">View and restore</button></div></section>
+      <section><h4>Developer files</h4><div class="ah-row"><button type="button" class="ah-glass" data-a="downloadSchemaSql">SQL schema</button><button type="button" class="ah-glass" data-a="downloadRunningHtml">index.html</button><button type="button" class="ah-glass" data-a="downloadProjectBriefing">Project briefing</button></div></section><section><h4>Old manual archive</h4><p>Copies one chosen period to Drive as a separate file. Nothing is deleted.</p></section>`;
+    other.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>window[b.dataset.a]());
+    block.before(box); box.appendChild(other); other.lastElementChild.appendChild(block);
+    wireDelete();
+  }
+  let counts={}, hasBackup=false, asked=0;
+  const $=id=>document.getElementById(id);
+  const picks=()=>[...document.querySelectorAll('#wlfBk .ah-pick input')];
+  const chosen=()=>picks().filter(c=>c.checked&&counts[c.value]>0).map(c=>c.value);
+  const ready=()=>{ $('ahDel').disabled=!(hasBackup&&chosen().length&&$('ahType').value.trim()==='DELETE'); };
+  async function check(){
+    if(!$('ahFrom')) return; const n=++asked; counts={}; picks().forEach(c=>c.nextElementSibling.textContent='–'); ready();
+    const { data, error }=await sb.rpc('wlf_old_data',{ p_from:$('ahFrom').value||null, p_to:$('ahTo').value||null });
+    if(n!==asked) return;
+    if(error||!data){ $('ahLast').textContent='Not available'; $('ahMsg').textContent=error?error.message:'Could not check the records.'; return; }
+    hasBackup=!!data.last_backup; counts=data.counts||{};
+    $('ahLast').textContent=hasBackup?new Date(data.last_backup).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dhaka'}):'None yet';
+    picks().forEach(c=>{ const v=counts[c.value]||0; c.nextElementSibling.textContent=v+(v===1?' record':' records'); });
+    $('ahMsg').textContent=hasBackup?'':'Delete opens after the first backup is saved to Drive.'; ready();
+  }
+  function wireDelete(){
+    const y=new Date().getFullYear()-1; $('ahFrom').value='2025-01-01'; $('ahTo').value=(y<2025?2025:y)+'-12-31';
+    $('ahFrom').onchange=$('ahTo').onchange=check; $('ahType').oninput=ready; picks().forEach(c=>c.onchange=ready);
+    $('ahDel').onclick=async()=>{
+      const kinds=chosen(); if(!kinds.length) return;
+      const total=kinds.reduce((t,k)=>t+counts[k],0);
+      if(!confirm(`Delete ${total} records from the website, dated ${$('ahFrom').value} to ${$('ahTo').value}? This cannot be undone here; the records remain in the Excel file.`)) return;
+      $('ahDel').disabled=true; $('ahMsg').textContent='Deleting…';
+      const { data, error }=await sb.rpc('wlf_old_data',{ p_from:$('ahFrom').value, p_to:$('ahTo').value, p_kinds:kinds, p_confirm:'DELETE' });
+      if(error){ $('ahMsg').textContent=error.message; ready(); return; }
+      const gone=Object.values(data.deleted||{}).reduce((t,v)=>t+v,0);
+      $('ahType').value=''; picks().forEach(c=>c.checked=false); await check();
+      $('ahMsg').textContent=gone+' records deleted. Refresh the page to update other screens.';
+    };
+  }
+  function build(){
+    const root=document.getElementById('adminMinimalRoot'); if(!root||root.querySelector('.ah-hub')) return;
+    const hub=document.createElement('div'); hub.className='ah-hub';
+    hub.innerHTML=`<label class="ah-search">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',16)}<input type="search" placeholder="Find a setting…" aria-label="Find a setting" autocomplete="off"></label>
+      <div class="ah-wait" hidden><div><b></b><small>Approve or decline them</small></div><button type="button" class="ah-glass">Review now</button></div>`;
+    const cols=document.createElement('div'); cols.className='ah-cols'; hub.appendChild(cols);
+    GROUPS.forEach(([title,items])=>{
+      const g=document.createElement('section'); g.className='ah-group'; g.innerHTML=`<h3>${title}</h3><div class="ah-list"></div>`;
+      items.forEach(([key,icon,col,name,about,go,words])=>{
+        const b=document.createElement('button'); b.type='button'; b.className='ah-tile'; b.dataset.ah=key; b.style.setProperty('--ah',col); b.dataset.q=(name+' '+about+' '+words).toLowerCase(); b.dataset.name=name;
+        b.innerHTML=`<span class="ah-ic">${svg(I[icon])}</span><span class="ah-tx"><b>${name}</b><small>${about}</small></span><span class="ah-pill"></span><span class="ah-go">${svg('<path d="m9 6 6 6-6 6"/>',14)}</span>`;
+        b.onclick=go; g.querySelector('.ah-list').appendChild(b);
+      });
+      cols.appendChild(g);
+    });
+    const none=document.createElement('div'); none.className='ah-none'; none.textContent='Nothing matches that word.'; none.hidden=true; hub.appendChild(none);
+    hub.querySelector('input').oninput=e=>{ const q=e.target.value.trim().toLowerCase(); let any=false;
+      hub.querySelectorAll('.ah-group').forEach(g=>{ let c=0; g.querySelectorAll('.ah-tile').forEach(t=>{ t.hidden=!!q&&!t.dataset.q.includes(q); if(!t.hidden)c++; }); g.hidden=!c; any=any||!!c; });
+      none.hidden=any; };
+    const bar=document.createElement('div'); bar.className='ah-bar'; bar.innerHTML=`<button type="button" class="ah-glass">${svg('<path d="m15 6-6 6 6 6"/>',14)}All tools</button><h2></h2>`;
+    bar.querySelector('button').onclick=()=>adminMinimalSelectTab('overview');
+    root.prepend(hub,bar);
+    hub.querySelector('.ah-wait button').onclick=()=>adminMinimalOpen('users','pending');
+    const pending=()=>{ const n=+(document.getElementById('adminUsersPendingBadge')?.textContent||0), w=hub.querySelector('.ah-wait');
+      w.hidden=!n; w.querySelector('b').textContent=n===1?'1 sign-in is waiting':n+' sign-ins are waiting';
+      hub.querySelector('[data-ah="users"] .ah-pill').textContent=n?n+' waiting':''; };
+    const badge=document.getElementById('adminUsersPendingBadge'); if(badge) new MutationObserver(pending).observe(badge,{childList:true,characterData:true,subtree:true});
+    pending(); backupPanel(); mode('overview');
+  }
+  function mode(tab,key){
+    const root=document.getElementById('adminMinimalRoot'); if(!root||!root.querySelector('.ah-hub')) return;
+    root.dataset.wlf=tab==='overview'?'hub':'tool';
+    if(tab==='overview') return;
+    const k=key||adminMinimalCurrentTools[tab];
+    if(k==='archive') check();
+    root.querySelector('.ah-bar h2').textContent=root.querySelector(`.ah-tile[data-ah="${k}"]`)?.dataset.name||'';
+  }
+  const select=window.adminMinimalSelectTab;
+  window.adminMinimalSelectTab=function(tab,key){ select(tab,key); mode(tab,key); };
+  const view=document.getElementById('view-admin');
+  new MutationObserver(build).observe(view,{childList:true,subtree:true}); build();
+})();
+</script>
 </body>
 </html>
