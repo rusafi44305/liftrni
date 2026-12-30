@@ -1592,14 +1592,20 @@ function doorRules(){ return { floorLimit:9, doorMin:600, doorMax:1200, doorStep
   '2':{active:true,  mult:2,      regular:[100,140], glass:[175,200]},
   '4':{active:false, mult:1.5,    regular:[null,null], glass:[null,null]},
   '6':{active:false, mult:1.3333, regular:[null,null], glass:[null,null]} } }; }
-const DEFAULT_CALC_RULES={ version:1, types:{
-  traction:{ label:'Traction Lift', active:true, motorData:true, ...doorRules(), limits:{shaftMinW:1500,shaftMaxW:3800,shaftMinD:1200}, groups:[
+const TRACTION_GROUPS=()=>[
     sizeGroup('300 to 450 kg', [['300',4,0.79,0.97],['450',5,0.98,1.16],['450',6,1.17,1.30]], [800,1600,800,1600], [700,900,400,null], [400,700,550,700], [730,450], 2000),
     sizeGroup('630 to 800 kg', [['630',7,1.31,1.44],['630',8,1.45,1.66],['800',10,1.73,2.00]], [1000,1600,1000,2000], [700,900,400,null], [400,700,550,700], [730,450], 2000),
     sizeGroup('1000 to 1600 kg', [['1000',13,2.15,2.40],['1150',15,2.43,2.70],['1250',16,2.57,2.90],['1350',18,2.85,3.10],['1600',21,3.245,3.56]], [1200,1600,1400,2350], [800,1200,400,null], [450,1050,680,770], [null,null], 2200),
-    sizeGroup('2000 to 5000 kg', [['2000',26,3.82,4.20],['2500',33,4.63,5.00],['3000',40,5.43,5.80],['4000',53,6.93,7.40],['5000',66,8.42,9.00]], [1400,2600,1600,3600], [800,1200,400,null], [450,1050,680,770], [null,null], 2200, true) ] },
-  home:{ label:'Home Lift', active:false, motorData:false, ...doorRules(), limits:{shaftMinW:800,shaftMaxW:3000,shaftMinD:800}, groups:[] },
-  hydraulic:{ label:'Hydraulic Lift', active:false, motorData:false, ...doorRules(), limits:{shaftMinW:1000,shaftMaxW:3800,shaftMinD:1000}, groups:[] }
+    sizeGroup('2000 to 5000 kg', [['2000',26,3.82,4.20],['2500',33,4.63,5.00],['3000',40,5.43,5.80],['4000',53,6.93,7.40],['5000',66,8.42,9.00]], [1400,2600,1600,3600], [800,1200,400,null], [450,1050,680,770], [null,null], 2200, true) ];
+// Home and Hydraulic start from the Traction sizes as demo data, marked provisional, until R&I sets their own in Calculator rules
+const DEMO_GROUPS=()=>TRACTION_GROUPS().map(g=>({...g,name:g.name+' (demo)',provisional:true}));
+const DEFAULT_CALC_RULES={ version:1, types:{
+  traction:{ label:'Traction Lift', active:true, motorData:true, ...doorRules(), limits:{shaftMinW:1500,shaftMaxW:3800,shaftMinD:1200}, groups:TRACTION_GROUPS(),
+    // extra choices with their own size logic: one rule set for each choice (MR and MRL start with the same numbers)
+    fields:[{name:'Machine room', options:['MR','MRL']}],
+    sets:{ MR:{ limits:{shaftMinW:1500,shaftMaxW:3800,shaftMinD:1200}, groups:TRACTION_GROUPS() }, MRL:{ limits:{shaftMinW:1500,shaftMaxW:3800,shaftMinD:1200}, groups:TRACTION_GROUPS() } } },
+  home:{ label:'Home Lift', active:true, motorData:false, ...doorRules(), limits:{shaftMinW:800,shaftMaxW:3000,shaftMinD:800}, groups:DEMO_GROUPS() },
+  hydraulic:{ label:'Hydraulic Lift', active:true, motorData:false, ...doorRules(), limits:{shaftMinW:1000,shaftMaxW:3800,shaftMinD:1000}, groups:DEMO_GROUPS() }
 } };
 const CALC_KEY={apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo'};
 let CALC_RULES=clone(DEFAULT_CALC_RULES), liftType='traction';
@@ -1609,10 +1615,16 @@ const ASK_MOTOR='Motor &amp; accessories will be confirmed by Walton Lift R&amp;
 // motor for any capacity; large ones are kept with the extra motors
 function motorFor(speed,brand,cap){ return ((techData[speed]||{})[brand]||{})[cap] || ((extraMotors[speed]||{})[brand]||{})[cap] || null; }
 
-const RT=()=>CALC_RULES.types[liftType];
+// the chosen value of each extra field (for example Machine room: MR); a type without fields uses its own rules
+let liftVariant={};
+const variantKey=type=>{ const f=(CALC_RULES.types[type]||{}).fields||[]; return f.map(x=>{ const v=liftVariant[x.name]; return (x.options||[]).includes(v) ? v : (x.options||[])[0]; }).join(' · '); };
+function rulesFor(type){ const t=CALC_RULES.types[type], k=variantKey(type), set=k && t.sets && t.sets[k]; return set ? { ...t, ...set } : t; }
+const RT=()=>rulesFor(liftType);
+window.getLiftVariant=()=>({ ...liftVariant });
+window.setLiftVariant=v=>{ liftVariant={ ...liftVariant, ...(v||{}) }; useCapacities(); setLiftType(liftType); };
 function areaTable(type){
   const out={};
-  CALC_RULES.types[type].groups.forEach(g=>g.capacities.forEach(c=>{ (out[c.kg]=out[c.kg]||[]).push({minArea:+c.min,maxArea:+c.max,persons:+c.persons}); }));
+  rulesFor(type).groups.forEach(g=>g.capacities.forEach(c=>{ (out[c.kg]=out[c.kg]||[]).push({minArea:+c.min,maxArea:+c.max,persons:+c.persons}); }));
   return out;
 }
 function useCapacities(){ Object.keys(capacityData).forEach(k=>delete capacityData[k]); Object.assign(capacityData, areaTable(liftType)); }
@@ -1964,6 +1976,15 @@ function setLiftType(type){
   const t=RT(), ready=typeReady();
   document.querySelectorAll('.lift-tabs button').forEach(b=>{ const on=b.dataset.lift===type; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
   document.querySelectorAll('.lift-note').forEach(n=>{ n.hidden=ready; n.textContent=ready ? '' : notReadyText(); });
+  const fields=CALC_RULES.types[type].fields||[];
+  document.querySelectorAll('.lift-note').forEach(n=>{
+    let box=n.previousElementSibling && n.previousElementSibling.classList.contains('lift-vars') ? n.previousElementSibling : null;
+    if(!box){ box=document.createElement('div'); box.className='lift-vars'; n.before(box); }
+    box.hidden=!fields.length;
+    box.innerHTML=fields.map(f=>{ const cur=(f.options||[]).includes(liftVariant[f.name]) ? liftVariant[f.name] : (f.options||[])[0];
+      return `<div class="lift-var" role="radiogroup" aria-label="${f.name}"><span>${f.name}</span>${(f.options||[]).map(o=>`<button type="button" role="radio" aria-checked="${o===cur}" class="${o===cur?'on':''}" data-f="${f.name}" data-v="${o}">${o}</button>`).join('')}</div>`; }).join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>window.setLiftVariant({ [b.dataset.f]:b.dataset.v }));
+  });
   ['speed','brand','speed2','brand2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.parentElement.hidden=!t.motorData; });
   ['doorPanel','doorPanel2'].forEach(id=>{ const el=document.getElementById(id), was=el.value; el.innerHTML=activePanels().map(p=>`<option value="${p}">${p} panel</option>`).join(''); if(activePanels().includes(was)) el.value=was; el.parentElement.hidden=activePanels().length<2; });
   ['resultsCabin','resultsShaft'].forEach(id=>{ const el=document.getElementById(id); el.style.display='none'; el.innerHTML=''; });
@@ -1976,14 +1997,14 @@ window.getCalcRules=()=>clone(CALC_RULES);
 window.getDefaultCalcRules=()=>clone(DEFAULT_CALC_RULES);
 window.applyCalcRules=(rules, preview)=>{ if(!rules || !rules.types || !rules.types.traction || !rules.types.traction.groups.length) return; window.calcPreview=!!preview; CALC_RULES=clone(rules); setLiftType(liftType); };
 // for the rules editor's test box: results from draft rules, nothing on screen changes
-window.testCalcRules=(rules, type, w, d, floors, doorType, panel)=>{
-  const keep=[CALC_RULES,liftType]; CALC_RULES=clone(rules); liftType=type; useCapacities();
+window.testCalcRules=(rules, type, w, d, floors, doorType, panel, variant)=>{
+  const keep=[CALC_RULES,liftType,liftVariant]; CALC_RULES=clone(rules); liftType=type; if(variant) liftVariant={ ...liftVariant, ...variant }; useCapacities();
   try{
     const f=getCapacityDetails(w,d); if(!f.foundCapacity) return { error:`No capacity matches a cabin area of ${(w*d/1e6).toFixed(2)} m².` };
     const g=groupFor(f.foundCapacity);
     if(w<g.cabin.minW||w>g.cabin.maxW||d<g.cabin.minD||d>g.cabin.maxD) return { error:`${f.foundCapacity} kg: cabin must be ${g.cabin.minW}-${g.cabin.maxW} wide and ${g.cabin.minD}-${g.cabin.maxD} deep.` };
     return { capacity:f.foundCapacity, persons:f.foundPersons, solutions:solveShaft(w,d,floors,doorType,panel,g) };
-  } finally { CALC_RULES=keep[0]; liftType=keep[1]; useCapacities(); }
+  } finally { CALC_RULES=keep[0]; liftType=keep[1]; liftVariant=keep[2]; useCapacities(); }
 };
 function loadCalcRules(){
   return fetch('https://hsqzrzmdxotorgwqrour.supabase.co/rest/v1/wlf_calc_rules?id=eq.1&select=data',{cache:'no-store',headers:CALC_KEY})
@@ -2020,6 +2041,13 @@ body.dark .lift-tabs button{color:#d1d1d6} body.dark .lift-tabs button.on{backgr
 @keyframes laRope{to{stroke-dashoffset:-7.6}}
 @media(max-width:400px){.la{width:52px;height:59px}}
 @media(prefers-reduced-motion:reduce){.la *{animation:none!important}}
+.lift-vars{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-4px auto 12px;max-width:460px}
+.lift-vars[hidden]{display:none}
+.lift-var{display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:12px;background:rgba(120,120,128,.14)}
+.lift-var span{font-size:11.5px;font-weight:600;color:#6b6b73;padding:0 8px}
+.lift-var button{border:0;background:transparent;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:700;color:#6b6b73;cursor:pointer;transition:background .25s,box-shadow .25s,color .25s}
+.lift-var button.on{background:#fff;color:#4033c4;box-shadow:0 3px 10px rgba(40,30,120,.16)}
+body.dark .lift-var span,body.dark .lift-var button{color:#d1d1d6} body.dark .lift-var button.on{background:#3a3a3c;color:#fff}
 .lift-note{max-width:460px;margin:0 auto 12px;padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:600;text-align:center;background:#fff4e5;color:#8a4b00;border:1px solid #f5c87a}
 .lift-note[hidden],.panel-field[hidden]{display:none}
 </style>
