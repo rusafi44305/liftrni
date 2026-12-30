@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.30: Team Chat fits the screen, so the message box always shows on phones and computers.' },
     { date:'2026-12-30', summary:'Version 6.29: Project Manager banner colour, white Calculator buttons, clear Needs attention line, small motions.' },
     { date:'2026-12-30', summary:'Version 6.28: Page banners show a light moving lift drawing, and the top bar has a floor display.' },
-    { date:'2026-12-30', summary:'Version 6.27: Needs attention shows your own items first, with a You tag.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19870,11 +19870,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=70; // updates since Version 2.0
+  const TOTAL=71; // updates since Version 2.0
   const LOG=[
+    {v:'6.30',date:'30 Dec 2026',notes:['Team Chat fills the screen on phones and computers, so the message box always shows.','One rounded message box with Send inside; it grows as you type. LIVE strip hidden on this page only.']},
     {v:'6.29',date:'30 Dec 2026',notes:['Project Manager banner shows its blue colour again; Calculator has three even white buttons.','Needs attention line scrolls clearly again; Home trend lines draw in again.','Numbers count up, cards rise or press in, the LIVE dot has a soft ring.']},
     {v:'6.28',date:'30 Dec 2026',notes:['Sales Queries, Installation Feedback, Calculator and Project Manager banners show a faint moving lift drawing: traction, hydraulic and home lift.','A small lift floor display in the top bar changes floor when you open another page.']},
-    {v:'6.27',date:'30 Dec 2026',notes:['Needs attention: your own items come first, with a small You tag.','Then items anyone can accept, then the rest, oldest first.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -24671,6 +24671,56 @@ html body .wl-head i:not(#_a){position:relative;animation:none !important;opacit
   let seen=null;
   const pop=()=>{ const nc=document.querySelector('#wlfNeed .nc'); if(!nc) return; const t=nc.textContent; if(seen!==null&&t!==seen){ nc.classList.remove('wlf-pop'); void nc.offsetWidth; nc.classList.add('wlf-pop'); } seen=t; };
   const need=$('wlfNeed'); if(need) new MutationObserver(pop).observe(need,{childList:true,subtree:true,characterData:true}); else setTimeout(()=>{ const n=$('wlfNeed'); n&&new MutationObserver(pop).observe(n,{childList:true,subtree:true,characterData:true}); },2000);
+})();
+</script>
+<style id="wlfV89Css">
+/* 6.30: Team Chat fills the screen, the message box always shows (phone and computer) */
+html body:has(#view-chat.active) #wlfLive:not(#_a):not(#_b){display:none !important}
+html body #appShell #view-chat .chat-shell:not(#_a){height:var(--wlfChatH,66vh) !important;max-height:none !important;min-height:420px !important}
+html body #appShell #view-chat .chat-conversation-panel:not(#_a){height:100% !important;min-height:0 !important;max-height:none !important}
+@media (max-width:760px){
+ html body #appShell #view-chat .chat-shell:not(#_a){height:auto !important;min-height:0 !important}
+ html body #appShell #view-chat .chat-conversation-panel:not(#_a){height:var(--wlfChatH,calc(100dvh - 150px)) !important;min-height:360px !important}
+}
+html body #appShell #view-chat .chat-composer:not(#_a):not(#_b){padding:10px 12px !important;padding-bottom:max(10px,env(safe-area-inset-bottom,0px)) !important;background:var(--surface) !important;border-top:1px solid var(--border) !important}
+html body #appShell #view-chat .chat-composer-row:not(#_a){display:flex;align-items:flex-end;gap:6px;background:var(--surface-alt,#EFF1F6);border:1.5px solid transparent;border-radius:24px;padding:4px 4px 4px 6px;transition:border-color .2s,background .2s,box-shadow .2s}
+html body #appShell #view-chat .chat-composer-row:focus-within:not(#_a){border-color:var(--accent,#4A78E0);background:var(--surface,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#4A78E0) 14%,transparent)}
+html body #appShell #view-chat #chatInput:not(#_a):not(#_b){flex:1 1 auto;min-width:0;border:0 !important;background:transparent !important;box-shadow:none !important;outline:0;border-radius:18px !important;padding:9px 10px !important;font:400 14px/1.4 'IBM Plex Sans',sans-serif !important;min-height:38px;max-height:124px;overflow-y:auto;resize:none;white-space:pre-wrap}
+html body #appShell #view-chat #chatInput:not(#_a):not(#_b)::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-faint)}
+html body #appShell #view-chat #chatSendBtn:not(#_a):not(#_b){width:38px !important;height:38px !important;min-width:38px !important;flex:0 0 38px !important;margin:0 !important;border-radius:50% !important;box-shadow:none !important;transition:transform .18s ease,opacity .2s}
+html body #appShell #view-chat #chatSendBtn:not(#_a):not(#_b) svg{width:17px;height:17px}
+html body #appShell #view-chat #chatSendBtn.wlf-empty:not(#_a):not(#_b){opacity:.55}
+html body #appShell #view-chat #chatSendBtn:not(#_a):not(#_b):active{transform:scale(.9)}
+@media (max-width:760px){ html body #appShell #view-chat #chatInput:not(#_a):not(#_b){font-size:14px !important} }
+</style>
+<script id="wlfV89Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  const view=$('view-chat'), input=$('chatInput'), send=$('chatSendBtn'); if(!view||!input) return;
+  const phone=()=>window.matchMedia&&matchMedia('(max-width:760px)').matches;
+  function top(el){ let t=0; while(el){ t+=el.offsetTop||0; el=el.offsetParent; } return t; }
+  function fit(){
+    if(!view.classList.contains('active')) return;
+    const el=phone()?view.querySelector('.chat-conversation-panel'):view.querySelector('.chat-shell'); if(!el) return;
+    const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+    const vh=(window.visualViewport?visualViewport.height:innerHeight)/(z>0?z:1);
+    const h=Math.max(360,Math.round(vh-top(el)-(phone()?10:16)));
+    el.style.setProperty('--wlfChatH',h+'px'); (phone()?el:view.querySelector('.chat-shell')).style.setProperty('--wlfChatH',h+'px');
+    const msgs=$('chatMessages'); if(msgs&&msgs.dataset.wlfFit!=='1'){ msgs.dataset.wlfFit='1'; msgs.scrollTop=msgs.scrollHeight; }
+  }
+  // short placeholder on phones so it stays on one line
+  const longPh=input.getAttribute('placeholder')||'Message the team... use @ to mention someone';
+  function ph(){ const want=phone()?'Message… type @ to mention':longPh; if(input.placeholder!==want) input.placeholder=want; }
+  // the box grows with the text, up to about five lines
+  function grow(){ input.style.height='auto'; input.style.height=Math.min(124,input.scrollHeight+2)+'px'; if(send) send.classList.toggle('wlf-empty',!input.value.trim()); }
+  input.addEventListener('input',grow); input.addEventListener('focus',()=>setTimeout(fit,250));
+  input.addEventListener('keyup',()=>setTimeout(grow,0));
+  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#chatSendBtn')) setTimeout(grow,60); },true);
+  const on=()=>{ ph(); grow(); fit(); setTimeout(fit,300); setTimeout(fit,1200); };
+  new MutationObserver(()=>{ if(view.classList.contains('active')) on(); }).observe(view,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',()=>{ ph(); fit(); });
+  window.visualViewport&&visualViewport.addEventListener('resize',fit);
+  if(view.classList.contains('active')) on(); else { ph(); grow(); }
 })();
 </script>
 </body>
