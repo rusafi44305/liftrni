@@ -5501,7 +5501,7 @@
         <button class="pq-btn" type="button" onclick="pqToggleCalc()" id="pqCalcBtn">Open full calculator</button>
         <iframe id="pqCalc" title="Lift calculator" style="display:none;"></iframe>
         <form id="pqSendForm" style="display:none;" onsubmit="event.preventDefault(); pqSubmit(event.submitter);">
-        <div class="pq-meta">Step 2: the calculator could not solve it. Fill in the details, then choose how to send them to R&amp;I.</div>
+        <div class="pq-meta">Step 2: fill in the details, then choose how to send them to R&amp;I.</div>
           <div class="pqt" role="radiogroup" aria-label="What do you need?" hidden>
             <label><input type="radio" name="pqType" value="Only solution" checked>Only solution</label>
             <label><input type="radio" name="pqType" value="Price (BOM)">Ask for price</label>
@@ -8430,9 +8430,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.9: Send query to R&I also next to a calculator solution, for custom requests.' },
     { date:'2026-12-30', summary:'Version 6.8: Sales Queries checks the calculator first for all lift types, Ask for draft layout mail, motor details on solutions, MR/MRL rule sets, dashboard at 90% on computers (block wlfV68).' },
     { date:'2026-12-30', summary:'Version 6.7: push campaign inbox messages arrive in real time (wlf_push_deliveries).' },
-    { date:'2026-12-30', summary:'Version 6.6: sliding theme switch, notification drops into the bell, animated announcement card (block wlfV66).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -9947,6 +9947,11 @@
     if(solved){
       go.textContent = 'This solves it, no query needed';
       go.onclick = () => { pqsReset(); pqsThanks(); };
+      // a solution is shown, but Sales may still need something custom from R&I
+      const ask = document.createElement('button'); ask.type = 'button'; ask.className = 'pq-btn pqs-ask';
+      ask.textContent = 'Send query to R&I';
+      ask.onclick = () => { ask.disabled = true; form.style.display = ''; setTimeout(() => form.scrollIntoView({ behavior:'smooth', block:'nearest' }), 60); };
+      row.append(go, ask); box.appendChild(row); return;
     } else {
       go.textContent = 'Send query to R&I';
       go.onclick = () => { go.disabled = true; form.style.display = ''; setTimeout(() => form.scrollIntoView({ behavior:'smooth', block:'nearest' }), 60); };
@@ -19858,11 +19863,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=49; // updates since Version 2.0
+  const TOTAL=50; // updates since Version 2.0
   const LOG=[
+    {v:'6.9',date:'30 Dec 2026',notes:['Sales Queries: Send query to R&I also shows next to a calculator solution, for a custom request.']},
     {v:'6.8',date:'30 Dec 2026',notes:['Sales Queries: calculator check first for every lift type, then Send query, Ask for price or Ask for draft layout.','Solutions show motor, rope, controller and AVR; MR and MRL rules for Traction; dashboard at 90% on computers.']},
     {v:'6.7',date:'30 Dec 2026',notes:['Admin push messages now arrive at once with the new notification animation.']},
-    {v:'6.6',date:'30 Dec 2026',notes:['Smoother theme switch, new notification animation and announcement popup.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -23100,6 +23105,8 @@ html body #appShell .pq .pqs-seg button.on:not(#_a){background:var(--surface,#ff
 /* the start shows only Check in calculator */
 html body #appShell .pq #pqsSkip.pq-btn:not(#_a):not(#_b){display:none !important;}
 .pqs-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+html body #appShell .pq .pqs-ask:not(#_a){background:var(--surface,#fff);border:1px solid color-mix(in srgb,#0B62B8 35%,var(--border));color:#0B62B8;font-weight:700;transition:transform .2s,box-shadow .25s;}
+html body #appShell .pq .pqs-ask:not(#_a):hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,42,85,.14);}
 #pqsResult{animation:wlfKindIn .45s cubic-bezier(.22,1,.36,1);}
 #pqsResult.pqs-thanks{display:flex !important;align-items:center;gap:12px;}
 #pqsResult.pqs-thanks[style*="none"]{display:none !important;}
