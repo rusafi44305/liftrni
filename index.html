@@ -8435,9 +8435,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.13: Superadmin chooses who sees query waiting time (Admin Center > Work schedule, presales_settings.wait_roles); Sales see only solve time by default (block wlfV72).' },
     { date:'2026-12-30', summary:'Version 6.12: Sales Queries Insights: the four status cards and the query mix (lift type, capacity, MR/MRL, speed, request, usage) in one folding panel, with a running status line when folded (block wlfV71).' },
     { date:'2026-12-30', summary:'Version 6.11: Shaft guide in Sales Queries Step 2: code-drawn shaft that lights up and zooms to the measurement a field asks for (block wlfV70); solution rows show capacity and number of cabins, no kW.' },
-    { date:'2026-12-30', summary:'Version 6.10: Page size 80/90/100% in the account menu (saved per device); MR/MRL shown alone, centered under the lift tabs (Traction only).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -9877,7 +9877,7 @@
     else if(pqIsMech() && mine && open) actions = box('Your question to sales, or the final solution') + btn('Ask sales', `pqSendText('presales_message','${q.id}')`) + btn('Accept and agree', `pqSendText('presales_finish','${q.id}')`, true);
     else if(pqIsSales() && q.status === 'clarify') actions = box('Your reply') + btn('Send reply', `pqSendText('presales_message','${q.id}')`, true);
     else if(pqIsSales() && q.status === 'waiting') actions = btn('Cancel query', `pqAct('presales_cancel','${q.id}')`);
-    const times = q.status === 'done' ? `<div class="pq-meta">Waited ${pqMins(q.waiting_minutes)} · handled in ${pqMins(q.work_minutes)} (office hours)</div>` : '';
+    const times = q.status === 'done' ? (window.wlfSeeWait && !wlfSeeWait() ? `<div class="pq-meta">Solved in ${pqMins(q.work_minutes)} (office hours)</div>` : `<div class="pq-meta">Waited ${pqMins(q.waiting_minutes)} · handled in ${pqMins(q.work_minutes)} (office hours)</div>`) : '';
     const reqType = (q.answers || {})['Request type'], wantsPrice = reqType === 'Price (BOM)', wantsLayout = reqType === 'Draft layout';
     if(wantsPrice && pqIsSales() && q.status !== 'cancelled') actions += btn('✉ Send price mail', `wlfPriceMailFor('${q.id}')`);
     if(wantsLayout && pqIsSales() && q.status !== 'cancelled') actions += btn('✉ Send layout mail', `wlfPriceMailFor('${q.id}')`);
@@ -19868,11 +19868,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=53; // updates since Version 2.0
+  const TOTAL=54; // updates since Version 2.0
   const LOG=[
+    {v:'6.13',date:'30 Dec 2026',notes:['Sales Queries: Sales see how long R&I took to solve a query, not how long it waited.','Superadmin chooses who can see waiting time, in Admin Center > Work schedule.']},
     {v:'6.12',date:'30 Dec 2026',notes:['Sales Queries: one Insights panel with the four status numbers and which lift type, capacity, MR/MRL, speed and request come most.','Tap Insights to open or fold it; folded, the four numbers run along in one line.']},
     {v:'6.11',date:'30 Dec 2026',notes:['Sales Queries: a shaft guide drawing beside the form shows what Pit, Overhead, Travel height and the other shaft fields measure.','Solution rows show the capacity and number of cabins, without kW.']},
-    {v:'6.10',date:'30 Dec 2026',notes:['Page size 80%, 90% or 100% in the account menu, saved on each device.','Sales Queries: MR and MRL buttons sit centered under the lift pictures, for Traction only.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -20762,7 +20762,8 @@ window.wlfBoss=function(kind,q){
       const q=rows.get(el.dataset.id); if(!q) return;
       const ok=match(q)&&(!status||(status==='waiting'?q.status==='waiting':q.status!=='waiting'));
       el.classList.toggle('pqx-off',!ok); if(ok) visible++;
-      if(q.status==='waiting'){
+      if(q.status==='waiting'&&window.wlfSeeWait&&!wlfSeeWait()) el.querySelector('summary .pqx-age')?.remove();
+      else if(q.status==='waiting'){
         const sum=el.querySelector('summary'); let chip=sum.querySelector('.pqx-age');
         if(!chip){ chip=make('span','pqx-age'); sum.appendChild(chip); }
         set(chip,age(q.created_at)); chip.classList.toggle('late',Date.now()-new Date(q.created_at)>864e5); chip.title='Waiting since it was sent';
@@ -21261,7 +21262,7 @@ window.wlfBoss=function(kind,q){
     hero.append(t,b); box.appendChild(hero);
     if(asked.length){ const a=make('section','mh-alert'); a.style.setProperty('--i',1); a.append(make('span','','R&I is waiting for your reply on '+(asked.length===1?(asked[0].code||asked[0].project_name):asked.length+' '+cfg.nouns)+'.'),button('Reply now','',()=>openItem(cfg,asked[0].id))); box.appendChild(a); }
 
-    const times=done.filter(r=>r.waiting_minutes!=null||r.work_minutes!=null).map(r=>(r.waiting_minutes||0)+(r.work_minutes||0));
+    const seeWait=!window.wlfSeeWait||wlfSeeWait(), times=done.filter(r=>r.waiting_minutes!=null||r.work_minutes!=null).map(r=>(seeWait?(r.waiting_minutes||0):0)+(r.work_minutes||0));
     const avg=times.length?Math.round(times.reduce((a,x)=>a+x,0)/times.length):null;
     const month=d=>dayKey(new Date(d)).slice(0,7), thisM=live.filter(r=>month(r.created_at)===month(now)).length;
     const stat=(label,value,note,color,i)=>{ const c=card('mh-stat','',i); c.style.setProperty('--c',color); const v=make('b'); c.append(make('small','',label),v,make('em','',note)); if(typeof value==='number'){ if(fresh) countUp(v,value); else v.textContent=String(value); } else v.textContent=value; box.appendChild(c); };
@@ -23689,6 +23690,53 @@ html body #appShell .pq .pqt label:has(input:checked):not(#_a){animation:wlfPick
   new MutationObserver(mirror).observe(tiles, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class']});
   try{ if(localStorage.getItem('wlfInsightsOpen')) setOpen(true); }catch(e){}
   setInterval(() => paint(false), 1000); paint(true);
+})();
+</script>
+
+<style id="wlfV72Css">
+  /* Who sees waiting time (6.13) */
+  .wlf-wr{margin:14px 0 12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--accent) 4%,var(--surface));}
+  .wlf-wr b{display:block;font:700 14px/1.3 'IBM Plex Sans',sans-serif;color:var(--text);}
+  .wlf-wr p{margin:3px 0 10px;font-size:12.5px;color:var(--text-faint);}
+  .wlf-wr-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  html body #appShell .wlf-wr-chips label:not(#_a){display:inline-flex;align-items:center;gap:7px;margin:0;padding:7px 12px;border:1px solid var(--border);border-radius:99px;background:var(--surface);font:600 12.5px 'IBM Plex Sans',sans-serif;color:var(--text-dim);cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .15s;}
+  html body #appShell .wlf-wr-chips label:not(#_a):active{transform:scale(.96);}
+  html body #appShell .wlf-wr-chips label:has(input:checked):not(#_a){background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--text);}
+  .wlf-wr-chips input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border-radius:5px;border:1.5px solid var(--border);display:grid;place-items:center;transition:background .2s,border-color .2s;}
+  .wlf-wr-chips input:checked{background:var(--accent);border-color:var(--accent);}
+  .wlf-wr-chips input:checked::after{content:'';width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg);}
+  .wlf-wr-chips .always{opacity:.75;cursor:default;}
+  .wlf-wr-row{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .wlf-wr-row small{font-size:12px;color:var(--text-faint);}
+  .wlf-wr-row small.ok{color:#12875A;}
+</style>
+<script id="wlfV72Js">
+(function(){
+  // who may see how long a query waited before R&I accepted it; Superadmin always can
+  let roles = ['superadmin', 'admin', 'engineer'], loaded = false;
+  window.wlfSeeWait = () => { const r = (typeof currentProfile !== 'undefined' && currentProfile) ? currentProfile.role : ''; return r === 'superadmin' || roles.includes(r); };
+  async function load(){
+    try{ const { data } = await sb.from('presales_settings').select('*').maybeSingle(); if(data && Array.isArray(data.wait_roles)) roles = data.wait_roles; }catch(e){}
+    loaded = true; try{ pqLastList = ''; pqRefresh(); }catch(e){}
+  }
+  const wait = setInterval(() => { try{ if(currentProfile && sb){ clearInterval(wait); load(); } }catch(e){} }, 400);
+  // Admin Center > Work schedule: the choice
+  const panel = document.getElementById('wlfSchedulePanel'); if(!panel) return;
+  const box = document.createElement('div'); box.className = 'wlf-wr';
+  box.innerHTML = '<b>Who can see waiting time</b><p>How long a query waited before R&amp;I accepted it. Everyone still sees how long it took to solve.</p>'
+    + '<div class="wlf-wr-chips"><label class="always"><input type="checkbox" checked disabled>Superadmin</label>'
+    + [['admin', 'Admin'], ['engineer', 'Engineers'], ['sales', 'Sales']].map(([v, t]) => `<label><input type="checkbox" value="${v}">${t}</label>`).join('') + '</div>'
+    + '<div class="wlf-wr-row"><button type="button" class="wfb-save">Save</button><small role="status"></small></div>';
+  panel.appendChild(box);
+  const note = box.querySelector('small'), sync = () => box.querySelectorAll('input[value]').forEach(i => i.checked = roles.includes(i.value));
+  const show = setInterval(() => { if(loaded){ clearInterval(show); sync(); } }, 300);
+  box.querySelector('.wfb-save').onclick = async () => {
+    const pick = ['superadmin', ...[...box.querySelectorAll('input[value]:checked')].map(i => i.value)];
+    note.className = ''; note.textContent = 'Saving…';
+    const { error } = await sb.rpc('presales_save_wait_roles', { p_roles: pick });
+    if(error){ note.textContent = error.message; return; }
+    roles = pick; note.className = 'ok'; note.textContent = 'Saved'; try{ pqLastList = ''; pqRefresh(); }catch(e){}
+  };
 })();
 </script>
 
