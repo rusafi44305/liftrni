@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.29: Project Manager banner colour, white Calculator buttons, clear Needs attention line, small motions.' },
     { date:'2026-12-30', summary:'Version 6.28: Page banners show a light moving lift drawing, and the top bar has a floor display.' },
     { date:'2026-12-30', summary:'Version 6.27: Needs attention shows your own items first, with a You tag.' },
-    { date:'2026-12-30', summary:'Version 6.26: Task fields names read normally on phones again.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19870,11 +19870,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=69; // updates since Version 2.0
+  const TOTAL=70; // updates since Version 2.0
   const LOG=[
+    {v:'6.29',date:'30 Dec 2026',notes:['Project Manager banner shows its blue colour again; Calculator has three even white buttons.','Needs attention line scrolls clearly again; Home trend lines draw in again.','Numbers count up, cards rise or press in, the LIVE dot has a soft ring.']},
     {v:'6.28',date:'30 Dec 2026',notes:['Sales Queries, Installation Feedback, Calculator and Project Manager banners show a faint moving lift drawing: traction, hydraulic and home lift.','A small lift floor display in the top bar changes floor when you open another page.']},
     {v:'6.27',date:'30 Dec 2026',notes:['Needs attention: your own items come first, with a small You tag.','Then items anyone can accept, then the rest, oldest first.']},
-    {v:'6.26',date:'30 Dec 2026',notes:['Task fields: field names no longer break one letter per line on phones.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -21481,11 +21481,11 @@ window.wlfBoss=function(kind,q){
   html body #wlfNeed:not(.clear) .ndot{width:26px;height:26px;flex:0 0 26px;} #wlfNeed:not(.clear) .ndot::after{font-size:16px;}
   html body #wlfNeed:not(.clear) .nt{flex:0 0 auto;font-size:16px;white-space:nowrap;}
   html body #wlfNeed:not(.clear) .nsub{order:0;flex:1 1 0;min-width:0;display:block;overflow:hidden;border-left:2px solid rgba(255,255,255,.55);padding-left:2px;text-align:left;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);}
-  html body #wlfNeed .nsub .tk{display:inline-flex;width:max-content;max-width:none;padding:0;margin:0;background:none;border-radius:0;overflow:visible;animation:wlfTick var(--d,20s) linear infinite;}
+  html body #wlfNeed .nsub .tk{display:inline-flex;width:max-content;max-width:none;padding:0;margin:0;background:none;border-radius:0;overflow:visible;animation:wlfNeedRoll var(--d,20s) linear infinite;}
   html body #wlfNeed .nsub .tk span{background:none;border-radius:0;padding:0 0 0 14px;max-width:none;overflow:visible;font-size:13.5px;white-space:nowrap;}
   #wlfNeed .nsub .tk span::after{content:'•';margin-left:14px;opacity:.6;}
   #wlfNeed .nhead:hover .tk{animation-play-state:paused;}
-  @keyframes wlfTick{to{transform:translateX(-50%);}}
+  @keyframes wlfNeedRoll{to{transform:translateX(-50%);}}
   html body #wlfNeed:not(.clear) .nc{font-size:15px;min-width:30px;padding:5px 8px;flex:0 0 auto;}
   #wlfNeed:not(.clear) .nhead svg{flex:0 0 18px;width:18px;height:18px;}
   @media(max-width:600px){
@@ -23147,8 +23147,8 @@ html body #appShell .pq .pqs-ask:not(#_a):hover{transform:translateY(-1px);box-s
 #pqsResult.pqs-thanks{display:flex !important;align-items:center;gap:12px;}
 #pqsResult.pqs-thanks[style*="none"]{display:none !important;}
 .pqs-thanks>i{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#12875A;box-shadow:0 0 0 0 rgba(18,135,90,.45);animation:wlfRing 1.2s ease-out .2s;}
-.pqs-thanks svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:wlfTick .5s cubic-bezier(.22,1,.36,1) .15s forwards;}
-@keyframes wlfTick{to{stroke-dashoffset:0;}}
+.pqs-thanks svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:wlfCheckDraw .5s cubic-bezier(.22,1,.36,1) .15s forwards;}
+@keyframes wlfCheckDraw{to{stroke-dashoffset:0;}}
 @keyframes wlfRing{to{box-shadow:0 0 0 14px rgba(18,135,90,0);}}
 /* the three ways to send, at the end of the form */
 .pq-asks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;}
@@ -24525,9 +24525,9 @@ html.wlf-hid .lart *{animation-play-state:paused !important}
 .wlf-lift .wb-title::after,.wlf-lift .project-page-title::after{content:'';display:block;height:3px;width:42px;margin-top:5px;border-radius:3px;background:linear-gradient(90deg,#D71920 50%,#fff 50%);transform-origin:left}
 #appShell .view.active .wlf-lift :is(.wb-title,.project-page-title,small,.project-page-sub){animation:wlfLiftRise .5s cubic-bezier(.2,.8,.2,1) both}
 #appShell .view.active .wlf-lift :is(small:last-of-type,.project-page-sub){animation-delay:.06s}
-#appShell .view.active .wlf-lift :is(.wb-title,.project-page-title)::after{animation:wlfDraw .7s .2s cubic-bezier(.2,.8,.2,1) both}
+#appShell .view.active .wlf-lift :is(.wb-title,.project-page-title)::after{animation:wlfLineDraw .7s .2s cubic-bezier(.2,.8,.2,1) both}
 @keyframes wlfLiftRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes wlfDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wlfLineDraw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (max-width:600px){
  html body #appShell .view .wlf-lift:not(#_a):not(#_b):not(#_c){padding:12px 14px !important;border-radius:14px !important}
  html body #appShell .view .wlf-lift .wb-title:not(#_a):not(#_b),html body #appShell .view .wlf-lift .project-page-title:not(#_a):not(#_b){font-size:19px !important}
@@ -24540,8 +24540,8 @@ html.wlf-hid .lart *{animation-play-state:paused !important}
 .wlf-floor .ar.dn{transform:rotate(180deg)}
 .wlf-floor .ar.go{animation:wlfArr .5s ease-in-out 3}.wlf-floor .ar.dn.go{animation-name:wlfArrD}
 @keyframes wlfArr{50%{transform:translateY(-3px)}}@keyframes wlfArrD{0%,100%{transform:rotate(180deg)}50%{transform:rotate(180deg) translateY(-3px)}}
-.wlf-floor .n{display:inline-block;min-width:16px;text-align:center}.wlf-floor .n.tick{animation:wlfTick .3s ease}
-@keyframes wlfTick{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.wlf-floor .n{display:inline-block;min-width:16px;text-align:center}.wlf-floor .n.tick{animation:wlfFloorTick .3s ease}
+@keyframes wlfFloorTick{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media (max-width:600px){.wlf-floor{height:24px;padding:0 7px;font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){.lart *,.wlf-lift *,.wlf-lift *::after,.wlf-floor *{animation:none !important}}
 </style>
@@ -24593,6 +24593,84 @@ html.wlf-hid .lart *{animation-play-state:paused !important}
   }
   const mo=new MutationObserver(()=>{ const a=document.querySelector('#appShell .view.active'); if(a) go(a.id.replace('view-','')); });
   document.querySelectorAll('#appShell .view').forEach(v=>mo.observe(v,{attributes:true,attributeFilter:['class']}));
+})();
+</script>
+<style id="wlfV88Css">
+/* 6.29: Project Manager banner colour, Calculator buttons, Needs attention ticker, small motion */
+html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){background:linear-gradient(120deg,#08214A,#0B4A93 55%,#1E72C8) !important;background-image:linear-gradient(120deg,#08214A,#0B4A93 55%,#1E72C8) !important;border:0 !important;border-left:4px solid #D71920 !important;border-radius:16px !important;padding:14px 18px !important;box-shadow:0 8px 20px rgba(6,41,85,.14) !important;color:#fff !important}
+html[data-theme="dark"] body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){box-shadow:none !important}
+html body #appShell #view-gantt .project-page-head.wlf-lift :is(.project-page-title,.project-page-sub):not(#_a):not(#_b):not(#_c):not(#_d){color:#fff !important}
+html body #appShell #view-gantt .project-page-head.wlf-lift .project-add-btn:not(#_a):not(#_b):not(#_c){background:#fff !important;color:#0B4A93 !important;border:0 !important;box-shadow:none !important;padding:9px 14px !important;font-size:13px !important;border-radius:10px !important;transition:transform .18s ease}
+@media (max-width:600px){
+ html body #appShell #view-gantt .project-page-head.wlf-lift:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){padding:12px 14px !important;border-radius:14px !important}
+ html body #appShell #view-gantt .project-page-head.wlf-lift .project-page-sub:not(#_a):not(#_b):not(#_c):not(#_d){display:none !important}
+}
+/* Calculator: three equal white buttons */
+html body #appShell #view-calc .wlf-lift .wlf-calc-head:not(#_a):not(#_b):not(#_c){display:grid !important;grid-auto-flow:column;grid-auto-columns:minmax(0,176px);justify-content:start !important;gap:8px;margin:12px 0 0 !important}
+html body #appShell #view-calc .wlf-lift .wlf-calc-head .block-sub:not(#_a){display:none !important}
+html body #appShell #view-calc .wlf-lift .wlf-calc-head button.submit-btn:not(#_a):not(#_b):not(#_c){display:flex;align-items:center;justify-content:center;gap:7px;width:100% !important;min-height:40px;margin:0 !important;padding:8px 12px !important;border:0 !important;border-radius:10px !important;background:#fff !important;color:#3D34BE !important;font:600 13px/1.2 'IBM Plex Sans',sans-serif !important;box-shadow:none !important;transition:transform .18s ease,box-shadow .18s ease}
+html body #appShell #view-calc .wlf-lift .wlf-calc-head button.submit-btn[style*="none"]:not(#_a):not(#_b):not(#_c){display:none !important}
+#view-calc .wlf-calc-head button svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){ html body #appShell #view-calc .wlf-lift .wlf-calc-head button.submit-btn:not(#_a):not(#_b):not(#_c):hover,html body #appShell #view-gantt .project-page-head.wlf-lift .project-add-btn:not(#_a):not(#_b):not(#_c):hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,.18) !important} }
+html body #appShell #view-calc .wlf-lift .wlf-calc-head button.submit-btn:not(#_a):not(#_b):not(#_c):active,html body #appShell #view-gantt .project-page-head.wlf-lift .project-add-btn:not(#_a):not(#_b):not(#_c):active{transform:scale(.97)}
+@media (max-width:600px){
+ html body #appShell #view-calc .wlf-lift .wlf-calc-head:not(#_a):not(#_b):not(#_c){grid-auto-columns:minmax(0,1fr);justify-content:stretch !important}
+ html body #appShell #view-calc .wlf-lift .wlf-calc-head button.submit-btn:not(#_a):not(#_b):not(#_c){flex-direction:column;gap:4px;min-height:56px;padding:8px 4px !important;font-size:12px !important}
+ #view-calc .wlf-calc-head button .lg{display:none} #view-calc .wlf-calc-head button .sh{display:inline !important}
+}
+#view-calc .wlf-calc-head button .sh{display:none}
+/* Needs attention: the moving line reads clearly, regular weight, smaller than the heading */
+html body #wlfNeed:not(.clear) .nsub:not(#_a):not(#_b){font-weight:400 !important;color:#fff !important;opacity:1 !important}
+html body #wlfNeed .nsub .tk span:not(#_a):not(#_b){font:400 13px/1.5 'IBM Plex Sans',sans-serif !important;color:#fff !important;opacity:.95}
+html body #wlfNeed .nsub .tk span:not(#_a):not(#_b)::after{opacity:.5}
+@media (max-width:600px){ html body #wlfNeed .nsub .tk span:not(#_a):not(#_b){font-size:12.5px !important} }
+#wlfNeed .nc.wlf-pop{animation:wlfBadgePop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes wlfBadgePop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+/* LIVE dot: steady dot with a soft ring */
+html body .wl-head i:not(#_a){position:relative;animation:none !important;opacity:1}
+.wl-head i::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #F0685C;animation:wlfPing 1.8s ease-out infinite}
+@keyframes wlfPing{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+/* cards lift on hover, press in on tap */
+:is(#wlfSum>div,#view-gantt .project-kpi-card,#wlfNeed .nhead){transition:transform .18s ease,box-shadow .18s ease}
+@media (hover:hover){ :is(#wlfSum>div,#view-gantt .project-kpi-card):hover{transform:translateY(-2px)} }
+:is(#wlfSum>div,#view-gantt .project-kpi-card,#wlfNeed .nhead):active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){ .wl-head i::after,#wlfNeed .nc.wlf-pop{animation:none !important} :is(#wlfSum>div,#view-gantt .project-kpi-card,#wlfNeed .nhead){transition:none} }
+</style>
+<script id="wlfV88Js">
+(function(){
+  const $=id=>document.getElementById(id);
+  const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Calculator buttons: plain line icon + label (short label on phones)
+  const ICON={
+    wlfCalcConvert:['<path d="M4 8h13l-3-3M20 16H7l3 3"/>','Unit converter','Units'],
+    wlfMotorBtn:['<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>','Update motor data','Motor data'],
+    wlfRulesBtn:['<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>','Calculator rules','Rules']};
+  function dressCalc(){ Object.entries(ICON).forEach(([id,[p,lg,sh]])=>{ const b=$(id); if(!b||b.dataset.wlfI) return; b.dataset.wlfI='1';
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg><span class="lg">'+lg+'</span><span class="sh">'+sh+'</span>'; b.setAttribute('aria-label',lg); }); }
+  dressCalc(); setTimeout(dressCalc,1500); setTimeout(dressCalc,4000);
+  // numbers count up when the page opens
+  function count(el){
+    if(el._wlfRun) return;
+    const m=el.textContent.trim().match(/^(\d+)(\/\d+)?$/); if(!m||calm()) return;
+    const n=+m[1], rest=m[2]||''; if(n<3) return;
+    const t0=performance.now(); let last=null; el._wlfRun=true;
+    const step=t=>{ if(last!==null&&el.textContent!==last){ el._wlfRun=false; return; } const p=Math.min(1,(t-t0)/750), v=String(Math.round(n*(1-Math.pow(1-p,3))))+rest;
+      el.textContent=v; last=v; if(p<1) requestAnimationFrame(step); else el._wlfRun=false; };
+    requestAnimationFrame(step);
+  }
+  const GROUPS={'view-home':'#wlfSum>div>b','view-gantt':'.project-kpi-value'};
+  Object.entries(GROUPS).forEach(([vid,sel])=>{
+    const view=$(vid); if(!view) return; let was=view.classList.contains('active'), armed=true;
+    const run=()=>{ view.querySelectorAll(sel).forEach(el=>{ if(/^\d/.test(el.textContent.trim())) count(el); else armed=true; }); };
+    new MutationObserver(()=>{ const on=view.classList.contains('active'); if(on&&!was) run(); was=on; }).observe(view,{attributes:true,attributeFilter:['class']});
+    const first=()=>{ if(!armed||!view.classList.contains('active')) return; const els=[...view.querySelectorAll(sel)]; if(els.length&&els.every(e=>/^\d/.test(e.textContent.trim()))){ armed=false; run(); } };
+    new MutationObserver(()=>setTimeout(first,0)).observe(view,{childList:true,subtree:true,characterData:true});
+    setTimeout(first,600);
+  });
+  // Needs attention count pops when it changes
+  let seen=null;
+  const pop=()=>{ const nc=document.querySelector('#wlfNeed .nc'); if(!nc) return; const t=nc.textContent; if(seen!==null&&t!==seen){ nc.classList.remove('wlf-pop'); void nc.offsetWidth; nc.classList.add('wlf-pop'); } seen=t; };
+  const need=$('wlfNeed'); if(need) new MutationObserver(pop).observe(need,{childList:true,subtree:true,characterData:true}); else setTimeout(()=>{ const n=$('wlfNeed'); n&&new MutationObserver(pop).observe(n,{childList:true,subtree:true,characterData:true}); },2000);
 })();
 </script>
 </body>
