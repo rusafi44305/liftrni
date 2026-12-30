@@ -8423,9 +8423,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-30', summary:'Version 6.7: push campaign inbox messages arrive in real time (wlf_push_deliveries).' },
     { date:'2026-12-30', summary:'Version 6.6: sliding theme switch, notification drops into the bell, animated announcement card (block wlfV66).' },
     { date:'2026-12-30', summary:'Version 6.5: Installation Feedback submit popup with code and Viber button; first box name and popup words editable in Admin (block wlfV65).' },
-    { date:'2026-12-30', summary:'Version 6.4: activity card visibility set by Superadmin in Access Control (block wlfV61, table wlf_kpi_access).' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19777,11 +19777,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=47; // updates since Version 2.0
+  const TOTAL=48; // updates since Version 2.0
   const LOG=[
+    {v:'6.7',date:'30 Dec 2026',notes:['Admin push messages now arrive at once with the new notification animation.']},
     {v:'6.6',date:'30 Dec 2026',notes:['Smoother theme switch, new notification animation and announcement popup.']},
     {v:'6.5',date:'30 Dec 2026',notes:['Installation Feedback: new form, and a popup with the code and a Viber button.']},
-    {v:'6.4',date:'30 Dec 2026',notes:['Superadmin can choose who sees the activity card.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -19888,6 +19888,15 @@ window.wlfBoss=function(kind,q){
     box.appendChild(t); while(box.children.length>3) box.firstChild.remove();
     setTimeout(()=>t.remove(),9000);
   }
+  // Admin push campaign messages meant for the in-app inbox use the same drop-in notice
+  function pushArrived(n){
+    loadNotifications();
+    if(!n||!['inapp','both'].includes(n.channel)) return;
+    let text=[n.title,n.body].filter(Boolean).join(': '); if(text.length>90) text=text.slice(0,88)+'…';
+    const go=()=>markWlfPushDeliveryRead(n.id,n.target_view||'home');
+    if(window.wlfNote&&window.wlfNote(text,go)) return;
+    toast(text);
+  }
   let channel=null, owner=null, wait=null;
   const later=()=>{ clearTimeout(wait); wait=setTimeout(redraw,400); };
   function connect(){
@@ -19896,7 +19905,8 @@ window.wlfBoss=function(kind,q){
     if(channel) sb.removeChannel(channel);
     channel=null; owner=id; if(!id) return;
     channel=sb.channel('wlf-live-'+id)
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+id},p=>{ toast(p.new.message); loadNotifications(); later(); });
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+id},p=>{ toast(p.new.message); loadNotifications(); later(); })
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'wlf_push_deliveries',filter:'user_id=eq.'+id},p=>pushArrived(p.new));
     ['presales_queries','presales_messages','installfb_items','installfb_messages'].forEach(table=>channel.on('postgres_changes',{event:'*',schema:'public',table},later));
     channel.subscribe();
   }
