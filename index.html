@@ -8435,9 +8435,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.48: white corners fixed on the phone project pop-up.' },
     { date:'2026-12-31', summary:'Version 6.47: activity lists open each entry in a small details window.' },
     { date:'2026-12-31', summary:'Version 6.46: open details from Recent activity and the LIVE bar.' },
-    { date:'2026-12-31', summary:'Version 6.45: security tightened and the old Google setup option closed.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19874,11 +19874,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=88; // updates since Version 2.0
+  const TOTAL=89; // updates since Version 2.0
   const LOG=[
+    {v:'6.48',date:'31 Dec 2026',notes:['Phone: fixed the white spots at the two top corners of the project pop-up.']},
     {v:'6.47',date:'31 Dec 2026',notes:['Category logs, search results and task lists: tap a line to see the full details.','Edit and Delete are now inside that window, with arrows for the previous and next entry.']},
     {v:'6.46',date:'31 Dec 2026',notes:['Recent activity: tap a line to see the full details in a small window.','LIVE bar: tap a name to see their current work; tap a project to open it.']},
-    {v:'6.45',date:'31 Dec 2026',notes:['Stronger security for the website and its outside libraries.','Old Google setup option on the sign-in page is now closed.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -25324,7 +25324,7 @@ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full.wlf-l
  .wlfg-facts{grid-template-columns:1fr 1fr}
  .wlfg-act{flex-wrap:wrap}
  html body #appShell #view-gantt #devGanttRows .wlfg button.wlfg-full:not(#_a):not(#_b){width:100%;margin:0}
- html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b){left:0;top:auto;bottom:0;translate:none;width:100vw;max-height:92vh;max-height:92dvh;border-radius:18px 18px 0 0}
+ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b){left:0;top:auto;bottom:0;translate:none;width:100vw;max-height:92vh;max-height:92dvh;border-radius:18px 18px 0 0;clip-path:inset(0 round 18px 18px 0 0);isolation:isolate}
  .wlf-sh{padding:12px}.wlf-sh h2{font-size:17px}.wlf-sh .big{padding:5px 9px}.wlf-sh .big b{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){#devGanttRows .wlfg,#devGanttRows .wlfg *,.wlf-back{animation:none !important;transition:none !important}}
