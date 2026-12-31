@@ -8435,9 +8435,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.47: activity lists open each entry in a small details window.' },
     { date:'2026-12-31', summary:'Version 6.46: open details from Recent activity and the LIVE bar.' },
     { date:'2026-12-31', summary:'Version 6.45: security tightened and the old Google setup option closed.' },
-    { date:'2026-12-31', summary:'Version 6.44: floor number only on the selected menu and a rolling page name.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19874,11 +19874,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=87; // updates since Version 2.0
+  const TOTAL=88; // updates since Version 2.0
   const LOG=[
+    {v:'6.47',date:'31 Dec 2026',notes:['Category logs, search results and task lists: tap a line to see the full details.','Edit and Delete are now inside that window, with arrows for the previous and next entry.']},
     {v:'6.46',date:'31 Dec 2026',notes:['Recent activity: tap a line to see the full details in a small window.','LIVE bar: tap a name to see their current work; tap a project to open it.']},
     {v:'6.45',date:'31 Dec 2026',notes:['Stronger security for the website and its outside libraries.','Old Google setup option on the sign-in page is now closed.']},
-    {v:'6.44',date:'31 Dec 2026',notes:['Side menu: only the selected page shows its floor number.','Page name now rolls like a lift display when you change pages.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22231,6 +22231,7 @@ html body #appShell #catLogCards .cat-row-actions .btn:is(:hover,:focus-visible)
   };
   const popup=id=>({ open:()=>shown($(id)), close:()=>{ const el=$(id); pressClose(el); if(el.isConnected&&shown(el)) el.remove(); } });
   const LAYERS=[
+    { open:()=>!!window.wlfRowIsOpen&&window.wlfRowIsOpen(), close:()=>window.wlfRowClose() },
     ...['wlfRules','wlfMailShade','wlfVerShade','wlfFindBox','wlfPick','wlfMotorBox','wpmShade','quickGroupEditOverlay','editQuickLinkOverlay','scoringInfoOverlay','quickLinksOverlay','importBackupOverlay','restoreBackupOverlay','announcementOverlay','quickAddModalOverlay','addFieldModalOverlay','fieldOptionsModalOverlay'].map(popup),
     { open:()=>shown($('formPopupOverlay')), close:()=>closeFormPopup() },
     { open:()=>shown($('editModal')), close:()=>closeEditModal() },
@@ -25702,6 +25703,159 @@ html body #appShell header.topnav #wlfPageTitle.wlf-rolling:not(#_a):not(#_b){op
     if(t===b){ e.stopPropagation(); person(who); }
     else if(t.dataset.list==='gantt'&&canProj()){ e.stopPropagation(); goProject((who.projects||[])[[...item.querySelectorAll('.wl-k-proj')].indexOf(t)]); }
   },true);
+})();
+</script>
+<style id="wlfV106Css">
+#wlfRow{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(10,18,36,.45)}
+#wlfRow.open{display:flex;animation:actFade .2s ease both}
+#wlfRow .box{width:min(440px,calc(100vw - 28px));max-height:82vh;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#14233D);border-radius:16px;border-top:3px solid var(--cx,#1D6FD9);box-shadow:0 22px 55px rgba(5,12,35,.3);overflow:hidden;animation:actUp .28s cubic-bezier(.2,.8,.2,1) both;font-family:'IBM Plex Sans',sans-serif}
+#wlfRow .hd{display:flex;gap:10px;align-items:flex-start;padding:14px 14px 10px 18px;border-bottom:1px solid var(--border,#e3e7ee)}
+#wlfRow .hd>div{flex:1;min-width:0}
+#wlfRow .cat{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--cx,#1D6FD9)}
+#wlfRow h3{margin:3px 0 0;font:700 21px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;overflow-wrap:anywhere}
+#wlfRow .by{margin-top:3px;font-size:12px;color:var(--text-faint,#667)}
+#wlfRow .x{border:0;background:none;color:var(--text-faint,#667);font-size:16px;width:30px;height:30px;border-radius:8px;cursor:pointer}
+#wlfRow .x:hover{background:var(--surface-alt,#eff1f6)}
+#wlfRow [hidden]{display:none !important}
+#wlfRow dl{margin:0;padding:6px 18px 12px;overflow:auto;overscroll-behavior:contain}
+#wlfRow dl>div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--border,#eef0f4);font-size:13.5px;line-height:1.4}
+#wlfRow dl>div:last-child{border-bottom:0}
+#wlfRow dt{color:var(--text-faint,#667);font-size:12px}
+#wlfRow dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+#wlfRow .ft{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--border,#e3e7ee)}
+#wlfRow .ft button{border:1px solid var(--border,#dfe3ea);background:var(--surface,#fff);color:var(--text,#14233D);border-radius:9px;padding:8px 13px;font:600 12.5px 'IBM Plex Sans',sans-serif;cursor:pointer;transition:transform .15s,border-color .2s}
+#wlfRow .ft button:hover{border-color:var(--cx,#1D6FD9);transform:translateY(-1px)}
+#wlfRow .ft button.go{background:#0B57A6;border-color:#0B57A6;color:#fff}
+@media(max-width:600px){#wlfRow{align-items:flex-end}#wlfRow .box{width:100%;border-radius:18px 18px 0 0;animation-name:actSheet}#wlfRow dl>div{grid-template-columns:104px minmax(0,1fr)}}
+@keyframes actFade{from{opacity:0}}@keyframes actUp{from{opacity:0;transform:translate(var(--dx,0px),var(--dy,16px)) scale(.9)}}@keyframes actSheet{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){#wlfRow,#wlfRow .box{animation:none !important}}
+#wlfRow .list{padding:8px 12px 12px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
+#wlfRow .list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--border,#e3e7ee);border-left:3px solid var(--k);background:var(--surface,#fff);color:var(--text,#14233D);border-radius:10px;padding:9px 11px;cursor:pointer;font:600 13.5px/1.35 'IBM Plex Sans',sans-serif;transition:transform .18s,background .18s}
+#wlfRow .list button:hover{background:var(--surface-alt,#f1f4f9);transform:translateX(3px)}
+#wlfRow .list span{flex:1;min-width:0;overflow-wrap:anywhere}
+#wlfRow .list small{display:block;font-weight:500;font-size:11.5px;color:var(--text-faint,#667)}
+#wlfRow .list button::after{content:'›';font-size:20px;color:var(--text-faint,#667)}
+#wlfRow .box{animation:actUp .36s cubic-bezier(.16,1,.3,1) both !important}
+#wlfRow dl>div,#wlfRow .list button{animation:actRow .34s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 40ms + 90ms)}
+#wlfRow .list button:hover{transform:translateX(3px)}
+#wlfRow.open.closing{animation:actFadeOut .22s ease forwards;pointer-events:none}
+#wlfRow.open.closing .box{animation:actDown .22s cubic-bezier(.4,0,1,1) forwards !important}
+@media(max-width:600px){#wlfRow .box{animation:actSheet .38s cubic-bezier(.16,1,.3,1) both !important}#wlfRow.open.closing .box{animation:actSheetOut .22s cubic-bezier(.4,0,1,1) forwards !important}}
+@keyframes actRow{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+@keyframes actFadeOut{to{opacity:0}}@keyframes actDown{to{opacity:0;transform:translate(calc(var(--dx,0px) * .5),calc(var(--dy,16px) * .5)) scale(.95)}}@keyframes actSheetOut{to{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){#wlfRow,#wlfRow .box,#wlfRow dl>div,#wlfRow .list button{animation:none !important}}
+
+#wlfRow .hd{gap:4px}
+#wlfRow .hd .nv{border:0;background:none;color:var(--text-faint,#667);font-size:20px;line-height:1;width:30px;height:30px;border-radius:8px;cursor:pointer}
+#wlfRow .hd .nv:hover{background:var(--surface-alt,#eff1f6)} #wlfRow .hd .nv:disabled{opacity:.25;cursor:default;background:none}
+#wlfRow .body{overflow:auto;overscroll-behavior:contain;min-height:0} #wlfRow .body dl{overflow:visible}
+#wlfRow .body>details{margin:0 18px 12px !important}
+#wlfRow .body.turn{animation:rowTurn .26s ease both} @keyframes rowTurn{from{opacity:0;translate:var(--tx,18px) 0}}
+#wlfRow .ft button.del{color:#C62F3B;margin-right:auto}
+html[data-theme="dark"] #wlfRow .ft button.del{color:#FF8A93}
+html body #appShell :is(#catLogCards .cat-log-row,#liftSearchResult .search-result-row,#myTasksList .mytask-item,#dashInspectDetailList .cat-log-row){cursor:pointer;position:relative}
+html body #appShell :is(#catLogCards .cat-log-row,#liftSearchResult .search-result-row,#myTasksList .mytask-item,#dashInspectDetailList .cat-log-row) .search-result-details,html body #appShell :is(#catLogCards .cat-log-row,#liftSearchResult .search-result-row,#myTasksList .mytask-item,#dashInspectDetailList .cat-log-row) :is(button.view-details,button.search-view-btn,button.edit,button.remove){display:none !important}
+html body #appShell :is(#catLogCards .cat-log-row,#liftSearchResult .search-result-row,#myTasksList .mytask-item,#dashInspectDetailList .cat-log-row)::selection{background:transparent}
+html body #appShell :is(#catLogCards .cat-log-row,#liftSearchResult .search-result-row,#myTasksList .mytask-item,#dashInspectDetailList .cat-log-row) .wlf-chev{position:absolute;right:8px;top:50%;translate:0 -50%;font:400 20px/1 'IBM Plex Sans',sans-serif;color:var(--text-faint);pointer-events:none;transition:translate .2s,color .2s}
+html body #appShell :is(#catLogCards .cat-log-row,#liftSearchResult .search-result-row,#myTasksList .mytask-item,#dashInspectDetailList .cat-log-row):hover .wlf-chev{translate:4px -50%;color:var(--accent,#0B57A6)}
+html body #appShell :is(#catLogCards .cat-log-row,#liftSearchResult .search-result-row,#myTasksList .mytask-item,#dashInspectDetailList .cat-log-row).wlf-sel .wlf-chev{color:var(--accent,#0B57A6)}
+html body #appShell #catLogCards .cat-log-row>.cat-row-summary{padding-right:26px !important}
+html body #appShell #catLogCards .cat-row-desc{display:none !important}
+html body #appShell #liftSearchResult .search-result-row>.search-result-summary{padding-right:26px !important}
+html body #appShell #myTasksList .mytask-item{padding-right:28px !important}
+html body #appShell #myTasksList .mt-desc{display:none !important}
+html body #appShell #dashInspectDetailList .cat-log-row{padding-right:30px !important}
+
+</style>
+<script id="wlfV106Js">
+/* Activity lists: tap a line to see it in the same small window as Recent activity.
+   It copies what the line already holds; Edit and Delete press the line's own buttons, so rules stay unchanged. */
+(function(){
+  const LISTS='#catLogCards,#liftSearchResult,#myTasksList,#dashInspectDetailList';
+  const ROW='.cat-log-row,.search-result-row,.mytask-item';
+  const box=document.createElement('div'); box.id='wlfRow';
+  box.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-label="Activity details"><div class="hd"><div><div class="cat"></div><h3></h3><div class="by"></div></div><button type="button" class="nv" data-go="-1" aria-label="Previous entry">‹</button><button type="button" class="nv" data-go="1" aria-label="Next entry">›</button><button type="button" class="x" aria-label="Close">✕</button></div><div class="body"></div><div class="ft"></div></div>';
+  document.body.appendChild(box);
+  const q=s=>box.querySelector(s);
+  let shut=null, cur=null, px=0, py=0;
+  document.addEventListener('pointerdown',e=>{ px=e.clientX; py=e.clientY; },true);
+  const isOpen=()=>box.classList.contains('open')&&!box.classList.contains('closing');
+  const close=()=>{ if(!isOpen()) return; box.classList.add('closing'); cur&&cur.classList.remove('wlf-sel'); shut=setTimeout(()=>box.classList.remove('open','closing'),220); };
+  window.wlfRowClose=close; window.wlfRowIsOpen=isOpen;
+  const el=(tag,text,cls)=>{ const e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; };
+  const txt=(r,s)=>{ const e=r.querySelector(s); return e?e.textContent.replace(/\s+/g,' ').trim():''; };
+  const siblings=()=>cur&&cur.parentNode?[...cur.parentNode.children].filter(r=>r.matches(ROW)&&r.offsetParent):[];
+  function read(r){
+    const list=r.closest(LISTS).id, o={title:'',cat:'',colorEl:r.querySelector('.tag'),who:'',date:'',status:'',lift:'',note:''};
+    o.cat=txt(r,'.tag');
+    if(list==='catLogCards'){
+      o.title=txt(r,'.cat-row-title'); o.who=txt(r,'.cat-row-owner span'); o.date=txt(r,'.cat-row-date'); o.status=txt(r,'.cat-row-status:not(.empty)');
+      o.lift=txt(r,'.cat-row-lift-pill').replace(/^Lift\s*/,''); o.note=txt(r,'.cat-row-desc');
+      try{ o.cat=catMeta[currentCatKey].name; }catch(e){}
+    }else if(list==='liftSearchResult'){
+      o.title=txt(r,'.search-result-title'); o.who=txt(r,'.search-result-owner span'); o.date=txt(r,'.search-result-date'); o.status=txt(r,'.search-result-status');
+      const c=txt(r,'.search-result-context'); if(/^Lift /.test(c)) o.lift=c.slice(5);
+    }else{
+      const t=r.querySelector('.mt-title')||r.querySelector('.cat-log-title-block>div');
+      if(t){ const m=t.querySelector('.mono'); o.lift=m?m.textContent.trim():''; o.title=t.textContent.replace(/ — Lift .*$/,'').trim(); }
+      o.date=txt(r,'.t-date')||txt(r,'.cat-log-meta-block .mono'); o.note=txt(r,'.mt-desc');
+    }
+    if(o.status==='—') o.status='';
+    return o;
+  }
+  function fill(r){
+    cur&&cur.classList.remove('wlf-sel'); cur=r; r.classList.add('wlf-sel');
+    const o=read(r), tag=o.colorEl;
+    const color=tag?getComputedStyle(tag).color:(getComputedStyle(r).getPropertyValue('--wx').trim()||'#1D6FD9');
+    q('.box').style.setProperty('--cx',color);
+    q('.cat').textContent=o.cat||'Activity'; q('h3').textContent=o.title||'Activity';
+    q('.by').textContent=[o.who,o.date,o.status].filter(Boolean).join(' · ');
+    const body=q('.body'), dl=el('dl'); body.textContent=''; body.scrollTop=0;
+    const seen=[];
+    const add=(k,v)=>{ if(!v||v==='— None —') return; seen.push(v.replace(/\s+/g,' ').trim()); const d=el('div'); d.append(el('dt',k),el('dd',v)); d.style.setProperty('--i',Math.min(dl.children.length,10)); dl.append(d); };
+    add('Lift ID',o.lift);
+    r.querySelectorAll('.search-result-details .detail-field').forEach(f=>{ const k=txt(f,'.detail-k'), v=(f.querySelector('.detail-v')||{}).textContent||''; if(k==='Lift ID'&&o.lift) return; add(k,v); });
+    if(o.note&&!seen.includes(o.note)) add('Note',o.note);
+    if(!dl.children.length) add('Note','No more details were entered for this work.');
+    body.append(dl);
+    const hist=r.querySelector('.search-result-details details'); if(hist){ const h=hist.cloneNode(true); h.open=false; body.append(h); }
+    const ft=q('.ft'); ft.textContent='';
+    const btn=(text,cls,fn)=>{ const b=el('button',text,cls); b.type='button'; b.onclick=fn; ft.append(b); };
+    const own=r.querySelector('button.edit'), rm=r.querySelector('button.remove');
+    if(rm) btn('Delete','del',()=>{ close(); rm.click(); });
+    if(o.lift&&r.closest('#liftSearchResult')===null) btn('Lift history','',()=>{ close(); showView('search'); onViewShown('search'); const i=document.getElementById('liftSearchInput'); if(i){ i.value=o.lift; runLiftSearch(); } });
+    if(own) btn('Edit','go',()=>{ close(); own.click(); });
+    ft.hidden=!ft.children.length;
+    const a=siblings(), n=a.indexOf(r);
+    q('[data-go="-1"]').disabled=n<1; q('[data-go="1"]').disabled=n<0||n===a.length-1;
+  }
+  function open(r){
+    clearTimeout(shut); box.classList.remove('closing'); fill(r); q('.body').classList.remove('turn');
+    const b=q('.box').style; b.setProperty('--dx',px?Math.round((px-innerWidth/2)*.18)+'px':'0px'); b.setProperty('--dy',py?Math.round((py-innerHeight/2)*.18)+'px':'16px');
+    box.classList.add('open'); q('.x').focus({preventScroll:true});
+  }
+  function step(n){
+    const a=siblings(), r=a[a.indexOf(cur)+n]; if(!r) return;
+    const body=q('.body'); body.classList.remove('turn'); fill(r); body.style.setProperty('--tx',n*18+'px'); void body.offsetWidth; body.classList.add('turn');
+  }
+  box.addEventListener('click',e=>{ if(e.target===box||e.target.closest('.x')) return close(); const g=e.target.closest('.nv'); if(g) step(+g.dataset.go); });
+  const hit=e=>{ const t=e.target; if(!t.closest||t.closest('button,a,input,select,textarea,summary')) return null; const r=t.closest(ROW); return r&&r.closest(LISTS)?r:null; };
+  // window + capture: runs before the older tap-to-unfold handlers, which this replaces
+  window.addEventListener('click',e=>{ const r=hit(e); if(!r) return; e.stopImmediatePropagation(); e.preventDefault(); open(r); },true);
+  window.addEventListener('keydown',e=>{
+    if(isOpen()){
+      if(e.key==='Escape'){ close(); e.stopImmediatePropagation(); }
+      else if(e.key==='ArrowRight') step(1); else if(e.key==='ArrowLeft') step(-1);
+      return;
+    }
+    if(e.key==='Enter'||e.key===' '){ const r=e.target.matches&&e.target.matches(ROW)?hit(e):null; if(r){ e.preventDefault(); e.stopImmediatePropagation(); open(r); } }
+  },true);
+  // a small arrow on every line, and keyboard focus
+  const dress=()=>document.querySelectorAll(LISTS).forEach(l=>l.querySelectorAll(ROW).forEach(r=>{
+    if(!r.querySelector(':scope>.wlf-chev')){ const c=el('span','›','wlf-chev'); c.setAttribute('aria-hidden','true'); r.append(c); r.tabIndex=0; }
+  }));
+  let due=0; const later=()=>{ if(!due) due=requestAnimationFrame(()=>{ due=0; dress(); }); };
+  document.querySelectorAll(LISTS).forEach(l=>new MutationObserver(later).observe(l,{childList:true,subtree:true})); dress();
 })();
 </script>
 </body>
