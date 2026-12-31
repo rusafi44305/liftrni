@@ -8435,9 +8435,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.50: project pop-up no longer flickers or opens twice.' },
     { date:'2026-12-31', summary:'Version 6.49: smoother project pop-up on the phone.' },
     { date:'2026-12-31', summary:'Version 6.48: white corners fixed on the phone project pop-up.' },
-    { date:'2026-12-31', summary:'Version 6.47: activity lists open each entry in a small details window.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -16681,7 +16681,11 @@ for a competing inline style first.`;
   }
 
  
+  let ganttRenderWaiting = false; // fresh data arrived while a project pop-up was open
   function renderGanttRows(){
+    // Redrawing the list now would throw away the open pop-up and open it again (a visible flicker).
+    if(document.querySelector('#devGanttRows .gantt-project-card.wlf-full')){ ganttRenderWaiting = true; return; }
+    ganttRenderWaiting = false;
     const leadFilter = document.getElementById('devFilterLead').value;
     const collabFilter = document.getElementById('devFilterCollab').value;
     const impactFilter = document.getElementById('devFilterImpact').value;
@@ -19874,11 +19878,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=90; // updates since Version 2.0
+  const TOTAL=91; // updates since Version 2.0
   const LOG=[
+    {v:'6.50',date:'31 Dec 2026',notes:['Project pop-up no longer flickers or opens twice while new data loads.','Updates now show the next time you open the site.']},
     {v:'6.49',date:'31 Dec 2026',notes:['Phone: the project pop-up now opens and closes smoothly at one steady size.','Phone: redrawn top corners of the project pop-up.']},
     {v:'6.48',date:'31 Dec 2026',notes:['Phone: fixed the white spots at the two top corners of the project pop-up.']},
-    {v:'6.47',date:'31 Dec 2026',notes:['Category logs, search results and task lists: tap a line to see the full details.','Edit and Delete are now inside that window, with arrows for the previous and next entry.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -25387,6 +25391,11 @@ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full.wlf-l
   function unflat(){ const els=[...document.querySelectorAll('.wlf-flat')]; els.forEach(e=>e.classList.remove('wlf-flat')); document.documentElement.classList.remove('wlf-sheet-on');
     // do not replay the page's entrance animation when the pop-up closes
     els.forEach(e=>e.getAnimations&&e.getAnimations().forEach(a=>{ try{ a.finish(); }catch(_){} })); }
+  // draw the newer list quietly, after the pop-up has gone
+  function redrawWaiting(){
+    setTimeout(()=>{ if(!ganttRenderWaiting || list.querySelector('.wlf-full')) return; renderGanttRows();
+      requestAnimationFrame(()=>list.getAnimations&&list.getAnimations({subtree:true}).forEach(a=>{ try{ a.finish(); }catch(_){} })); },0);
+  }
   function close(card){
     if(card.classList.contains('wlf-leaving')) return;
     card.classList.add('wlf-leaving');
@@ -25395,7 +25404,7 @@ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full.wlf-l
   function state(card,shell){
     const on=shell.style.display!=='none';
     if(on===card.classList.contains('wlf-full')) return;
-    if(!on){ fullId=null; card.classList.remove('wlf-full'); card.querySelector(':scope>.wlf-back')?.remove(); if(!list.querySelector('.wlf-full')) unflat(); return; }
+    if(!on){ fullId=null; card.classList.remove('wlf-full'); card.querySelector(':scope>.wlf-back')?.remove(); if(!list.querySelector('.wlf-full')){ unflat(); redrawWaiting(); } return; }
     const p=project(card); if(!p) return;
     card.classList.add('wlf-full'); fullId=card.dataset.proj;
     for(let n=card;n&&n!==document.body;n=n.parentElement) n.classList.add('wlf-flat');

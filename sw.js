@@ -18,7 +18,9 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  event.respondWith(fetch(event.request));
+  // The page itself is always re-checked with the server, so an update shows on the next open.
+  const req = event.request;
+  event.respondWith(req.mode === 'navigate' ? fetch(req, { cache: 'no-cache' }).catch(() => fetch(req)) : fetch(req));
 });
 
 // Push notifications (2026-11-26): SAME service worker, no extra scope, no caching.
