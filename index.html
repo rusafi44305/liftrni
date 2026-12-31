@@ -8435,9 +8435,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.51: project pop-up stays closed and moves more smoothly.' },
     { date:'2026-12-31', summary:'Version 6.50: project pop-up no longer flickers or opens twice.' },
     { date:'2026-12-31', summary:'Version 6.49: smoother project pop-up on the phone.' },
-    { date:'2026-12-31', summary:'Version 6.48: white corners fixed on the phone project pop-up.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19878,11 +19878,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=91; // updates since Version 2.0
+  const TOTAL=92; // updates since Version 2.0
   const LOG=[
+    {v:'6.51',date:'31 Dec 2026',notes:['Project pop-up no longer opens again after you close it.','Phone: softer opening, loading and closing of the pop-up.']},
     {v:'6.50',date:'31 Dec 2026',notes:['Project pop-up no longer flickers or opens twice while new data loads.','Updates now show the next time you open the site.']},
     {v:'6.49',date:'31 Dec 2026',notes:['Phone: the project pop-up now opens and closes smoothly at one steady size.','Phone: redrawn top corners of the project pop-up.']},
-    {v:'6.48',date:'31 Dec 2026',notes:['Phone: fixed the white spots at the two top corners of the project pop-up.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -25168,7 +25168,7 @@ html body #appShell #adminMinimalRoot #wlfRules.inpane .cr-caps input[type=check
     bar(); isolate(el);
     if(el!==cur.el){ cur.el=el; el.classList.add('wlf-fitem');
       if(el.tagName==='DETAILS') el.open=true;
-      if(cur.type==='project'){ const shell=document.getElementById('projExpanded-'+cur.id); if(shell && getComputedStyle(shell).display==='none') window.toggleProjectDetailsInline(cur.id); }
+      if(cur.type==='project' && !cur.opened){ cur.opened=true; const shell=document.getElementById('projExpanded-'+cur.id); if(shell && getComputedStyle(shell).display==='none') window.toggleProjectDetailsInline(cur.id); }
       window.scrollTo({top:0}); document.querySelector('.main')?.scrollTo({top:0});
     }
     return true;
@@ -25872,14 +25872,22 @@ html body #appShell #dashInspectDetailList .cat-log-row{padding-right:30px !impo
 <style id="wlfV107Css">
 /* phone project pop-up: one steady size, slides up and down without fading; only the blue header draws the round corners */
 @media (max-width:700px){
- html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b){height:90vh;height:90dvh;background:linear-gradient(transparent 44px,var(--bg) 44px) !important;box-shadow:none;animation:wlfUp7 .38s cubic-bezier(.22,.9,.3,1) both}
+ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b){height:90vh;height:90dvh;background:linear-gradient(transparent 44px,var(--bg) 44px) !important;box-shadow:none;animation:wlfUp7 .46s cubic-bezier(.2,.85,.25,1) both;will-change:transform}
  html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell>.wlf-sh:not(#_a):not(#_b){border-radius:18px 18px 0 0}
  html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell>:not(.wlf-sh):not(#_a):not(#_b){animation:none}
- html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full.wlf-leaving>.project-expanded-shell:not(#_a):not(#_b){animation:wlfDown7 .22s cubic-bezier(.4,0,1,1) forwards}
+ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full.wlf-leaving>.project-expanded-shell:not(#_a):not(#_b){animation:wlfDown7 .21s cubic-bezier(.45,0,.8,.6) forwards}
 }
 @keyframes wlfUp7{from{transform:translateY(100%)}}
 @keyframes wlfDown7{to{transform:translateY(100%)}}
-@media (prefers-reduced-motion:reduce){ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b){animation:none !important} }
+/* the dim behind fades out with the pop-up instead of vanishing at once */
+.wlf-leaving>.wlf-back{animation:wlfDim7 .21s ease forwards}
+@keyframes wlfDim7{to{opacity:0}}
+/* details arrive gently; while they load, two soft bars stand in for them */
+html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b) :is(.project-info-column,[id^="projDetailWrap-"])>:not(.placeholder-note){animation:wlfIn7 .36s cubic-bezier(.22,.8,.3,1) both}
+html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full [id^="projDetailWrap-"]>.placeholder-note{font-size:0 !important;height:220px;margin:0 !important;border:0 !important;padding:0 !important;background:linear-gradient(var(--surface) 0 0) top/100% 96px no-repeat,linear-gradient(var(--surface) 0 0) bottom/100% 112px no-repeat !important;border-radius:12px;animation:wlfWait7 1s ease-in-out infinite alternate !important}
+@keyframes wlfIn7{from{opacity:0;transform:translateY(10px)}}
+@keyframes wlfWait7{from{opacity:.45}to{opacity:.9}}
+@media (prefers-reduced-motion:reduce){ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b),html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b) *{animation:none !important} }
 </style>
 </body>
 </html>
