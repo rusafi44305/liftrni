@@ -8435,9 +8435,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.46: open details from Recent activity and the LIVE bar.' },
     { date:'2026-12-31', summary:'Version 6.45: security tightened and the old Google setup option closed.' },
     { date:'2026-12-31', summary:'Version 6.44: floor number only on the selected menu and a rolling page name.' },
-    { date:'2026-12-31', summary:'Version 6.43: new side menu icons with floor numbers and lift-style animation.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -12271,7 +12271,7 @@
   function feedItemHtml(row){
     const cat = catMeta[row.category]?.name || row.category;
     const who = displayName({ full_name: row.employee_full_name, nickname: row.employee_nickname, employee_id: row.employee_code });
-    return `<div class="feed-item">
+    return `<div class="feed-item" data-row="${escapeHtml(JSON.stringify(row))}">
       <div style="display:flex; align-items:center; flex-wrap:wrap; flex-shrink:0;"><span class="tag c-${row.category}">${cat}</span>${subLabelsHtml(row.details)}</div>
       <div class="feed-text"><b>${who}</b> logged <i>${escapeHtml(taskDisplayTitle(row))}</i>${row.lift_id ? ' — Lift <span class="mono">'+escapeHtml(row.lift_id)+'</span>' : ''}
         <div class="feed-meta">${timeAgo(row.created_at)}</div>
@@ -19874,11 +19874,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=86; // updates since Version 2.0
+  const TOTAL=87; // updates since Version 2.0
   const LOG=[
+    {v:'6.46',date:'31 Dec 2026',notes:['Recent activity: tap a line to see the full details in a small window.','LIVE bar: tap a name to see their current work; tap a project to open it.']},
     {v:'6.45',date:'31 Dec 2026',notes:['Stronger security for the website and its outside libraries.','Old Google setup option on the sign-in page is now closed.']},
     {v:'6.44',date:'31 Dec 2026',notes:['Side menu: only the selected page shows its floor number.','Page name now rolls like a lift display when you change pages.']},
-    {v:'6.43',date:'31 Dec 2026',notes:['Side menu: clearer, realistic icons and floor numbers on a guide rail.','A light now travels like a lift to the menu you open.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -25573,6 +25573,135 @@ html body #appShell header.topnav #wlfPageTitle.wlf-rolling:not(#_a):not(#_b){op
   // the highlight is measured again once the chosen row has finished moving
   const nav=document.getElementById('tabs');
   nav&&nav.addEventListener('transitionend',e=>{ if(e.propertyName==='padding-left'&&e.target.classList.contains('active')){ const p=nav.querySelector('.wr-plate'); if(p&&p.classList.contains('on')){ p.style.top=e.target.offsetTop+'px'; p.style.height=e.target.offsetHeight+'px'; } } });
+})();
+</script>
+<style id="wlfV105Css">
+#homeFeed .feed-item,#wlfRecent .rt .set>span{cursor:pointer}
+#wlfRecent .rt .set>span:hover{text-decoration:underline;text-underline-offset:3px}
+#wlfFeedShade #homeFeed .feed-item:hover .feed-text{color:var(--accent,#0B57A6) !important}
+#wlfAct{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(10,18,36,.45)}
+#wlfAct.open{display:flex;animation:actFade .2s ease both}
+#wlfAct .box{width:min(440px,calc(100vw - 28px));max-height:82vh;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#14233D);border-radius:16px;border-top:3px solid var(--cx,#1D6FD9);box-shadow:0 22px 55px rgba(5,12,35,.3);overflow:hidden;animation:actUp .28s cubic-bezier(.2,.8,.2,1) both;font-family:'IBM Plex Sans',sans-serif}
+#wlfAct .hd{display:flex;gap:10px;align-items:flex-start;padding:14px 14px 10px 18px;border-bottom:1px solid var(--border,#e3e7ee)}
+#wlfAct .hd>div{flex:1;min-width:0}
+#wlfAct .cat{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--cx,#1D6FD9)}
+#wlfAct h3{margin:3px 0 0;font:700 21px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;overflow-wrap:anywhere}
+#wlfAct .by{margin-top:3px;font-size:12px;color:var(--text-faint,#667)}
+#wlfAct .x{border:0;background:none;color:var(--text-faint,#667);font-size:16px;width:30px;height:30px;border-radius:8px;cursor:pointer}
+#wlfAct .x:hover{background:var(--surface-alt,#eff1f6)}
+#wlfAct [hidden]{display:none !important}
+#wlfAct dl{margin:0;padding:6px 18px 12px;overflow:auto;overscroll-behavior:contain}
+#wlfAct dl>div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--border,#eef0f4);font-size:13.5px;line-height:1.4}
+#wlfAct dl>div:last-child{border-bottom:0}
+#wlfAct dt{color:var(--text-faint,#667);font-size:12px}
+#wlfAct dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+#wlfAct .ft{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--border,#e3e7ee)}
+#wlfAct .ft button{border:1px solid var(--border,#dfe3ea);background:var(--surface,#fff);color:var(--text,#14233D);border-radius:9px;padding:8px 13px;font:600 12.5px 'IBM Plex Sans',sans-serif;cursor:pointer;transition:transform .15s,border-color .2s}
+#wlfAct .ft button:hover{border-color:var(--cx,#1D6FD9);transform:translateY(-1px)}
+#wlfAct .ft button.go{background:#0B57A6;border-color:#0B57A6;color:#fff}
+@media(max-width:600px){#wlfAct{align-items:flex-end}#wlfAct .box{width:100%;border-radius:18px 18px 0 0;animation-name:actSheet}#wlfAct dl>div{grid-template-columns:104px minmax(0,1fr)}}
+@keyframes actFade{from{opacity:0}}@keyframes actUp{from{opacity:0;transform:translate(var(--dx,0px),var(--dy,16px)) scale(.9)}}@keyframes actSheet{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){#wlfAct,#wlfAct .box{animation:none !important}}
+#wlfAct .list{padding:8px 12px 12px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
+#wlfAct .list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--border,#e3e7ee);border-left:3px solid var(--k);background:var(--surface,#fff);color:var(--text,#14233D);border-radius:10px;padding:9px 11px;cursor:pointer;font:600 13.5px/1.35 'IBM Plex Sans',sans-serif;transition:transform .18s,background .18s}
+#wlfAct .list button:hover{background:var(--surface-alt,#f1f4f9);transform:translateX(3px)}
+#wlfAct .list span{flex:1;min-width:0;overflow-wrap:anywhere}
+#wlfAct .list small{display:block;font-weight:500;font-size:11.5px;color:var(--text-faint,#667)}
+#wlfAct .list button::after{content:'›';font-size:20px;color:var(--text-faint,#667)}
+#wlfAct .box{animation:actUp .36s cubic-bezier(.16,1,.3,1) both !important}
+#wlfAct dl>div,#wlfAct .list button{animation:actRow .34s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 40ms + 90ms)}
+#wlfAct .list button:hover{transform:translateX(3px)}
+#wlfAct.open.closing{animation:actFadeOut .22s ease forwards;pointer-events:none}
+#wlfAct.open.closing .box{animation:actDown .22s cubic-bezier(.4,0,1,1) forwards !important}
+@media(max-width:600px){#wlfAct .box{animation:actSheet .38s cubic-bezier(.16,1,.3,1) both !important}#wlfAct.open.closing .box{animation:actSheetOut .22s cubic-bezier(.4,0,1,1) forwards !important}}
+@keyframes actRow{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+@keyframes actFadeOut{to{opacity:0}}@keyframes actDown{to{opacity:0;transform:translate(calc(var(--dx,0px) * .5),calc(var(--dy,16px) * .5)) scale(.95)}}@keyframes actSheetOut{to{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){#wlfAct,#wlfAct .box,#wlfAct dl>div,#wlfAct .list button{animation:none !important}}
+</style>
+<script id="wlfV105Js">
+/* Recent activity: tap one line to see that entry. Read only; uses the row the feed already loaded. */
+(function(){
+  const feed=document.getElementById('homeFeed'); if(!feed) return;
+  const box=document.createElement('div'); box.id='wlfAct';
+  box.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-label="Activity details"><div class="hd"><div><div class="cat"></div><h3></h3><div class="by"></div></div><button type="button" class="x" aria-label="Close">✕</button></div><dl></dl><div class="ft"></div></div>';
+  document.body.appendChild(box);
+  const q=s=>box.querySelector(s), close=()=>window.wlfActClose();
+  let shut=null, px=0, py=0;
+  document.addEventListener('pointerdown',e=>{ px=e.clientX; py=e.clientY; },true);
+  window.wlfActOpen=()=>{ clearTimeout(shut); box.classList.remove('closing');
+    const b=q('.box').style; b.setProperty('--dx',px?Math.round((px-innerWidth/2)*.18)+'px':'0px'); b.setProperty('--dy',py?Math.round((py-innerHeight/2)*.18)+'px':'16px');
+    box.classList.add('open');
+    box.querySelectorAll('dl>div,.list button').forEach((r,i)=>r.style.setProperty('--i',Math.min(i,10))); };
+  window.wlfActClose=()=>{ if(!box.classList.contains('open')||box.classList.contains('closing')) return; box.classList.add('closing'); shut=setTimeout(()=>box.classList.remove('open','closing'),220); };
+  const el=(tag,text)=>{ const e=document.createElement(tag); e.textContent=text; return e; };
+  const val=v=>Array.isArray(v)?v.map(val).filter(Boolean).join(', '):v&&typeof v==='object'?Object.entries(v).map(([k,x])=>k+': '+val(x)).join('; '):String(v??'').trim();
+  function open(item){
+    let r; try{ r=JSON.parse(item.dataset.row); }catch(e){ return; }
+    const tag=item.querySelector('.tag'), title=(item.querySelector('.feed-text i')||{}).textContent||'Activity';
+    q('.box').style.setProperty('--cx',tag?getComputedStyle(tag).color:'#1D6FD9');
+    q('.cat').textContent=tag?tag.textContent:r.category; q('h3').textContent=title;
+    const at=r.created_at?new Date(r.created_at):new Date();
+    q('.by').textContent=(item.querySelector('.feed-text b')||{}).textContent+' · '+at.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
+    const dl=q('dl'); dl.textContent='';
+    const add=(k,v)=>{ if(!v||v==='— None —') return; const d=document.createElement('div'); d.append(el('dt',k),el('dd',v)); dl.append(d); };
+    add('Lift ID',val(r.lift_id));
+    Object.entries(r.details||{}).forEach(([k,v])=>{ const s=val(v); if(k==='Lift ID'||s===title) return; add(k,s); });
+    if(!dl.children.length) add('Note','No more details were entered for this work.');
+    const ft=q('.ft'); ft.textContent='';
+    const btn=(text,cls,fn)=>{ const b=el('button',text); b.type='button'; b.className=cls; b.onclick=()=>{ close(); document.getElementById('wlfFeedShade')?.classList.remove('open'); fn(); }; ft.append(b); };
+    if(r.lift_id) btn('Lift history','',()=>{ showView('search'); onViewShown('search'); const i=document.getElementById('liftSearchInput'); if(i){ i.value=r.lift_id; runLiftSearch(); } });
+    btn('Open '+(tag?tag.textContent:'category')+' log','go',()=>showCategoryLog(r.category));
+    window.wlfActOpen();
+  }
+  box.addEventListener('click',e=>{ if(e.target===box||e.target.closest('.x')) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.contains('open')&&!box.classList.contains('closing')){ close(); e.stopImmediatePropagation(); } },true);
+  feed.addEventListener('click',e=>{ const it=e.target.closest('.feed-item'); if(it&&it.dataset.row) open(it); });
+  // the small moving line inside LIVE: tapping a line opens that entry, "See all" still opens the list
+  document.addEventListener('click',e=>{
+    const span=e.target.closest&&e.target.closest('#wlfRecent .set>span'); if(!span) return;
+    const i=[...span.parentNode.children].indexOf(span), it=feed.querySelectorAll('.feed-item')[i];
+    if(it&&it.dataset.row){ e.stopPropagation(); open(it); }
+  },true);
+})();
+</script>
+<script id="wlfV105LiveJs">
+/* LIVE bar: a name opens what that person has in hand now; a project goes to that project.
+   Sales and Installation jobs keep their own direct opening. Overdue work stays in Needs attention. */
+(function(){
+  const box=document.getElementById('wlfAct'); if(!box) return;
+  const q=s=>box.querySelector(s), close=()=>window.wlfActClose();
+  const el=(t,x)=>{ const e=document.createElement(t); if(x!==undefined) e.textContent=x; return e; };
+  const canProj=()=>{ const b=document.querySelector('#tabs button[data-view="gantt"]'); return !!b&&b.style.display!=='none'; };
+  async function projects(names){
+    if(!names.length||!canProj()) return [];
+    const r=await sb.from('dev_projects').select('id,name,target_date,dev_project_tasks(task_name,status,progress_pct,assigned_to)').in('name',names);
+    return (r.data||[]).filter(p=>names.includes(p.name));
+  }
+  async function goProject(name){ const p=(await projects([name])).find(x=>x.name===name); close(); if(p) window.wlfFocus('project',p.id); else if(canProj()){ showView('gantt'); onViewShown('gantt'); } }
+  async function person(who){
+    let me=null; const code=(who.name.match(/\((\d+)\)\s*$/)||[])[1];
+    if(code){ const r=await sb.from('profiles').select('id').eq('employee_id',code).maybeSingle(); me=r.data&&r.data.id; }
+    const found=await projects(who.projects||[]);
+    q('.box').style.setProperty('--cx','#1D6FD9'); q('.cat').textContent='Working on now'; q('h3').textContent=who.name;
+    const jobs=who.jobs||[], total=jobs.length+(who.projects||[]).length;
+    q('.by').textContent=total+(total===1?' work in hand':' works in hand');
+    const dl=q('dl'); dl.textContent=''; dl.hidden=true;
+    let list=q('.list'); if(!list){ list=el('div'); list.className='list'; dl.after(list); }
+    list.hidden=false; list.textContent=''; q('.ft').hidden=true;
+    const row=(title,sub,color,run)=>{ const b=el('button'); b.type='button'; b.style.setProperty('--k',color); const s=el('span',title); s.append(el('small',sub)); b.append(s); b.onclick=run; list.append(b); };
+    jobs.forEach(j=>row((j.code||'#'+j.serial)+' · '+(j.title||''),(j.kind==='install'?'Installation problem':'Sales query')+(j.status==='clarify'?' · waiting for reply':' · being solved'),j.kind==='install'?'#D9822B':'#D9534F',()=>{ close(); window.wlfOpenJob(j.kind||'sales',j.serial); }));
+    (who.projects||[]).forEach(n=>{ const p=found.find(x=>x.name===n), t=p&&(p.dev_project_tasks||[]).filter(t=>t.assigned_to===me&&t.status==='In Progress');
+      row(n,t&&t.length?t.map(x=>x.task_name+' ('+(x.progress_pct||0)+'%)').join(', '):'Project · in progress','#3D5BD0',()=>goProject(n)); });
+    window.wlfActOpen();
+  }
+  // the entry pop-up and the person list share one window
+  new MutationObserver(()=>{ if(!box.classList.contains('open')) return; const list=q('.list'), mine=q('.cat').textContent==='Working on now'; if(!mine){ if(list) list.hidden=true; q('dl').hidden=false; q('.ft').hidden=false; } }).observe(box,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',e=>{
+    const t=e.target.closest&&e.target.closest('#wlfLive .wl-go'); if(!t||!window.wlfPeople) return;
+    const item=t.closest('.wl-item'), b=item&&item.querySelector('b[data-person]'), who=b&&window.wlfPeople[Number(b.dataset.person)]; if(!who) return;
+    if(t===b){ e.stopPropagation(); person(who); }
+    else if(t.dataset.list==='gantt'&&canProj()){ e.stopPropagation(); goProject((who.projects||[])[[...item.querySelectorAll('.wl-k-proj')].indexOf(t)]); }
+  },true);
 })();
 </script>
 </body>
