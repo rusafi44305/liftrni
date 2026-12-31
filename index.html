@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.42: compact project cards with a full details window.' },
     { date:'2026-12-31', summary:'Version 6.41: Project Manager summary numbers inside the banner, tap to filter.' },
     { date:'2026-12-31', summary:'Version 6.40: Needs attention rows open the exact item.' },
-    { date:'2026-12-31', summary:'Version 6.39: Calculator Configurator and 2/4/6 panel choice for Traction.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19873,11 +19873,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=82; // updates since Version 2.0
+  const TOTAL=83; // updates since Version 2.0
   const LOG=[
+    {v:'6.42',date:'31 Dec 2026',notes:['Project Manager: smaller, cleaner project cards that open in steps.','Full details and Gantt chart now open in a large window, with smooth animation.']},
     {v:'6.41',date:'31 Dec 2026',notes:['Project Manager: the four summary numbers now sit inside the top banner.','Tap a number to see only those projects; tap Total to see all.']},
     {v:'6.40',date:'31 Dec 2026',notes:['Needs attention: tapping a row now opens only that project, query, feedback or note.','Home button returns you to the list you came from.']},
-    {v:'6.39',date:'31 Dec 2026',notes:['Calculator Configurator (new name): side counterweight, door panels by capacity and real shaft sizes.','Calculator results can switch between 2, 4 and 6 panel doors once those are switched on.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -25251,6 +25251,170 @@ html[data-theme="dark"] body #appShell #view-gantt .project-page-head .project-k
     c.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(i); } }); });
   // choosing a status by hand replaces the tapped number
   status().addEventListener('change',()=>{ window.wlfKpiClear(); if(status().value==='In Progress'){ on=1; mark(); } renderGanttRows(); });
+})();
+</script>
+<style id="wlfV102Css">
+/* 6.42 Project Manager cards: gist row, quick peek, full details in a sheet */
+#devGanttRows .wlfg{--k:var(--project-status-color,#2F5FE0)}
+html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlfg:not(#_a):not(#_b){margin:0 0 7px;border-radius:12px;box-shadow:0 3px 10px rgba(10,42,85,.05);transition:box-shadow .3s,border-color .3s,transform .25s;animation:wlfgIn .42s cubic-bezier(.22,.8,.3,1) backwards}
+@media (hover:hover){html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlfg:not(.wlf-open):not(.wlf-full):not(#_a):not(#_b):hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(10,42,85,.11)}}
+html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlfg.wlf-open:not(#_a):not(#_b){box-shadow:0 12px 28px rgba(10,42,85,.13)}
+@keyframes wlfgIn{from{opacity:0;transform:translateY(7px)}}
+html body #appShell #view-gantt #devGanttRows .wlfg .proj-zone:not(#_a):not(#_b){padding:0;min-height:0;cursor:default}
+html body #appShell #view-gantt #devGanttRows .wlfg .pcx:not(#_a):not(#_b),html body #appShell #view-gantt #devGanttRows .wlfg .proj-zone-fill:not(#_a):not(#_b){display:none !important}
+html body #appShell #view-gantt #devGanttRows .wlfg button.wlfg-row:not(#_a):not(#_b){display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(110px,190px) 128px 20px;align-items:center;gap:14px;width:100%;margin:0;padding:10px 14px 10px 16px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;color:var(--text);font-family:'IBM Plex Sans',sans-serif;cursor:pointer;min-height:56px}
+.wlfg-row .nm{min-width:0}
+.wlfg-row .t{display:block;font:600 16.5px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlfg-row small{display:block;font-size:11px;line-height:1.35;color:var(--text-faint);margin-top:2px}
+.wlfg-row small b{font-weight:600;color:#B7791F}
+.wlfg-team{display:flex;align-items:center;font-size:10.5px;color:var(--text-faint)}
+.wlfg-team .pcx-av{margin-left:-6px}.wlfg-team .pcx-av:first-child{margin-left:0}
+.wlfg-pr{display:flex;align-items:center;gap:9px}
+.wlfg-tr{position:relative;flex:1;height:5px;border-radius:5px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.wlfg-tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--k);width:0;transition:width .9s cubic-bezier(.22,.8,.3,1)}
+.wlfg-tr em{position:absolute;top:-3px;width:2px;height:11px;margin-left:-1px;border-radius:2px;background:var(--text)}
+.wlfg-tr em[hidden]{display:none}
+.wlfg-pr b{font:700 16px 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;min-width:36px;text-align:right}
+.wlfg-due{justify-self:start;font-size:11px;font-weight:600;line-height:1.4;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.wlfg-chev{width:20px;height:20px;fill:none;stroke:var(--text-faint);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+.wlf-open .wlfg-chev{transform:rotate(180deg)}
+.wlfg-more{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s cubic-bezier(.3,.8,.25,1),visibility 0s .4s}
+.wlf-open .wlfg-more{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s cubic-bezier(.3,.8,.25,1),visibility 0s}
+.wlfg-more>div{overflow:hidden;min-height:0}
+.wlfg-peek{border-top:1px solid var(--border);padding:11px 14px 12px 16px;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .35s}
+.wlf-open .wlfg-peek{opacity:1;transform:none;transition:opacity .35s .08s,transform .4s .05s}
+.wlfg-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wlfg-f{background:color-mix(in srgb,var(--text) 3.5%,transparent);border-radius:9px;padding:7px 10px;min-width:0}
+.wlfg-f span{display:block;font-size:10.5px;color:var(--text-faint)}
+.wlfg-f b{display:block;font-size:12.5px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.wlfg-act{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+html body #appShell #view-gantt #devGanttRows .wlfg .wlfg-act .project-actions:not(#_a):not(#_b){display:flex;gap:7px;margin:0;padding:0;border:0;position:static;width:auto}
+html body #appShell #view-gantt #devGanttRows .wlfg .wlfg-act .project-actions .view:not(#_a):not(#_b):not(#_c){display:none !important}
+html body #appShell #view-gantt #devGanttRows .wlfg button.wlfg-full:not(#_a):not(#_b){margin:0 0 0 auto;border:0;border-radius:10px;background:#0F1F3A;color:#fff;font:600 12px 'IBM Plex Sans',sans-serif;padding:10px 15px;min-height:34px;cursor:pointer;white-space:nowrap;box-shadow:0 8px 16px -10px rgba(3,15,40,.7);transition:transform .2s,box-shadow .2s,background .2s}
+html body #appShell #view-gantt #devGanttRows .wlfg button.wlfg-full:not(#_a):not(#_b):hover{background:#123C7A;transform:translateY(-1px)}
+.wlfg-full i{font-style:normal;display:inline-block;margin-left:6px;transition:transform .2s}
+.wlfg-full:hover i{transform:translateX(3px)}
+.wlfg-row:focus-visible,.wlfg-full:focus-visible,.wlf-x:focus-visible{outline:2px solid #2F5FE0 !important;outline-offset:-2px}
+/* full view: the card's own details block shown as a sheet, so everything inside keeps working */
+.wlf-flat{transform:none !important;filter:none !important;animation:none !important;isolation:auto !important;contain:none !important;will-change:auto !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;clip-path:none !important;z-index:auto !important;perspective:none !important}
+html.wlf-sheet-on{overflow:hidden}
+.wlf-back{position:fixed;inset:0;z-index:410;background:rgba(8,18,38,.56);animation:wlfFade .3s both}
+html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b){position:fixed !important;z-index:411;left:50%;top:50%;translate:-50% -50%;width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;margin:0 !important;padding:0 0 12px !important;border:0;border-radius:18px;background:var(--bg);box-shadow:0 30px 80px rgba(3,15,40,.45);animation:wlfSheet .42s cubic-bezier(.22,.9,.3,1) both}
+html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell>:not(.wlf-sh):not(#_a):not(#_b){margin-left:12px !important;margin-right:12px !important;animation:wlfUp .4s .08s cubic-bezier(.22,.8,.3,1) backwards}
+.wlf-sh{position:sticky;top:0;z-index:5;grid-column:1/-1;display:flex;align-items:center;gap:13px;margin:0 0 12px;padding:14px 16px;background:linear-gradient(120deg,#08214A,#0B4A93 60%,#1E72C8);border-left:4px solid #D71920;color:#fff}
+.wlf-sh h2{flex:1;min-width:0;margin:0;font:700 20px/1.18 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:#fff !important}
+.wlf-sh h2 small{display:block;margin-top:2px;font:400 11.5px 'IBM Plex Sans',sans-serif;color:#fff;opacity:.85}
+.wlf-sh .big{background:#0F1F3A;border-radius:10px;padding:6px 14px;text-align:center}
+.wlf-sh .big b{display:block;font:700 22px/1.1 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:#fff}
+.wlf-sh .big span{font-size:10px;color:#fff;opacity:.8}
+html body button.wlf-x:not(#_a):not(#_b){flex:none;width:34px;height:34px;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font:400 20px/1 'IBM Plex Sans',sans-serif;cursor:pointer;box-shadow:none;transition:background .2s,transform .2s}
+html body button.wlf-x:not(#_a):not(#_b):hover{background:rgba(255,255,255,.28);transform:rotate(90deg)}
+.wlf-leaving>.wlf-back{animation:wlfFade .22s reverse both}
+html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full.wlf-leaving>.project-expanded-shell:not(#_a):not(#_b){animation:wlfSheetOut .22s ease-in both}
+@keyframes wlfFade{from{opacity:0}}
+@keyframes wlfSheet{from{opacity:0;transform:translateY(22px) scale(.97)}}
+@keyframes wlfSheetOut{to{opacity:0;transform:translateY(16px) scale(.98)}}
+@keyframes wlfUp{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:700px){
+ html body #appShell #view-gantt #devGanttRows .wlfg button.wlfg-row:not(#_a):not(#_b){grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:10px 12px 10px 14px}
+ .wlfg-row .nm{grid-column:1/-1}.wlfg-row .t{font-size:15.5px;white-space:normal}
+ .wlfg-team,.wlfg-chev{display:none !important}
+ .wlfg-facts{grid-template-columns:1fr 1fr}
+ .wlfg-act{flex-wrap:wrap}
+ html body #appShell #view-gantt #devGanttRows .wlfg button.wlfg-full:not(#_a):not(#_b){width:100%;margin:0}
+ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full>.project-expanded-shell:not(#_a):not(#_b){left:0;top:auto;bottom:0;translate:none;width:100vw;max-height:92vh;max-height:92dvh;border-radius:18px 18px 0 0}
+ .wlf-sh{padding:12px}.wlf-sh h2{font-size:17px}.wlf-sh .big{padding:5px 9px}.wlf-sh .big b{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){#devGanttRows .wlfg,#devGanttRows .wlfg *,.wlf-back{animation:none !important;transition:none !important}}
+</style>
+<script id="wlfV102Js">
+(function(){
+  const view=document.getElementById('view-gantt'), list=document.getElementById('devGanttRows'); if(!view||!list) return;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const date=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
+  const who=id=>{const u=devPeople.find(q=>q.id===id);return u?String(u.nickname||u.full_name||'?'):null;};
+  const project=card=>devProjectsCache.find(p=>String(p.id)===card.dataset.proj);
+  let openId=null, fullId=null; // what is open now, so a live redraw of the list puts it back
+
+  // the existing card summary (.pcx) stays the single source for %, date chip and note
+  function sync(card){
+    const p=project(card), x=card.querySelector('.pcx'), row=card.querySelector('.wlfg-row'); if(!p||!x||!row) return;
+    const work=x.querySelector('.pcx-bar b').textContent, due=x.querySelector('.pcx-due'), note=due.querySelector('small');
+    const dueText=due.firstChild?due.firstChild.textContent:'';
+    row.querySelector('.wlfg-tr i').dataset.w=x.querySelector('.pcx-track i').style.width;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ const i=row.querySelector('.wlfg-tr i'); i.style.width=i.dataset.w; }));
+    const mark=x.querySelector('.pcx-track em'), m=row.querySelector('.wlfg-tr em'); m.hidden=mark.hidden; m.style.left=mark.style.left;
+    row.querySelector('.wlfg-pr b').textContent=work;
+    const chip=row.querySelector('.wlfg-due'); chip.textContent=dueText; chip.style.setProperty('--c',due.style.color||'#5B6B8C');
+    const bits=[esc(p.impact_type||'Other')];
+    if(p.status&&!['In Progress','Done','Cancelled'].includes(p.status)) bits.push('<b>'+esc(p.status)+'</b>');
+    if(!p.published) bits.push('<b>Private</b>');
+    if(note) bits.push(/behind|passed/.test(note.textContent)?'<b>'+esc(note.textContent)+'</b>':esc(note.textContent));
+    row.querySelector('small').innerHTML=bits.join(' · ');
+    const big=card.querySelector('.wlf-sh .big b'); if(big) big.textContent=work;
+  }
+  function build(card){
+    const p=project(card), zone=card.querySelector('.proj-zone'), x=card.querySelector('.pcx'), acts=card.querySelector('.project-actions'); if(!p||!zone||!x||!acts) return;
+    card.classList.add('wlfg');
+    const lead=who(p.lead_id)||'—', team=(p.collaborators||[]).filter(i=>i!==p.lead_id).map(who).filter(Boolean);
+    const avs=[...x.querySelectorAll('.pcx-sub .pcx-av')].slice(0,3).map(a=>a.outerHTML).join('');
+    const extra=team.length+1-3;
+    const row=document.createElement('button'); row.type='button'; row.className='wlfg-row'; row.setAttribute('aria-expanded','false');
+    row.innerHTML='<span class="nm"><span class="t" title="'+esc(p.name)+'">'+esc(p.name||'Untitled project')+'</span><small></small></span>'
+      +'<span class="wlfg-team" title="'+esc([lead].concat(team).join(', '))+'">'+avs+(extra>0?'&nbsp;+'+extra:'')+'</span>'
+      +'<span class="wlfg-pr" title="Colour: work done. Mark: time passed."><span class="wlfg-tr"><i></i><em hidden></em></span><b></b></span>'
+      +'<span class="wlfg-due"></span><svg class="wlfg-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>';
+    const more=document.createElement('div'); more.className='wlfg-more';
+    const facts=[['Lead and team',[lead].concat(team).join(', ')],['Start date',date(p.start_date)],['Target date',date(p.target_date)],['Financial outcome',p.financial_outcome||'—']];
+    more.innerHTML='<div><div class="wlfg-peek"><div class="wlfg-facts">'+facts.map(f=>'<div class="wlfg-f"><span>'+f[0]+'</span><b>'+esc(f[1])+'</b></div>').join('')+'</div>'
+      +'<div class="wlfg-act"><button type="button" class="wlfg-full">Full details &amp; Gantt<i>→</i></button></div></div></div>';
+    more.querySelector('.wlfg-act').prepend(acts);
+    zone.append(row,more);
+    row.addEventListener('click',()=>peek(card,!card.classList.contains('wlf-open')));
+    more.querySelector('.wlfg-full').addEventListener('click',()=>toggleProjectDetailsInline(p.id));
+    const shell=card.querySelector('.project-expanded-shell');
+    new MutationObserver(()=>state(card,shell)).observe(shell,{attributes:true,attributeFilter:['style']});
+    sync(card);
+    if(openId===card.dataset.proj) peek(card,true);
+  }
+  function peek(card,on){
+    if(on) list.querySelectorAll('.wlfg.wlf-open').forEach(c=>{ if(c!==card){ c.classList.remove('wlf-open'); c.querySelector('.wlfg-row').setAttribute('aria-expanded','false'); } });
+    card.classList.toggle('wlf-open',on); card.querySelector('.wlfg-row').setAttribute('aria-expanded',on);
+    openId=on?card.dataset.proj:null;
+  }
+  function unflat(){ document.querySelectorAll('.wlf-flat').forEach(e=>e.classList.remove('wlf-flat')); document.documentElement.classList.remove('wlf-sheet-on'); }
+  function close(card){
+    if(card.classList.contains('wlf-leaving')) return;
+    card.classList.add('wlf-leaving');
+    setTimeout(()=>{ card.classList.remove('wlf-leaving'); const s=card.querySelector('.project-expanded-shell'); if(card.isConnected&&s&&s.style.display!=='none') toggleProjectDetailsInline(card.dataset.proj); },210);
+  }
+  function state(card,shell){
+    const on=shell.style.display!=='none';
+    if(on===card.classList.contains('wlf-full')) return;
+    if(!on){ fullId=null; card.classList.remove('wlf-full'); card.querySelector(':scope>.wlf-back')?.remove(); if(!list.querySelector('.wlf-full')) unflat(); return; }
+    const p=project(card); if(!p) return;
+    card.classList.add('wlf-full'); fullId=card.dataset.proj;
+    for(let n=card;n&&n!==document.body;n=n.parentElement) n.classList.add('wlf-flat');
+    document.documentElement.classList.add('wlf-sheet-on');
+    const back=document.createElement('div'); back.className='wlf-back'; back.addEventListener('click',()=>close(card)); card.appendChild(back);
+    shell.querySelector(':scope>.wlf-sh')?.remove();
+    const h=document.createElement('div'); h.className='wlf-sh';
+    h.innerHTML='<h2>'+esc(p.name||'Untitled project')+'<small>'+esc(p.impact_type||'Other')+' · '+esc(card.querySelector('.wlfg-due').textContent)+'</small></h2>'
+      +'<div class="big"><b>'+esc(card.querySelector('.wlfg-pr b').textContent)+'</b><span>Work done</span></div><button type="button" class="wlf-x" aria-label="Close">×</button>';
+    h.querySelector('.wlf-x').addEventListener('click',()=>close(card));
+    shell.prepend(h); shell.scrollTop=0; shell.setAttribute('role','dialog');
+  }
+  function paint(){
+    if(!list.querySelector('.wlf-full')) unflat();
+    list.querySelectorAll(':scope>.gantt-project-card.pc:not(.wlfg)').forEach((c,i)=>{ c.style.animationDelay=Math.min(i,10)*35+'ms'; build(c); });
+    if(fullId && !list.querySelector('.wlf-full')){ const id=fullId; fullId=null; if(view.classList.contains('active') && list.querySelector('.wlfg[data-proj="'+CSS.escape(id)+'"]')) toggleProjectDetailsInline(id); }
+  }
+  const update=window.updateProjectProgressBadge;
+  if(update) window.updateProjectProgressBadge=function(id){ update(id); const c=list.querySelector('.gantt-project-card[data-proj="'+CSS.escape(String(id))+'"]'); if(c) sync(c); };
+  new MutationObserver(paint).observe(list,{childList:true}); paint();
+  // leaving the page closes the sheet
+  new MutationObserver(()=>{ if(!view.classList.contains('active')){ const c=list.querySelector('.wlf-full'); if(c) toggleProjectDetailsInline(c.dataset.proj); } }).observe(view,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const c=list.querySelector('.wlf-full'); if(c) close(c); });
 })();
 </script>
 </body>
