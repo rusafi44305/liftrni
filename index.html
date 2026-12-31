@@ -8434,9 +8434,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2026-12-31', summary:'Version 6.44: floor number only on the selected menu and a rolling page name.' },
     { date:'2026-12-31', summary:'Version 6.43: new side menu icons with floor numbers and lift-style animation.' },
     { date:'2026-12-31', summary:'Version 6.42: compact project cards with a full details window.' },
-    { date:'2026-12-31', summary:'Version 6.41: Project Manager summary numbers inside the banner, tap to filter.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -19873,11 +19873,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=84; // updates since Version 2.0
+  const TOTAL=85; // updates since Version 2.0
   const LOG=[
+    {v:'6.44',date:'31 Dec 2026',notes:['Side menu: only the selected page shows its floor number.','Page name now rolls like a lift display when you change pages.']},
     {v:'6.43',date:'31 Dec 2026',notes:['Side menu: clearer, realistic icons and floor numbers on a guide rail.','A light now travels like a lift to the menu you open.']},
     {v:'6.42',date:'31 Dec 2026',notes:['Project Manager: smaller, cleaner project cards that open in steps.','Full details and Gantt chart now open in a large window, with smooth animation.']},
-    {v:'6.41',date:'31 Dec 2026',notes:['Project Manager: the four summary numbers now sit inside the top banner.','Tap a number to see only those projects; tap Total to see all.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -25498,6 +25498,80 @@ html body #wlfSide nav.tabs.headernav.wlf-zr:not(#_a):not(#_b):not(#_c) button.w
   new MutationObserver(()=>{ const o=document.body.classList.contains('ws-open'); if(o&&!open){ open=o; setTimeout(()=>place(true),240); } else { open=o; setTimeout(()=>place(false),0); } }).observe(document.body,{attributes:true,attributeFilter:['class']});
   addEventListener('resize',()=>{ run++; cur=null; place(false); });
   [0,500,1600,4200].forEach(ms=>setTimeout(()=>place(false),ms));
+})();
+</script>
+<style id="wlfV104Css">
+/* 6.44: only the chosen menu shows its floor number; page name rolls with the floor display */
+html body #appShell #wlfSide nav.tabs.headernav.wlf-zr:not(#_a):not(#_b):not(#_c) button[data-view]:not([data-view="myhome"]):not(#_d){padding-left:19px !important}
+html body #appShell #wlfSide nav.tabs.headernav.wlf-zr:not(#_a):not(#_b):not(#_c) button.active[data-view]:not([data-view="myhome"]):not(#_d){padding-left:40px !important}
+html body #wlfSide nav.tabs.headernav.wlf-zr:not(#_a):not(#_b):not(#_c) button[data-view]:not([data-view="myhome"])::before{left:16px !important;opacity:0 !important;transform:translate(-9px,-50%) !important;transition:opacity .2s,transform .35s cubic-bezier(.3,.8,.25,1) !important}
+html body #wlfSide nav.tabs.headernav.wlf-zr:not(#_a):not(#_b):not(#_c) button.active[data-view]:not([data-view="myhome"])::before{opacity:1 !important;transform:translate(0,-50%) !important;transition:opacity .3s .12s,transform .4s .08s cubic-bezier(.3,.8,.25,1) !important}
+html body #wlfSide nav.tabs.headernav.wlf-zr:not(#_a):not(#_b):not(#_c) button.wr-pass[data-view] svg:not(#_d):not(#_e){color:var(--wac) !important}
+html body #appShell header.topnav #wlfPageTitle.wlf-after:not(#_a){animation:none !important}
+html body #appShell header.topnav #wlfPageTitle.wlf-rolling:not(#_a):not(#_b){opacity:0 !important;transition:none !important}
+.wlf-roll{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2}
+.wlf-roll span{position:absolute;left:0;top:0;white-space:pre;will-change:transform,opacity}
+</style>
+<script id="wlfV104Js">
+(function(){
+  const t=document.getElementById('wlfPageTitle'); if(!t) return;
+  const host=t.parentElement;
+  const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // where every letter of the title sits, in the title's own (un-zoomed) units
+  function snap(){
+    const box=host.getBoundingClientRect(), z=host.offsetWidth?box.width/host.offsetWidth:1;
+    if(!box.width) return null;
+    const limit=t.getBoundingClientRect().right+1, out=[], walk=document.createTreeWalker(t,NodeFilter.SHOW_TEXT), r=document.createRange();
+    let n; while((n=walk.nextNode())){
+      const cs=getComputedStyle(n.parentElement), fill=cs.webkitTextFillColor||cs.color;
+      const font={'font-family':cs.fontFamily,'font-size':cs.fontSize,'font-weight':cs.fontWeight,'font-style':cs.fontStyle,'line-height':'1.25'};
+      for(let i=0;i<n.length;i++){
+        r.setStart(n,i); r.setEnd(n,i+1); const q=r.getBoundingClientRect(); if(!q.width||q.right>limit) continue;
+        let c=n.data[i]; if(cs.textTransform==='uppercase') c=c.toUpperCase();
+        out.push({c,x:(q.left-box.left)/z,y:(q.top-box.top)/z,h:q.height/z,font,ls:cs.letterSpacing,color:fill});
+      }
+    }
+    return out;
+  }
+  let last=null, text=t.textContent, layer=null, timer=null, end=null;
+  const still=()=>{ if(!layer) last=snap()||last; };
+  function stop(){ clearTimeout(timer); clearTimeout(end); if(layer){ layer.remove(); layer=null; } t.classList.remove('wlf-rolling'); }
+  // !important: the app's one-font rule would otherwise redraw the letters in another typeface
+  const dress=(s,o)=>{ for(const k in o.font) s.style.setProperty(k,o.font[k],'important'); };
+  function letter(o){ const s=document.createElement('span'); s.textContent=o.c; dress(s,o); s.style.letterSpacing=o.ls; s.style.color=o.color; s.style.webkitTextFillColor=o.color; s.style.transform='translate('+o.x+'px,'+o.y+'px)'; layer.appendChild(s); return s; }
+  function change(){
+    if(t.textContent===text) return; text=t.textContent;
+    const old=last; stop();
+    if(!old||!old.length||calm()){ setTimeout(still,80); return; }
+    if(getComputedStyle(host).position==='static') host.style.position='relative';
+    layer=document.createElement('div'); layer.className='wlf-roll'; layer.setAttribute('aria-hidden','true'); host.appendChild(layer);
+    const olds=old.map(letter); t.classList.add('wlf-rolling');
+    // wait for the title to settle its size, then move
+    timer=setTimeout(()=>{
+      const now=snap(); if(!now){ stop(); return; }
+      const down=!!document.querySelector('.wlf-floor .ar.dn'), d=down?-1:1;
+      const A=old.map(o=>o.c), B=now.map(o=>o.c), L=Array.from({length:A.length+1},()=>Array(B.length+1).fill(0));
+      for(let i=A.length-1;i>=0;i--) for(let j=B.length-1;j>=0;j--) L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+      const keep={}, used={}; let i=0,j=0;
+      while(i<A.length&&j<B.length){ if(A[i]===B[j]){ keep[j]=i; used[i]=1; i++; j++; } else if(L[i+1][j]>=L[i][j+1]) i++; else j++; }
+      const ease='cubic-bezier(.3,.8,.25,1)', at=(o,dy)=>'translate('+o.x+'px,'+(o.y+(dy||0))+'px)';
+      olds.forEach((s,k)=>{ if(used[k]) return; const o=old[k];
+        s.animate([{transform:at(o),opacity:1},{transform:at(o,-d*o.h),opacity:0}],{duration:300,delay:k*12,easing:ease,fill:'both'}); });
+      now.forEach((o,k)=>{
+        if(k in keep){ const s=olds[keep[k]], p=old[keep[k]]; dress(s,o);
+          s.animate([{transform:at(p),color:p.color,webkitTextFillColor:p.color},{transform:at(o),color:o.color,webkitTextFillColor:o.color}],{duration:460,delay:60,easing:ease,fill:'both'}); }
+        else { const s=letter(o); s.animate([{transform:at(o,d*o.h),opacity:0},{transform:at(o),opacity:1}],{duration:340,delay:90+k*18,easing:ease,fill:'both'}); }
+      });
+      end=setTimeout(()=>{ stop(); last=now; },90+now.length*18+420);
+    },45);
+  }
+  new MutationObserver(change).observe(t,{childList:true,characterData:true,subtree:true});
+  addEventListener('resize',()=>{ stop(); setTimeout(still,150); });
+  new MutationObserver(()=>setTimeout(still,400)).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme']});
+  [300,1500,4000,7000].forEach(ms=>setTimeout(still,ms));
+  // the highlight is measured again once the chosen row has finished moving
+  const nav=document.getElementById('tabs');
+  nav&&nav.addEventListener('transitionend',e=>{ if(e.propertyName==='padding-left'&&e.target.classList.contains('active')){ const p=nav.querySelector('.wr-plate'); if(p&&p.classList.contains('on')){ p.style.top=e.target.offsetTop+'px'; p.style.height=e.target.offsetHeight+'px'; } } });
 })();
 </script>
 </body>
