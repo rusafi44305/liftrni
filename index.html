@@ -17579,7 +17579,7 @@ for a competing inline style first.`;
     }
     const top = Object.entries(trendCategoryTotals)
       .sort((a,b)=>b[1]-a[1])
-      .slice(0,3).map(([category]) => category);
+      .slice(0,6).map(([category]) => category);
     const series = top.map(category => ({
       label: catMeta[category]?.name || category,
       color: CATEGORY_COLOR_VAR[category] || 'var(--text-faint)',
@@ -17600,7 +17600,7 @@ for a competing inline style first.`;
       const fmt = d => d.toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short'});
       return `${fmt(shownStart)} – ${fmt(shownEnd)} ${shownEnd.getUTCFullYear()}${partial?' (partial week)':''}`;
     });
-    chart.innerHTML = mountainTrendSvg(series, weekLabels, 600, 190);
+    chart.innerHTML = (typeof window.wlfWeekBars==='function') ? window.wlfWeekBars(series, weekLabels) : mountainTrendSvg(series, weekLabels, 600, 190);
   }
 
   function dashboardLeaderboardRankBadge(index){
@@ -17705,7 +17705,7 @@ for a competing inline style first.`;
               <div id="dashTrendPeriodMeta" class="dash-trend-period-meta">Last 3 months</div>
             </div>
             <div class="dash-trend-head-actions">
-              <div class="dash-chart-note">Top categories + Other</div>
+              <div class="dash-chart-note">Entries per week, by section</div>
               <select id="dashTrendPeriodSelect" class="dash-trend-period-select" aria-label="Weekly activity trend period" title="Choose the weekly chart period" onchange="setDashboardWeeklyTrendPeriod(this.value)">
                 <option value="30d" ${dashWeeklyTrendPeriod==='30d'?'selected':''}>Last 30 days</option>
                 <option value="3m" ${dashWeeklyTrendPeriod==='3m'?'selected':''}>Last 3 months</option>
@@ -17840,7 +17840,7 @@ for a competing inline style first.`;
       prevStart.setUTCDate(prevStart.getUTCDate() - dayCount);
       comparisonCurrentRows = rows;
       previousRows = dashboardRowsInCreatedRange(scopedRows, prevStart.toISOString().slice(0,10), fromVal);
-      comparisonNoteLabel = 'vs. previous period';
+      comparisonNoteLabel = 'vs. the same number of days before';
     }else{
       const today = new Date();
       const currentEndExclusive = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1));
@@ -17850,7 +17850,7 @@ for a competing inline style first.`;
       previousStart.setUTCDate(previousStart.getUTCDate() - 30);
       comparisonCurrentRows = dashboardRowsInCreatedRange(scopedRows, currentStart.toISOString().slice(0,10), currentEndExclusive.toISOString().slice(0,10));
       previousRows = dashboardRowsInCreatedRange(scopedRows, previousStart.toISOString().slice(0,10), currentStart.toISOString().slice(0,10));
-      comparisonNoteLabel = 'vs. previous 30 days';
+      comparisonNoteLabel = 'last 30 days vs. the 30 before';
     }
 
     currentDashRows = rows;
@@ -18074,6 +18074,7 @@ for a competing inline style first.`;
     document.getElementById('dashKpiValueActivities').textContent = rows.length.toLocaleString();
     document.getElementById('dashKpiValueLifts').textContent = liftSet.size.toLocaleString();
     document.getElementById('dashKpiValueTime').textContent = formatDurationShort(teamTotalDuration);
+    document.querySelectorAll('#dashOverviewContainer .dash-kpi-note').forEach(n=>{ if(!n.dataset.base) n.dataset.base=n.textContent; n.textContent=(fromVal||toVal)?n.dataset.base:(n.dataset.base+' · all time'); });
     setTrend('dashTrendScore','dashTrendScoreNote',currentComparisonMetrics?.score ?? null,previousMetrics?.score ?? null,comparisonNoteLabel);
     setTrend('dashTrendActivities','dashTrendActivitiesNote',currentComparisonMetrics?.activities ?? null,previousMetrics?.activities ?? null,comparisonNoteLabel);
     setTrend('dashTrendLifts','dashTrendLiftsNote',currentComparisonMetrics?.lifts ?? null,previousMetrics?.lifts ?? null,comparisonNoteLabel);
@@ -19885,7 +19886,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
   const TOTAL=93; // updates since Version 2.0
   const LOG=[
-    {v:'6.53',date:'1 Jan 2027',notes:['New Growth menu: suggestions for each engineer, who to meet first, wins to celebrate and workload.','Every engineer sees My growth with their own wins and suggestions.','Access tab: the superadmin chooses what admins and others can see.']},
+    {v:'6.53',date:'1 Jan 2027',notes:['New Growth menu: suggestions for each engineer, who to meet first, wins to celebrate and workload.','Every engineer sees My growth with their own wins and suggestions.','Dashboard: four numbers in one compact card, a fair comparison, week bars by section and a projects row.']},
     {v:'6.51',date:'31 Dec 2026',notes:['Project pop-up no longer opens again after you close it.','Phone: softer opening, loading and closing of the pop-up.']},
     {v:'6.50',date:'31 Dec 2026',notes:['Project pop-up no longer flickers or opens twice while new data loads.','Updates now show the next time you open the site.']},
   ];
@@ -26296,5 +26297,100 @@ html body #appShell #view-gantt #devGanttRows .gantt-project-card.wlf-full [id^=
 })();
 </script>
 
+<style id="wlfV109Css">
+/* V109 (6.53): Dashboard numbers: one compact card instead of four rings, week bars by section, projects row */
+html body #appShell #view-dashboard .dash-kpi-grid:not(#_a):not(#_b):not(#_c){display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:0 !important;background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:16px !important;box-shadow:var(--shadow) !important;overflow:hidden !important;margin:0 0 14px !important;padding:0 !important}
+html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:not(#_a):not(#_b):not(#_c){display:block !important;background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:12px 14px !important;min-height:0 !important;text-align:left !important;border-right:1px solid var(--border) !important;border-bottom:1px solid var(--border) !important;animation:wlfKpiIn .5s cubic-bezier(.2,.8,.2,1) both}
+html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:nth-child(2n):not(#_a):not(#_b):not(#_c){border-right:0 !important}
+html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:nth-child(n+3):not(#_a):not(#_b):not(#_c){border-bottom:0 !important}
+html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:nth-child(2){animation-delay:60ms}html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:nth-child(3){animation-delay:120ms}html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:nth-child(4){animation-delay:180ms}
+html body #appShell #view-dashboard .dash-kpi-card .dash-kpi-ring:not(#_a):not(#_b):not(#_c){display:none !important}
+html body #appShell #view-dashboard .dash-kpi-card .dash-kpi-copy:not(#_a):not(#_b):not(#_c){display:flex !important;flex-direction:column !important;align-items:flex-start !important;gap:1px !important;padding:0 !important;text-align:left !important}
+html body #appShell #view-dashboard .dash-kpi-card .dash-kpi-label:not(#_a):not(#_b):not(#_c){order:1;font-size:12px !important;font-weight:600 !important;color:var(--text-faint) !important;margin:0 !important}
+html body #appShell #view-dashboard .dash-kpi-card .dash-kpi-value:not(#_a):not(#_b):not(#_c){order:2;display:block !important;font-size:24px !important;font-weight:700 !important;letter-spacing:-.02em !important;line-height:1.15 !important;color:var(--text) !important;font-variant-numeric:tabular-nums;margin:1px 0 0 !important}
+html body #appShell #view-dashboard .dash-kpi-card .dash-kpi-note:not(#_a):not(#_b):not(#_c){order:3;font-size:11px !important;color:var(--text-faint) !important;margin:0 !important}
+html body #appShell #view-dashboard .dash-kpi-card .dash-kpi-trend-line:not(#_a):not(#_b):not(#_c){order:4;display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:4px 6px !important;margin:5px 0 0 !important}
+html body #appShell #view-dashboard .dash-kpi-card .dash-trend-badge:not(#_a):not(#_b):not(#_c){font-size:11px !important;padding:2px 7px !important;border-radius:7px !important;line-height:1.3 !important}
+html body #appShell #view-dashboard .dash-kpi-card .dash-trend-caption:not(#_a):not(#_b):not(#_c){font-size:10.5px !important;color:var(--text-faint) !important;line-height:1.3 !important}
+@media (min-width:760px){
+  html body #appShell #view-dashboard .dash-kpi-grid:not(#_a):not(#_b):not(#_c){grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+  html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:not(#_a):not(#_b):not(#_c){border-bottom:0 !important;border-right:1px solid var(--border) !important;padding:14px 16px !important}
+  html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:last-child:not(#_a):not(#_b):not(#_c){border-right:0 !important}
+  html body #appShell #view-dashboard .dash-kpi-card .dash-kpi-value:not(#_a):not(#_b):not(#_c){font-size:27px !important}
+}
+@keyframes wlfKpiIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* week bars */
+.wlf-wb{padding:6px 2px 0}
+.wlf-wb .bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;align-items:end;height:150px}
+.wlf-wb .c{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:1px;cursor:pointer;border-radius:4px;transition:opacity .2s}
+.wlf-wb .c i{display:block;background:var(--bc);height:var(--h);border-radius:2px;transform-origin:bottom;animation:wlfWbUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d)*22ms)}
+.wlf-wb.sel .c{opacity:.35}.wlf-wb.sel .c.on{opacity:1}
+.wlf-wb .lb{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;font-size:9.5px;line-height:1.2;color:var(--text-faint);text-align:center;margin-top:5px}
+.wlf-wb .keys{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--text-dim);margin-top:8px}
+.wlf-wb .keys span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--bc);margin-right:5px}
+.wlf-wb .info{font-size:12px;color:var(--text-dim);border-top:1px solid var(--border);margin-top:8px;padding-top:8px;min-height:34px}
+.wlf-wb .info b{color:var(--text)}
+@keyframes wlfWbUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+/* projects row */
+#wlfDashProj{margin:0 0 14px;padding:10px 6px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s}
+#wlfDashProj:active{transform:scale(.99)}
+#wlfDashProj div{font-size:11px;color:var(--text-faint)}
+#wlfDashProj b{display:block;font-size:20px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+#wlfDashProj b.late{color:var(--red)}
+#wlfDashProjHead{display:flex;align-items:baseline;gap:8px;margin:2px 2px 8px}
+#wlfDashProjHead b{font-size:14px;color:var(--text)}#wlfDashProjHead span{font-size:11.5px;color:var(--text-faint)}
+@media (prefers-reduced-motion:reduce){.wlf-wb .c i,html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:not(#_a):not(#_b):not(#_c){animation:none !important}}
+</style>
+<script id="wlfV109Js">
+(function(){
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  window.wlfWeekBars=function(series,labels){
+    const n=labels.length; if(!n) return '';
+    const tot=i=>series.reduce((s,x)=>s+(x.values[i]||0),0), mx=Math.max(1,...labels.map((_,i)=>tot(i)));
+    const short=l=>{const m=String(l).match(/^(\d{2}) (\w{3})/);return m?(+m[1])+'<br>'+m[2]:''};
+    const step=n>16?4:n>8?2:1;
+    window.__wlfWB={series,labels};
+    return '<div class="wlf-wb" style="--n:'+n+'"><div class="bars">'+labels.map((l,i)=>'<div class="c" data-wbi="'+i+'" title="'+esc(l)+'">'+series.slice().reverse().map(x=>'<i style="--bc:'+x.color+';--h:'+((x.values[i]||0)/mx*100).toFixed(1)+'%;--d:'+i+'"></i>').join('')+'</div>').join('')+'</div>'+
+      '<div class="lb">'+labels.map((l,i)=>'<span>'+(i%step?'':short(l))+'</span>').join('')+'</div>'+
+      '<div class="keys">'+series.map(x=>'<span style="--bc:'+x.color+'">'+esc(x.label)+'</span>').join('')+'</div>'+
+      '<div class="info">Tap a week to see its entries.</div></div>';
+  };
+  document.addEventListener('click',ev=>{
+    const c=ev.target.closest('.wlf-wb .c'); if(!c) return;
+    const wb=c.closest('.wlf-wb'), d=window.__wlfWB; if(!d) return;
+    const i=+c.dataset.wbi, was=c.classList.contains('on');
+    wb.querySelectorAll('.c').forEach(x=>x.classList.remove('on')); wb.classList.toggle('sel',!was);
+    const info=wb.querySelector('.info');
+    if(was){ info.textContent='Tap a week to see its entries.'; return; }
+    c.classList.add('on');
+    const parts=d.series.filter(x=>x.values[i]).map(x=>esc(x.label)+' '+x.values[i]);
+    const sum=d.series.reduce((s,x)=>s+(x.values[i]||0),0);
+    info.innerHTML='<b>'+esc(d.labels[i])+': '+sum+' entries.</b> '+parts.join(' · ');
+  });
+  // projects row under the numbers
+  let proj=null, at=0, busy=false;
+  async function fetchProj(){
+    if(busy||typeof sb==='undefined'||typeof currentUser==='undefined'||!currentUser) return;
+    if(proj&&Date.now()-at<5*60e3){ paint(); return; }
+    busy=true;
+    try{ const {data,error}=await sb.from('dev_projects').select('status,target_date'); if(!error&&data){ const today=new Date().toISOString().slice(0,10);
+      proj={done:data.filter(p=>p.status==='Done').length,ip:data.filter(p=>p.status==='In Progress').length,hold:data.filter(p=>p.status==='On Hold').length,late:data.filter(p=>p.status==='In Progress'&&p.target_date&&p.target_date<today).length}; at=Date.now(); } }catch(_){}
+    busy=false; paint();
+  }
+  function paint(){
+    const grid=document.querySelector('#dashOverviewContainer .dash-kpi-grid'); if(!grid||!proj) return;
+    let box=document.getElementById('wlfDashProj');
+    if(!box){ const h=document.createElement('div'); h.id='wlfDashProjHead'; h.innerHTML='<b>Development projects</b><span>tap to open Project Manager</span>';
+      box=document.createElement('div'); box.id='wlfDashProj'; box.setAttribute('role','button');
+      box.onclick=()=>{ const b=document.querySelector('nav.tabs button[data-view="gantt"]'); if(b) b.click(); };
+      grid.after(h); h.after(box); }
+    box.innerHTML='<div><b>'+proj.done+'</b>Done</div><div><b>'+proj.ip+'</b>In progress</div><div><b>'+proj.hold+'</b>On hold</div><div><b class="late">'+proj.late+'</b>Past target</div>';
+  }
+  const cont=document.getElementById('dashOverviewContainer');
+  if(cont) new MutationObserver(()=>{ if(!document.getElementById('wlfDashProj')) fetchProj(); }).observe(cont,{childList:true});
+  const view=document.getElementById('view-dashboard');
+  if(view) new MutationObserver(()=>{ if(view.classList.contains('active')) fetchProj(); }).observe(view,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>
