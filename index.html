@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-01', summary:'Version 6.63: Standards tutor with direct answers, examples and quizzes.' },
     { date:'2027-01-01', summary:'Version 6.62: lighter, clearer colours in dark mode.' },
     { date:'2027-01-01', summary:'Version 6.61: Dashboard Inspect opens in a pop-up and works for every person.' },
     { date:'2027-01-01', summary:'Version 6.60: Calculator Configurator sets each capacity on its own, with a live plan and result.' },
@@ -19887,11 +19888,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=102; // updates since Version 2.0
+  const TOTAL=103; // updates since Version 2.0
   const LOG=[
+    {v:'6.63',date:'1 Jan 2027',notes:['Standards tutor: ask a question in Bangla or English and get a direct answer with its clause','Explain simply, worked example and quiz for every answer','Explanations for about 980 clauses, notes, tables and annexes']},
     {v:'6.62',date:'1 Jan 2027',notes:['Dark mode: softer, lighter colours for the Home category cards','Dark mode: clearer status labels, Delete and Feedback list buttons']},
     {v:'6.61',date:'1 Jan 2027',notes:['Dashboard: Inspect opens each person in a pop-up, for everyone on the leaderboard','Filter by section and tap an entry to see its details in the same pop-up']},
-    {v:'6.60',date:'1 Jan 2027',notes:['Calculator Configurator: set each capacity on its own for Traction MR, Traction MRL, Home and Hydraulic','Plan drawing and live result while typing','Copy numbers from another capacity or lift type']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26710,31 +26711,37 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
 (function(){
   const view=document.getElementById('view-growth');if(!view)return;
   let rows=null,std='All',q='',asks=[];const open=new Set(),done=new Set();
-  const NAMES={'EN 81-20':'Passenger lifts','EN 81-50':'Calculations and tests','EN 81-21':'Existing buildings','EN 81-72':'Firefighters lifts','EN 81-58':'Landing door fire test','EN 81-70':'Accessibility (summary)'};
-  const SYN={'পিট':'pit','হেডরুম':'headroom','ওভারহেড':'headroom','দরজা':'door','ডোর':'door','ফায়ার':'fire','আগুন':'fire','সাইজ':'size','মাপ':'size','হুইলচেয়ার':'wheelchair','প্রতিবন্ধী':'disabled','মই':'ladder','ল্যাডার':'ladder','পানি':'water','গভীরতা':'depth','কাউন্টারওয়েট':'counterweight','উচ্চতা':'height','রেইল':'rail','রেল':'rail','গাইড':'guide','বাফার':'buffer','ব্রেক':'brake','রোপ':'rope','দড়ি':'rope','গভর্নর':'governor','সেফটি':'safety','মেশিন':'machine'};
+  const NAMES={'EN 81-20':'Passenger lifts','EN 81-50':'Calculations and tests','EN 81-21':'Existing buildings','EN 81-72':'Firefighters lifts','EN 81-58':'Landing door fire test','EN 81-70':'Accessibility (summary)','EN 81-41':'Lifting platforms (draft)'};
+  const SYN={'পিট':'pit','হেডরুম':'headroom','ওভারহেড':'headroom','দরজা':'door','ডোর':'door','ফায়ার':'fire','আগুন':'fire','সাইজ':'size','মাপ':'size','হুইলচেয়ার':'wheelchair','প্রতিবন্ধী':'disabled','মই':'ladder','ল্যাডার':'ladder','পানি':'water','গভীরতা':'depth','কাউন্টারওয়েট':'counterweight','উচ্চতা':'height','রেইল':'rail','রেল':'rail','গাইড':'guide','বাফার':'buffer','ব্রেক':'brake','রোপ':'rope','দড়ি':'rope','গভর্নর':'governor','সেফটি':'safety','মেশিন':'machine','সিল':'sill','লোড':'load','গতি':'speed','স্পিড':'speed','প্যাসেঞ্জার':'passenger','যাত্রী':'passenger','কার্গো':'goods','গুডস':'goods','cargo':'goods','ব্যালাস্ট্রেড':'balustrade','রেলিং':'balustrade','অ্যাপ্রন':'apron','তালা':'lock','লক':'lock','আলো':'light','লাইট':'light','ভেন্টিলেশন':'ventilation','অ্যালার্ম':'alarm','স্টপ':'stop','হাইড্রোলিক':'hydraulic','জ্যাক':'jack','রিফিউজ':'refuge','ট্র্যাকশন':'traction','শেভ':'sheave'};
   const STOP=['the','is','a','an','of','for','what','how','in','to','and','lift','minimum','much','many','en'];
   const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const chev='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
   const lead=()=>typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.role==='superadmin';
   const tag=r=>'<span class="cl">'+e(r.std)+(r.clause?' · '+e(r.clause):' · summary')+'</span>';
-  async function load(){if(rows)return;const r=await sb.from('wlf_std').select('*').order('sort').limit(1000);if(r.error)throw r.error;rows=r.data||[];
+  async function load(){if(rows)return;const r=await sb.from('wlf_std').select('*').order('sort').limit(1000);if(r.error)throw r.error;let list=r.data||[];
+    // detailed notes: one per clause, they replace the bare clause line of the same number
+    const nt=[];for(let i=0;i<5;i++){const x=await sb.from('wlf_std_notes').select('*').order('sort').order('id').range(i*900,i*900+899);nt.push(...(x.data||[]));if((x.data||[]).length<900)break}
+    const ns=nt.filter(n=>NAMES[n.std]&&!list.some(x=>(x.kind==='answer'||x.kind==='lesson')&&x.std===n.std&&x.clause===n.clause)).map(n=>({...n,id:'n'+n.id,kind:'note',details:[],quiz:null,qz:n.quiz||null,keywords:n.keywords||''})),nk=new Set(ns.flatMap(n=>[n.clause].concat(n.also||[]).map(c=>n.std+'|'+c)));
+    rows=list.filter(x=>!(x.kind==='index'&&nk.has(x.std+'|'+x.clause))).concat(ns);
     const d=await sb.from('wlf_lesson_saves').select('lesson_key');(d.data||[]).forEach(x=>{if(x.lesson_key.startsWith('d:std:'))done.add(x.lesson_key.slice(6))});
     if(lead()){const a=await sb.from('wlf_std_asks').select('*').order('created_at',{ascending:false}).limit(30);asks=a.data||[]}}
   const VOC=['guide rail','buffer','safety gear','overspeed governor','rope','traction','brake','sheave','compensation','door lock','door','sill','apron','pit','headroom','refuge space','counterweight','balustrade','car roof','lighting','ventilation','machine room','pulley room','stop','inspection','alarm','intercom','limit switch','trap door','ladder','emergency','overload','levelling','rupture valve','jack','hydraulic','earthing','wiring','main switch','safety circuit','glass','water','fire','power supply','notice','test','load','speed','clearance','screen'];
   const ALIAS=[[/\brails?\b/,'guide rail'],[/\bgovernor/,'overspeed governor'],[/\boverhead\b/,'headroom'],[/\blights?\b|\blux\b/,'lighting'],[/\blocks?\b|\blocking\b/,'door lock'],[/firefight/,'fire'],[/\bropes?\b|suspension/,'rope']];
   const has=(t,v)=>v==='door lock'?/\block(s|ed|ing)?\b/.test(t):new RegExp('\\b'+v.replace(/ /g,'[ -]?')+'(s|es)?\\b').test(t);
+  const numOf=t=>{const x=String(t).match(/\bannex\s+([a-z]{1,2}(?:\.\d+)*)(?![a-z])/i);if(x)return 'Annex '+x[1].toUpperCase();const m=String(t).match(/(?<![\d.])\d+(?:\.\d+){2,}/)||String(t).match(/(?:clause|ক্লজ|section|81-\d\d)\s*:?\s*(\d+(?:\.\d+)+)/i)||String(t).match(/^\s*(\d+\.\d+)\s*$/);return m?(m[1]||m[0]):undefined};
+  const isCl=(r,n)=>r.clause===n||(r.also||[]).includes(n);
   function parse(text){let s=text.toLowerCase().normalize('NFC');for(const k in SYN)if(s.includes(k.normalize('NFC')))s+=' '+SYN[k];
     const w=[...new Set((s.match(/[a-z]{2,}/g)||[]).map(x=>x.replace(/s$/,'')).filter(x=>!STOP.includes(x)))];
     let v=VOC.filter(x=>has(s,x));ALIAS.forEach(a=>{if(a[0].test(s)&&!v.includes(a[1])&&!(a[1]==='door lock'&&!/door/.test(s)))v.push(a[1])});
     if(v.includes('door lock'))v=v.filter(x=>x!=='door');
-    return {s,w,v,num:(text.match(/\d+(\.\d+)+/)||[])[0]}}
+    return {s,w,v,num:numOf(text)}}
   function topicFor(p){if(p.v.length!==1)return null;const t=rows.find(r=>r.kind==='topic'&&r.keywords===p.v[0]);if(!t)return null;
     const rest=p.w.filter(x=>!p.v[0].includes(x)&&!['rail','guide','governor','overhead','light','lock','rule','clause','standard','requirement','about','where'].includes(x));return rest.length>1?null:t}
   const textOf=r=>(r.title+' '+r.answer+' '+(r.details||[]).map(d=>d.join(' ')).join(' ')+' '+(r.keywords.split('|')[0]||'')).toLowerCase();
   function places(text){const p=parse(text),seen=new Set(),main=[],also=[];
-    const pool=rows.filter(r=>r.kind==='index').concat(rows.filter(r=>r.kind==='lesson'||r.kind==='answer'));
+    let pool=rows.filter(r=>r.kind==='note'||r.kind==='index').concat(rows.filter(r=>r.kind==='lesson'||r.kind==='answer'));
     const add=(list,r)=>{const k=r.std+'|'+(r.clause||r.title);if(!seen.has(k)){seen.add(k);list.push(r)}};
-    if(p.num)pool.filter(r=>r.clause===p.num||r.clause.startsWith(p.num+'.')).forEach(r=>add(main,r));
+    if(p.num){const sd=(text.match(/81-\d\d/)||[])[0],full=pool;if(sd&&NAMES['EN '+sd])pool=full.filter(r=>r.std==='EN '+sd);pool.filter(r=>isCl(r,p.num)||r.clause.startsWith(p.num+'.')).forEach(r=>add(main,r));for(let c=p.num;!main.length&&c.includes('.');){c=c.replace(/\.\d+$/,'');pool.filter(r=>isCl(r,c)).forEach(r=>add(main,r))}}
     else if(p.v.length){pool.filter(r=>p.v.every(v=>has(textOf(r),v))).forEach(r=>add(main,r));
       pool.filter(r=>r.kind==='index'&&p.v.every(v=>has(textOf(r)+' '+(r.keywords.split('|')[1]||'').replace(/,/g,' '),v))).forEach(r=>add(also,r));
       if(!main.length&&!also.length)pool.filter(r=>p.v.some(v=>has(textOf(r),v))).forEach(r=>add(main,r))}
@@ -26742,20 +26749,20 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
     const rest=p.w.filter(x=>!p.v.some(v=>v.includes(x))&&!['rail','guide','governor','overhead','light','lock','rule','clause','standard','requirement','about','where','firefighter','depth','deflection'].includes(x));
     if(p.v.length&&rest.length){const n=main.filter(r=>rest.every(x=>textOf(r).includes(x)));if(n.length)return {p,main:n,also:[]}}
     return {p,main,also}}
-  const order=Object.keys(NAMES);
-  const byStd=l=>order.map(k=>[k,l.filter(r=>r.std===k).sort((a,b)=>a.sort-b.sort)]).filter(x=>x[1].length);
+  const order=Object.keys(NAMES),byCl=(a,b)=>String(a.clause||'zz').localeCompare(String(b.clause||'zz'),'en',{numeric:true});
+  const byStd=l=>order.map(k=>[k,l.filter(r=>r.std===k).sort(byCl)]).filter(x=>x[1].length);
   const dl=d=>d&&d.length?'<dl>'+d.map(x=>'<div><dt>'+e(x[0])+'</dt><dd>'+e(x[1])+'</dd></div>').join('')+'</dl>':'';
-  function row(r,key){const body=r.kind==='lesson'?lesson(r):dl(r.details),id=key+r.id;
-    return '<div class="'+(open.has(id)?'op':'')+'"><button type="button" class="rw" data-stdop="'+e(id)+'"'+(body?'':' disabled')+'><span class="cl">'+e(r.clause||'Note')+'</span><span class="t">'+e(r.title)+(done.has(r.id)?' <small>· learned</small>':'')+'<small class="ex">'+e(r.answer)+'</small></span>'+(body?chev:'')+'</button>'+(body?'<div class="bo"><div>'+body+'</div></div>':'')+'</div>'}
+  function row(r,key){const body=r.kind==='lesson'?lesson(r):r.kind==='note'?(r.answer.length>90?'<p class="np">'+e(r.answer)+'</p>':''):dl(r.details),id=key+r.id;
+    return '<div class="'+(r.kind==='note'?'isn ':'')+(open.has(id)?'op':'')+'"><button type="button" class="rw" data-stdop="'+e(id)+'"'+(body?'':' disabled')+'><span class="cl">'+e(r.clause||'Note')+'</span><span class="t">'+e(r.title)+(done.has(r.id)?' <small>· learned</small>':'')+'<small class="ex">'+e(r.answer)+'</small></span>'+(body?chev:'')+'</button>'+(body?'<div class="bo"><div>'+body+'</div></div>':'')+'</div>'}
   const topicCard=t=>'<div class="sc"><b>'+e(t.title)+'</b><div>'+e(t.answer)+'</div>'+dl(t.details)+'</div>';
   function covered(f){let h='';const grp=(l,key)=>byStd(l).map(g=>'<div class="tg">'+e(g[0])+' <small>'+e(NAMES[g[0]])+'</small></div>'+g[1].map(r=>row(r,key)).join('')).join('');
-    if(f.main.length)h+='<div class="sc"><b>Where it is covered</b> <small>'+f.main.length+' places</small>'+grp(f.main,'m:')+'</div>';
+    if(f.main.length)h+='<div class="sc"><b>Where it is covered</b> <small>'+f.main.length+(f.main.length===1?' place':' places')+'</small>'+grp(f.main,'m:')+'</div>';
     if(f.also.length)h+=(f.main.length?'<details class="sc lg-more"><summary>':'<details class="sc lg-more" open><summary>')+'<b>Also mentioned in</b> <small>'+f.also.length+' more</small></summary>'+grp(f.also,'a:')+'</details>';
     return h}
   function find(text){let s=text.toLowerCase().normalize('NFC');for(const k in SYN)if(s.includes(k.normalize('NFC')))s+=' '+SYN[k];
-    const w=[...new Set((s.match(/[a-z]{2,}/g)||[]).map(x=>x.replace(/s$/,'')).filter(x=>!STOP.includes(x)))];const num=(text.match(/\d+(\.\d+)+/)||[])[0];
+    const w=[...new Set((s.match(/[a-z]{2,}/g)||[]).map(x=>x.replace(/s$/,'')).filter(x=>!STOP.includes(x)))];const num=numOf(text);
     const score=r=>{const k=r.keywords.split(' ').map(x=>x.replace(/s$/,'')),t=(r.title.toLowerCase().match(/[a-z]{2,}/g)||[]).map(x=>x.replace(/s$/,''));
-      return w.reduce((n,x)=>n+(k.includes(x)?2:0)+(t.includes(x)?(r.kind==='index'?2:1):0),0)+(num&&r.clause===num?9:0)};
+      return w.reduce((n,x)=>n+(k.includes(x)?2:0)+(t.includes(x)?(r.kind==='index'?2:1):0),0)+(num&&isCl(r,num)?9:0)+(w.length>1&&(r.title+' '+r.keywords).toLowerCase().replace(/s\b/g,'').includes(w.slice(0,2).join(' '))?3:0)};
     const top=(list,min,n)=>list.map(r=>[r,score(r)]).filter(x=>x[1]>=min).sort((a,b)=>b[1]-a[1]).filter((x,i,z)=>x[1]>=z[0][1]*.6).slice(0,n).map(x=>x[0]);
     const a=top(rows.filter(r=>r.kind!=='index'&&r.kind!=='topic'),3,3);return {a,i:top(rows.filter(r=>r.kind==='index'&&!a.some(x=>x.std===r.std&&x.clause===r.clause)),2,a.length?3:6)}}
   const POP=['Guide rail','Buffer','Pit','Headroom','Door lock','Rope','Brake','Fire lift'];
@@ -26763,40 +26770,88 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
     const re=new RegExp('('+words.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(s\\b)?(?![^<]*>)','gi');
     return h.replace(/(<b>|<div>|<span class="t">|<small class="ex">)([^<]+)/g,(m,a,t)=>a+t.replace(re,'<mark>$1$2</mark>'))}
   function result(){const s=q.trim(),inStd=r=>std==='All'||r.std===std;
+    if(chat.length)return chatList();
     if(!s)return browse();
     const c=places(s),t=topicFor(c.p),f=find(s),g={p:c.p,main:c.main.filter(inStd),also:c.also.filter(inStd)};
     const best=f.a.filter(inStd)[0];
     let h=t?topicCard(t):(c.p.num||!best?'':'<div class="sc"><b>'+e(best.title)+'</b><div>'+e(best.answer)+'</div><div style="margin-top:6px">'+tag(best)+'</div></div>');
     if(h)h='<div class="lg-ans"><small class="lg-lb2">Short answer</small>'+h+'</div>';
+    if(c.p.num&&g.main.length&&!isCl(g.main[0],c.p.num)&&!g.main[0].clause.startsWith(c.p.num+'.'))h+='<div class="sc">Clause '+e(c.p.num)+' has no separate entry. This is the clause above it.</div>';
     h+=covered(g);return hl(h)||'<div class="sc">Nothing found'+(std==='All'?'':' in '+e(std))+'. Try other words, for example: pit depth, buffer stroke.</div>'}
   function lesson(r){const z=r.quiz;return '<div>'+e(r.answer)+'</div>'+(r.details.length?'<dl>'+r.details.map(d=>'<div><dt>'+e(d[0])+'</dt><dd>'+e(d[1])+'</dd></div>').join('')+'</dl>':'')+(r.tip?'<div class="tp"><b>Design tip:</b> '+e(r.tip)+'</div>':'')+
     (z?'<div class="tp"><b>Check yourself:</b> '+e(z.q)+'<div class="cs">'+z.o.map((o,j)=>'<button type="button" class="sb" data-stda="'+j+'" data-id="'+e(r.id)+'">'+e(o)+'</button>').join('')+'</div><small></small></div><div class="cs" style="justify-content:flex-end"><button type="button" class="sb" data-stddone="'+e(r.id)+'">'+(done.has(r.id)?'Learned':'Mark as learned')+'</button></div>':'')}
   function browse(){
-    if(std==='All')return '<div class="stds">'+Object.entries(NAMES).map(([k,v])=>'<button type="button" class="st" data-stds="'+k+'"><b>'+k+'</b><small>'+v+'</small><small class="n">'+rows.filter(r=>r.std===k&&r.kind==='index').length+' clauses</small></button>').join('')+'</div>'+
+    if(std==='All')return '<div class="tu-eg"><small>Try asking</small>'+EG.map(x=>'<button type="button" data-tuq="'+e(x)+'">'+e(x)+'</button>').join('')+'</div><div class="stds">'+Object.entries(NAMES).map(([k,v])=>'<button type="button" class="st" data-stds="'+k+'"><b>'+k+'</b><small>'+v+'</small><small class="n">'+new Set(rows.filter(r=>r.std===k&&r.kind!=='topic').map(r=>r.clause)).size+' clauses</small></button>').join('')+'</div>'+
       (lead()&&asks.length?'<div class="sc"><b>Questions without a short answer</b>'+asks.map(a=>'<div class="rw"><span class="t">'+e(a.question)+'</span><button type="button" class="sb" data-stddel="'+a.id+'">Done</button></div>').join('')+'</div>':'');
-    const all=rows.filter(r=>r.std===std),full=all.filter(r=>r.kind==='lesson'||(r.kind==='answer'&&!all.some(x=>x.kind==='lesson'&&x.clause===r.clause))),ix=all.filter(r=>r.kind==='index'&&!full.some(x=>x.clause===r.clause));
+    const all=rows.filter(r=>r.std===std),full=all.filter(r=>r.kind==='lesson'||r.kind==='note'||(r.kind==='answer'&&!all.some(x=>x.kind==='lesson'&&x.clause===r.clause))),ix=all.filter(r=>r.kind==='index'&&!full.some(x=>x.clause===r.clause));full.sort(byCl);ix.sort(byCl);
     return (full.length?'<div class="sc"><small>Explained</small>'+full.map(r=>row(r,'')).join('')+'</div>':'')+(ix.length?'<div class="sc"><small>Clause list · '+e(NAMES[std])+'</small>'+ix.map(r=>row(r,'')).join('')+'</div>':'')}
-  function stdView(){return '<div class="lg-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="wlfStdQ" enterkeyhint="search" maxlength="200" placeholder="Ask or search: pit depth, 5.2.5.7" value="'+e(q)+'"><button type="button" data-stdgo="1">Ask</button></div>'+
+  function stdView(){return '<div class="lg-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="wlfStdQ" enterkeyhint="search" maxlength="200" placeholder="'+(chat.length?'Ask a follow-up question':'Ask anything, in Bangla or English')+'" value="'+e(q)+'"><button type="button" data-stdgo="1">Ask</button></div>'+
     '<div class="lg-chips">'+POP.map(x=>'<button type="button" data-stdx="'+x+'">'+x+'</button>').join('')+'</div>'+
-    '<div class="lg-seg">'+['All'].concat(Object.keys(NAMES)).map(k=>'<button type="button" data-stds="'+k+'" class="'+(k===std?'on':'')+'">'+k.replace('EN ','')+'</button>').join('')+'</div><div id="wlfStdList">'+result()+'</div>'}
+    '<div class="lg-seg">'+['All'].concat(Object.keys(NAMES)).map(k=>'<button type="button" data-stds="'+k+'" class="'+(k===std?'on':'')+'">'+k.replace('EN ','')+'</button>').join('')+'</div><div id="wlfTutor">'+thread()+'</div><div id="wlfStdList">'+result()+'</div>'}
+  /* Tutor: answers come from the Walton Lift worker, which checks the login and uses only the notes above */
+  const TU='https://wlf-tutor.rusafi-walton.workers.dev/',EG=['How do I calculate headroom at 1.75 m/s?','পিটের গভীরতা কীভাবে বের করব?','Goods lift e sill load koto?'];
+  const MODES=[['simple','Explain simply'],['example','Worked example'],['quiz','Quiz me']];
+  let chat=[],busy=false,left=null,run=0;
+  function srcRow(k){const m=String(k).match(/^(EN 81-\d+)\s+(.+)$/);if(!m)return null;const of=rows.filter(r=>r.std===m[1]&&r.kind!=='topic');const g=c=>of.find(r=>r.clause===c&&r.kind!=='index')||of.find(r=>(r.also||[]).includes(c))||of.find(r=>r.clause===c);let c=m[2],x=g(c)||of.find(r=>r.clause.startsWith(c+'.'));while(!x&&/\.\d+$/.test(c)){c=c.replace(/\.\d+$/,'');x=g(c)}return x||null}
+  const chip=k=>srcRow(k)?'<button type="button" class="tu-c" data-tusrc="'+e(k)+'">'+e(k.replace('EN ',''))+'</button>':'<span class="tu-c">'+e(k.replace('EN ',''))+'</span>';
+  const inl=t=>e(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*\*/g,'').replace(/\s*\[((?:EN )?81-[^\]]{2,120})\]/g,(m,x)=>{let st='';return ' '+x.split(/\s*[;,]\s*/).map(c=>{c=c.replace(/&amp;/g,'&').trim();const y=c.match(/^(?:EN )?(81-\d+)\s+(.+)$/);if(y){st='EN '+y[1];return chip(st+' '+y[2])}return st?chip(st+' '+c):''}).join(' ')});
+  function rich(t){let h='',li=false;String(t).split(/\n/).forEach(l=>{l=l.trim();if(!l||/^-{3,}$/.test(l))return;const b=l.match(/^(?:[-•*]|\d+[.)])\s+(.*)$/);
+      if(b){if(!li){h+='<ul>';li=true}h+='<li>'+(/^\d/.test(l)?'<i>'+l.match(/^\d+/)[0]+'.</i> ':'')+inl(b[1])+'</li>'}else{if(li){h+='</ul>';li=false}h+='<p>'+inl(l.replace(/^#+\s*/,''))+'</p>'}});return h+(li?'</ul>':'')}
+  const ERR={limit:'You have used all of today\'s questions. More tomorrow.',quota:'The free AI limit for today is finished. It starts again at 6:00 AM.',login:'Please sign in again to ask the tutor.',access:'You do not have access to the tutor.'};
+  function turn(c,i){const last=i===chat.length-1;let h='<div class="tu-q">'+(c.mode?'<small>'+e(MODES.find(m=>m[0]===c.mode)[1])+'</small>':'')+(c.mode?'':e(c.q))+'</div>';
+    if(c.wait)h+='<div class="sc tu-w" role="status"><i></i><i></i><i></i><span>Reading the clauses</span></div>';
+    else if(c.err)h+='<div class="sc">'+e(ERR[c.err]||'The tutor could not answer just now.')+' <small>Search results are shown below.</small>'+(ERR[c.err]?'':' <button type="button" class="sb" data-tuagain="1">Try again</button>')+'</div>';
+    else if(c.quiz)h+='<div class="sc tu-a"><b>'+inl(c.quiz.q)+'</b><div class="tu-o">'+c.quiz.o.map((o,k)=>'<button type="button" data-tuo="'+k+'" data-i="'+i+'"'+(c.pick===undefined?'':' disabled')+' class="'+(c.pick===undefined?'':k===c.quiz.a?'ok':k===c.pick?'no':'')+'">'+e(o)+'</button>').join('')+'</div>'+(c.pick===undefined?'':'<p class="tu-y"><b>'+(c.pick===c.quiz.a?'Correct.':'Not quite.')+'</b> '+inl(c.quiz.why)+'</p>')+'</div>';
+    else h+='<div class="sc tu-a">'+rich(c.a)+'<div class="tu-s"></div></div>';
+    if(last&&!c.wait&&!c.err)h+='<div class="tu-m">'+MODES.map(m=>'<button type="button" data-tum="'+m[0]+'">'+(m[0]==='quiz'&&c.quiz?'Another question':m[1])+'</button>').join('')+'</div>';
+    return '<div class="tu-t'+(last?' nw':'')+'">'+h+'</div>'}
+  function thread(){if(!chat.length)return '';return '<div class="tu-h"><b>Tutor</b>'+(left===null?'':'<small>'+left+' questions left today</small>')+'<button type="button" data-tunew="1">New topic</button></div>'+chat.map(turn).join('')}
+  function chatList(){const l=chat[chat.length-1];if(l.wait)return '';const f=places(l.q),n=f.main.length+f.also.length;if(!n)return '';const b=find(l.q).a[0];
+    if(l.err)return (b?'<div class="lg-ans"><small class="lg-lb2">Closest clause</small><div class="sc"><b>'+e(b.title)+'</b><div>'+e(b.answer)+'</div><div style="margin-top:6px">'+tag(b)+'</div></div></div>':'')+covered(f);
+    return '<details class="sc lg-more"><summary><b>Find it in the standards</b> <small>'+n+(n===1?' place':' places')+'</small></summary>'+byStd(f.main.concat(f.also)).map(g=>'<div class="tg">'+e(g[0])+' <small>'+e(NAMES[g[0]])+'</small></div>'+g[1].map(r=>row(r,'t:')).join('')).join('')+'</details>'}
+  function paint(move){const t=document.getElementById('wlfTutor');if(!t)return;t.innerHTML=thread();document.getElementById('wlfStdList').innerHTML=result();
+    const v=pane();if(v){v.classList.toggle('tu-on',!!chat.length);const hd=document.querySelector('.topbar');if(hd)v.style.setProperty('--tuTop',Math.max(0,hd.getBoundingClientRect().bottom)+'px')}if(move){const n=t.querySelector('.tu-t.nw');if(n){const y=n.getBoundingClientRect();if(y.top<130||y.top>innerHeight*.55)n.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}}
+  /* quiz questions are written and checked by hand, one next to its clause; the closest unused one is taken */
+  const used=new Set();
+  function quizFor(src){const all=rows.filter(r=>r.qz&&r.qz.length);if(used.size>=all.length)used.clear();const near=(src||[]).map(x=>all.find(r=>r.std===x.std&&(r.clause===x.clause||r.clause.startsWith(x.clause+'.')||x.clause.startsWith(r.clause+'.')))).filter(Boolean);
+    const up=c=>c.split('.').slice(0,2).join('.'),t=(src||[])[0];
+    return [near,t?all.filter(r=>r.std===t.std&&up(r.clause)===up(t.clause)):[],t?all.filter(r=>r.std===t.std):[],all].reduce((a,l)=>a||l.find(r=>!used.has(r.id)),null)}
+  async function tutor(mode){if(mode==='quiz'&&chat.length&&!busy){const l=chat[chat.length-1],r=quizFor(l.src);if(!r)return;used.add(r.id);chat.push({q:l.q,mode:'quiz',src:l.src,quiz:{...r.qz[0],why:r.answer+' ['+r.std+' '+r.clause+']'}});if(chat.length>12)chat.shift();paint(true);return}
+    if(busy||!rows)return;const i=document.getElementById('wlfStdQ'),prev=chat.filter(c=>c.a),txt=mode?(chat.length?chat[chat.length-1].q:''):(i?i.value.trim():'');if(txt.length<2){if(i)i.focus();return}
+    const c={q:txt,mode:mode||'',wait:true},my=++run;if(chat.length&&chat[chat.length-1].err)chat.pop();chat.push(c);if(chat.length>12)chat.shift();q='';if(i){i.value='';i.placeholder='Ask a follow-up question';i.blur()}busy=true;paint(true);
+    try{const s=await sb.auth.getSession(),tk=s.data&&s.data.session&&s.data.session.access_token;if(!tk)throw {c:'login'};
+      const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);let o;
+      try{const r=await fetch(TU,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({q:txt,mode:mode||undefined,hist:prev.slice(-2).map(x=>({q:x.q,a:x.a}))})});o=await r.json()}finally{clearTimeout(tm)}
+      if(o.error)throw {c:o.error};if(o.left!==undefined)left=o.left;if(o.answer){c.a=o.answer;c.src=o.sources||[]}else throw {c:'ai'}}
+    catch(x){c.err=x&&x.c||'ai';if(c.err==='limit')left=0}
+    c.wait=false;if(my!==run)return;busy=false;paint(true)}
+  function tuClick(t,d){
+    if(d.tuq){document.getElementById('wlfStdQ').value=d.tuq;tutor();return true}
+    if(d.tum){tutor(d.tum);return true}
+    if(d.tuagain){const c=chat[chat.length-1];if(c.mode)tutor(c.mode);else{document.getElementById('wlfStdQ').value=c.q;tutor()}return true}
+    if(d.tunew){chat=[];busy=false;run++;q='';draw();return true}
+    if(d.tuo!==undefined){const c=chat[+d.i];if(c&&c.pick===undefined){c.pick=+d.tuo;paint()}return true}
+    if(d.tusrc){const box=t.closest('.tu-a').querySelector('.tu-s')||t.closest('.tu-a').appendChild(Object.assign(document.createElement('div'),{className:'tu-s'})),r=srcRow(d.tusrc),was=box.dataset.k===d.tusrc;
+      t.closest('.tu-a').querySelectorAll('.tu-c.on').forEach(x=>x.classList.remove('on'));box.dataset.k=was?'':d.tusrc;box.innerHTML=was||!r?'':'<div>'+tag(r)+'<b>'+e(r.title)+'</b><div>'+e(r.answer)+'</div>'+dl(r.details)+'</div>';if(!was)t.classList.add('on');return true}
+    return false}
   function pane(){return document.getElementById('wlfStd')}
   function draw(){const p=pane();if(!p)return;if(!rows){p.innerHTML='<div class="sc">Loading…</div>';load().then(draw,()=>{const x=pane();if(x)x.innerHTML='<div class="sc">Could not load the standards guide.</div>'});return}
-    p.innerHTML=stdView()+'<p class="nt"><small>Short summaries in our own words. Confirm in the original clause before design.</small></p>'}
+    p.classList.toggle('tu-on',!!chat.length);p.innerHTML=stdView()+'<p class="nt"><small>Written in our own words, and AI can make mistakes. Confirm in the original clause before design.</small></p>'}
   function sync(){const box=document.getElementById('wlfHead'),body=document.getElementById('wlfHdBody');if(!box||!body)return;
     const on=!!box.querySelector('.ld-tabs button[data-tab="std"].on');let p=pane();
     if(!on){if(p)p.remove();return}
     if(!p){p=document.createElement('div');p.id='wlfStd';body.after(p);draw()}}
-  function doAsk(){const i=document.getElementById('wlfStdQ');if(!i)return;q=i.value;document.getElementById('wlfStdList').innerHTML=result();
+  function doFind(){const i=document.getElementById('wlfStdQ');if(!i)return;q=i.value;document.getElementById('wlfStdList').innerHTML=result();
     const t=q.trim();if(t.length>3&&!find(t).a.length&&!places(t).main.length)sb.from('wlf_std_asks').insert({question:t.slice(0,200)}).then(()=>{},()=>{})}
   view.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
-    if(d.stdgo){doAsk();return}if(d.stdx){document.getElementById('wlfStdQ').value=d.stdx;doAsk();return}
-    if(d.stds){std=d.stds;draw();return}
+    if(d.stdgo){tutor();return}if(d.stdx){chat=[];q=d.stdx;draw();doFind();return}if(tuClick(t,d))return;
+    if(d.stds){std=d.stds;if(chat.length){chat=[];q=''}draw();return}
     if(d.stdop){open.has(d.stdop)?open.delete(d.stdop):open.add(d.stdop);t.parentNode.classList.toggle('op');return}
     if(d.stda!==undefined){const z=rows.find(r=>r.id===d.id).quiz,ok=+d.stda===z.a;t.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));t.classList.add(ok?'ok':'no');t.parentNode.nextElementSibling.textContent=ok?'Correct. '+z.why:'Not yet. Look at the values above.';return}
     if(d.stddone){if(done.has(d.stddone))return;const r=await sb.from('wlf_lesson_saves').insert({user_id:currentUser.id,lesson_key:'d:std:'+d.stddone});if(!r.error){done.add(d.stddone);t.textContent='Learned'}return}
     if(d.stddel){const r=await sb.from('wlf_std_asks').delete().eq('id',d.stddel);if(!r.error){asks=asks.filter(a=>a.id!==d.stddel);draw()}}});
-  view.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='wlfStdQ')doAsk()});
-  view.addEventListener('input',ev=>{if(ev.target.id==='wlfStdQ'){q=ev.target.value;document.getElementById('wlfStdList').innerHTML=result()}});
+  view.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='wlfStdQ'&&!ev.isComposing)tutor()});
+  view.addEventListener('input',ev=>{if(ev.target.id==='wlfStdQ'){q=ev.target.value;if(!chat.length)document.getElementById('wlfStdList').innerHTML=result()}});
   new MutationObserver(sync).observe(view,{childList:true,subtree:true});sync();
 })();
 </script>
@@ -27106,6 +27161,25 @@ html[data-theme="dark"] .pq .pq-boss button.pq-del{color:#FF9097;border-color:#8
 html[data-theme="dark"] .dvf .item button{color:#FF9097}html[data-theme="dark"] #wlfZoomRow .wz-seg button.on,html[data-theme="dark"] body #appShell .pq .pqs-seg button.on:not(#_a):not(#_b){color:#A9CBFF}
 html[data-theme="dark"] .wb-seg button:not(:first-child){color:var(--text)}
 html[data-theme="dark"] body #view-queries .on>span:not(#_a){color:#A9CBFF}
+</style>
+<style id="wlfV124Css">
+/* 6.63: Standards tutor */
+#wlfStd .isn .t .ex{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#wlfStd .isn.op .t .ex{display:none}#wlfStd .np{margin:2px 0 9px;line-height:1.55}
+#wlfStd .tu-eg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 10px}#wlfStd .tu-eg small{width:100%}
+#wlfStd .tu-eg button,#wlfStd .tu-m button{width:auto;font-size:12.5px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:6px 11px;text-align:left;transition:border-color .2s,color .2s,transform .15s}
+#wlfStd .tu-eg button:hover,#wlfStd .tu-m button:hover{border-color:var(--accent);color:var(--accent)}
+#wlfStd.tu-on .lg-chips{display:none}#wlfStd.tu-on .lg-box{position:sticky;top:calc(var(--tuTop,62px) + 6px);z-index:5}
+#wlfStd .tu-h{display:flex;align-items:baseline;gap:8px;color:var(--text);font-size:13.5px;margin:2px}#wlfStd .tu-h button{margin-left:auto;width:auto;background:none;border:0;color:var(--accent);font-size:12.5px;font-weight:650;padding:5px 2px}
+#wlfStd .tu-t{scroll-margin-top:132px;margin-bottom:12px}#wlfStd .tu-q{width:fit-content;max-width:86%;margin:6px 0 0 auto;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--text);border-radius:13px 13px 4px 13px;padding:7px 12px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}#wlfStd .tu-q small{color:inherit}
+#wlfStd .tu-t:not(.nw) *{animation:none}
+#wlfStd .tu-a{border-left:3px solid var(--accent);overflow-wrap:anywhere;line-height:1.6}#wlfStd .tu-a p{margin:0 0 7px}#wlfStd .tu-a p:last-of-type{margin-bottom:0}#wlfStd .tu-a ul{list-style:none;margin:0 0 7px;padding:0}#wlfStd .tu-a li{position:relative;padding:2px 0 2px 14px}#wlfStd .tu-a li:not(:has(i))::before{content:'';position:absolute;left:2px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--accent)}#wlfStd .tu-a li:has(i){padding-left:0}#wlfStd .tu-a li i{font-style:normal;font-weight:650;color:var(--accent)}
+#wlfStd .tu-c{display:inline-block;width:auto;border:0;font:inherit;font-size:11.5px;font-weight:650;line-height:1.5;color:var(--accent);background:var(--surface-alt);border-radius:7px;padding:1px 7px;vertical-align:baseline;white-space:nowrap}#wlfStd button.tu-c.on{background:var(--accent);color:#fff}
+html[data-theme="dark"] #wlfStd .tu-c:not(.on),html[data-theme="dark"] #wlfStd .tu-h button{color:#A9CBFF}
+#wlfStd .tu-s>div{background:var(--surface-alt);border-radius:10px;padding:9px 11px;margin-top:9px;animation:wlfStdUp .25s both}#wlfStd .tu-s .cl{background:var(--surface);margin-right:7px}
+#wlfStd .tu-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#wlfStd .tu-o{display:grid;gap:6px;margin-top:9px}#wlfStd .tu-o button{width:100%;text-align:left;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:8px 11px;font-size:13.5px;opacity:1;transition:border-color .2s}#wlfStd .tu-o button.ok{border-color:var(--green);color:var(--green);font-weight:650}#wlfStd .tu-o button.no{border-color:var(--red);color:var(--red)}#wlfStd .tu-a .tu-y{margin-top:9px}
+#wlfStd .tu-w{display:flex;align-items:center;gap:5px;width:fit-content;color:var(--text-dim)}#wlfStd .tu-w i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:tuDot 1s infinite ease-in-out}#wlfStd .tu-w i:nth-child(2){animation-delay:.15s}#wlfStd .tu-w i:nth-child(3){animation-delay:.3s}#wlfStd .tu-w span{margin-left:5px}
+@keyframes tuDot{0%,70%,100%{opacity:.3;transform:none}35%{opacity:1;transform:translateY(-3px)}}
 </style>
 </body>
 </html>
