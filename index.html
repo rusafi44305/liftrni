@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-01', summary:'Version 6.59: compact Team time view and per-person control of the Learn & Growth tabs.' },
     { date:'2027-01-01', summary:'Version 6.58: Growth is now Learn & Growth with a tidier Learn page and one box to ask or search the standards.' },
     { date:'2027-01-01', summary:'Version 6.57: Standards guide shows a short explanation for every clause, and search lists all related clauses across standards with a short answer.' },
     { date:'2027-01-01', summary:'Version 6.56: Standards guide in Learn with Ask and a clause list for EN 81.' },
@@ -19882,11 +19883,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=98; // updates since Version 2.0
+  const TOTAL=99; // updates since Version 2.0
   const LOG=[
+    {v:'6.59',date:'1 Jan 2027',notes:['Team tab: compact Team time view replaces the tall bar chart','Superadmin can switch each Learn & Growth tab on or off for each person','Management sees Learn and Standards by default']},
     {v:'6.58',date:'1 Jan 2027',notes:['Growth is now Learn & Growth with one simple row of tabs','Tidier Learn page: today\'s lesson, progress and topics at a glance','Standards: one box to ask or search, quick topics and a filter by standard']},
     {v:'6.57',date:'1 Jan 2027',notes:['Standards: every clause now has a short explanation','Search shows a short answer and every related clause across all standards','Ask lists all the places where a subject is covered']},
-    {v:'6.56',date:'1 Jan 2027',notes:['Learn: new Standards guide with Daily course, Ask and Standards.','Ask a question about EN 81 and get a short answer with the clause number.','Standards: clause list of six EN 81 documents, with pit and headroom lessons explained.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26297,16 +26298,24 @@ nav.tabs button[data-view="growth"]{position:relative}
   function cu(r){r.querySelectorAll('[data-n]').forEach(el=>{if(el._wlfRun)return;el._wlfRun=1;const t=+el.dataset.n,t0=performance.now();const st=x=>{const p=Math.min(1,(x-t0)/850);el.textContent=Math.round(t*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
   const sec=(t,h)=>'<div class="ld-sec"><h3>'+t+'</h3>'+(h?'<span class="h">'+h+'</span>':'')+'</div>';
 
-  function perfHTML(){const m=MN(),dec=E.reduce((s,e)=>s+e.mo[3],0),nov=E.reduce((s,e)=>s+e.mo[2],0),act=E.filter(e=>e.d30>0).length,inno=E.reduce((s,e)=>s+e.inno,0),rni=E.reduce((s,e)=>s+hv(e,'rni'),0),late=E.reduce((s,e)=>s+e.oo,0),ovd=E.reduce((s,e)=>s+e.ovd,0);
-    return '<div class="ld-gl"><div class="ld-card ld-gt" style="--d:0"><div class="l">Team hours, '+m[3]+'</div><div class="v" data-n="'+dec+'">0</div><div class="x"><span class="'+(dec>=nov?'up':'dn')+'">'+(dec>=nov?'+':'')+(dec-nov)+' h</span> vs '+m[2]+'</div></div>'+
+  function perfHTML(slim){const m=MN(),dec=E.reduce((s,e)=>s+e.mo[3],0),nov=E.reduce((s,e)=>s+e.mo[2],0),act=E.filter(e=>e.d30>0).length,inno=E.reduce((s,e)=>s+e.inno,0),rni=E.reduce((s,e)=>s+hv(e,'rni'),0),late=E.reduce((s,e)=>s+e.oo,0),ovd=E.reduce((s,e)=>s+e.ovd,0);
+    const all='<div class="ld-gl"><div class="ld-card ld-gt" style="--d:0"><div class="l">Team hours, '+m[3]+'</div><div class="v" data-n="'+dec+'">0</div><div class="x"><span class="'+(dec>=nov?'up':'dn')+'">'+(dec>=nov?'+':'')+(dec-nov)+' h</span> vs '+m[2]+'</div></div>'+
       '<div class="ld-card ld-gt" style="--d:1"><div class="l">Logged work, 30 days</div><div class="v"><span data-n="'+act+'">0</span><small> of '+E.length+'</small></div><div class="x">'+(E.length-act?'<span class="dn">'+(E.length-act)+'</span> logged nothing':'everyone logged work')+'</div></div>'+
       '<div class="ld-card ld-gt" style="--d:2"><div class="l">Innovation share</div><div class="v"><span data-n="'+(rni?Math.round(inno/rni*100):0)+'">0</span><small>%</small></div><div class="x">of '+Math.round(rni)+' R&amp;I hours</div></div>'+
-      '<div class="ld-card ld-gt" style="--d:3"><div class="l">Late project tasks</div><div class="v"><span class="wa" data-n="'+late+'">0</span></div><div class="x"><span class="dn">'+ovd+'</span> led projects past target</div></div></div>'}
-  function splitHTML(ins){const S=D.split;if(!S||!S.cats)return '';const keys=['post','rni','pre','gen','ts'].filter(k=>S.cats[k]);const mx=Math.max(1,...[0,1,2].map(i=>keys.reduce((s,k)=>s+(S.cats[k][i]||0),0)));
-    let note='';if(ins){const ch=keys.map(k=>[k,S.cats[k][0],S.cats[k][2]]).filter(x=>x[1]+x[2]>=20);const up=ch.filter(x=>x[2]>x[1]*1.2).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]))[0];const dn=ch.filter(x=>x[2]<x[1]*.8).sort((a,b)=>(a[2]-a[1])-(b[2]-b[1]));
-      const parts=[];if(up)parts.push(CATN[up[0]]+' grew from '+up[1]+' h in '+S.months[0]+' to '+up[2]+' h in '+S.months[2]+'.');if(dn.length)parts.push(andJoin(dn.slice(0,2).map(x=>CATN[x[0]]+' fell from '+x[1]+' h to '+x[2]+' h'))+'.');
-      if(parts.length)note='<div class="ld-ins">'+ic('warn','s')+'<span>'+esc(parts.join(' '))+'</span></div>'}
-    return '<div class="ld-card" style="--d:4"><div class="ld-bars3">'+S.months.map((m,i)=>{const t=keys.reduce((s,k)=>s+(S.cats[k][i]||0),0);return '<div class="col"><b>'+t+' h</b>'+keys.slice().reverse().map((k,j)=>'<i style="--bc:'+COL[k]+';--h:'+((S.cats[k][i]||0)/mx*100).toFixed(1)+'%;--d:'+(i*5+j)+'"></i>').join('')+'<em>'+m+'</em></div>'}).join('')+'</div><div class="ld-keys">'+keys.map(k=>'<span style="--bc:'+COL[k]+'">'+CATN[k]+'</span>').join('')+'</div>'+note+'</div>'}
+      '<div class="ld-card ld-gt" style="--d:3"><div class="l">Late project tasks</div><div class="v"><span class="wa" data-n="'+late+'">0</span></div><div class="x"><span class="dn">'+ovd+'</span> led projects past target</div></div></div>';
+    return slim?all.replace(/<div class="ld-card ld-gt" style="--d:0">[\s\S]*?(?=<div class="ld-card ld-gt" style="--d:1">)/,''):all}
+  let sM=2,tfStill=false;
+  function splitHTML(ins){const S=D.split;if(!S||!S.cats)return '';const keys=['post','rni','pre','gen','ts'].filter(k=>S.cats[k]);if(!keys.length)return '';
+    const m=sM,M=S.months,tot=i=>keys.reduce((n,k)=>n+(S.cats[k][i]||0),0),sg=v=>v>0?'▲ '+v:v<0?'▼ '+(-v):'0';
+    let note='';if(ins){const ch=keys.map(k=>[k,S.cats[k][2]-S.cats[k][0],S.cats[k][0]+S.cats[k][2]]).filter(x=>x[2]>=20).sort((a,b)=>b[1]-a[1]);const up=ch[0],dn=ch[ch.length-1],p=[];
+      if(up&&up[1]>0)p.push(CATN[up[0]]+' up '+up[1]+' h since '+M[0]+'.');if(dn&&dn[1]<0)p.push(CATN[dn[0]]+' down '+(-dn[1])+' h'+(p.length?'.':' since '+M[0]+'.'));
+      if(p.length)note='<div class="tf-note">'+ic('warn','s')+'<span>'+esc(p.join(' '))+'</span></div>'}
+    const spark=k=>{const v=S.cats[k],hi=Math.max(1,...v),P=v.map((n,i)=>(2+i*22)+','+(14-(n||0)/hi*12).toFixed(1)).join(' ');return '<svg class="sp" viewBox="0 0 48 16" aria-hidden="true"><polyline points="'+P+'"/><circle cx="'+(2+m*22)+'" cy="'+(14-(v[m]||0)/hi*12).toFixed(1)+'" r="2.2"/></svg>'};
+    const list=keys.slice().sort((x,y)=>(S.cats[y][2]||0)-(S.cats[x][2]||0));
+    return '<div class="ld-card tf'+(tfStill?' still':'')+'" style="--d:4"><div class="tf-h"><div><b>Team time</b><em>'+tot(m)+' h'+(m?' · '+sg(tot(m)-tot(m-1))+' vs '+M[m-1]:'')+'</em></div><div class="tf-seg">'+M.map((x,i)=>'<button type="button" data-sm="'+i+'" class="'+(i===m?'on':'')+'">'+x+'</button>').join('')+'</div></div>'+
+      list.map(k=>{const v=S.cats[k][m]||0,p=tot(m)?v/tot(m)*100:0;return '<div class="tf-r" style="--c:'+COL[k]+'" title="'+esc(CATN[k]+': '+M.map((x,i)=>x+' '+(S.cats[k][i]||0)+' h').join(', '))+'"><span class="nm">'+CATN[k]+'</span>'+spark(k)+'<em>'+(p>0&&p<1?'<1':Math.round(p))+'%</em><b>'+v+' h</b><u>'+(m?sg(v-(S.cats[k][m-1]||0)):'–')+'</u></div>'}).join('')+note+'</div>'}
+  function sugSum(){const n={R:0,F:0,B:0,S:0};E.forEach(e=>plan(e).forEach(p=>n[TYPE[p.k][0]]++));const all=n.R+n.F+n.B+n.S;
+    return '<div class="ld-card tf-sg" style="--d:5"><div class="tf-h"><div><b>Suggestions</b><em>'+all+'</em></div></div>'+[['R','Urgent','var(--red)'],['F','Improve','var(--amber)'],['B','Grow','var(--accent)'],['S','Coach','var(--green)']].map(g=>'<button type="button" class="tf-sl" data-sfgo="'+g[0]+'" style="--c:'+g[2]+'"><i></i>'+g[1]+'<b>'+n[g[0]]+'</b></button>').join('')+'</div>'}
   function sugHTML(){const S=[];E.forEach(e=>plan(e).forEach(p=>S.push({e,p})));const G=[['all','All'],['R','Urgent'],['F','Improve'],['B','Grow'],['S','Coach']];const cnt=k=>S.filter(x=>TYPE[x.p.k][0]===k).length;
     const L=S.filter(x=>sF==='all'||TYPE[x.p.k][0]===sF).sort((a,b)=>'RFBS'.indexOf(TYPE[a.p.k][0])-'RFBS'.indexOf(TYPE[b.p.k][0]));
     return '<div class="ld-fch">'+G.map(g=>'<button type="button" class="ld-chip'+(sF===g[0]?' on':'')+'" data-sf="'+g[0]+'">'+g[1]+' '+(g[0]==='all'?S.length:cnt(g[0]))+'</button>').join('')+'</div>'+
@@ -26432,8 +26441,10 @@ nav.tabs button[data-view="growth"]{position:relative}
     return '<div class="ld-card" style="padding:4px 14px;--d:7">'+L.map(e=>{const v=e.mo[3],r=avg?v/avg:0,tag=r>=1.4?['var(--amber)','Heavy']:r<.5?['var(--red)','Light']:['var(--green)',''];return '<div class="wl" data-open="'+e.id+'"><span>'+esc(e.n)+'</span><i style="--w:'+(v/mx*100).toFixed(0)+'%;--bc:'+tag[0]+';--a:'+(avg/mx*100).toFixed(0)+'%"><b></b></i><em>'+v+' h'+(tag[1]?'<small style="color:'+tag[0]+'">'+tag[1]+'</small>':'')+'</em></div>'}).join('')+'</div><p class="ld-note" style="margin:6px 2px 0">The thin line is the team average, '+Math.round(avg)+' h. Heavy is 40% above it, light is half of it or less.</p>'}
   function team(root){const lead=D.level==='lead';let h='';
     if(!E.length&&lead){root.innerHTML='<div class="ld-card ld-empty">No engineers to show for these filters.</div>';return}
-    if(lead||can('perf'))h+=sec('Team performance',(D.level==='lead'?'active engineers':'your view')+' · '+days+' days')+(E.length?perfHTML():mgPerf());
-    if(lead||can('split'))h+=sec('Where team time goes','hours by section, last 3 full months')+splitHTML(lead||can('sug'));
+    const pf=(lead||can('perf'))&&E.length,sp=(lead||can('split'))?splitHTML(lead||can('sug')):'';
+    if(pf&&sp){const sm=(lead||can('sug'))?sugSum():'';h+='<div class="tfg'+(sm?'':' two')+'">'+perfHTML(true)+sp+sm+'</div>'}
+    else{if(lead||can('perf'))h+=sec('Team performance',(D.level==='lead'?'active engineers':'your view')+' · '+days+' days')+(E.length?perfHTML():mgPerf());
+      if(sp)h+=sec('Where team time goes','last 3 full months')+sp}
     if(lead||can('sug')||can('meet'))h+='<div class="ld-2">'+((lead||can('sug'))?'<div>'+sec('Suggestions for each engineer','from their own work')+sugHTML()+'</div>':'')+((lead||can('meet'))?'<div>'+sec('Meet first this week','with talking points')+meetHTML()+'</div>':'')+'</div>';
     if(lead||can('map'))h+='<div class="ld-2"><div>'+sec('Wins to celebrate','say thanks in the next meeting')+winsHTML2()+'</div><div>'+sec('Workload in '+MN()[3],'hours per person')+loadHTML()+'</div></div>';
     if(lead||can('map'))h+=sec('Strengths and weak areas','tap a name')+mapHTML();
@@ -26470,22 +26481,19 @@ nav.tabs button[data-view="growth"]{position:relative}
     const nm=p=>p.nickname||String(p.full_name||'').split(' ')[0]||'?';
     const cur=p=>ACC[p.id]||{level:p.role==='admin'?'mg':'own',scope:'all',sections:p.role==='admin'?MGDEF.slice():[]};
     const chip=(k,l,sens,on,attr)=>'<button type="button" class="ld-ac'+(on===true?' on':on==='part'?' part':'')+'" '+attr+' data-k="'+k+'">'+(on===true?ic('check','s'):sens?ic('shield','s'):'')+'<span>'+l+'</span></button>';
-    const groups=[['admin','Admins','management'],['engineer','Engineers','']];
-    let h='<div class="ld-card ld-lvl'+(accOpen?' open':'')+'"><button type="button" class="ld-lvh" data-accinfo="1">'+ic('shield','s')+'<span><b>How access works</b><small>Leader, Management and Own page</small></span><svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+
-      '<div class="ld-lvb"><div class="li"><span class="tag S">Leader</span><div class="tx"><b>You, the superadmin</b><small>Everything in Learn &amp; Growth, for every engineer.</small></div></div>'+
-      '<div class="li"><span class="tag B">Management</span><div class="tx"><b>Admins by default</b><small>Team totals, where time goes, projects and wins. Sections about single people stay off unless you turn them on.</small></div></div>'+
-      '<div class="li"><span class="tag G">Own page</span><div class="tx"><b>Engineers by default</b><small>Their own page, their own suggestions and lessons.</small></div></div>'+
-      '<div class="li"><span class="tag R">None</span><div class="tx"><b>Sales and other teams</b><small>Learn &amp; Growth is not shown to anyone outside engineering.</small></div></div></div></div>';
-    h+='<div class="ld-sec"><h3>Who sees what</h3><span class="h">saves at once</span></div>';
-    groups.forEach(([r,g,sub])=>{const L=PROFS.filter(p=>p.role===r).sort((a,b)=>(a.status===b.status?0:a.status==='active'?-1:1)||nm(a).localeCompare(nm(b)));if(!L.length)return;const mg=L.filter(p=>cur(p).level==='mg');
-      const all=k=>!mg.length?false:mg.every(p=>cur(p).sections.includes(k))?true:mg.some(p=>cur(p).sections.includes(k))?'part':false;
-      h+='<div class="ld-card ld-grp"><div class="gh"><b>'+g+(sub?' <small>('+sub+')</small>':'')+'</b><span class="ct">'+L.length+' people · '+mg.length+' on Management</span></div>';
-      if(mg.length) h+='<div class="gall"><span class="lb">Whole group</span><div class="chs">'+SECS.map(([k,l,s])=>chip(k,l,s,all(k),'data-g="'+r+'"')).join('')+'</div></div>';
-      h+='<div class="pr">'+L.map(p=>{const c=cur(p),isMg=c.level==='mg';return '<div class="pp"><div class="pt"><div class="nm"><b>'+esc(nm(p))+'</b><small>'+(r==='admin'?'Admin':(p.discipline==='electrical'?'Electrical':'Mechanical'))+(p.status!=='active'?' · pending':'')+'</small></div>'+
-        '<div class="seg"><button type="button" class="'+(isMg?'':'on')+'" data-lvset="'+p.id+'" data-v="own">Own page</button><button type="button" class="'+(isMg?'on':'')+'" data-lvset="'+p.id+'" data-v="mg">Management</button></div></div>'+
-        (isMg?'<div class="chs">'+SECS.map(([k,l,s])=>chip(k,l,s,c.sections.includes(k),'data-u="'+p.id+'"')).join('')+'</div>':'<div class="own">Sees their own page, suggestions and lessons.</div>')+'</div>'}).join('')+'</div></div>'});
-    h+='<p class="ld-note">'+ic('shield','s sens')+' Marked sections are about single people. Anything switched off never reaches that person\'s phone.</p>';
+    const NAMES={learn:'Learn',std:'Standards',mine:'My growth',team:'Team'};
+    let h='<div class="ld-sec"><h3>Who sees which tab</h3><span class="h">saves at once</span></div>';
+    [['engineer','Engineers',['learn','std','mine','team']],['admin','Management',['learn','std','team']]].forEach(([r,g,keys])=>{const L=PROFS.filter(p=>p.role===r).sort((a,b)=>(a.status===b.status?0:a.status==='active'?-1:1)||nm(a).localeCompare(nm(b)));if(!L.length)return;
+      const has=(p,k)=>tabsOf(p,cur(p)).includes(k),all=k=>L.every(p=>has(p,k))?true:L.some(p=>has(p,k))?'part':false;
+      const sw=(k,on,attr)=>'<button type="button" class="ld-tb'+(on===true?' on':on==='part'?' part':'')+'" '+attr+' data-tk="'+k+'" aria-pressed="'+(on===true)+'" aria-label="'+NAMES[k]+'"><i></i></button>';
+      h+='<div class="ld-card ld-tm" style="--n:'+keys.length+'"><div class="tr hd"><span class="nm"><b>'+g+'</b><small>'+L.length+' people</small></span>'+keys.map(k=>'<span class="c">'+NAMES[k]+'</span>').join('')+'</div>'+
+        '<div class="tr all"><span class="nm">Everyone</span>'+keys.map(k=>'<span class="c">'+sw(k,all(k),'data-tg="'+r+'"')+'</span>').join('')+'</div>'+
+        L.map(p=>{const c=cur(p),t=has(p,'team');return '<div class="tr"><span class="nm"><b>'+esc(nm(p))+'</b><small>'+(r==='admin'?'Admin':(p.discipline==='electrical'?'Electrical':'Mechanical'))+(p.status!=='active'?' · pending':'')+'</small></span>'+keys.map(k=>'<span class="c">'+sw(k,has(p,k),'data-tu="'+p.id+'"')+'</span>').join('')+'</div>'+
+          (t?'<div class="sub"><span>Inside Team:</span>'+SECS.map(([k,l,s])=>chip(k,l,s,(c.sections||[]).includes(k),'data-u="'+p.id+'"')).join('')+'</div>':'')}).join('')+'</div>'});
+    h+='<p class="ld-note">'+ic('shield','s sens')+' You (superadmin) always see all tabs. Sales, Installation, Production and After Sales never see Learn &amp; Growth.</p>';
     root.innerHTML=h}
+  function tabsOf(p,c){return c.tabs||(p.role==='admin'?['learn','std']:['learn','std','mine'])}
+  async function setTab(ids,k,on){for(const id of ids){const p=PROFS.find(x=>x.id===id),c=ACC[id]||{level:'own',sections:[]};let t=tabsOf(p,c).filter(x=>x!==k);if(on)t.push(k);const patch={tabs:t};if(k==='team')patch.level=on?'mg':'own';if(!await saveAcc(id,patch))break}access($('wlfHdBody'))}
   async function saveAcc(uid,patch){const p=PROFS.find(x=>x.id===uid);const base=ACC[uid]||{user_id:uid,level:p&&p.role==='admin'?'mg':'own',scope:'all',sections:p&&p.role==='admin'?MGDEF.slice():[]};
     const row=Object.assign({},base,patch,{user_id:uid,updated_at:new Date().toISOString(),updated_by:currentUser&&currentUser.id});
     if(patch.level==='mg'&&!(base.sections||[]).length)row.sections=MGDEF.slice();
@@ -26494,7 +26502,7 @@ nav.tabs button[data-view="growth"]{position:relative}
 
   function ensure(){if(box)return box;box=document.createElement('section');box.id='wlfHead';box.setAttribute('aria-label','Growth');view.prepend(box);
     box.addEventListener('click',onClick);box.addEventListener('change',onChange);let qt=0;box.addEventListener('input',ev=>{if(!ev.target.dataset.lq) return;lQ=ev.target.value;clearTimeout(qt);qt=setTimeout(()=>{const pos=ev.target.selectionStart;lN=12;learn($('wlfHdBody')).then(()=>{const i=box.querySelector('[data-lq]');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}})},350)});return box}
-  function tabs(){const L=D.level;const T=L==='lead'?[['learn','Learn'],['std','Standards'],['mine','My growth'],['team','Team'],['access','Access']]:L==='mg'?[['learn','Learn'],['std','Standards'],['team','Team']]:[['learn','Learn'],['std','Standards'],['mine','My growth']];if(!tab||!T.find(t=>t[0]===tab))tab=T[0][0];return T}
+  function tabs(){const L=D.level;let T=L==='lead'?[['learn','Learn'],['std','Standards'],['mine','My growth'],['team','Team'],['access','Access']]:L==='mg'?[['learn','Learn'],['std','Standards'],['team','Team']]:[['learn','Learn'],['std','Standards'],['mine','My growth']];if(D.tabs)T=[['learn','Learn'],['std','Standards'],['mine','My growth'],['team','Team'],['access','Access']].filter(t=>t[0]==='access'?L==='lead':D.tabs.includes(t[0]));if(!tab||!T.find(t=>t[0]===tab))tab=T[0][0];return T}
   function render(){const nb=document.querySelectorAll('[data-view="growth"]');nb.forEach(x=>x.style.display=(D&&D.level==='none')?'none':'');if(!D||D.level==='none'){if(box)box.style.display='none';return}ensure();box.style.display='';
     E=(D.people||[]).map(prep);if(D.me)prep(D.me);const T=tabs();
     let tools='';if(tab==='team'&&D.level==='lead')tools='<div class="ld-tools">'+[30,90,180].map(d=>'<button type="button" class="ld-chip'+(d===days?' on':'')+'" data-days="'+d+'">'+d+' days</button>').join('')+'</div>';
@@ -26511,6 +26519,9 @@ nav.tabs button[data-view="growth"]{position:relative}
   addEventListener('popstate',()=>{const pg=$('wlfHdPage');if(pg&&pg.classList.contains('open'))closePage()});
   function goProjects(){const b=document.querySelector('nav.tabs button[data-view="gantt"]');if(b)b.click()}
   function onClick(ev){const t=ev.target;let x;
+    if((x=t.closest('[data-tu],[data-tg]'))){const k=x.dataset.tk,on=!x.classList.contains('on'),ids=x.dataset.tu?[x.dataset.tu]:PROFS.filter(p=>p.role===x.dataset.tg).map(p=>p.id);x.classList.toggle('on',on);x.classList.remove('part');setTab(ids,k,on);return}
+    if((x=t.closest('[data-sm]'))){if(+x.dataset.sm===sM)return;sM=+x.dataset.sm;tfStill=true;x.closest('.tf').outerHTML=splitHTML(D.level==='lead'||can('sug'));tfStill=false;return}
+    if((x=t.closest('[data-sfgo]'))){sF=x.dataset.sfgo;team($('wlfHdBody'));const f=box.querySelector('.ld-fch');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return}
     if(t.closest('[data-accinfo]')){accOpen=!accOpen;const c=t.closest('.ld-lvl');if(c)c.classList.toggle('open',accOpen);return}
     if((x=t.closest('[data-lvset]'))){if(x.classList.contains('on'))return;saveAcc(x.dataset.lvset,{level:x.dataset.v}).then(ok=>{if(ok){toast('Level saved');access($('wlfHdBody'))}});return}
     if((x=t.closest('[data-lview]'))){lView=x.dataset.lview;lEdit=null;lN=12;learn($('wlfHdBody')).then(()=>{const h=$('wlfHead');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})});return}
@@ -26816,6 +26827,33 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
 #wlfStd .lg-more summary::after{content:'Show';margin-left:auto;font-size:12px;color:var(--accent);font-weight:650}#wlfStd .lg-more[open] summary::after{content:'Hide'}
 #wlfStd .lg-more[open]>:not(summary){animation:wlfStdUp .3s both}
 @media (prefers-reduced-motion:reduce){#wlfHead .ind,#wlfHead .lg-hero{transition:none;animation:none}}
+</style>
+<style id="wlfV113Css">
+#wlfHead .tfg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:2px}
+#wlfHead .tfg .ld-gl{grid-template-columns:repeat(3,1fr);gap:6px}#wlfHead .tfg .ld-gt{padding:7px 9px}#wlfHead .tfg .ld-gt .l{font-size:10.5px}#wlfHead .tfg .ld-gt .v{font-size:19px}#wlfHead .tfg .ld-gt .x{font-size:10.5px;line-height:1.35}
+#wlfHead .tf,#wlfHead .tf-sg{padding:7px 12px 6px;min-width:0}#wlfHead .tfg .tf-sg{display:none}
+#wlfHead .tf-h{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}#wlfHead .tf-h b{font-size:13px}#wlfHead .tf-h em{font-style:normal;font-size:11.5px;color:var(--text-faint);margin-left:7px;white-space:nowrap}
+#wlfHead .tf-seg{display:flex;background:var(--surface-alt);border-radius:8px;padding:2px}#wlfHead .tf-seg button{font-size:11px;padding:3px 9px;border-radius:6px;color:var(--text-dim);transition:background .2s,color .2s,transform .15s}#wlfHead .tf-seg button.on{background:#10213c;color:#fff}#wlfHead .tf-seg button:active{transform:scale(.94)}
+#wlfHead .tf-r{display:grid;grid-template-columns:1fr 48px 30px 48px 34px;gap:8px;align-items:center;border-top:1px solid var(--border);min-height:30px;font-size:12.5px;transition:background .2s}#wlfHead .tf-r:hover{background:var(--surface-alt)}
+#wlfHead .tf-r .nm{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wlfHead .tf-r .nm::before,#wlfHead .tf-sl i{content:'';width:8px;height:8px;border-radius:3px;background:var(--c);flex:none}
+#wlfHead .tf-r .sp{width:48px;height:16px;overflow:visible}#wlfHead .tf-r .sp polyline{fill:none;stroke:var(--c);stroke-width:1.5;stroke-linejoin:round;stroke-dasharray:90;animation:tfDraw .8s ease both}#wlfHead .tf-r .sp circle{fill:var(--c)}#wlfHead .tf.still polyline,#wlfHead .tf.still{animation:none}
+#wlfHead .tf-r em,#wlfHead .tf-r u{font-style:normal;text-decoration:none;font-size:11px;color:var(--text-faint);text-align:right;white-space:nowrap}#wlfHead .tf-r b{text-align:right;font-variant-numeric:tabular-nums}
+#wlfHead .tf-note{display:flex;gap:7px;align-items:center;border-top:1px solid var(--border);padding:6px 0 1px;font-size:11.5px;color:var(--text-dim)}#wlfHead .tf-note .i{color:var(--amber)}
+#wlfHead .tf-sl{display:flex;align-items:center;gap:8px;width:100%;border-top:1px solid var(--border);border-radius:0;min-height:30px;font-size:12.5px;text-align:left;transition:background .2s,padding .2s}#wlfHead .tf-sl b{margin-left:auto}#wlfHead .tf-sl:hover{background:var(--surface-alt);padding:0 4px}
+@container (min-width:900px){#wlfHead .tfg{grid-template-columns:170px minmax(0,1fr) 180px;align-items:stretch}#wlfHead .tfg.two{grid-template-columns:170px minmax(0,1fr)}#wlfHead .tfg .tf-sg{display:block}
+#wlfHead .tfg .ld-gl{grid-template-columns:1fr;grid-auto-rows:1fr;gap:6px}#wlfHead .tfg .ld-gt{display:flex;flex-direction:column;justify-content:center}}
+@keyframes tfDraw{from{stroke-dashoffset:90}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#wlfHead .tf polyline{animation:none}}
+</style>
+<style id="wlfV118Css">
+#wlfHead .ld-tm{padding:4px 12px;margin-bottom:8px}
+#wlfHead .ld-tm .tr{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),62px);align-items:center;border-top:1px solid var(--border);min-height:36px;transition:background .2s}#wlfHead .ld-tm .tr:first-child{border-top:0}#wlfHead .ld-tm .tr:not(.hd):hover{background:var(--surface-alt)}
+#wlfHead .ld-tm .nm{display:flex;flex-direction:column;font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden}#wlfHead .ld-tm .nm small{font-size:10.5px;color:var(--text-faint)}#wlfHead .ld-tm .c{display:flex;justify-content:center;font-size:10.5px;color:var(--text-faint);text-align:center;line-height:1.2}#wlfHead .ld-tm .all{font-size:12px;color:var(--text-dim)}
+#wlfHead .ld-tb{width:32px;height:18px;border-radius:9px;background:var(--border);position:relative;transition:background .2s;padding:0}#wlfHead .ld-tb i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s}#wlfHead .ld-tb.on{background:var(--accent)}#wlfHead .ld-tb.on i{transform:translateX(14px)}#wlfHead .ld-tb.part{background:var(--amber)}#wlfHead .ld-tb.part i{transform:translateX(7px)}
+#wlfHead .ld-tm .sub{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:2px 0 7px;font-size:11px;color:var(--text-faint);animation:tmIn .25s ease}
+@keyframes tmIn{from{opacity:0;transform:translateY(-3px)}}
+@container (min-width:900px){#wlfHead .ld-tm .tr{grid-template-columns:minmax(0,1fr) repeat(var(--n),110px)}}
+@container (max-width:420px){#wlfHead .ld-tm .tr{grid-template-columns:minmax(0,1fr) repeat(var(--n),56px)}}
 </style>
 </body>
 </html>
