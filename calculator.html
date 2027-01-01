@@ -2059,6 +2059,12 @@ window.testCalcRules=(rules, type, w, d, floors, doorType, panel, variant)=>{
     return { capacity:f.foundCapacity, persons:f.foundPersons, solutions:solveShaft(w,d,floors,doorType,panel,g) };
   } finally { CALC_RULES=keep[0]; liftType=keep[1]; liftVariant=keep[2]; useCapacities(); }
 };
+// for the configurator's live result: the same solvers on draft rules, nothing on screen changes
+window.testCalcLive=(rules, type, variant, mode, w, d, floors, doorType, panel)=>{
+  const keep=[CALC_RULES,liftType,liftVariant,panelSols]; CALC_RULES=clone(rules); liftType=type; liftVariant={ ...liftVariant, ...(variant||{}) }; useCapacities();
+  try{ return mode==='cabin' ? window.testCalcRules(rules,type,w,d,floors,doorType,panel,variant) : solveCabins(w,d,floors,doorType,panel,'',''); }
+  finally { [CALC_RULES,liftType,liftVariant,panelSols]=keep; useCapacities(); }
+};
 function loadCalcRules(){
   return fetch('https://hsqzrzmdxotorgwqrour.supabase.co/rest/v1/wlf_calc_rules?id=eq.1&select=data',{cache:'no-store',headers:CALC_KEY})
     .then(r=>r.ok ? r.json() : null).then(rows=>{ if(rows && rows[0]) window.applyCalcRules(rows[0].data); }).catch(()=>{});

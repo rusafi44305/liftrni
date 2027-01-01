@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-01', summary:'Version 6.60: Calculator Configurator sets each capacity on its own, with a live plan and result.' },
     { date:'2027-01-01', summary:'Version 6.59: compact Team time view and per-person control of the Learn & Growth tabs.' },
     { date:'2027-01-01', summary:'Version 6.58: Growth is now Learn & Growth with a tidier Learn page and one box to ask or search the standards.' },
     { date:'2027-01-01', summary:'Version 6.57: Standards guide shows a short explanation for every clause, and search lists all related clauses across standards with a short answer.' },
@@ -19883,11 +19884,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=99; // updates since Version 2.0
+  const TOTAL=100; // updates since Version 2.0
   const LOG=[
+    {v:'6.60',date:'1 Jan 2027',notes:['Calculator Configurator: set each capacity on its own for Traction MR, Traction MRL, Home and Hydraulic','Plan drawing and live result while typing','Copy numbers from another capacity or lift type']},
     {v:'6.59',date:'1 Jan 2027',notes:['Team tab: compact Team time view replaces the tall bar chart','Superadmin can switch each Learn & Growth tab on or off for each person','Management sees Learn and Standards by default']},
     {v:'6.58',date:'1 Jan 2027',notes:['Growth is now Learn & Growth with one simple row of tabs','Tidier Learn page: today\'s lesson, progress and topics at a glance','Standards: one box to ask or search, quick topics and a filter by standard']},
-    {v:'6.57',date:'1 Jan 2027',notes:['Standards: every clause now has a short explanation','Search shows a short answer and every related clause across all standards','Ask lists all the places where a subject is covered']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26855,5 +26856,177 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
 @container (min-width:900px){#wlfHead .ld-tm .tr{grid-template-columns:minmax(0,1fr) repeat(var(--n),110px)}}
 @container (max-width:420px){#wlfHead .ld-tm .tr{grid-template-columns:minmax(0,1fr) repeat(var(--n),56px)}}
 </style>
+<script id="wlfV120Js">
+// 6.60: Calculator Configurator, one capacity at a time (Traction MR, Traction MRL, Home, Hydraulic). Same rules and same engine as before.
+(function(){
+  const CSS=`:host{display:block;container-type:inline-size;--sf:var(--surface,#fbfbfd);--alt:var(--surface-alt,#eef0f5);--bd:var(--border,#d6dae2);--tx:var(--text,#14181f);--dim:var(--text-dim,#4a5260);--ft:var(--text-faint,#687080);--ac:var(--accent,#0b5cb8);--ok:var(--green,#1a7a55);--wa:var(--amber,#9a5b00);--er:var(--red,#b3261e);color:var(--tx);font-size:13px;line-height:1.4}
+*{box-sizing:border-box;margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.seg{display:flex;background:var(--alt);border-radius:9px;padding:2px;gap:2px}.seg button{flex:1;padding:6px 8px;border-radius:7px;color:var(--dim);white-space:nowrap;transition:background .2s,color .2s}.seg button.on{background:#10213c;color:#fff}.seg button:active,.chip:active,.bt:active{transform:scale(.97)}
+#lift{overflow-x:auto;scrollbar-width:none}.caps{position:relative;display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.caps::-webkit-scrollbar,#lift::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--bd);background:var(--sf);border-radius:10px;padding:5px 11px;text-align:left;transition:border-color .2s,transform .12s}.chip b{display:block;line-height:1.25}.chip small{font-size:10.5px;color:var(--ft)}.chip small.p{color:var(--wa)}.chip small.k{color:var(--ok)}.chip.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.g,.col{display:grid;gap:8px;min-width:0}.col{align-content:start}.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;min-width:0}
+.h{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}.h b{font-size:13.5px}.h span{color:var(--ft);font-size:11.5px}
+.r{display:grid;grid-template-columns:112px 1fr 1fr;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--bd)}.r:first-of-type{border-top:0}.r label{font-size:12px;color:var(--dim);line-height:1.25}.hd{text-align:center;font-size:11px;color:var(--ft)}.per{display:flex;gap:5px;align-items:center}.per input{width:48px!important}
+input[type=number],select{width:100%;min-width:0;height:32px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);padding:0 8px;transition:border-color .2s}input[type=number]{text-align:center;appearance:textfield;-moz-appearance:textfield;font-variant-numeric:tabular-nums}input::-webkit-inner-spin-button{-webkit-appearance:none}input.bad{border-color:var(--er)}
+.note{font-size:11.5px;color:var(--ft);padding-top:6px}.w1{color:var(--wa)}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);padding:2px 0}.sw i{flex:none;width:32px;height:18px;border-radius:9px;background:var(--bd);position:relative;transition:background .2s}.sw i::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}.sw.on i{background:var(--ac)}.sw.on i::after{transform:translateX(14px)}
+.pn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pn button{border:1px solid var(--bd);border-radius:9px;padding:6px;font-size:12px;color:var(--dim);transition:border-color .2s,color .2s}.pn button.on{border-color:var(--ac);color:var(--ac);font-weight:600}
+summary{cursor:pointer;font-size:12px;color:var(--ac);padding-top:8px}.dt{display:grid;grid-template-columns:44px repeat(6,1fr);gap:4px;align-items:center;font-size:10.5px;color:var(--ft);margin-top:6px}.dt input{height:28px;padding:0 1px;font-size:11.5px}.dt span{text-align:center;line-height:1.2}
+.t4{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin:8px 0}.t4 label{font-size:11px;color:var(--ft)}.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.m3 label{font-size:11px;color:var(--ft)}
+svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:600;font-size:11px;fill:var(--tx)}svg .s{fill:var(--ft);font-weight:400}
+.res{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--bd);margin-top:6px}.res div{padding:7px 4px 2px}.res small{display:block;font-size:11px;color:var(--ft)}.res b{font-size:15px}
+.sz{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sz button{border:1px solid var(--bd);border-radius:7px;padding:3px 7px;font-size:11.5px;transition:border-color .2s}.sz button.on{border-color:var(--ac);color:var(--ac)}
+.bar{position:sticky;bottom:0;z-index:2;background:var(--sf);border-top:1px solid var(--bd);margin-top:8px;padding:8px 10px;border-radius:12px 12px 0 0;border:1px solid var(--bd);display:flex;gap:6px;align-items:center;flex-wrap:wrap}#msg{flex:1 1 130px;font-size:12px;color:var(--ft)}#msg.e{color:var(--er)}#msg.k{color:var(--ok)}
+.bt{border:1px solid var(--bd);border-radius:9px;padding:7px 12px;font-weight:600;font-size:12.5px;transition:transform .12s,opacity .2s}.bt.m{background:#10213c;border-color:var(--bd);color:#fff}.bt.x{padding:5px 9px;font-weight:400;font-size:12px;color:var(--er);justify-self:start}.bt[hidden]{display:none}
+.a{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}
+@container (min-width:620px){.g{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.g>.col:last-child{grid-column:2;grid-row:1/3;position:sticky;top:76px}}@container (min-width:1000px){.g{grid-template-columns:1fr 1.1fr 1.15fr}.g>.col:last-child{grid-column:3;grid-row:1}}
+@container (max-width:520px){#lift button{padding:6px 7px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
+  const cl=o=>JSON.parse(JSON.stringify(o)), esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'), num=v=>typeof v==='number'&&isFinite(v), PS=['2','4','6'];
+  const DOORKEYS=['panels','panelCaps','floorLimit','doorMin','doorMax','doorStep','doorGap','limits'];
+  let root,draft,saved,LIFTS=[],L=0,K,P='side',mode='shaft',pick=0,T={},PN='2',dOpen=false,mOpen=false,adding=false,arm=0,busy=false;
+  const $=i=>root.getElementById(i), frames=()=>['wlfCalcFrame','pqCalc','pqEngine'].map(i=>document.getElementById(i)).filter(f=>{try{return f&&typeof f.contentWindow.applyCalcRules==='function'}catch(_){return false}});
+  const win=()=>document.getElementById('wlfCalcFrame').contentWindow;
+  const combos=t=>(t.fields||[]).reduce((a,f)=>a.flatMap(x=>(f.options||[]).map(o=>x?x+' · '+o:o)),['']).filter(Boolean);
+  const S=(i=L)=>{const l=LIFTS[i],t=draft.types[l.type];return l.key?t.sets[l.key]:t}, kgOf=g=>+g.capacities[0].kg, cap=()=>S().groups.find(g=>kgOf(g)===K), rowFor=(s,kg)=>s.panelCaps.find(r=>+r.to===kg);
+  const filled=(s,p)=>{const x=s.panels[p];return num(x.mult)&&x.mult>0&&[...x.regular,...x.glass].every(num)};
+  const dirty=()=>!!draft&&JSON.stringify(draft)!==saved;
+
+  // one size group for each capacity; the numbers and results stay the same
+  function prepare(d){
+    LIFTS=[];
+    Object.entries(d.types).forEach(([type,t])=>{
+      const keys=combos(t); if(keys.length){t.sets=t.sets||{};keys.forEach(k=>{if(!t.sets[k])t.sets[k]={limits:cl(t.limits),groups:cl(t.groups)}})}
+      const short=String(t.label).replace(/ Lift$/,'');
+      (keys.length?keys:['']).forEach(key=>{
+        const s=key?t.sets[key]:t; DOORKEYS.forEach(k=>{if(s[k]===undefined&&t[k]!==undefined)s[k]=cl(t[k])});
+        const q=t.sideRule||{},has=v=>v!==null&&v!==undefined&&v!=='';
+        const out=[]; s.groups.forEach(g=>{const by=new Map();g.capacities.forEach(c=>{const k=+c.kg;if(!by.has(k))by.set(k,[]);by.get(k).push(c)});
+          by.forEach((caps,kg)=>{const n=cl(g);n.capacities=cl(caps);n.name=kg+' kg';n.high=n.high||{side:null,rear:null};
+            if(has(q.cutBy))n.side.cutBy=+q.cutBy;if(has(q.cutUpTo))n.side.cutUpTo=+q.cutUpTo;if(has(q.cutFrom))n.side.cutFrom=+q.cutFrom;
+            if(+q.extraW){n.side.wMin+=+q.extraW;if(has(n.side.wMax))n.side.wMax+=+q.extraW;if(has(n.high.side))n.high.side+=+q.extraW}
+            out.push(n)})});
+        out.sort((a,b)=>kgOf(a)-kgOf(b)); s.groups=out;
+        const old=s.panelCaps||[],rows=old.length?old:[{to:1e9,'2':true,'4':true,'6':true}];
+        s.panelCaps=out.map(g=>{const r=rows.find(r=>kgOf(g)<=+r.to)||rows[rows.length-1],o={to:kgOf(g)};PS.forEach(p=>o[p]=!!r[p]&&!!s.panels[p].active);return o});
+        LIFTS.push({type,key,name:key?short+' '+key:t.label});
+      });
+      if(keys.length||t.sideRule)t.sideRule={cutBy:null,cutUpTo:null,cutFrom:null,extraW:null};
+    });
+    return d;
+  }
+  const finish=()=>LIFTS.forEach((l,i)=>{const s=S(i);s.panelCaps.sort((a,b)=>a.to-b.to);PS.forEach(p=>s.panels[p].active=s.panelCaps.some(r=>r[p]))});
+
+  function problem(){
+    for(let i=0;i<LIFTS.length;i++){const l=LIFTS[i],t=draft.types[l.type],s=S(i);if(!t.active)continue;
+      if(!s.groups.length)return{i,m:l.name+': add a capacity.'};
+      if(![s.floorLimit,s.doorMin,s.doorMax,s.doorStep,...Object.values(s.limits)].every(num)||s.doorStep<=0)return{i,more:1,m:l.name+': fill the numbers in More settings.'};
+      for(const g of s.groups){const kg=kgOf(g),c=g.cabin,at=m=>({i,kg,m:l.name+' '+kg+' kg: '+m});
+        if(!g.capacities.every(x=>x.persons>0&&x.min>0&&num(x.max)&&x.max>=x.min))return at('fill persons and area.');
+        if(!(c.minW>0&&c.maxW>=c.minW&&c.minD>0&&c.maxD>=c.minD))return at('check the cabin sizes.');
+        if(!g.side.on&&!g.rear.on)return at('offer at least one counterweight position.');
+        for(const k of ['side','rear']){const x=g[k];if(x.on&&!(num(x.wMin)&&num(x.wMax)&&x.wMax>=x.wMin&&num(x.dMin)&&(x.dMax==null||x.dMax>=x.dMin)))return{...at('check the '+k+' counterweight numbers.'),p:k}}
+        const r=rowFor(s,kg);if(!PS.some(p=>r[p]))return at('choose a door panel.');
+        const b=PS.find(p=>r[p]&&!filled(s,p));if(b)return{...at('fill the '+b+' panel door numbers.'),door:1}}}
+    return null}
+
+  const gridCabins=g=>{const o=[],c=g.cabin;if(!Object.values(c).every(num))return o;g.capacities.forEach(r=>{for(let w=c.maxW;w>=c.minW;w-=50)for(let d=c.maxD;d>=c.minD;d-=50){const a=w*d/1e6;if(a>=r.min&&a<=r.max)o.push({w,d})}});return o};
+  function seed(){const g=cap(),z=gridCabins(g).sort((a,b)=>Math.abs(a.w/a.d-.85)-Math.abs(b.w/b.d-.85))[0]||{w:g.cabin.minW||1000,d:g.cabin.minD||1000};T={f:T.f||8,g:T.g||0,W:z.w+(g[P].wMin||0),D:z.d+(g[P].dMin||0),cw:z.w,cd:z.d};pick=0;const r=rowFor(S(),K);PN=PS.find(p=>r[p]&&filled(S(),p))||'2'}
+  // the result always comes from the calculator itself
+  function solve(){const g=cap(),x=g[P],l=LIFTS[L],r=rowFor(S(),K);if(!x.on)return{err:'This counterweight position is switched off.'};
+    if(!filled(S(),PN)||!r[PN])return{err:'Choose a door panel that has its numbers filled.'};
+    const f=win().testCalcLive;if(typeof f!=='function')return{err:'Refresh the page to see the live result.'};
+    const d=cl(draft),t=d.types[l.type],s=l.key?t.sets[l.key]:t,v={};t.active=true;s.groups=s.groups.filter(y=>kgOf(y)===K);PS.forEach(p=>s.panels[p].active=!!r[p]&&filled(s,p));
+    if(l.key)(t.fields||[]).forEach((q,i)=>v[q.name]=l.key.split(' · ')[i]);
+    const a=mode==='shaft'?[T.W,T.D]:[T.cw,T.cd];if(!(a[0]>0&&a[1]>0))return{err:'Enter the sizes above.'};
+    const z=f(d,l.type,v,mode,a[0],a[1],T.f,T.g?'Glass':'Regular',PN);
+    if(mode==='cabin'){if(z.error)return{err:'Area '+(a[0]*a[1]/1e6).toFixed(2)+' m² or cabin size is outside '+K+' kg.'};const y=z.solutions.find(q=>q.position===x.name);if(!y)return{err:'No result.'};return{cab:{w:a[0],d:a[1],per:z.persons},W:y.minShaftW,D:y.minShaftD,W2:y.maxShaftW,D2:y.maxShaftD,o:y.door}}
+    const list=z.filter(q=>q.position===x.name&&String(q.panel)===PN).map(q=>({w:q.width,d:q.depth,a:q.area,per:q.persons,o:q.door})).sort((m,n)=>n.a-m.a);
+    if(!list.length)return{err:'No '+K+' kg cabin fits this shaft.'};const c=list[Math.min(pick,list.length-1)];return{list,cab:c,W:a[0],D:a[1],o:c.o}}
+  function plan(s){const W=s.W||T.W||2000,D=s.D||T.D||2000,k=Math.min(215/W,165/D),w=W*k,d=D*k,x=(330-w)/2+12,y=26,c=s.cab;
+    let h='<svg viewBox="0 0 340 225" role="img" aria-label="Plan view of shaft and cabin"><rect x="'+(x-5)+'" y="'+(y-5)+'" width="'+(w+10)+'" height="'+(d+10)+'" fill="var(--alt)" stroke="var(--dim)" stroke-width="2"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+d+'" fill="var(--sf)"/><text x="'+(x+w/2)+'" y="14" text-anchor="middle">Shaft '+W+'</text><text transform="translate('+(x-12)+' '+(y+d/2)+') rotate(-90)" text-anchor="middle">'+D+'</text>';
+    if(c){const cw=c.w*k,cd=c.d*k,cy=y+d-cd-Math.min(9,(d-cd)*.4),cx=P==='side'?x+w-cw-Math.min(14,(w-cw)*.3):x+(w-cw)/2,m=cx+cw/2;
+      h+=P==='side'?'<rect x="'+(x+6)+'" y="'+(cy+cd*.2)+'" width="'+Math.max(5,(cx-x)*.34)+'" height="'+cd*.5+'" fill="var(--ft)"/>':'<rect x="'+(cx+cw*.2)+'" y="'+(y+6)+'" width="'+cw*.6+'" height="'+Math.max(5,(cy-y)*.34)+'" fill="var(--ft)"/>';
+      h+='<rect x="'+cx+'" y="'+cy+'" width="'+cw+'" height="'+cd+'" fill="none" stroke="var(--ac)" stroke-width="2"/><text x="'+m+'" y="'+(cy+cd/2)+'" text-anchor="middle">'+c.w+' × '+c.d+'</text><text class="s" x="'+m+'" y="'+(cy+cd/2+15)+'" text-anchor="middle">Cabin</text>';
+      if(s.o){const o=s.o*k;h+='<line x1="'+(m-o/2)+'" x2="'+(m+o/2)+'" y1="'+(y+d+2)+'" y2="'+(y+d+2)+'" stroke="var(--ok)" stroke-width="5"/><text x="'+m+'" y="'+(y+d+22)+'" text-anchor="middle">Door '+s.o+'</text>'}}
+    return h+'</svg>'}
+  const N=(p,v,ph,st,lb)=>'<input type="number" step="'+(st||'any')+'" data-p="'+p+'" value="'+(v??'')+'" placeholder="'+(ph||'')+'" aria-label="'+(lb||p)+'">';
+  const two=(l,a,b,va,vb,pb,st)=>'<div class="r"><label>'+l+'</label>'+N(a,va,pb&&st?pb:'',st,l+' from')+N(b,vb,pb,st,l+' to')+'</div>';
+  function hints(){const a=S().groups,i=a.indexOf(cap()),o=[],lo=g=>Math.min(...g.capacities.map(c=>c.min||1e9)),hi=g=>Math.max(...g.capacities.map(c=>c.max||0)),t=(x,y,g)=>{if(!x||y>1e8)return;if(y-x>.011)o.push('Gap: no result for '+x+'–'+y+' m² (next to '+kgOf(g)+' kg).');else if(x-y>.0001)o.push('Overlap: '+y+'–'+x+' m² (with '+kgOf(g)+' kg).')};
+    if(i)t(hi(a[i-1]),lo(a[i]),a[i-1]);if(a[i+1])t(hi(a[i]),lo(a[i+1]),a[i+1]);return o}
+  function say(t,k){const m=$('msg');m.textContent=t;m.className=k||''}
+  function status(){const d=dirty();$('disc').hidden=!d;$('undo').hidden=d;say(d?'Unsaved changes':'')}
+  function live(quiet){let s;try{s=solve()}catch(e){s={err:'Fill in the numbers first.'}}
+    $('plan').innerHTML=plan(s);
+    $('out').innerHTML=s.err?'<p class="note w1">'+esc(s.err)+'</p>':'<div class="res"><div><small>Persons</small><b>'+esc(s.cab.per)+'</b></div>'+(mode==='cabin'?'<div><small>Shaft width</small><b>'+s.W+'–'+s.W2+'</b></div><div><small>Shaft depth</small><b>'+s.D+(s.D2?'–'+s.D2:'+')+'</b></div>':'<div><small>Cabin</small><b>'+s.cab.w+' × '+s.cab.d+'</b></div><div><small>Door opening</small><b>'+s.o+'</b></div>')+'</div>'+(s.list?'<div class="sz">'+s.list.slice(0,6).map((x,i)=>'<button type="button" data-k="'+i+'" class="'+(s.cab===x?'on':'')+'">'+x.w+' × '+x.d+'</button>').join('')+(s.list.length>6?'<span class="note" style="padding:3px">+'+(s.list.length-6)+' more</span>':'')+'</div>':'');
+    $('hint').innerHTML=hints().map(x=>'<div>'+esc(x)+'</div>').join('');
+    [['cabin.minW','cabin.maxW'],['cabin.minD','cabin.maxD'],[P+'.wMin',P+'.wMax'],[P+'.dMin',P+'.dMax'],...cap().capacities.map((_,i)=>['capacities.'+i+'.min','capacities.'+i+'.max'])].forEach(([a,b])=>{const x=root.querySelector('[data-p="'+a+'"]'),y=root.querySelector('[data-p="'+b+'"]');if(x&&y)y.classList.toggle('bad',x.value!==''&&y.value!==''&&+x.value>+y.value)});
+    if(!quiet)status()}
+  function draw(quiet){const s=S(),g=cap(),a=g[P],c=g.cabin,l=LIFTS[L],t=draft.types[l.type],r=rowFor(s,K),fl=s.floorLimit,can=PS.filter(p=>r[p]&&filled(s,p));
+    $('lift').innerHTML=LIFTS.map((x,i)=>'<button type="button" data-l="'+i+'" class="'+(i===L?'on':'')+'" aria-pressed="'+(i===L)+'">'+esc(x.name)+'</button>').join('');
+    $('caps').innerHTML=s.groups.map(x=>'<button type="button" class="chip'+(kgOf(x)===K?' on':'')+'" data-c="'+kgOf(x)+'"><b>'+kgOf(x)+' kg</b><small class="'+(x.provisional?'p':'k')+'">'+(x.provisional?'Provisional':'Confirmed')+'</small></button>').join('')+(adding?'<span class="chip" style="display:flex;gap:5px;align-items:center"><input type="number" id="nk" placeholder="kg" style="width:74px" aria-label="New capacity in kg"><button type="button" class="bt" style="padding:5px 9px" data-addok="1">Add</button></span>':'<button type="button" class="chip" data-add="1"><b>+ Add</b><small>capacity</small></button>');
+    $('main').innerHTML='<div class="col"><div class="card"><div class="h"><b>'+K+' kg, '+esc(l.name)+'</b><button type="button" class="sw'+(g.provisional?'':' on')+'" data-t="prov" aria-pressed="'+!g.provisional+'"><i></i>Confirmed</button></div>'+
+      '<select id="cp" aria-label="Copy numbers from"><option value="">Copy numbers from…</option>'+LIFTS.map((x,i)=>'<optgroup label="'+esc(x.name)+'">'+(i===L?'':'<option value="'+i+'|all">All capacities of '+esc(x.name)+'</option>')+S(i).groups.filter(y=>!(i===L&&kgOf(y)===K)).map(y=>'<option value="'+i+'|'+kgOf(y)+'">'+esc(x.name)+', '+kgOf(y)+' kg</option>').join('')+'</optgroup>').join('')+'</select>'+(g.provisional?'<p class="note">Until confirmed, users see “provisional, confirm with R&amp;I”.</p>':'')+'</div>'+
+      '<div class="card"><div class="h"><b>Cabin</b><span>mm</span></div><div class="r"><span></span><span class="hd">From</span><span class="hd">To</span></div>'+two('Width','cabin.minW','cabin.maxW',c.minW,c.maxW)+two('Depth','cabin.minD','cabin.maxD',c.minD,c.maxD)+
+      g.capacities.map((x,i)=>'<div class="r"><label class="per">'+N('capacities.'+i+'.persons',x.persons,'',1,'Persons')+'persons</label>'+N('capacities.'+i+'.min',x.min,'m²',.01,'Area from')+N('capacities.'+i+'.max',x.max,'m²',.01,'Area to')+'</div>').join('')+'<p class="note">Cabin area in m² decides the capacity.</p><div id="hint" class="note w1"></div></div></div>'+
+      '<div class="col"><div class="card"><div class="seg" style="margin-bottom:6px">'+[['side','Side counterweight'],['rear','Rear counterweight']].map(x=>'<button type="button" data-pos="'+x[0]+'" class="'+(P===x[0]?'on':'')+'" aria-pressed="'+(P===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
+      '<div class="r"><button type="button" class="sw'+(a.on?' on':'')+'" data-t="pos" aria-pressed="'+!!a.on+'"><i></i>Offer</button><span class="hd">Min</span><span class="hd">Max</span></div><div class="r"><label>Width = cabin +</label>'+N(P+'.wMin',a.wMin)+N(P+'.wMax',a.wMax)+'</div><div class="r"><label>Depth = cabin +</label>'+N(P+'.dMin',a.dMin)+N(P+'.dMax',a.dMax,'no limit')+'</div><div class="r"><label>Above '+fl+' floors, width +</label>'+N('high.'+P,g.high[P],'same')+'<span></span></div>'+
+      (P==='side'?'<div class="r"><label>Door smaller by</label>'+N('side.cutBy',a.cutBy)+'<span class="hd" style="text-align:left">than rear</span></div><div class="r"><label>If shaft width up to</label>'+N('side.cutUpTo',a.cutUpTo)+'<span></span></div><div class="r"><label>If opening at least</label>'+N('side.cutFrom',a.cutFrom)+'<span></span></div>':'')+'</div>'+
+      '<div class="card"><div class="h"><b>Door panels for '+K+' kg</b></div><div class="pn">'+PS.map(p=>'<button type="button" data-pn="'+p+'" aria-pressed="'+!!r[p]+'" class="'+(r[p]?'on':'')+'">'+p+' panel'+(filled(s,p)?'':'<br><small>needs numbers</small>')+'</button>').join('')+'</div>'+
+      '<details id="dd"'+(dOpen?' open':'')+'><summary>Door formula, all '+esc(l.name)+' capacities</summary><p class="note">Shaft width needed = opening × factor + extra</p><div class="dt"><span></span><span>Factor</span><span>Regular to '+fl+' fl</span><span>Regular above</span><span>Glass to '+fl+' fl</span><span>Glass above</span><span>Cabin depth less</span>'+PS.map(p=>{const x=s.panels[p],q='door.panels.'+p+'.';return '<span>'+p+' panel</span>'+N(q+'mult',x.mult,'–')+N(q+'regular.0',x.regular[0],'–')+N(q+'regular.1',x.regular[1],'–')+N(q+'glass.0',x.glass[0],'–')+N(q+'glass.1',x.glass[1],'–')+N(q+'depthCut',x.depthCut,'0')}).join('')+'</div></details>'+
+      '<details id="md"'+(mOpen?' open':'')+'><summary>More settings</summary><button type="button" class="sw'+(t.active?' on':'')+'" data-t="act" aria-pressed="'+!!t.active+'" style="margin-top:8px"><i></i>Show '+esc(t.label)+' solutions to users</button><div class="m3">'+[['floorLimit','High building after floor'],['doorMin','Opening from'],['doorMax','Opening up to'],['doorStep','Opening step'],['doorGap','Opening below cabin by','no check'],['limits.shaftMinW','Warn: shaft W from'],['limits.shaftMaxW','Warn: shaft W to'],['limits.shaftMinD','Warn: shaft D from']].map(x=>'<label>'+x[1]+N('door.'+x[0],x[0].split('.').reduce((o,k)=>o[k],s),x[2],'',x[1])+'</label>').join('')+'</div></details></div></div>'+
+      '<div class="col"><div class="card"><div class="h"><b>Live result</b><div class="seg">'+[['shaft','Shaft to cabin'],['cabin','Cabin to shaft']].map(x=>'<button type="button" data-m="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'" aria-pressed="'+(mode===x[0])+'">'+x[1]+'</button>').join('')+'</div></div><div class="t4">'+
+      (mode==='shaft'?[['W','Shaft W'],['D','Shaft D']]:[['cw','Cabin W'],['cd','Cabin D']]).concat([['f','Floors']]).map(x=>'<label>'+x[1]+'<input type="number" data-x="'+x[0]+'" value="'+T[x[0]]+'"></label>').join('')+'<label>Door<select data-x="g"><option value="0">Regular</option><option value="1"'+(T.g?' selected':'')+'>Glass</option></select></label>'+(can.length>1?'<label>Panel<select data-x="pn">'+can.map(p=>'<option'+(p===PN?' selected':'')+'>'+p+'</option>').join('')+'</select></label>':'')+'</div><div id="plan"></div><div id="out" aria-live="polite"></div></div><button type="button" class="bt x" data-del="1">Remove '+K+' kg</button></div>';
+    $('dd').ontoggle=e=>dOpen=e.target.open;$('md').ontoggle=e=>mOpen=e.target.open;live(quiet);
+    const on=root.querySelector('.chip.on'),b=$('caps');if(on)b.scrollLeft=on.offsetLeft-b.clientWidth/2+on.clientWidth/2;const lo=root.querySelector('#lift .on');if(lo)lo.scrollIntoView({block:'nearest',inline:'nearest'})}
+  function go(quiet){if(!S().groups.length)return;if(!cap())K=kgOf(S().groups[0]);seed();draw(quiet)}
+  const setRow=(s,kg,from)=>{const o=rowFor(s,from)||{'2':true},n={to:kg};PS.forEach(p=>n[p]=!!o[p]);s.panelCaps=s.panelCaps.filter(r=>+r.to!==kg).concat(n).sort((a,b)=>a.to-b.to)};
+
+  async function save(){
+    finish();const p=problem();
+    if(p){L=p.i;if(p.kg)K=p.kg;if(p.p)P=p.p;if(p.door)dOpen=true;if(p.more)mOpen=true;go();say(p.m,'e');return}
+    if(!arm){$('save').textContent='Save for everyone?';arm=setTimeout(()=>{arm=0;$('save').textContent='Save'},4000);return}
+    clearTimeout(arm);arm=0;$('save').textContent='Save';busy=true;say('Saving…');
+    try{
+      const {data:row,error:e0}=await sb.from('wlf_calc_rules').select('id').eq('id',1).maybeSingle();if(e0)throw e0;
+      if(!row){const f=await sb.rpc('wlf_save_calc_rules',{p_data:win().getCalcRules()});if(f.error)throw f.error}
+      const {error}=await sb.rpc('wlf_save_calc_rules',{p_data:draft});if(error)throw error;
+      saved=JSON.stringify(draft);frames().forEach(f=>f.contentWindow.applyCalcRules(draft));status();say('Saved. The calculator now uses these numbers.','k');
+    }catch(e){say('Could not save: '+(e.message||e),'e')}busy=false}
+  async function undo(){busy=true;const {data,error}=await sb.rpc('wlf_undo_calc_rules');busy=false;if(error){say(error.message,'e');return}
+    frames().forEach(f=>f.contentWindow.applyCalcRules(data));draft=prepare(cl(data));saved=JSON.stringify(draft);L=Math.min(L,LIFTS.length-1);go();say('The numbers before the last save are back.','k')}
+
+  function click(e){const t=e.target.closest('button');if(!t||busy)return;const d=t.dataset,g=cap(),s=S();
+    if(d.l){L=+d.l;adding=false;go()}else if(d.c){K=+d.c;adding=false;go()}else if(d.pos){P=d.pos;go()}else if(d.m){mode=d.m;draw()}
+    else if(d.t==='prov'){g.provisional=!g.provisional;draw()}else if(d.t==='pos'){g[P].on=!g[P].on;draw()}else if(d.t==='act'){const x=draft.types[LIFTS[L].type];x.active=!x.active;draw()}
+    else if(d.pn){const r=rowFor(s,K);if(!r[d.pn]&&!filled(s,d.pn)){dOpen=true;draw();say('Fill the '+d.pn+' panel numbers first.','e');return}r[d.pn]=!r[d.pn];PN=r[d.pn]?d.pn:PS.find(p=>r[p]&&filled(s,p))||'2';draw()}
+    else if(d.k){pick=+d.k;live()}
+    else if(d.add){adding=true;draw();$('caps').scrollLeft=1e5;$('nk').focus()}
+    else if(d.addok){const v=Math.round(+$('nk').value);adding=false;if(!(v>0)){draw();return}if(!s.groups.some(x=>kgOf(x)===v)){const o=s.groups.filter(x=>kgOf(x)<v).pop()||s.groups[0],n=cl(o);n.capacities=[{kg:v,persons:Math.floor(v/75),min:null,max:null}];n.name=v+' kg';n.provisional=true;s.groups.push(n);s.groups.sort((a,b)=>kgOf(a)-kgOf(b));setRow(s,v,kgOf(o));K=v;go();say('Copied from '+kgOf(o)+' kg. Now fill in the area.');return}K=v;go()}
+    else if(d.del){if(s.groups.length<2){say('Keep at least one capacity.','e');return}const i=s.groups.indexOf(g);s.groups.splice(i,1);s.panelCaps=s.panelCaps.filter(r=>+r.to!==K);K=kgOf(s.groups[Math.max(0,i-1)]);go()}
+    else if(t.id==='disc'){draft=JSON.parse(saved);go()}else if(t.id==='save')save();else if(t.id==='undo'){if(t.dataset.arm){delete t.dataset.arm;t.textContent='Undo last save';undo()}else{t.dataset.arm=1;t.textContent='Undo for everyone?';setTimeout(()=>{delete t.dataset.arm;t.textContent='Undo last save'},4000)}}}
+  function input(e){const d=e.target.dataset,v=e.target.value===''?null:+e.target.value;if(d.x){if(d.x==='pn')PN=e.target.value;else T[d.x]=v||0;pick=0;live();return}if(!d.p)return;
+    const k=d.p.split('.');let o=cap();if(k[0]==='door'){k.shift();o=S()}const z=k.pop();k.forEach(x=>o=o[x]);o[z]=v;live()}
+  function change(e){if(e.target.id==='cp'&&e.target.value){const [i,k]=e.target.value.split('|'),s=S(),f=S(+i);
+      if(k==='all'){DOORKEYS.concat('groups').forEach(x=>{if(f[x]!==undefined)s[x]=cl(f[x])});s.groups.forEach(g=>g.provisional=true);K=kgOf(s.groups[0]);go();say('Copied all capacities as provisional.');return}
+      const q=cl(f.groups.find(x=>kgOf(x)===+k)),g=cap();Object.assign(g,{cabin:q.cabin,side:q.side,rear:q.rear,high:q.high});go();say('Copied from '+k+' kg. Area and persons were kept.')}
+    else if((e.target.dataset.p||'').startsWith('door.')){const on=root.activeElement;setTimeout(()=>{const p=root.activeElement&&root.activeElement.dataset.p;draw();const n=p&&root.querySelector('[data-p="'+p+'"]');if(n)n.focus()},0)}}
+
+  window.wlfOpenRules=async function(host){
+    if(root&&root.host.isConnected&&(dirty()||busy))return;
+    const f=document.getElementById('wlfCalcFrame');if(!f)return;if(!f.getAttribute('src'))f.src='calculator.html';
+    if(!host.firstChild)host.textContent='Loading the rules…';
+    const ready=()=>{try{return typeof f.contentWindow.getCalcRules==='function'}catch(_){return false}};
+    for(let n=0;!ready()&&n<100;n++)await new Promise(r=>setTimeout(r,100));
+    if(!ready()){host.textContent='The calculator did not load. Open Calculator Configurator again.';return}
+    try{await win().calcRulesReady}catch(_){}
+    if(root&&root.host.isConnected&&dirty())return;
+    draft=prepare(win().getCalcRules());saved=JSON.stringify(draft);L=0;K=S().groups.some(g=>kgOf(g)===2000)?2000:null;P='side';mode='shaft';adding=false;
+    const el=document.createElement('div');el.id='wlfCfg';root=el.attachShadow({mode:'open'});
+    root.innerHTML='<style>'+CSS+'</style><div class="seg" id="lift" role="group" aria-label="Lift type"></div><div class="caps" id="caps"></div><div class="g a" id="main"></div><div class="bar"><span id="msg" role="status"></span><button type="button" class="bt" id="undo">Undo last save</button><button type="button" class="bt" id="disc" hidden>Discard</button><button type="button" class="bt m" id="save">Save</button></div>';
+    host.textContent='';host.appendChild(el);root.addEventListener('click',click);root.addEventListener('input',input);root.addEventListener('change',change);root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nk')root.querySelector('[data-addok]').click()});go();
+  };
+})();
+</script>
 </body>
 </html>
