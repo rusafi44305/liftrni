@@ -5034,7 +5034,7 @@
         <div class="dash-section-title">Individual activity — <span id="dashInspectDetailName">—</span></div>
         <div class="dash-section-sub">Every entry this person logged in the selected range</div>
       </div>
-      <div id="dashInspectDetailList" class="dash-inspect-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div id="dashInspectDetailList" class="dash-inspect-list dtl-line"></div>
     </section>
   </div>
  
@@ -8439,9 +8439,9 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-01', summary:'Version 6.55: Learn as a course with progress, topics and Mark as learned, and Individual activity as a timeline.' },
     { date:'2027-01-01', summary:'Version 6.54: tidier Growth: centred tabs, folding access help and simpler access cards.' },
     { date:'2027-01-01', summary:'Version 6.53: new Growth menu with suggestions, a daily lesson picked for each engineer and 367 lessons, plus a compact Dashboard.' },
-    { date:'2026-12-31', summary:'Version 6.51: project pop-up stays closed and moves more smoothly.' },
   ];
  
   let currentUser = null;   // Supabase auth user
@@ -18208,23 +18208,18 @@ for a competing inline style first.`;
               </div>
             </details>`
           : '';
-        return `<div class="panel cat-log-row" style="padding:14px 20px;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
-            <div class="cat-log-title-block">
-              <span class="tag c-${escapeHtml(r.category)}">${escapeHtml(catMeta[r.category]?.name || r.category)}</span>${subLabelsHtml(r.details)}
-              <div style="font-weight:600; margin-top:6px;">${escapeHtml(taskDisplayTitle(r))}${r.lift_id ? ' — Lift <span class="mono">'+escapeHtml(r.lift_id)+'</span>' : ''}</div>
-            </div>
-            <div class="cat-log-meta-block" style="text-align:right; font-size:12px; color:var(--text-faint); margin-left:auto;">
-              <div class="mono">${new Date(r.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}${hist.length ? ' · edited' : ''}</div>
-              <button class="btn view-details" style="padding:6px; font-size:11px; margin-top:6px;" onclick="toggleSearchResultDetails(this)" title="View details" aria-label="View details"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; flex-shrink:0;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-            </div>
+        const dt=new Date(r.created_at), mk=dt.toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+        const subs=(()=>{const d=r.details||{},p=[];if(d['Discipline'])p.push(d['Discipline']);const st=d['Support Type']||d['Report Type']||d['Sub-category'];if(st)p.push(Array.isArray(st)?st.join(', '):st);return p.map(x=>'<span class="dtl-p">'+escapeHtml(String(x))+'</span>').join('');})();
+        return `<div class="dtl" data-month="${escapeHtml(mk)}" style="--wx:${CATEGORY_COLOR_VAR[r.category]||'var(--accent)'}">
+          <div class="dtl-h" role="button" tabindex="0" onclick="wlfDtlToggle(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();wlfDtlToggle(this)}">
+            <div class="dtl-main"><div class="dtl-t">${escapeHtml(taskDisplayTitle(r))}${r.lift_id ? ' <span class="dtl-l">Lift <span class="mono">'+escapeHtml(r.lift_id)+'</span></span>' : ''}</div>
+            <div class="dtl-m"><span class="dtl-c">${escapeHtml(catMeta[r.category]?.name || r.category)}</span>${subs}<span class="dtl-d">${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}${hist.length ? ' · edited' : ''}</span></div></div>
+            <svg class="dtl-go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </div>
-          <div class="search-result-details" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-            <div class="detail-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:6px 16px;">${fieldsHtml || '<span style="color:var(--text-faint); font-size:12.5px;">No additional fields recorded.</span>'}</div>
-            ${historyHtml}
-          </div>
+          <div class="dtl-x"><div class="detail-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:6px 16px;">${fieldsHtml || '<span style="color:var(--text-faint); font-size:12.5px;">No additional fields recorded.</span>'}</div>${historyHtml}</div>
         </div>`;
       }).join('') : '<div class="placeholder-note">No activity in this range.</div>';
+      if(typeof window.wlfDtlMonths==='function') window.wlfDtlMonths(document.getElementById('dashInspectDetailList'));
       detailSection.style.display = 'block';
     } else {
       detailSection.style.display = 'none';
@@ -19884,11 +19879,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=94; // updates since Version 2.0
+  const TOTAL=95; // updates since Version 2.0
   const LOG=[
+    {v:'6.55',date:'1 Jan 2027',notes:['Learn: your progress and streak, today\'s lesson with Mark as learned, up next, and topics you open one by one.','Lessons open and close with a tap, grouped by subject, with search across all of them.','Dashboard: Individual activity now uses the same timeline as My Tasks and Lift Trace.']},
     {v:'6.54',date:'1 Jan 2027',notes:['Growth: tabs centred on phone and computer.','Access: the help on levels folds away, and each person is a simple card with section buttons.','Growth is only for engineers and admins; sales and other teams are left out, and accounts waiting for approval are not counted.']},
     {v:'6.53',date:'1 Jan 2027',notes:['New Growth menu: suggestions for each engineer, who to meet first, wins to celebrate and workload.','Learn: 367 lessons on product, process, engineering, field and career growth, with the most useful ones first for each engineer.','Dashboard: four numbers in one compact card, a fair comparison, week bars by section and a projects row.']},
-    {v:'6.51',date:'31 Dec 2026',notes:['Project pop-up no longer opens again after you close it.','Phone: softer opening, loading and closing of the pop-up.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26196,6 +26191,55 @@ nav.tabs button[data-view="growth"]{position:relative}
 #wlfHead .ld-ac.part{border-style:dashed;border-color:color-mix(in srgb,var(--green) 50%,var(--border));color:var(--text)}
 #wlfHead .ld-ac:not(.on) .i{color:var(--amber)}
 @container (min-width:760px){#wlfHead .ld-grp .pr{grid-template-columns:1fr 1fr}#wlfHead .ld-grp .pp{border-right:1px solid var(--border)}#wlfHead .ld-grp .pp:nth-child(2n){border-right:0}#wlfHead .ld-grp .pp:nth-last-child(2):nth-child(odd){border-bottom:0}}
+
+#wlfHead .ld-prog{padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;margin-bottom:4px}
+#wlfHead .ld-prog .pn b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
+#wlfHead .ld-prog .pn small{display:block;font-size:11px;color:var(--text-faint);margin-top:-2px}
+#wlfHead .ld-prog .pb,#wlfHead .ld-tile .pb{display:block;height:7px;border-radius:5px;background:var(--surface-alt);overflow:hidden}
+#wlfHead .ld-prog .pb i,#wlfHead .ld-tile .pb i{display:block;height:100%;width:var(--w);background:var(--green);border-radius:5px;transform-origin:left;animation:wlfLdGrow .9s cubic-bezier(.2,.8,.2,1) both}
+#wlfHead .ld-prog .ps{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-dim)}
+#wlfHead .ld-prog .ps span{display:inline-flex;align-items:center;gap:5px}
+#wlfHead .ld-prog .ps .i{color:var(--green)}
+#wlfHead .ld-today{padding:14px;border-color:color-mix(in srgb,var(--k) 35%,var(--border));animation:wlfLdUp .5s cubic-bezier(.2,.8,.2,1) both}
+#wlfHead .ld-today .tp{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#wlfHead .ld-today .pi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k)}
+#wlfHead .ld-today .pl{font-size:11.5px;font-weight:600;color:var(--k)}
+#wlfHead .ld-today b.t{display:block;font-size:16px;font-weight:700;line-height:1.3;color:var(--text)}
+#wlfHead .ld-today p,#wlfHead .lr .lrb p{margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--text-dim)}
+#wlfHead .ld-today .try,#wlfHead .lr .try{margin-top:9px;padding:8px 10px;border-radius:10px;background:var(--surface-alt);font-size:12.5px;color:var(--text);line-height:1.45}
+#wlfHead .ld-today .try em,#wlfHead .lr .try em{font-style:normal;font-weight:650;color:var(--k)}
+#wlfHead .lra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+#wlfHead .lra .sp{flex:1}
+#wlfHead .lra .lk{border:0;background:none;font:inherit;font-size:12px;font-weight:650;color:var(--accent);cursor:pointer;padding:4px}
+#wlfHead .lra .lk.dz{color:var(--red)}
+#wlfHead .ld-rows,#wlfHead .ld-grp2{padding:0;overflow:hidden;margin-bottom:10px}
+#wlfHead .ld-grp2{animation:wlfLdUp .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*50ms)}
+#wlfHead .ld-grp2 .gh2{display:flex;align-items:baseline;gap:8px;padding:10px 13px 8px;border-bottom:1px solid var(--border);background:var(--surface-alt)}
+#wlfHead .ld-grp2 .gh2 b{font-size:13px}#wlfHead .ld-grp2 .gh2 small{margin-left:auto;font-size:11px;color:var(--text-faint)}
+#wlfHead .lr{border-bottom:1px solid var(--border)}
+#wlfHead .lr:last-child{border-bottom:0}
+#wlfHead .lr.off{opacity:.5}
+#wlfHead .lrh{display:flex;align-items:center;gap:10px;width:100%;padding:10px 13px;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+#wlfHead .lrh:hover{background:color-mix(in srgb,var(--surface-alt) 55%,transparent)}
+#wlfHead .lrh .ck{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--k) 55%,var(--border));display:grid;place-items:center;color:#fff;transition:background .2s}
+#wlfHead .lr.done .lrh .ck{background:var(--green);border-color:var(--green)}
+#wlfHead .lrh .ck .i{width:12px;height:12px}
+#wlfHead .lrh .tt{flex:1;min-width:0}#wlfHead .lrh .tt b{display:block;font-size:13.5px;font-weight:600;line-height:1.35}#wlfHead .lrh .tt small{display:block;font-size:11px;color:var(--text-faint)}
+#wlfHead .lr.done .lrh .tt b{color:var(--text-dim)}
+#wlfHead .lrh .chev{color:var(--text-faint);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#wlfHead .lr.open .lrh .chev{transform:rotate(90deg)}
+#wlfHead .lrb{display:none;padding:0 13px 12px 43px}
+#wlfHead .lr.open .lrb{display:block;animation:wlfLdUp .25s ease both}
+#wlfHead .ld-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#wlfHead .ld-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);color:var(--text);font:inherit;text-align:left;cursor:pointer;animation:wlfLdUp .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*45ms);transition:transform .15s,border-color .2s}
+#wlfHead .ld-tile:hover{border-color:color-mix(in srgb,var(--k) 45%,var(--border))}
+#wlfHead .ld-tile:active{transform:scale(.97)}
+#wlfHead .ld-tile .pi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);margin-bottom:4px}
+#wlfHead .ld-tile b{font-size:13.5px}#wlfHead .ld-tile small{font-size:11px;color:var(--text-faint)}
+#wlfHead .ld-tile .pb{width:100%;height:5px;margin-top:5px}
+#wlfHead .ld-back{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
+#wlfHead .ld-back b{font-size:16px;color:var(--k)}#wlfHead .ld-back small{margin-left:auto;font-size:11.5px;color:var(--text-faint)}
+@container (min-width:760px){#wlfHead .ld-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}#wlfHead .ld-lh{max-width:none}}
 @media (prefers-reduced-motion:reduce){#wlfHead *,#wlfHdPage *{animation:none!important;transition:none!important}}
 </style>
 <script id="wlfV108Js">
@@ -26278,14 +26322,14 @@ nav.tabs button[data-view="growth"]{position:relative}
   /* ---- Learn: lessons from the team lead. Built-in keys are b:<index>; only add new lessons at the END of LESSONS so keys stay stable. ---- */
   const LCAT={product:['Product knowledge','layers','var(--c-rni)'],process:['Process knowledge','tool','var(--c-production)'],eng:['Engineering basics','bulb','var(--accent)'],field:['Field and floor','flag','var(--c-techsupport)'],career:['Career growth','trend','var(--green)'],work:['How we work','check','var(--c-presales)']};
   const AREA2CAT={build:'product',design:'process',field:'field',deliver:'work',steady:'work'};
-  let LX=null,LSAVE=new Set(),lF='you',lQ='',lN=12,lEdit=null,lAt=0;
+  const MEMT={};let LX=null,LSAVE=new Set(),LDONE=new Map(),lView='home',lOpen=new Set(),lF='you',lQ='',lN=12,lEdit=null,lAt=0;
   async function loadLessons(force){
     if(LX&&!force&&Date.now()-lAt<5*60e3) return;
-    const [a,b]=await Promise.all([sb.from('wlf_lessons').select('*'),sb.from('wlf_lesson_saves').select('lesson_key')]);
+    const [a,b]=await Promise.all([sb.from('wlf_lessons').select('*'),sb.from('wlf_lesson_saves').select('lesson_key,saved_at')]);
     const rows=(!a.error&&a.data)||[];const over={};rows.filter(r=>r.ref).forEach(r=>over[r.ref]=r);
     const out=LESSONS.map((x,i)=>{const k='b:'+i,o=over[k];return o?{k,id:o.id,ref:k,cat:o.cat,tag:o.tag,t:o.title||x[2],b:o.body||x[3],d:o.doit||x[4],aud:o.aud,people:o.people||[],active:o.active,mine:false,edited:true}:{k,cat:x[0],tag:x[1],t:x[2],b:x[3],d:x[4],aud:'all',people:[],active:true}});
     rows.filter(r=>!r.ref).sort((p,q)=>String(q.created_at).localeCompare(String(p.created_at))).forEach(r=>out.unshift({k:'c:'+r.id,id:r.id,cat:r.cat,tag:r.tag,t:r.title,b:r.body,d:r.doit,aud:r.aud,people:r.people||[],active:r.active,custom:true,at:r.created_at}));
-    LX=out;LSAVE=new Set(((!b.error&&b.data)||[]).map(r=>r.lesson_key));lAt=Date.now();
+    LX=out;const sv=(!b.error&&b.data)||[];LSAVE=new Set(sv.filter(r=>!r.lesson_key.startsWith('d:')).map(r=>r.lesson_key));LDONE=new Map(sv.filter(r=>r.lesson_key.startsWith('d:')).map(r=>[r.lesson_key.slice(2),r.saved_at]));lAt=Date.now();
   }
   function forMe(x,me){if(!x.active) return false;if(x.aud==='all'||!x.aud) return true;if(x.aud==='people') return me&&x.people.includes(me.id);if(x.aud.startsWith('weak:')){const a=x.aud.slice(5);return !me||!me.L||me.L[a][0]==='F'}return true}
   function pathCat(me){if(!me||!me.L) return 'career';const w=weakA(me).map(a=>a[0]);for(const a of ['field','build','design','deliver','steady']) if(w.includes(a)) return AREA2CAT[a];return 'career'}
@@ -26299,10 +26343,10 @@ nav.tabs button[data-view="growth"]{position:relative}
   function hashK(s){let x=7;for(const ch of s)x=(x*31+ch.charCodeAt(0))%100003;return x}
   function forYou(list,me){const R=relevance(me),seed=me?String(me.id):'';const s=list.map(x=>({x,s:(R.w[x.cat]||1)+(R.tags[x.tag]||0)+(/Standards|Safety/.test(x.tag)?.5:0)+(hashK(seed+x.k)%100)/400})).sort((a,b)=>b.s-a.s).map(o=>o.x);const out=[],left=s.slice();while(left.length){let i=left.findIndex(x=>!out.slice(-3).some(y=>y.tag===x.tag)&&!(out.length&&out[out.length-1].cat===x.cat&&out.slice(-2).every(y=>y.cat===x.cat)));if(i<0)i=0;out.push(left.splice(i,1)[0])}return out}
   function todayLesson(list,me){if(!list.length) return null;const day=Math.floor((Date.now()+6*36e5)/864e5),uid=me?me.id:'x',K='wlfLearn:'+uid;
-    let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(_){}
+    let st=MEMT[K]||{};try{st=JSON.parse(localStorage.getItem(K)||'null')||st}catch(_){}
     if(st.d===day){const x=list.find(y=>y.k===st.k);if(x) return x}
-    let seen=new Set(st.seen||[]);const ord=forYou(list,me);let pick=ord.find(x=>!seen.has(x.k));if(!pick){seen=new Set();pick=ord[0]}
-    seen.add(pick.k);try{localStorage.setItem(K,JSON.stringify({d:day,k:pick.k,seen:[...seen]}))}catch(_){}return pick}
+    let seen=new Set(st.seen||[]);const ord=forYou(list,me);let pick=ord.find(x=>!seen.has(x.k)&&!LDONE.has(x.k))||ord.find(x=>!LDONE.has(x.k));if(!pick){seen=new Set();pick=ord[0]}
+    seen.add(pick.k);MEMT[K]={d:day,k:pick.k,seen:[...seen]};try{localStorage.setItem(K,JSON.stringify(MEMT[K]))}catch(_){}return pick}
   function tipCard(x,i,opt){const c=LCAT[x.cat]||LCAT.product,lead=D.level==='lead',sv=LSAVE.has(x.k),nw=x.custom&&x.at&&(Date.now()-new Date(x.at))<7*864e5;
     const aud=x.aud==='people'?'For '+x.people.length+' people':x.aud&&x.aud.startsWith('weak:')?'For weak in '+((AREAS.find(a=>a[0]===x.aud.slice(5))||[])[1]||''):'';
     return '<div class="ld-card ld-tip'+(opt&&opt.today?' today':'')+(x.active?'':' off')+'" style="--k:'+c[2]+';--d:'+(i%12)+'"><span class="pi">'+ic(c[1])+'</span><div class="bd"><b class="t">'+esc(x.t)+(nw?'<span class="ld-new">NEW</span>':'')+'</b><p>'+esc(x.b)+'</p>'+(x.d?'<div class="try"><em>Try this week:</em> '+esc(x.d)+'</div>':'')+
@@ -26314,24 +26358,44 @@ nav.tabs button[data-view="growth"]{position:relative}
       '<label>Title<input name="t" maxlength="120" value="'+esc(e.t)+'"></label><label>Lesson<textarea name="b" maxlength="600">'+esc(e.b)+'</textarea></label><label>Try this week<input name="d" maxlength="240" value="'+esc(e.d)+'"></label>'+
       '<label>Send to<select name="aud"><option value="all"'+(e.aud==='all'?' selected':'')+'>Everyone</option>'+AREAS.map(a=>'<option value="weak:'+a[0]+'"'+(e.aud==='weak:'+a[0]?' selected':'')+'>Engineers weak in '+a[1]+'</option>').join('')+'<option value="people"'+(e.aud==='people'?' selected':'')+'>Chosen people</option></select></label>'+
       '<div class="ppl" data-ppl style="'+(e.aud==='people'?'':'display:none')+'">'+ppl+'</div><div class="act"><button type="button" class="ld-btn q" data-lcancel="1">Cancel</button><button type="button" class="ld-btn" data-lsave="1">Save lesson</button></div></div>'}
-  async function learn(root){root.innerHTML='<div class="ld-card ld-empty">Loading lessons…</div>';
+  function streak(){const days=new Set([...LDONE.values()].map(t=>Math.floor((new Date(t).getTime()+6*36e5)/864e5)));let d=Math.floor((Date.now()+6*36e5)/864e5),n=0;if(!days.has(d))d--;while(days.has(d)){n++;d--}return n}
+  function lRow(x,i){const c=LCAT[x.cat]||LCAT.product,op=lOpen.has(x.k),dn=LDONE.has(x.k),sv=LSAVE.has(x.k),lead=D.level==='lead';
+    return '<div class="lr'+(op?' open':'')+(dn?' done':'')+(x.active?'':' off')+'" style="--k:'+c[2]+';--d:'+(i%14)+'"><button type="button" class="lrh" data-lop="'+esc(x.k)+'"><span class="ck">'+(dn?ic('check','s'):'')+'</span><span class="tt"><b>'+esc(x.t)+'</b><small>'+esc(x.tag||c[0])+(x.active?'':' · hidden')+'</small></span><svg class="i s chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>'+
+      '<div class="lrb"><p>'+esc(x.b)+'</p>'+(x.d?'<div class="try"><em>Try this week:</em> '+esc(x.d)+'</div>':'')+'<div class="lra"><button type="button" class="ld-btn'+(dn?' q':'')+'" data-ldone="'+esc(x.k)+'">'+ic('check','s')+(dn?'Learned':'Mark as learned')+'</button><button type="button" class="ld-btn q" data-lsv="'+esc(x.k)+'">'+ic(sv?'check':'book','s')+(sv?'Saved':'Save')+'</button>'+(lead?'<span class="sp"></span><button type="button" class="lk" data-led="'+esc(x.k)+'">Edit</button><button type="button" class="lk dz" data-lhide="'+esc(x.k)+'">'+(x.custom?'Delete':x.active?'Hide':'Show')+'</button>':'')+'</div></div></div>'}
+  async function learn(root){if(!LX)root.innerHTML='<div class="ld-card ld-empty">Loading lessons…</div>';
     try{await loadLessons()}catch(_){root.innerHTML='<div class="ld-card ld-empty">Could not load lessons.</div>';return}
-    const me=D.me,lead=D.level==='lead',mine=LX.filter(x=>lead?true:forMe(x,me)),vis=mine.filter(x=>x.active),td=todayLesson(vis.filter(x=>forMe(x,me)),me),pc=pathCat(me);
-    const q=lQ.trim().toLowerCase();let list=mine.filter(x=>(lF==='all'||lF==='you'||x.cat===lF)&&(!q||(x.t+' '+x.b+' '+x.tag).toLowerCase().includes(q)));if(lF==='you')list=forYou(list,me);
-    const top=(D.field||[])[0];
+    const me=D.me,lead=D.level==='lead',mine=LX.filter(x=>lead?true:forMe(x,me)),vis=mine.filter(x=>x.active),myVis=vis.filter(x=>forMe(x,me)),ord=forYou(myVis,me),td=todayLesson(myVis,me);
+    const doneN=myVis.filter(x=>LDONE.has(x.k)).length,pct=myVis.length?Math.round(doneN/myVis.length*100):0,stk=streak();
     let h='';
-    if(td) h+=sec("Today's lesson",'a new one every day')+tipCard(td,0,{today:1});
-    if(me&&me.L) h+='<div class="ld-card ld-path">'+ic('trend','s')+'<span><b>Your path this month:</b> '+(weakA(me).length?'lessons that fit your kind of work and help you grow in '+esc(andJoin(weakA(me).map(a=>a[1])))+' come first.':'lessons that fit your kind of work come first.')+' No lesson repeats until you have seen them all.'+'</span></div>';
-    if(top) h+=sec('From the team\'s work')+'<div class="ld-card ld-tip" style="--k:var(--c-techsupport)"><span class="pi">'+ic('flag')+'</span><div class="bd"><b class="t">'+esc(top.k)+' is the most common field problem</b><p>'+top.n+' cases in the last '+days+' days across the team. Read the solved ones in Lift Trace before your next site visit.</p></div></div>';
-    h+='<div class="ld-sec"><h3>Lessons</h3><span class="h">'+vis.length+' lessons · For you puts your most useful ones first</span></div>';
-    h+='<div class="ld-srch"><input type="search" placeholder="Search lessons" value="'+esc(lQ)+'" data-lq="1">'+(lead?'<button type="button" class="ld-btn" data-lnew="1">'+ic('bulb','s')+'New lesson</button>':'')+'</div>';
-    if(lEdit!==null) h+=formHTML(lEdit==='new'?null:LX.find(x=>x.k===lEdit));
-    h+='<div class="ld-fch">'+[['you','For you'],['all','All']].concat(Object.entries(LCAT).map(([k,v])=>[k,v[0]])).map(g=>'<button type="button" class="ld-chip'+(lF===g[0]?' on':'')+'" data-lf="'+g[0]+'">'+g[1]+' '+(g[0]==='you'?'':g[0]==='all'?mine.length:mine.filter(x=>x.cat===g[0]).length)+'</button>').join('')+'</div>';
-    const shown=list.slice(0,lN);
-    h+='<div class="ld-2"><div>'+shown.filter((_,j)=>j%2===0).map((x,j)=>tipCard(x,j*2)).join('')+'</div><div>'+shown.filter((_,j)=>j%2===1).map((x,j)=>tipCard(x,j*2+1)).join('')+'</div></div>';
-    if(!list.length) h+='<div class="ld-card ld-empty">No lessons match.</div>';
-    if(list.length>lN) h+='<button type="button" class="ld-more" data-lmore="1">Show more ('+(list.length-lN)+' left)</button>';
+    if(lView==='home'){
+      h+='<div class="ld-lh"><div class="ld-card ld-prog"><div class="pn"><b>'+doneN+'</b><small>of '+myVis.length+' learned</small></div><div class="pb"><i style="--w:'+pct+'%"></i></div><div class="ps"><span>'+ic('trend','s')+(stk?stk+' day'+(stk>1?'s':'')+' in a row':'Start your streak today')+'</span><span>'+LSAVE.size+' saved</span></div></div></div>';
+      if(td){const c=LCAT[td.cat]||LCAT.product,dn=LDONE.has(td.k),sv=LSAVE.has(td.k);
+        h+=sec("Today's lesson",'picked for your kind of work')+'<div class="ld-card ld-today" style="--k:'+c[2]+'"><div class="tp"><span class="pi">'+ic(c[1])+'</span><span class="pl">'+c[0]+(td.tag?' · '+esc(td.tag):'')+'</span></div><b class="t">'+esc(td.t)+'</b><p>'+esc(td.b)+'</p>'+(td.d?'<div class="try"><em>Try this week:</em> '+esc(td.d)+'</div>':'')+
+        '<div class="lra"><button type="button" class="ld-btn'+(dn?' q':'')+'" data-ldone="'+esc(td.k)+'">'+ic('check','s')+(dn?'Learned today':'Mark as learned')+'</button><button type="button" class="ld-btn q" data-lsv="'+esc(td.k)+'">'+ic(sv?'check':'book','s')+(sv?'Saved':'Save')+'</button></div></div>'}
+      const nx=ord.filter(x=>!LDONE.has(x.k)&&(!td||x.k!==td.k)).slice(0,3);
+      if(nx.length) h+=sec('Up next for you','read ahead if you like')+'<div class="ld-card ld-rows">'+nx.map((x,i)=>lRow(x,i)).join('')+'</div>';
+      const top=(D.field||[])[0];
+      if(top) h+='<div class="ld-card ld-path">'+ic('flag','s')+'<span><b>From the team\'s work:</b> '+esc(top.k)+' is the most common field problem, '+top.n+' cases in '+days+' days. Read the solved ones in Lift Trace before your next site visit.</span></div>';
+      h+=sec('Browse by topic',vis.length+' lessons')+'<div class="ld-srch"><input type="search" placeholder="Search all lessons" value="'+esc(lQ)+'" data-lq="1">'+(lead?'<button type="button" class="ld-btn" data-lnew="1">'+ic('bulb','s')+'New</button>':'')+'</div>';
+      if(lEdit!==null) h+=formHTML(lEdit==='new'?null:LX.find(x=>x.k===lEdit));
+      if(lQ.trim()){const q=lQ.trim().toLowerCase(),res=forYou(mine.filter(x=>(x.t+' '+x.b+' '+x.tag+' '+x.d).toLowerCase().includes(q)),me);
+        h+='<div class="ld-card ld-rows">'+(res.length?res.slice(0,lN).map((x,i)=>lRow(x,i)).join(''):'<div class="ld-empty">No lessons match "'+esc(lQ)+'".</div>')+'</div>'+(res.length>lN?'<button type="button" class="ld-more" data-lmore="1">Show more ('+(res.length-lN)+' left)</button>':'');}
+      else{h+='<div class="ld-tiles">'+Object.entries(LCAT).map(([k,v],i)=>{const L=myVis.filter(x=>x.cat===k),d=L.filter(x=>LDONE.has(x.k)).length,p=L.length?Math.round(d/L.length*100):0;return '<button type="button" class="ld-tile" data-lview="cat:'+k+'" style="--k:'+v[2]+';--d:'+i+'"><span class="pi">'+ic(v[1])+'</span><b>'+v[0]+'</b><small>'+d+' of '+L.length+' learned</small><span class="pb"><i style="--w:'+p+'%"></i></span></button>'}).join('')+
+        '<button type="button" class="ld-tile" data-lview="saved" style="--k:var(--accent);--d:6"><span class="pi">'+ic('book')+'</span><b>Saved</b><small>'+LSAVE.size+' lessons</small><span class="pb"><i style="--w:0%"></i></span></button></div>';}
+    } else {
+      const isSaved=lView==='saved',cat=isSaved?null:lView.slice(4),cv=cat?LCAT[cat]:['Saved lessons','book','var(--accent)'];
+      const L=isSaved?LX.filter(x=>LSAVE.has(x.k)):mine.filter(x=>x.cat===cat);
+      h+='<div class="ld-back"><button type="button" class="ld-btn q" data-lview="home">'+ic('back','s')+'Learn</button><b style="--k:'+cv[2]+'">'+cv[0]+'</b><small>'+L.filter(x=>LDONE.has(x.k)).length+' of '+L.length+' learned</small></div>';
+      if(lEdit!==null) h+=formHTML(lEdit==='new'?null:LX.find(x=>x.k===lEdit));
+      if(!L.length) h+='<div class="ld-card ld-empty">'+(isSaved?'Nothing saved yet. Tap Save on any lesson to keep it here.':'No lessons here yet.')+'</div>';
+      const groups={};forYou(L,me).forEach(x=>{(groups[x.tag||'Other']=groups[x.tag||'Other']||[]).push(x)});
+      const G=Object.entries(groups);
+      h+=G.map(([tg,arr],gi)=>{const d=arr.filter(x=>LDONE.has(x.k)).length;return '<div class="ld-card ld-grp2" style="--d:'+gi+'"><div class="gh2"><b>'+esc(tg)+'</b><small>'+d+' of '+arr.length+'</small></div>'+arr.map((x,i)=>lRow(x,i)).join('')+'</div>'}).join('');
+    }
     root.innerHTML=h;markSeen()}
+  async function markDone(k){const on=LDONE.has(k);const key='d:'+k;const r=on?await sb.from('wlf_lesson_saves').delete().eq('user_id',currentUser.id).eq('lesson_key',key):await sb.from('wlf_lesson_saves').insert({user_id:currentUser.id,lesson_key:key});
+    if(r.error){toast('Could not save: '+r.error.message);return}on?LDONE.delete(k):LDONE.set(k,new Date().toISOString());toast(on?'Marked as not learned':'Well done, lesson learned');
+    const b=$('wlfHdBody');if(tab==='learn')learn(b);else mine(b)}
   function markSeen(){try{localStorage.setItem('wlfLearnSeen',String(Date.now()))}catch(_){}dot(false)}
   function dot(on){document.querySelectorAll('nav.tabs button[data-view="growth"]').forEach(b=>b.classList.toggle('wlf-gdot',!!on))}
   async function checkNew(){try{const seen=+localStorage.getItem('wlfLearnSeen')||0;const {data}=await sb.from('wlf_lessons').select('created_at').is('ref',null).eq('active',true).order('created_at',{ascending:false}).limit(1);if(data&&data[0]&&new Date(data[0].created_at).getTime()>seen&&!view.classList.contains('active'))dot(true)}catch(_){}}
@@ -26443,6 +26507,9 @@ nav.tabs button[data-view="growth"]{position:relative}
   function onClick(ev){const t=ev.target;let x;
     if(t.closest('[data-accinfo]')){accOpen=!accOpen;const c=t.closest('.ld-lvl');if(c)c.classList.toggle('open',accOpen);return}
     if((x=t.closest('[data-lvset]'))){if(x.classList.contains('on'))return;saveAcc(x.dataset.lvset,{level:x.dataset.v}).then(ok=>{if(ok){toast('Level saved');access($('wlfHdBody'))}});return}
+    if((x=t.closest('[data-lview]'))){lView=x.dataset.lview;lEdit=null;lN=12;learn($('wlfHdBody')).then(()=>{const h=$('wlfHead');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})});return}
+    if((x=t.closest('[data-lop]'))){const k=x.dataset.lop,r=x.closest('.lr');lOpen.has(k)?lOpen.delete(k):lOpen.add(k);if(r)r.classList.toggle('open');return}
+    if((x=t.closest('[data-ldone]'))){markDone(x.dataset.ldone);return}
     if((x=t.closest('[data-lf]'))){lF=x.dataset.lf;lN=12;learn($('wlfHdBody'));return}
     if((x=t.closest('[data-lsv]'))){toggleSave(x.dataset.lsv);return}
     if((x=t.closest('[data-led]'))){lEdit=x.dataset.led;learn($('wlfHdBody')).then(()=>{const f=$('wlfLdForm');if(f)f.scrollIntoView({behavior:'smooth',block:'center'})});return}
@@ -26516,7 +26583,31 @@ html body #appShell #view-dashboard .dash-kpi-card .dash-trend-caption:not(#_a):
 #wlfDashProj b.late{color:var(--red)}
 #wlfDashProjHead{display:flex;align-items:baseline;gap:8px;margin:2px 2px 8px}
 #wlfDashProjHead b{font-size:14px;color:var(--text)}#wlfDashProjHead span{font-size:11.5px;color:var(--text-faint)}
-@media (prefers-reduced-motion:reduce){.wlf-wb .c i,html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:not(#_a):not(#_b):not(#_c){animation:none !important}}
+
+/* 6.55: Individual activity on Dashboard as the same timeline as My Tasks and Lift Trace */
+html body #appShell #dashInspectDetailList.dtl-line{display:block !important;padding:4px 4px 4px 0}
+.dtl-month{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font:700 11.5px/1.2 'IBM Plex Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.dtl-month:first-child{margin-top:2px}
+.dtl-month b{font-weight:700;letter-spacing:0;text-transform:none;color:var(--text-dim)}
+.dtl-month::after{content:'';flex:1;height:1px;background:var(--border)}
+.dtl{position:relative;margin-left:20px;animation:wlfKpiIn .4s cubic-bezier(.2,.8,.2,1) both}
+.dtl::before{content:'';position:absolute;left:-18px;top:14px;width:9px;height:9px;border-radius:50%;background:var(--wx)}
+.dtl::after{content:'';position:absolute;left:-14px;top:27px;bottom:-12px;width:1px;background:var(--border)}
+.dtl.dtl-end::after{display:none}
+.dtl-h{display:flex;align-items:center;gap:8px;padding:8px 4px 8px 0;cursor:pointer;border-radius:8px;transition:background .15s}
+.dtl-h:hover{background:color-mix(in srgb,var(--surface-alt) 60%,transparent)}
+.dtl-main{flex:1;min-width:0}
+.dtl-t{font-size:13.5px;font-weight:600;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
+.dtl-l{font-weight:500;color:var(--text-faint);font-size:12.5px;margin-left:4px}
+.dtl-m{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:2px;font-size:12px;color:var(--text-faint)}
+.dtl-c{font-weight:600;color:var(--wx)}
+.dtl-p{padding:1px 7px;border-radius:7px;background:var(--surface-alt);color:var(--text-dim);font-size:11.5px}
+.dtl-d::before{content:'\00b7  '}
+.dtl-go{flex:none;color:var(--text-faint);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.dtl.open .dtl-go{transform:rotate(90deg)}
+.dtl-x{display:none;padding:6px 0 12px;border-bottom:1px solid var(--border);margin-bottom:4px;font-size:12.5px}
+.dtl.open .dtl-x{display:block;animation:wlfKpiIn .25s ease both}
+@media (prefers-reduced-motion:reduce){.dtl,.dtl-x{animation:none !important}.wlf-wb .c i,html body #appShell #view-dashboard .dash-kpi-grid>.dash-kpi-card:not(#_a):not(#_b):not(#_c){animation:none !important}}
 </style>
 <script id="wlfV109Js">
 (function(){
@@ -26544,6 +26635,12 @@ html body #appShell #view-dashboard .dash-kpi-card .dash-trend-caption:not(#_a):
     const sum=d.series.reduce((s,x)=>s+(x.values[i]||0),0);
     info.innerHTML='<b>'+esc(d.labels[i])+': '+sum+' entries.</b> '+parts.join(' · ');
   });
+
+  window.wlfDtlToggle=function(h){ const r=h.closest('.dtl'); if(r) r.classList.toggle('open'); };
+  window.wlfDtlMonths=function(list){ if(!list) return; const rows=[...list.querySelectorAll(':scope>.dtl')]; let last=null, head=null, n=0;
+    rows.forEach((r,i)=>{ const m=r.dataset.month||''; if(m!==last){ if(i) rows[i-1].classList.add('dtl-end'); head=document.createElement('div'); head.className='dtl-month'; head.innerHTML=m+' <b></b>'; list.insertBefore(head,r); last=m; n=0; }
+      n++; head.lastElementChild.textContent=n+(n===1?' entry':' entries'); r.style.animationDelay=Math.min(i,12)*30+'ms'; });
+    if(rows.length) rows[rows.length-1].classList.add('dtl-end'); };
   // projects row under the numbers
   let proj=null, at=0, busy=false;
   async function fetchProj(){
