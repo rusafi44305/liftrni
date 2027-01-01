@@ -19886,7 +19886,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
   const TOTAL=94; // updates since Version 2.0
   const LOG=[
-    {v:'6.54',date:'1 Jan 2027',notes:['Growth: tabs centred on phone and computer.','Access: the help on levels folds away, and each person is a simple card with section buttons.','Growth is only for engineers and admins; sales and other teams are left out.']},
+    {v:'6.54',date:'1 Jan 2027',notes:['Growth: tabs centred on phone and computer.','Access: the help on levels folds away, and each person is a simple card with section buttons.','Growth is only for engineers and admins; sales and other teams are left out, and accounts waiting for approval are not counted.']},
     {v:'6.53',date:'1 Jan 2027',notes:['New Growth menu: suggestions for each engineer, who to meet first, wins to celebrate and workload.','Learn: 367 lessons on product, process, engineering, field and career growth, with the most useful ones first for each engineer.','Dashboard: four numbers in one compact card, a fair comparison, week bars by section and a projects row.']},
     {v:'6.51',date:'31 Dec 2026',notes:['Project pop-up no longer opens again after you close it.','Phone: softer opening, loading and closing of the pop-up.']},
   ];
@@ -26430,7 +26430,7 @@ nav.tabs button[data-view="growth"]{position:relative}
     E=(D.people||[]).map(prep);if(D.me)prep(D.me);const T=tabs();
     const ttl={team:D.level==='lead'?'Team growth':'Team summary',learn:'Learn',mine:'My growth',access:'Growth access'}[tab];
     const sub={team:D.level==='lead'?'Who needs what, who to meet first and what to celebrate':'What is shared with you',learn:'Lessons from your team lead: product, process, engineering and career',mine:'Your strengths, your wins and your suggestions',access:'Only you can change this'}[tab];
-    let tools='';if(tab==='team'&&D.level==='lead')tools='<div class="ld-tools">'+[30,90,180].map(d=>'<button type="button" class="ld-chip'+(d===days?' on':'')+'" data-days="'+d+'">'+d+' days</button>').join('')+'<button type="button" class="ld-chip'+(pend?' on':'')+'" data-pend="1">Include pending accounts</button></div>';
+    let tools='';if(tab==='team'&&D.level==='lead')tools='<div class="ld-tools">'+[30,90,180].map(d=>'<button type="button" class="ld-chip'+(d===days?' on':'')+'" data-days="'+d+'">'+d+' days</button>').join('')+'</div>';
     box.innerHTML='<div class="ld-head"><div><h2>'+ttl+'</h2><div class="sub">'+sub+'</div></div>'+(T.length>1?'<div class="ld-tabs">'+T.map(t=>'<button type="button" data-tab="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</button>').join('')+'</div>':'')+'</div>'+tools+'<div id="wlfHdBody"></div>';
     const b=$('wlfHdBody');if(tab==='team')team(b);else if(tab==='learn')learn(b);else if(tab==='mine')mine(b);else access(b)}
   function openProf(id){const e=E.find(x=>x.id===id);if(!e)return;let pg=$('wlfHdPage');
