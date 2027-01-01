@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-01', summary:'Version 6.56: Standards guide in Learn with Ask and a clause list for EN 81.' },
     { date:'2027-01-01', summary:'Version 6.55: Learn as a course with progress, topics and Mark as learned, and Individual activity as a timeline.' },
     { date:'2027-01-01', summary:'Version 6.54: tidier Growth: centred tabs, folding access help and simpler access cards.' },
     { date:'2027-01-01', summary:'Version 6.53: new Growth menu with suggestions, a daily lesson picked for each engineer and 367 lessons, plus a compact Dashboard.' },
@@ -19879,11 +19880,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=95; // updates since Version 2.0
+  const TOTAL=96; // updates since Version 2.0
   const LOG=[
+    {v:'6.56',date:'1 Jan 2027',notes:['Learn: new Standards guide with Daily course, Ask and Standards.','Ask a question about EN 81 and get a short answer with the clause number.','Standards: clause list of six EN 81 documents, with pit and headroom lessons explained.']},
     {v:'6.55',date:'1 Jan 2027',notes:['Learn: your progress and streak, today\'s lesson with Mark as learned, up next, and topics you open one by one.','Lessons open and close with a tap, grouped by subject, with search across all of them.','Dashboard: Individual activity now uses the same timeline as My Tasks and Lift Trace.']},
     {v:'6.54',date:'1 Jan 2027',notes:['Growth: tabs centred on phone and computer.','Access: the help on levels folds away, and each person is a simple card with section buttons.','Growth is only for engineers and admins; sales and other teams are left out, and accounts waiting for approval are not counted.']},
-    {v:'6.53',date:'1 Jan 2027',notes:['New Growth menu: suggestions for each engineer, who to meet first, wins to celebrate and workload.','Learn: 367 lessons on product, process, engineering, field and career growth, with the most useful ones first for each engineer.','Dashboard: four numbers in one compact card, a fair comparison, week bars by section and a projects row.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26664,6 +26665,80 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
   if(cont) new MutationObserver(()=>{ if(!document.getElementById('wlfDashProj')) fetchProj(); }).observe(cont,{childList:true});
   const view=document.getElementById('view-dashboard');
   if(view) new MutationObserver(()=>{ if(view.classList.contains('active')) fetchProj(); }).observe(view,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<style id="wlfV110Css">
+#wlfStdBar{display:flex;justify-content:center;margin:0 0 10px}#wlfStdBar .sg{display:flex;gap:3px;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:3px}
+#wlfStdBar button{font-size:12.5px;padding:6px 14px;border-radius:8px;color:var(--text-dim);transition:background .2s,transform .15s}#wlfStdBar button.on{background:var(--surface);color:var(--text);font-weight:650;box-shadow:var(--shadow)}#wlfStdBar button:active,#wlfStd button:active{transform:scale(.96)}
+#wlfStd{max-width:860px;margin:0 auto}#wlfStd input{width:100%;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13.5px}
+#wlfStd .ak{display:flex;gap:6px}#wlfStd .sb{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12.5px;white-space:nowrap}#wlfStd .sb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#wlfStd .cs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#wlfStd .sc{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-top:8px;padding:11px 12px;color:var(--text);font-size:13.5px;line-height:1.5;animation:wlfStdUp .3s both}
+@keyframes wlfStdUp{from{opacity:0;transform:translateY(7px)}}
+#wlfStd .cl{display:inline-block;font-size:12px;font-weight:650;color:var(--accent);background:var(--surface-alt);border-radius:7px;padding:2px 8px}#wlfStd small{color:var(--text-dim)}
+#wlfStd .stds{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:7px}#wlfStd .st{text-align:left;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:7px 9px;font-size:13px}#wlfStd .st.on{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}#wlfStd .st b,#wlfStd .st small{display:block}
+#wlfStd .rw{display:flex;gap:9px;align-items:center;width:100%;text-align:left;padding:7px 0;border-top:1px solid var(--border);color:var(--text);font-size:13px}#wlfStd .rw:first-child{border-top:0}#wlfStd .rw .cl{min-width:62px;text-align:center}#wlfStd .rw .t{flex:1}
+#wlfStd .rw svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .3s}#wlfStd .op>.rw svg{transform:rotate(180deg)}
+#wlfStd .bo{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s}#wlfStd .op>.bo{grid-template-rows:1fr}#wlfStd .bo>div{overflow:hidden}
+#wlfStd dl{margin:8px 0}#wlfStd dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--border)}#wlfStd dt{color:var(--text-dim)}#wlfStd dd{margin:0;font-weight:600;text-align:right;max-width:58%}
+#wlfStd .tp{background:var(--surface-alt);border-radius:10px;padding:8px 11px;margin-top:8px}#wlfStd .tp .cs{margin:7px 0 0}#wlfStd .sb.ok{border-color:var(--green);color:var(--green)}#wlfStd .sb.no{border-color:var(--red);color:var(--red)}
+#wlfStd .nt{margin:12px 2px;font-size:12px}
+@media (prefers-reduced-motion:reduce){#wlfStd *{animation:none!important;transition:none!important}}
+</style>
+<script id="wlfV110Js">
+/* Standards guide inside Growth > Learn. Content lives in wlf_std (staff only); nothing from the standards is in this file. */
+(function(){
+  const view=document.getElementById('view-growth');if(!view)return;
+  let mode='course',rows=null,std='EN 81-20',q='',aq='',ans=false,asks=[];const open=new Set(),done=new Set();
+  const NAMES={'EN 81-20':'Passenger lifts','EN 81-50':'Calculations and tests','EN 81-21':'Existing buildings','EN 81-72':'Firefighters lifts','EN 81-58':'Landing door fire test','EN 81-70':'Accessibility (summary)'};
+  const SYN={'পিট':'pit','হেডরুম':'headroom','ওভারহেড':'headroom','দরজা':'door','ডোর':'door','ফায়ার':'fire','আগুন':'fire','সাইজ':'size','মাপ':'size','হুইলচেয়ার':'wheelchair','প্রতিবন্ধী':'disabled','মই':'ladder','ল্যাডার':'ladder','পানি':'water','গভীরতা':'depth','কাউন্টারওয়েট':'counterweight','উচ্চতা':'height','রেইল':'rail','বাফার':'buffer','ব্রেক':'brake','রোপ':'rope','দড়ি':'rope','গভর্নর':'governor','সেফটি':'safety','মেশিন':'machine'};
+  const STOP=['the','is','a','an','of','for','what','how','in','to','and','lift','minimum','much','many','en'];
+  const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const chev='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+  const lead=()=>typeof currentProfile!=='undefined'&&currentProfile&&currentProfile.role==='superadmin';
+  const tag=r=>'<span class="cl">'+e(r.std)+(r.clause?' · '+e(r.clause):' · summary')+'</span>';
+  async function load(){if(rows)return;const r=await sb.from('wlf_std').select('*').order('sort').limit(1000);if(r.error)throw r.error;rows=r.data||[];
+    const d=await sb.from('wlf_lesson_saves').select('lesson_key');(d.data||[]).forEach(x=>{if(x.lesson_key.startsWith('d:std:'))done.add(x.lesson_key.slice(6))});
+    if(lead()){const a=await sb.from('wlf_std_asks').select('*').order('created_at',{ascending:false}).limit(30);asks=a.data||[]}}
+  function find(text){let s=text.toLowerCase().normalize('NFC');for(const k in SYN)if(s.includes(k.normalize('NFC')))s+=' '+SYN[k];
+    const w=[...new Set((s.match(/[a-z]{2,}/g)||[]).map(x=>x.replace(/s$/,'')).filter(x=>!STOP.includes(x)))];const num=(text.match(/\d+(\.\d+)+/)||[])[0];
+    const score=r=>{const k=r.keywords.split(' ').map(x=>x.replace(/s$/,'')),t=(r.title.toLowerCase().match(/[a-z]{2,}/g)||[]).map(x=>x.replace(/s$/,''));
+      return w.reduce((n,x)=>n+(k.includes(x)?2:0)+(t.includes(x)?(r.kind==='index'?2:1):0),0)+(num&&r.clause===num?9:0)};
+    const top=(list,min,n)=>list.map(r=>[r,score(r)]).filter(x=>x[1]>=min).sort((a,b)=>b[1]-a[1]).filter((x,i,z)=>x[1]>=z[0][1]*.6).slice(0,n).map(x=>x[0]);
+    const a=top(rows.filter(r=>r.kind!=='index'),3,3);return {a,i:top(rows.filter(r=>r.kind==='index'&&!a.some(x=>x.std===r.std&&x.clause===r.clause)),2,a.length?3:6)}}
+  function result(){if(!ans||!aq.trim())return '';const f=find(aq);let h=f.a.map((r,i)=>'<div class="sc">'+(i?'<small>Also see</small><br>':'')+'<b>'+e(r.title)+'</b><div>'+e(r.answer)+'</div><div style="margin-top:6px">'+tag(r)+'</div></div>').join('');
+    if(f.i.length)h+='<div class="sc"><small>'+(f.a.length?'Related clauses':'No short answer yet. Look in these clauses:')+'</small>'+f.i.map(r=>'<div class="rw">'+tag(r)+'<span class="t">'+e(r.title)+'</span></div>').join('')+'</div>';
+    return h||'<div class="sc">Nothing found. Try other words, for example: pit depth, buffer stroke. Your question is kept for the team lead.</div>'}
+  function askView(){return '<div class="ak"><input id="wlfStdQ" maxlength="200" placeholder="Ask about EN 81: fire lift car size?" value="'+e(aq)+'"><button type="button" class="sb on" data-stdgo="1">Ask</button></div><div class="cs">'+['Pit depth for ladder?','Fire lift car size?','Guide rail deflection','দরজার উচ্চতা কত?'].map(x=>'<button type="button" class="sb" data-stdx="'+e(x)+'">'+e(x)+'</button>').join('')+'</div><div id="wlfStdAns">'+result()+'</div>'+
+    (lead()&&asks.length?'<div class="sc"><b>Questions without a short answer</b>'+asks.map(a=>'<div class="rw"><span class="t">'+e(a.question)+'</span><button type="button" class="sb" data-stddel="'+a.id+'">Done</button></div>').join('')+'</div>':'')}
+  function lesson(r){const z=r.quiz;return '<div>'+e(r.answer)+'</div>'+(r.details.length?'<dl>'+r.details.map(d=>'<div><dt>'+e(d[0])+'</dt><dd>'+e(d[1])+'</dd></div>').join('')+'</dl>':'')+(r.tip?'<div class="tp"><b>Design tip:</b> '+e(r.tip)+'</div>':'')+
+    (z?'<div class="tp"><b>Check yourself:</b> '+e(z.q)+'<div class="cs">'+z.o.map((o,j)=>'<button type="button" class="sb" data-stda="'+j+'" data-id="'+e(r.id)+'">'+e(o)+'</button>').join('')+'</div><small></small></div><div class="cs" style="justify-content:flex-end"><button type="button" class="sb" data-stddone="'+e(r.id)+'">'+(done.has(r.id)?'Learned':'Mark as learned')+'</button></div>':'')}
+  function list(){const s=q.trim().toLowerCase(),all=rows.filter(r=>(s||r.std===std)&&(!s||(r.std+' '+r.clause+' '+r.title+' '+r.answer+' '+r.topic+' '+r.keywords).toLowerCase().includes(s)));
+    const full=all.filter(r=>r.kind!=='index'&&!(r.kind==='answer'&&all.some(x=>x.kind==='lesson'&&x.std===r.std&&x.clause===r.clause))),ix=all.filter(r=>r.kind==='index'&&!full.some(x=>x.std===r.std&&x.clause===r.clause)).slice(0,s?40:400);
+    const row=(r,body)=>'<div class="'+(open.has(r.id)?'op':'')+'"><button type="button" class="rw" data-stdop="'+e(r.id)+'"'+(body?'':' disabled')+'><span class="cl">'+e(r.clause||'Note')+'</span><span class="t">'+e(r.title)+(s?' <small>'+e(r.std)+'</small>':'')+(done.has(r.id)?' <small>· learned</small>':'')+'</span>'+(body?chev:'')+'</button>'+(body?'<div class="bo"><div>'+body+'</div></div>':'')+'</div>';
+    return (full.length?'<div class="sc"><small>Explained</small>'+full.map(r=>row(r,lesson(r))).join('')+'</div>':'')+(ix.length?'<div class="sc"><small>Clause list</small>'+ix.map(r=>row(r,'')).join('')+'</div>':'')+(all.length?'':'<div class="sc">No match.</div>')}
+  function stdView(){return '<div class="stds">'+Object.entries(NAMES).map(([k,v])=>'<button type="button" class="st'+(k===std?' on':'')+'" data-stds="'+k+'"><b>'+k+'</b><small>'+v+'</small></button>').join('')+'</div><div style="margin-top:8px"><input id="wlfStdF" placeholder="Search all standards: refuge, buffer, 5.2.5.7" value="'+e(q)+'"></div><div id="wlfStdList">'+list()+'</div>'}
+  function pane(){return document.getElementById('wlfStd')}
+  function draw(){const p=pane();if(!p)return;if(!rows){p.innerHTML='<div class="sc">Loading…</div>';load().then(draw,()=>{const x=pane();if(x)x.innerHTML='<div class="sc">Could not load the standards guide.</div>'});return}
+    p.innerHTML=(mode==='ask'?askView():stdView())+'<p class="nt"><small>Short summaries in our own words. Confirm in the original clause before design.</small></p>'}
+  function sync(){const box=document.getElementById('wlfHead'),body=document.getElementById('wlfHdBody');if(!box||!body)return;
+    const on=!!box.querySelector('.ld-tabs button[data-tab="learn"].on');let bar=document.getElementById('wlfStdBar'),p=pane();
+    if(!on){if(bar)bar.remove();if(p)p.remove();if(body.style.display==='none')body.style.display='';return}
+    if(!bar){bar=document.createElement('div');bar.id='wlfStdBar';body.before(bar);bar.innerHTML='<div class="sg">'+[['course','Daily course'],['ask','Ask'],['std','Standards']].map(m=>'<button type="button" data-stdm="'+m[0]+'" class="'+(m[0]===mode?'on':'')+'">'+m[1]+'</button>').join('')+'</div>'}
+    if(!p){p=document.createElement('div');p.id='wlfStd';body.after(p);if(mode!=='course')draw()}
+    const d=mode==='course'?'':'none';if(body.style.display!==d)body.style.display=d;p.hidden=mode==='course'}
+  function doAsk(){const i=document.getElementById('wlfStdQ');if(!i)return;aq=i.value;ans=true;document.getElementById('wlfStdAns').innerHTML=result();
+    const t=aq.trim();if(t.length>3&&!find(t).a.length)sb.from('wlf_std_asks').insert({question:t.slice(0,200)}).then(()=>{},()=>{})}
+  view.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+    if(d.stdm){mode=d.stdm;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));const p=pane();if(p&&mode!=='course')draw();sync();return}
+    if(d.stdgo){doAsk();return}if(d.stdx){document.getElementById('wlfStdQ').value=d.stdx;doAsk();return}
+    if(d.stds){std=d.stds;q='';draw();return}
+    if(d.stdop){open.has(d.stdop)?open.delete(d.stdop):open.add(d.stdop);t.parentNode.classList.toggle('op');return}
+    if(d.stda!==undefined){const z=rows.find(r=>r.id===d.id).quiz,ok=+d.stda===z.a;t.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));t.classList.add(ok?'ok':'no');t.parentNode.nextElementSibling.textContent=ok?'Correct. '+z.why:'Not yet. Look at the values above.';return}
+    if(d.stddone){if(done.has(d.stddone))return;const r=await sb.from('wlf_lesson_saves').insert({user_id:currentUser.id,lesson_key:'d:std:'+d.stddone});if(!r.error){done.add(d.stddone);t.textContent='Learned'}return}
+    if(d.stddel){const r=await sb.from('wlf_std_asks').delete().eq('id',d.stddel);if(!r.error){asks=asks.filter(a=>a.id!==d.stddel);draw()}}});
+  view.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='wlfStdQ')doAsk()});
+  view.addEventListener('input',ev=>{if(ev.target.id==='wlfStdF'){q=ev.target.value;document.getElementById('wlfStdList').innerHTML=list()}else if(ev.target.id==='wlfStdQ'){aq=ev.target.value;ans=false}});
+  new MutationObserver(sync).observe(view,{childList:true,subtree:true});sync();
 })();
 </script>
 </body>
