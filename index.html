@@ -4235,7 +4235,7 @@
       <button data-view="dashboard" title="Dashboard">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
       </button>
-      <button data-view="growth" title="Growth">
+      <button data-view="growth" title="Learn &amp; Growth">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
       </button>
       <button data-view="notebook" title="Notebook">
@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-01', summary:'Version 6.58: Growth is now Learn & Growth with a tidier Learn page and one box to ask or search the standards.' },
     { date:'2027-01-01', summary:'Version 6.57: Standards guide shows a short explanation for every clause, and search lists all related clauses across standards with a short answer.' },
     { date:'2027-01-01', summary:'Version 6.56: Standards guide in Learn with Ask and a clause list for EN 81.' },
     { date:'2027-01-01', summary:'Version 6.55: Learn as a course with progress, topics and Mark as learned, and Individual activity as a timeline.' },
@@ -18380,7 +18381,7 @@ for a competing inline style first.`;
 (function(){
   const shell=document.getElementById('appShell'), nav=document.getElementById('tabs'), header=document.querySelector('header.topnav');
   if(!shell||!nav||!header) return;
-  const labels={home:'Home',search:'Lift Trace',mytasks:'My Tasks',chat:'Team Chat',dashboard:'Dashboard',growth:'Growth',notebook:'Notebook',gantt:'Project Manager',calc:'Calculator',queries:'Sales Queries',installfb:'Installation Feedback',devfb:'Development Feedback',myhome:'Home',prodlog:'Production Log',admin:'Admin',formbuilder:'Query Form',access:'Access Control',status:'Database Status'};
+  const labels={home:'Home',search:'Lift Trace',mytasks:'My Tasks',chat:'Team Chat',dashboard:'Dashboard',growth:'Learn & Growth',notebook:'Notebook',gantt:'Project Manager',calc:'Calculator',queries:'Sales Queries',installfb:'Installation Feedback',devfb:'Development Feedback',myhome:'Home',prodlog:'Production Log',admin:'Admin',formbuilder:'Query Form',access:'Access Control',status:'Database Status'};
   nav.querySelectorAll('button[data-view]').forEach(b=>{ const t=document.createElement('span'); t.className='ws-label'; t.textContent=labels[b.dataset.view]||b.title; const badge=b.querySelector('#chatUnreadBadge'); badge?b.insertBefore(t,badge):b.appendChild(t); });
   const group=(text,view)=>{ const d=document.createElement('div'); d.className='ws-group'; d.textContent=text; nav.insertBefore(d,nav.querySelector('[data-view="'+view+'"]')); return d; };
   group('WORKSPACE','home'); const adminGroup=group('ADMINISTRATION','admin');
@@ -18644,7 +18645,7 @@ for a competing inline style first.`;
     ['mytasks','My Tasks',[['log','Log a task','#taskFormPanel'],['list','Submitted by me','.my-tasks-list-panel']]],
     ['chat','Team Chat',[['members','Team Members','.chat-status-panel'],['chat','Chat','.chat-conversation-panel']]],
     ['dashboard','Dashboard',[['overview','Overview and charts','#dashToolsShell,#dashOverviewContainer'],['leaderboard','Engineer leaderboard','.dash-leaderboard-section'],['individual','Individual activity','#dashInspectDetailSection']]],
-    ['growth','Growth',[]],
+    ['growth','Learn & Growth',[]],
     ['notebook','Notebook',[['add','Add a task','#view-notebook .panel > :not(#notebookTaskList)'],['list','My list','#notebookTaskList']]],
     ['gantt','Project Manager',[['summary','Summary cards','.project-kpi-grid'],['add','Add a Project','#devTaskPanel'],['filters','Filters & Export','#devProjectToolsShell'],['portfolio','Project Portfolio / Timeline','.project-portfolio-shell']]],
     ['calc','Calculator',[['s2c','Shaft to Cabin Size','.theme-blue'],['c2s','Cabin to Required Shaft','.theme-green'],['specs','Motor & Tech Specs','.theme-red'],['en81','EN81-20 Area Standard','.theme-purple'],['convert','Unit Converter','#wlfCalcConvert']]],
@@ -19881,11 +19882,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=97; // updates since Version 2.0
+  const TOTAL=98; // updates since Version 2.0
   const LOG=[
+    {v:'6.58',date:'1 Jan 2027',notes:['Growth is now Learn & Growth with one simple row of tabs','Tidier Learn page: today\'s lesson, progress and topics at a glance','Standards: one box to ask or search, quick topics and a filter by standard']},
     {v:'6.57',date:'1 Jan 2027',notes:['Standards: every clause now has a short explanation','Search shows a short answer and every related clause across all standards','Ask lists all the places where a subject is covered']},
     {v:'6.56',date:'1 Jan 2027',notes:['Learn: new Standards guide with Daily course, Ask and Standards.','Ask a question about EN 81 and get a short answer with the clause number.','Standards: clause list of six EN 81 documents, with pit and headroom lessons explained.']},
-    {v:'6.55',date:'1 Jan 2027',notes:['Learn: your progress and streak, today\'s lesson with Mark as learned, up next, and topics you open one by one.','Lessons open and close with a tap, grouped by subject, with search across all of them.','Dashboard: Individual activity now uses the same timeline as My Tasks and Lift Trace.']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26370,12 +26371,14 @@ nav.tabs button[data-view="growth"]{position:relative}
     const doneN=myVis.filter(x=>LDONE.has(x.k)).length,pct=myVis.length?Math.round(doneN/myVis.length*100):0,stk=streak();
     let h='';
     if(lView==='home'){
-      h+='<div class="ld-lh"><div class="ld-card ld-prog"><div class="pn"><b>'+doneN+'</b><small>of '+myVis.length+' learned</small></div><div class="pb"><i style="--w:'+pct+'%"></i></div><div class="ps"><span>'+ic('trend','s')+(stk?stk+' day'+(stk>1?'s':'')+' in a row':'Start your streak today')+'</span><span>'+LSAVE.size+' saved</span></div></div></div>';
-      if(td){const c=LCAT[td.cat]||LCAT.product,dn=LDONE.has(td.k),sv=LSAVE.has(td.k);
-        h+=sec("Today's lesson",'picked for your kind of work')+'<div class="ld-card ld-today" style="--k:'+c[2]+'"><div class="tp"><span class="pi">'+ic(c[1])+'</span><span class="pl">'+c[0]+(td.tag?' · '+esc(td.tag):'')+'</span></div><b class="t">'+esc(td.t)+'</b><p>'+esc(td.b)+'</p>'+(td.d?'<div class="try"><em>Try this week:</em> '+esc(td.d)+'</div>':'')+
-        '<div class="lra"><button type="button" class="ld-btn'+(dn?' q':'')+'" data-ldone="'+esc(td.k)+'">'+ic('check','s')+(dn?'Learned today':'Mark as learned')+'</button><button type="button" class="ld-btn q" data-lsv="'+esc(td.k)+'">'+ic(sv?'check':'book','s')+(sv?'Saved':'Save')+'</button></div></div>'}
       const nx=ord.filter(x=>!LDONE.has(x.k)&&(!td||x.k!==td.k)).slice(0,3);
-      if(nx.length) h+=sec('Up next for you','read ahead if you like')+'<div class="ld-card ld-rows">'+nx.map((x,i)=>lRow(x,i)).join('')+'</div>';
+      h+='<div class="lg-top">';
+      if(td){const c=LCAT[td.cat]||LCAT.product,dn=LDONE.has(td.k),sv=LSAVE.has(td.k);
+        h+='<div class="lg-hero"><div class="lg-h1"><span class="lg-ring" style="--p:'+pct+'"><b>'+pct+'%</b></span><span class="lg-m"><b>'+doneN+' of '+myVis.length+' learned</b><small>'+(stk?stk+' day'+(stk>1?'s':'')+' in a row':'Start your streak today')+' · '+LSAVE.size+' saved</small></span></div>'+
+        '<small class="lg-k">Today\'s lesson · '+c[0]+(td.tag?' · '+esc(td.tag):'')+'</small><b class="lg-t">'+esc(td.t)+'</b><p>'+esc(td.b)+'</p>'+(td.d?'<div class="lg-try"><em>Try this week:</em> '+esc(td.d)+'</div>':'')+
+        '<div class="lg-a"><button type="button" class="m" data-ldone="'+esc(td.k)+'">'+ic('check','s')+(dn?'Learned today':'Mark as learned')+'</button><button type="button" data-lsv="'+esc(td.k)+'">'+ic(sv?'check':'book','s')+(sv?'Saved':'Save')+'</button></div></div>'}
+      if(nx.length) h+='<div class="lg-next"><div class="lg-lb"><b>Up next</b><small>read ahead</small></div><div class="ld-card ld-rows">'+nx.map((x,i)=>lRow(x,i)).join('')+'</div></div>';
+      h+='</div>';
       const top=(D.field||[])[0];
       if(top) h+='<div class="ld-card ld-path">'+ic('flag','s')+'<span><b>From the team\'s work:</b> '+esc(top.k)+' is the most common field problem, '+top.n+' cases in '+days+' days. Read the solved ones in Lift Trace before your next site visit.</span></div>';
       h+=sec('Browse by topic',vis.length+' lessons')+'<div class="ld-srch"><input type="search" placeholder="Search all lessons" value="'+esc(lQ)+'" data-lq="1">'+(lead?'<button type="button" class="ld-btn" data-lnew="1">'+ic('bulb','s')+'New</button>':'')+'</div>';
@@ -26469,10 +26472,10 @@ nav.tabs button[data-view="growth"]{position:relative}
     const chip=(k,l,sens,on,attr)=>'<button type="button" class="ld-ac'+(on===true?' on':on==='part'?' part':'')+'" '+attr+' data-k="'+k+'">'+(on===true?ic('check','s'):sens?ic('shield','s'):'')+'<span>'+l+'</span></button>';
     const groups=[['admin','Admins','management'],['engineer','Engineers','']];
     let h='<div class="ld-card ld-lvl'+(accOpen?' open':'')+'"><button type="button" class="ld-lvh" data-accinfo="1">'+ic('shield','s')+'<span><b>How access works</b><small>Leader, Management and Own page</small></span><svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+
-      '<div class="ld-lvb"><div class="li"><span class="tag S">Leader</span><div class="tx"><b>You, the superadmin</b><small>Everything in Growth, for every engineer.</small></div></div>'+
+      '<div class="ld-lvb"><div class="li"><span class="tag S">Leader</span><div class="tx"><b>You, the superadmin</b><small>Everything in Learn &amp; Growth, for every engineer.</small></div></div>'+
       '<div class="li"><span class="tag B">Management</span><div class="tx"><b>Admins by default</b><small>Team totals, where time goes, projects and wins. Sections about single people stay off unless you turn them on.</small></div></div>'+
       '<div class="li"><span class="tag G">Own page</span><div class="tx"><b>Engineers by default</b><small>Their own page, their own suggestions and lessons.</small></div></div>'+
-      '<div class="li"><span class="tag R">None</span><div class="tx"><b>Sales and other teams</b><small>Growth is not shown to anyone outside engineering.</small></div></div></div></div>';
+      '<div class="li"><span class="tag R">None</span><div class="tx"><b>Sales and other teams</b><small>Learn &amp; Growth is not shown to anyone outside engineering.</small></div></div></div></div>';
     h+='<div class="ld-sec"><h3>Who sees what</h3><span class="h">saves at once</span></div>';
     groups.forEach(([r,g,sub])=>{const L=PROFS.filter(p=>p.role===r).sort((a,b)=>(a.status===b.status?0:a.status==='active'?-1:1)||nm(a).localeCompare(nm(b)));if(!L.length)return;const mg=L.filter(p=>cur(p).level==='mg');
       const all=k=>!mg.length?false:mg.every(p=>cur(p).sections.includes(k))?true:mg.some(p=>cur(p).sections.includes(k))?'part':false;
@@ -26491,14 +26494,15 @@ nav.tabs button[data-view="growth"]{position:relative}
 
   function ensure(){if(box)return box;box=document.createElement('section');box.id='wlfHead';box.setAttribute('aria-label','Growth');view.prepend(box);
     box.addEventListener('click',onClick);box.addEventListener('change',onChange);let qt=0;box.addEventListener('input',ev=>{if(!ev.target.dataset.lq) return;lQ=ev.target.value;clearTimeout(qt);qt=setTimeout(()=>{const pos=ev.target.selectionStart;lN=12;learn($('wlfHdBody')).then(()=>{const i=box.querySelector('[data-lq]');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}})},350)});return box}
-  function tabs(){const L=D.level;const T=L==='lead'?[['team','Team'],['learn','Learn'],['mine','My growth'],['access','Access']]:L==='mg'?[['team','Team summary'],['learn','Learn']]:[['mine','My growth'],['learn','Learn']];if(!tab||!T.find(t=>t[0]===tab))tab=T[0][0];return T}
+  function tabs(){const L=D.level;const T=L==='lead'?[['learn','Learn'],['std','Standards'],['mine','My growth'],['team','Team'],['access','Access']]:L==='mg'?[['learn','Learn'],['std','Standards'],['team','Team']]:[['learn','Learn'],['std','Standards'],['mine','My growth']];if(!tab||!T.find(t=>t[0]===tab))tab=T[0][0];return T}
   function render(){const nb=document.querySelectorAll('[data-view="growth"]');nb.forEach(x=>x.style.display=(D&&D.level==='none')?'none':'');if(!D||D.level==='none'){if(box)box.style.display='none';return}ensure();box.style.display='';
     E=(D.people||[]).map(prep);if(D.me)prep(D.me);const T=tabs();
-    const ttl={team:D.level==='lead'?'Team growth':'Team summary',learn:'Learn',mine:'My growth',access:'Growth access'}[tab];
-    const sub={team:D.level==='lead'?'Who needs what, who to meet first and what to celebrate':'What is shared with you',learn:'Lessons from your team lead: product, process, engineering and career',mine:'Your strengths, your wins and your suggestions',access:'Only you can change this'}[tab];
     let tools='';if(tab==='team'&&D.level==='lead')tools='<div class="ld-tools">'+[30,90,180].map(d=>'<button type="button" class="ld-chip'+(d===days?' on':'')+'" data-days="'+d+'">'+d+' days</button>').join('')+'</div>';
-    box.innerHTML='<div class="ld-head"><div><h2>'+ttl+'</h2><div class="sub">'+sub+'</div></div>'+(T.length>1?'<div class="ld-tabs">'+T.map(t=>'<button type="button" data-tab="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</button>').join('')+'</div>':'')+'</div>'+tools+'<div id="wlfHdBody"></div>';
-    const b=$('wlfHdBody');if(tab==='team')team(b);else if(tab==='learn')learn(b);else if(tab==='mine')mine(b);else access(b)}
+    const TI={learn:'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.500-2 5.500-2 8-.5V18c-2.500-1.300-5.500-1.300-8 .7-2.500-2-5.500-2-8-.7zM12 6v12.5"/>',std:'<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>',mine:'<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>',team:'<circle cx="9" cy="8" r="3"/><path d="M3.500 19c.6-3.300 2.800-5 5.500-5s4.900 1.700 5.500 5M16 5.500a3 3 0 010 5.600M17.500 14.5c1.700.7 2.700 2.200 3 4.500"/>',access:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
+    const old=box.querySelector('.ld-tabs .ind'),was=old?[old.style.left,old.style.width]:null;
+    box.innerHTML='<div class="ld-head"><div class="ld-tabs"><i class="ind"></i>'+T.map(t=>'<button type="button" data-tab="'+t[0]+'" class="'+(t[0]===tab?'on':'')+(t[0]==='access'?' gear':'')+'" title="'+t[1]+'" aria-label="'+t[1]+'"><svg class="i s" viewBox="0 0 24 24">'+TI[t[0]]+'</svg><span>'+t[1]+'</span></button>').join('')+'</div></div>'+tools+'<div id="wlfHdBody"></div>';
+    const ind=box.querySelector('.ld-tabs .ind'),on=box.querySelector('.ld-tabs button.on');if(ind&&on){const go=()=>{ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px'};if(was){ind.style.left=was[0];ind.style.width=was[1];ind.offsetWidth;requestAnimationFrame(go)}else go();if(!on.offsetWidth)setTimeout(go,120)}
+    const b=$('wlfHdBody');if(tab==='team')team(b);else if(tab==='learn')learn(b);else if(tab==='mine')mine(b);else if(tab==='access')access(b)}
   function openProf(id){const e=E.find(x=>x.id===id);if(!e)return;let pg=$('wlfHdPage');
     if(!pg){pg=document.createElement('div');pg.id='wlfHdPage';document.body.appendChild(pg);pg.addEventListener('click',ev=>{if(ev.target.closest('[data-close]'))history.back();if(ev.target.closest('[data-go]')){history.back();setTimeout(goProjects,350)}})}
     pg.innerHTML='<div class="pt"><button type="button" data-close="1" aria-label="Back">'+ic('back')+'</button><div><b>'+esc(e.n)+'</b><div class="ld-note" style="margin:0">Full picture and suggestions</div></div></div><div style="max-width:760px;margin:0 auto">'+profHTML(e,false,D.level==='lead')+'</div>';
@@ -26689,7 +26693,7 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
 /* Standards guide inside Growth > Learn. Content lives in wlf_std (staff only); nothing from the standards is in this file. */
 (function(){
   const view=document.getElementById('view-growth');if(!view)return;
-  let mode='course',rows=null,std='EN 81-20',q='',aq='',ans=false,asks=[];const open=new Set(),done=new Set();
+  let rows=null,std='All',q='',asks=[];const open=new Set(),done=new Set();
   const NAMES={'EN 81-20':'Passenger lifts','EN 81-50':'Calculations and tests','EN 81-21':'Existing buildings','EN 81-72':'Firefighters lifts','EN 81-58':'Landing door fire test','EN 81-70':'Accessibility (summary)'};
   const SYN={'পিট':'pit','হেডরুম':'headroom','ওভারহেড':'headroom','দরজা':'door','ডোর':'door','ফায়ার':'fire','আগুন':'fire','সাইজ':'size','মাপ':'size','হুইলচেয়ার':'wheelchair','প্রতিবন্ধী':'disabled','মই':'ladder','ল্যাডার':'ladder','পানি':'water','গভীরতা':'depth','কাউন্টারওয়েট':'counterweight','উচ্চতা':'height','রেইল':'rail','রেল':'rail','গাইড':'guide','বাফার':'buffer','ব্রেক':'brake','রোপ':'rope','দড়ি':'rope','গভর্নর':'governor','সেফটি':'safety','মেশিন':'machine'};
   const STOP=['the','is','a','an','of','for','what','how','in','to','and','lift','minimum','much','many','en'];
@@ -26730,7 +26734,7 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
   const topicCard=t=>'<div class="sc"><b>'+e(t.title)+'</b><div>'+e(t.answer)+'</div>'+dl(t.details)+'</div>';
   function covered(f){let h='';const grp=(l,key)=>byStd(l).map(g=>'<div class="tg">'+e(g[0])+' <small>'+e(NAMES[g[0]])+'</small></div>'+g[1].map(r=>row(r,key)).join('')).join('');
     if(f.main.length)h+='<div class="sc"><b>Where it is covered</b> <small>'+f.main.length+' places</small>'+grp(f.main,'m:')+'</div>';
-    if(f.also.length)h+='<div class="sc"><b>Also mentioned in</b> <small>'+f.also.length+' more</small>'+grp(f.also,'a:')+'</div>';
+    if(f.also.length)h+=(f.main.length?'<details class="sc lg-more"><summary>':'<details class="sc lg-more" open><summary>')+'<b>Also mentioned in</b> <small>'+f.also.length+' more</small></summary>'+grp(f.also,'a:')+'</details>';
     return h}
   function find(text){let s=text.toLowerCase().normalize('NFC');for(const k in SYN)if(s.includes(k.normalize('NFC')))s+=' '+SYN[k];
     const w=[...new Set((s.match(/[a-z]{2,}/g)||[]).map(x=>x.replace(/s$/,'')).filter(x=>!STOP.includes(x)))];const num=(text.match(/\d+(\.\d+)+/)||[])[0];
@@ -26738,41 +26742,80 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
       return w.reduce((n,x)=>n+(k.includes(x)?2:0)+(t.includes(x)?(r.kind==='index'?2:1):0),0)+(num&&r.clause===num?9:0)};
     const top=(list,min,n)=>list.map(r=>[r,score(r)]).filter(x=>x[1]>=min).sort((a,b)=>b[1]-a[1]).filter((x,i,z)=>x[1]>=z[0][1]*.6).slice(0,n).map(x=>x[0]);
     const a=top(rows.filter(r=>r.kind!=='index'&&r.kind!=='topic'),3,3);return {a,i:top(rows.filter(r=>r.kind==='index'&&!a.some(x=>x.std===r.std&&x.clause===r.clause)),2,a.length?3:6)}}
-  function result(){if(!ans||!aq.trim())return '';const c=places(aq),t=topicFor(c.p),f=find(aq);
-    let h=t?topicCard(t):(c.p.num?'':f.a.slice(0,1).map(r=>'<div class="sc"><b>'+e(r.title)+'</b><div>'+e(r.answer)+'</div><div style="margin-top:6px">'+tag(r)+'</div></div>').join(''));
-    h+=covered(c);return h||'<div class="sc">Nothing found. Try other words, for example: pit depth, buffer stroke. Your question is kept for the team lead.</div>'}
-  function askView(){return '<div class="ak"><input id="wlfStdQ" maxlength="200" placeholder="Ask about EN 81: fire lift car size?" value="'+e(aq)+'"><button type="button" class="sb on" data-stdgo="1">Ask</button></div><div class="cs">'+['Pit depth for ladder?','Fire lift car size?','Guide rail deflection','দরজার উচ্চতা কত?'].map(x=>'<button type="button" class="sb" data-stdx="'+e(x)+'">'+e(x)+'</button>').join('')+'</div><div id="wlfStdAns">'+result()+'</div>'+
-    (lead()&&asks.length?'<div class="sc"><b>Questions without a short answer</b>'+asks.map(a=>'<div class="rw"><span class="t">'+e(a.question)+'</span><button type="button" class="sb" data-stddel="'+a.id+'">Done</button></div>').join('')+'</div>':'')}
+  const POP=['Guide rail','Buffer','Pit','Headroom','Door lock','Rope','Brake','Fire lift'];
+  function hl(h){const p=parse(q),words=[...new Set(p.v.concat(p.w.filter(x=>x.length>2)))];if(p.num)words.push(p.num);if(!words.length)return h;
+    const re=new RegExp('('+words.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(s\\b)?(?![^<]*>)','gi');
+    return h.replace(/(<b>|<div>|<span class="t">|<small class="ex">)([^<]+)/g,(m,a,t)=>a+t.replace(re,'<mark>$1$2</mark>'))}
+  function result(){const s=q.trim(),inStd=r=>std==='All'||r.std===std;
+    if(!s)return browse();
+    const c=places(s),t=topicFor(c.p),f=find(s),g={p:c.p,main:c.main.filter(inStd),also:c.also.filter(inStd)};
+    const best=f.a.filter(inStd)[0];
+    let h=t?topicCard(t):(c.p.num||!best?'':'<div class="sc"><b>'+e(best.title)+'</b><div>'+e(best.answer)+'</div><div style="margin-top:6px">'+tag(best)+'</div></div>');
+    if(h)h='<div class="lg-ans"><small class="lg-lb2">Short answer</small>'+h+'</div>';
+    h+=covered(g);return hl(h)||'<div class="sc">Nothing found'+(std==='All'?'':' in '+e(std))+'. Try other words, for example: pit depth, buffer stroke.</div>'}
   function lesson(r){const z=r.quiz;return '<div>'+e(r.answer)+'</div>'+(r.details.length?'<dl>'+r.details.map(d=>'<div><dt>'+e(d[0])+'</dt><dd>'+e(d[1])+'</dd></div>').join('')+'</dl>':'')+(r.tip?'<div class="tp"><b>Design tip:</b> '+e(r.tip)+'</div>':'')+
     (z?'<div class="tp"><b>Check yourself:</b> '+e(z.q)+'<div class="cs">'+z.o.map((o,j)=>'<button type="button" class="sb" data-stda="'+j+'" data-id="'+e(r.id)+'">'+e(o)+'</button>').join('')+'</div><small></small></div><div class="cs" style="justify-content:flex-end"><button type="button" class="sb" data-stddone="'+e(r.id)+'">'+(done.has(r.id)?'Learned':'Mark as learned')+'</button></div>':'')}
-  function list(){const s=q.trim();
-    if(s){const c=places(s),t=topicFor(c.p);return ((t?topicCard(t):'')+covered(c))||'<div class="sc">No match.</div>'}
+  function browse(){
+    if(std==='All')return '<div class="stds">'+Object.entries(NAMES).map(([k,v])=>'<button type="button" class="st" data-stds="'+k+'"><b>'+k+'</b><small>'+v+'</small><small class="n">'+rows.filter(r=>r.std===k&&r.kind==='index').length+' clauses</small></button>').join('')+'</div>'+
+      (lead()&&asks.length?'<div class="sc"><b>Questions without a short answer</b>'+asks.map(a=>'<div class="rw"><span class="t">'+e(a.question)+'</span><button type="button" class="sb" data-stddel="'+a.id+'">Done</button></div>').join('')+'</div>':'');
     const all=rows.filter(r=>r.std===std),full=all.filter(r=>r.kind==='lesson'||(r.kind==='answer'&&!all.some(x=>x.kind==='lesson'&&x.clause===r.clause))),ix=all.filter(r=>r.kind==='index'&&!full.some(x=>x.clause===r.clause));
-    return (full.length?'<div class="sc"><small>Explained</small>'+full.map(r=>row(r,'')).join('')+'</div>':'')+(ix.length?'<div class="sc"><small>Clause list</small>'+ix.map(r=>row(r,'')).join('')+'</div>':'')}
-  function stdView(){return '<div class="stds">'+Object.entries(NAMES).map(([k,v])=>'<button type="button" class="st'+(k===std?' on':'')+'" data-stds="'+k+'"><b>'+k+'</b><small>'+v+'</small></button>').join('')+'</div><div style="margin-top:8px"><input id="wlfStdF" placeholder="Search all standards: refuge, buffer, 5.2.5.7" value="'+e(q)+'"></div><div id="wlfStdList">'+list()+'</div>'}
+    return (full.length?'<div class="sc"><small>Explained</small>'+full.map(r=>row(r,'')).join('')+'</div>':'')+(ix.length?'<div class="sc"><small>Clause list · '+e(NAMES[std])+'</small>'+ix.map(r=>row(r,'')).join('')+'</div>':'')}
+  function stdView(){return '<div class="lg-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="wlfStdQ" enterkeyhint="search" maxlength="200" placeholder="Ask or search: pit depth, 5.2.5.7" value="'+e(q)+'"><button type="button" data-stdgo="1">Ask</button></div>'+
+    '<div class="lg-chips">'+POP.map(x=>'<button type="button" data-stdx="'+x+'">'+x+'</button>').join('')+'</div>'+
+    '<div class="lg-seg">'+['All'].concat(Object.keys(NAMES)).map(k=>'<button type="button" data-stds="'+k+'" class="'+(k===std?'on':'')+'">'+k.replace('EN ','')+'</button>').join('')+'</div><div id="wlfStdList">'+result()+'</div>'}
   function pane(){return document.getElementById('wlfStd')}
   function draw(){const p=pane();if(!p)return;if(!rows){p.innerHTML='<div class="sc">Loading…</div>';load().then(draw,()=>{const x=pane();if(x)x.innerHTML='<div class="sc">Could not load the standards guide.</div>'});return}
-    p.innerHTML=(mode==='ask'?askView():stdView())+'<p class="nt"><small>Short summaries in our own words. Confirm in the original clause before design.</small></p>'}
+    p.innerHTML=stdView()+'<p class="nt"><small>Short summaries in our own words. Confirm in the original clause before design.</small></p>'}
   function sync(){const box=document.getElementById('wlfHead'),body=document.getElementById('wlfHdBody');if(!box||!body)return;
-    const on=!!box.querySelector('.ld-tabs button[data-tab="learn"].on');let bar=document.getElementById('wlfStdBar'),p=pane();
-    if(!on){if(bar)bar.remove();if(p)p.remove();if(body.style.display==='none')body.style.display='';return}
-    if(!bar){bar=document.createElement('div');bar.id='wlfStdBar';body.before(bar);bar.innerHTML='<div class="sg">'+[['course','Daily course'],['ask','Ask'],['std','Standards']].map(m=>'<button type="button" data-stdm="'+m[0]+'" class="'+(m[0]===mode?'on':'')+'">'+m[1]+'</button>').join('')+'</div>'}
-    if(!p){p=document.createElement('div');p.id='wlfStd';body.after(p);if(mode!=='course')draw()}
-    const d=mode==='course'?'':'none';if(body.style.display!==d)body.style.display=d;p.hidden=mode==='course'}
-  function doAsk(){const i=document.getElementById('wlfStdQ');if(!i)return;aq=i.value;ans=true;document.getElementById('wlfStdAns').innerHTML=result();
-    const t=aq.trim();if(t.length>3&&!find(t).a.length&&!places(t).main.length)sb.from('wlf_std_asks').insert({question:t.slice(0,200)}).then(()=>{},()=>{})}
+    const on=!!box.querySelector('.ld-tabs button[data-tab="std"].on');let p=pane();
+    if(!on){if(p)p.remove();return}
+    if(!p){p=document.createElement('div');p.id='wlfStd';body.after(p);draw()}}
+  function doAsk(){const i=document.getElementById('wlfStdQ');if(!i)return;q=i.value;document.getElementById('wlfStdList').innerHTML=result();
+    const t=q.trim();if(t.length>3&&!find(t).a.length&&!places(t).main.length)sb.from('wlf_std_asks').insert({question:t.slice(0,200)}).then(()=>{},()=>{})}
   view.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
-    if(d.stdm){mode=d.stdm;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));const p=pane();if(p&&mode!=='course')draw();sync();return}
     if(d.stdgo){doAsk();return}if(d.stdx){document.getElementById('wlfStdQ').value=d.stdx;doAsk();return}
-    if(d.stds){std=d.stds;q='';draw();return}
+    if(d.stds){std=d.stds;draw();return}
     if(d.stdop){open.has(d.stdop)?open.delete(d.stdop):open.add(d.stdop);t.parentNode.classList.toggle('op');return}
     if(d.stda!==undefined){const z=rows.find(r=>r.id===d.id).quiz,ok=+d.stda===z.a;t.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));t.classList.add(ok?'ok':'no');t.parentNode.nextElementSibling.textContent=ok?'Correct. '+z.why:'Not yet. Look at the values above.';return}
     if(d.stddone){if(done.has(d.stddone))return;const r=await sb.from('wlf_lesson_saves').insert({user_id:currentUser.id,lesson_key:'d:std:'+d.stddone});if(!r.error){done.add(d.stddone);t.textContent='Learned'}return}
     if(d.stddel){const r=await sb.from('wlf_std_asks').delete().eq('id',d.stddel);if(!r.error){asks=asks.filter(a=>a.id!==d.stddel);draw()}}});
   view.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='wlfStdQ')doAsk()});
-  view.addEventListener('input',ev=>{if(ev.target.id==='wlfStdF'){q=ev.target.value;document.getElementById('wlfStdList').innerHTML=list()}else if(ev.target.id==='wlfStdQ'){aq=ev.target.value;ans=false}});
+  view.addEventListener('input',ev=>{if(ev.target.id==='wlfStdQ'){q=ev.target.value;document.getElementById('wlfStdList').innerHTML=result()}});
   new MutationObserver(sync).observe(view,{childList:true,subtree:true});sync();
 })();
 </script>
+<style id="wlfV112Css">
+#wlfHead .ld-tabs{position:relative;gap:2px}#wlfHead .ld-tabs .ind{position:absolute;top:3px;bottom:3px;border-radius:9px;background:var(--surface);box-shadow:var(--shadow);transition:left .32s cubic-bezier(.3,.8,.2,1),width .32s cubic-bezier(.3,.8,.2,1)}
+#wlfHead .ld-tabs button{position:relative;z-index:1;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;min-width:0}#wlfHead .ld-tabs button.on{background:none;box-shadow:none;color:var(--accent)}
+#wlfHead .ld-tabs .gear span{display:none}
+@container (max-width:520px){#wlfHead .ld-tabs{margin:0;width:100%}#wlfHead .ld-tabs button:not(.gear){flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:11.5px;justify-content:center}#wlfHead .ld-tabs .gear{padding:6px 10px}}
+#wlfHead .lg-top{display:grid;gap:12px;align-items:start}@container (min-width:780px){#wlfHead .lg-top{grid-template-columns:1.35fr 1fr;align-items:stretch}}
+#wlfHead .lg-hero{background:#10213c;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px 16px;animation:wlfLdUp .45s cubic-bezier(.2,.8,.2,1) both}
+#wlfHead .lg-h1{display:flex;align-items:center;gap:11px;padding-bottom:11px;margin-bottom:11px;border-bottom:1px solid rgba(255,255,255,.12)}
+#wlfHead .lg-ring{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#6ea8ff calc(var(--p)*1%),rgba(255,255,255,.14) 0)}#wlfHead .lg-ring b{width:38px;height:38px;border-radius:50%;background:#10213c;display:grid;place-items:center;font-size:11px}
+#wlfHead .lg-m b{display:block;font-size:13.5px}#wlfHead .lg-m small{display:block;font-size:11.5px;color:#9fb2d0}
+#wlfHead .lg-k{display:block;font-size:11.5px;color:#8fbcff}#wlfHead .lg-t{display:block;font-size:17px;line-height:1.3;margin:3px 0 5px}#wlfHead .lg-hero p{margin:0;font-size:13px;line-height:1.55;color:#d3def0}
+#wlfHead .lg-try{margin-top:9px;font-size:12.5px;border-left:2px solid #6ea8ff;padding-left:9px;color:#d3def0}#wlfHead .lg-try em{font-style:normal;font-weight:650;color:#fff}
+#wlfHead .lg-a{display:flex;gap:7px;margin-top:12px}#wlfHead .lg-a button{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:7px 12px;font-size:12.5px;color:#fff;transition:transform .15s,background .2s}#wlfHead .lg-a button.m{background:#fff;border-color:#fff;color:#10213c;font-weight:650}#wlfHead .lg-a button:active{transform:scale(.96)}
+#wlfHead .lg-next{display:flex;flex-direction:column}#wlfHead .lg-next .ld-card{flex:1;display:flex;flex-direction:column}#wlfHead .lg-next .lr{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+#wlfHead .lg-lb{display:flex;gap:8px;align-items:baseline;margin:0 2px 6px;font-size:13.5px}#wlfHead .lg-lb small{font-size:11.5px;color:var(--text-faint)}
+#wlfHead .ld-tiles{display:grid;grid-template-columns:1fr;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+#wlfHead .ld-tiles .ld-tile{display:grid;grid-template-columns:30px 1fr auto;grid-template-rows:auto auto;column-gap:10px;row-gap:4px;align-items:center;text-align:left;padding:8px 12px;border:0;border-top:1px solid var(--border);border-radius:0;box-shadow:none;background:none;min-height:0}
+#wlfHead .ld-tiles .ld-tile:first-child{border-top:0}#wlfHead .ld-tiles .ld-tile:hover{background:var(--surface-alt);transform:none}
+#wlfHead .ld-tiles .pi{grid-row:1/3;width:30px;height:30px;margin:0;background:none;border:1px solid var(--border);color:var(--text-dim)}#wlfHead .ld-tiles b{margin:0;font-size:13px}#wlfHead .ld-tiles small{margin:0;font-size:11.5px;white-space:nowrap}#wlfHead .ld-tiles .pb{grid-column:2/4;margin:0;height:3px}
+@container (min-width:640px){#wlfHead .ld-tiles{grid-template-columns:repeat(2,1fr);background:none;border:0;gap:8px;overflow:visible}#wlfHead .ld-tiles .ld-tile,#wlfHead .ld-tiles .ld-tile:first-child{border:1px solid var(--border);border-radius:12px;background:var(--surface)}}
+@container (min-width:940px){#wlfHead .ld-tiles{grid-template-columns:repeat(3,1fr)}}
+#wlfStd .lg-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px 4px 4px 12px;box-shadow:var(--shadow);transition:border-color .2s}#wlfStd .lg-box:focus-within{border-color:var(--accent)}
+#wlfStd .lg-box svg{width:17px;height:17px;fill:none;stroke:var(--text-dim);stroke-width:1.6;flex:none}#wlfStd .lg-box input{border:0;background:none;padding:8px 0;outline:0;box-shadow:none}#wlfStd .lg-box button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:13px;width:auto}
+#wlfStd .lg-chips,#wlfStd .lg-seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}#wlfStd .lg-chips button{flex:none;width:auto;font-size:12px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);border-radius:99px;padding:4px 11px}
+#wlfStd .lg-seg{border-bottom:1px solid var(--border);gap:0;margin-bottom:8px}#wlfStd .lg-seg button{flex:1 0 auto;width:auto;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--text-dim);font-size:12.5px;padding:7px 9px;box-shadow:none;transition:color .2s,border-color .25s}#wlfStd .lg-seg button.on{color:var(--accent);border-color:var(--accent);font-weight:650}
+#wlfStd .lg-ans .sc{border-left:3px solid var(--accent)}#wlfStd .lg-lb2{display:block;font-weight:650}
+#wlfStd mark{background:color-mix(in srgb,var(--accent) 16%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+#wlfStd .st .n{margin-top:5px;color:var(--accent)}
+#wlfStd .lg-more summary{cursor:pointer;display:flex;gap:7px;align-items:baseline;list-style:none}#wlfStd .lg-more summary::-webkit-details-marker{display:none}
+#wlfStd .lg-more summary::after{content:'Show';margin-left:auto;font-size:12px;color:var(--accent);font-weight:650}#wlfStd .lg-more[open] summary::after{content:'Hide'}
+#wlfStd .lg-more[open]>:not(summary){animation:wlfStdUp .3s both}
+@media (prefers-reduced-motion:reduce){#wlfHead .ind,#wlfHead .lg-hero{transition:none;animation:none}}
+</style>
 </body>
 </html>
