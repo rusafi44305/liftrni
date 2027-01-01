@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-01', summary:'Version 6.61: Dashboard Inspect opens in a pop-up and works for every person.' },
     { date:'2027-01-01', summary:'Version 6.60: Calculator Configurator sets each capacity on its own, with a live plan and result.' },
     { date:'2027-01-01', summary:'Version 6.59: compact Team time view and per-person control of the Learn & Growth tabs.' },
     { date:'2027-01-01', summary:'Version 6.58: Growth is now Learn & Growth with a tidier Learn page and one box to ask or search the standards.' },
@@ -18109,7 +18110,7 @@ for a competing inline style first.`;
         const topCat = Object.entries(e.cats).sort((a,b)=>b[1]-a[1])[0];
         const topCatName = topCat ? (catMeta[topCat[0]]?.name || topCat[0]) : '—';
         const pct = Math.max(0, Math.min(100, e.kpi));
-        return `<button type="button" class="dash-rank-row" onclick="document.getElementById('dashEngineerSelect').value='${id}'; loadDashboard();" title="Inspect ${escapeHtml(e.name)}">
+        return `<button type="button" class="dash-rank-row" onclick="wlfInspect('${id}')" title="Inspect ${escapeHtml(e.name)}">
           <span class="dash-rank-num">${i+1}</span>
           <span class="dash-rank-name">${escapeHtml(e.name)}</span>
           <span class="dash-rank-category">${escapeHtml(topCatName)}</span>
@@ -18118,6 +18119,7 @@ for a competing inline style first.`;
         </button>`;
       }).join('')}</div>`;
     };
+    window.wlfLB = { list:leaderboard, score:canSeeIndividualKpi, err:canSeeErrorReports };
     renderDisciplineActivity('dashMechanicalActivity','mechanical');
     renderDisciplineActivity('dashElectricalActivity','electrical');
     animateBars();
@@ -18145,9 +18147,9 @@ for a competing inline style first.`;
         ? `<td>${e.errorCount ? `${e.errorCount} <span style="color:var(--red); font-size:11px;">(${e.errorImpact.toFixed(1)})</span>` : '—'}</td>`
         : '';
       const avColor = avatarColors[i % avatarColors.length];
-      return `<tr data-leaderboard-row="1" data-discipline="${escapeHtml(e.discipline || '')}" style="cursor:pointer;" onclick="document.getElementById('dashEngineerSelect').value='${id}'; loadDashboard();">
+      return `<tr data-leaderboard-row="1" data-discipline="${escapeHtml(e.discipline || '')}" style="cursor:pointer;" onclick="wlfInspect('${id}')">
         <td><div class="rank-name" style="display:flex; align-items:center; gap:9px;"><span class="dash-lb-rank-slot">${dashboardLeaderboardRankBadge(i)}</span><span style="width:24px; height:24px; border-radius:50%; background:${avColor}22; color:${avColor}; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${initials(e.name)}</span>${escapeHtml(e.name)}</div></td><td>${topCat ? (catMeta[topCat[0]]?.name || topCat[0]) : '—'}</td><td>${e.total}</td><td title="${formatDurationLong(e.duration)}">${e.duration > 0 ? formatDurationShort(e.duration) : '—'}</td>${kpiCell}${errorCell}
-        <td><button class="btn inspect" style="padding:4px 12px; font-size:11.5px;" onclick="event.stopPropagation(); document.getElementById('dashEngineerSelect').value='${id}'; loadDashboard();">Inspect</button></td>
+        <td><button class="btn inspect" style="padding:4px 12px; font-size:11.5px;" onclick="event.stopPropagation(); wlfInspect('${id}')">Inspect</button></td>
       </tr>`;
     }).join('') : `<tr><td colspan="${visibleColCount}" style="color:var(--text-faint); padding:14px;">No activity in this range.</td></tr>`;
     if(leaderboard.length){
@@ -18216,7 +18218,7 @@ for a competing inline style first.`;
         const dt=new Date(r.created_at), mk=dt.toLocaleDateString('en-GB',{month:'short',year:'numeric'});
         const subs=(()=>{const d=r.details||{},p=[];if(d['Discipline'])p.push(d['Discipline']);const st=d['Support Type']||d['Report Type']||d['Sub-category'];if(st)p.push(Array.isArray(st)?st.join(', '):st);return p.map(x=>'<span class="dtl-p">'+escapeHtml(String(x))+'</span>').join('');})();
         return `<div class="dtl" data-month="${escapeHtml(mk)}" style="--wx:${CATEGORY_COLOR_VAR[r.category]||'var(--accent)'}">
-          <div class="dtl-h" role="button" tabindex="0" onclick="wlfDtlToggle(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();wlfDtlToggle(this)}">
+          <div class="dtl-h" role="button" tabindex="0" onclick="wlfInspect('${r.employee_id}','${r.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();wlfInspect('${r.employee_id}','${r.id}')}">
             <div class="dtl-main"><div class="dtl-t">${escapeHtml(taskDisplayTitle(r))}${r.lift_id ? ' <span class="dtl-l">Lift <span class="mono">'+escapeHtml(r.lift_id)+'</span></span>' : ''}</div>
             <div class="dtl-m"><span class="dtl-c">${escapeHtml(catMeta[r.category]?.name || r.category)}</span>${subs}<span class="dtl-d">${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}${hist.length ? ' · edited' : ''}</span></div></div>
             <svg class="dtl-go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
@@ -19884,11 +19886,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=100; // updates since Version 2.0
+  const TOTAL=101; // updates since Version 2.0
   const LOG=[
+    {v:'6.61',date:'1 Jan 2027',notes:['Dashboard: Inspect opens each person in a pop-up, for everyone on the leaderboard','Filter by section and tap an entry to see its details in the same pop-up']},
     {v:'6.60',date:'1 Jan 2027',notes:['Calculator Configurator: set each capacity on its own for Traction MR, Traction MRL, Home and Hydraulic','Plan drawing and live result while typing','Copy numbers from another capacity or lift type']},
     {v:'6.59',date:'1 Jan 2027',notes:['Team tab: compact Team time view replaces the tall bar chart','Superadmin can switch each Learn & Growth tab on or off for each person','Management sees Learn and Standards by default']},
-    {v:'6.58',date:'1 Jan 2027',notes:['Growth is now Learn & Growth with one simple row of tabs','Tidier Learn page: today\'s lesson, progress and topics at a glance','Standards: one box to ask or search, quick topics and a filter by standard']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -22241,6 +22243,7 @@ html body #appShell #catLogCards .cat-row-actions .btn:is(:hover,:focus-visible)
   };
   const popup=id=>({ open:()=>shown($(id)), close:()=>{ const el=$(id); pressClose(el); if(el.isConnected&&shown(el)) el.remove(); } });
   const LAYERS=[
+    { open:()=>!!window.wlfPerIsOpen&&window.wlfPerIsOpen(), close:()=>window.wlfPerBack() },
     { open:()=>!!window.wlfRowIsOpen&&window.wlfRowIsOpen(), close:()=>window.wlfRowClose() },
     ...['wlfRules','wlfMailShade','wlfVerShade','wlfFindBox','wlfPick','wlfMotorBox','wpmShade','quickGroupEditOverlay','editQuickLinkOverlay','scoringInfoOverlay','quickLinksOverlay','importBackupOverlay','restoreBackupOverlay','announcementOverlay','quickAddModalOverlay','addFieldModalOverlay','fieldOptionsModalOverlay'].map(popup),
     { open:()=>shown($('formPopupOverlay')), close:()=>closeFormPopup() },
@@ -27026,6 +27029,69 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
     root.innerHTML='<style>'+CSS+'</style><div class="seg" id="lift" role="group" aria-label="Lift type"></div><div class="caps" id="caps"></div><div class="g a" id="main"></div><div class="bar"><span id="msg" role="status"></span><button type="button" class="bt" id="undo">Undo last save</button><button type="button" class="bt" id="disc" hidden>Discard</button><button type="button" class="bt m" id="save">Save</button></div>';
     host.textContent='';host.appendChild(el);root.addEventListener('click',click);root.addEventListener('input',input);root.addEventListener('change',change);root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nk')root.querySelector('[data-addok]').click()});go();
   };
+})();
+</script>
+<script id="wlfV121Js">
+// 6.61: Inspect opens one person's activity in a pop-up; the Dashboard behind it does not change.
+(function(){
+  const CSS=`:host{position:fixed;inset:0;z-index:2147482990;display:none;align-items:center;justify-content:center;background:rgba(10,18,36,.45);font:13px/1.4 'IBM Plex Sans',sans-serif;color:var(--text,#14233D)}
+:host(.open){display:flex;animation:fade .2s ease both}:host(.closing){animation:out .22s ease forwards;pointer-events:none}
+*{box-sizing:border-box;margin:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}:focus-visible{outline:2px solid var(--accent,#0B57A6);outline-offset:-2px}[hidden]{display:none!important}
+.box{position:relative;width:min(540px,calc(100vw - 28px));height:min(680px,84vh);display:flex;flex-direction:column;background:var(--surface,#fff);border-radius:16px;box-shadow:0 22px 55px rgba(5,12,35,.3);overflow:hidden;animation:up .36s cubic-bezier(.16,1,.3,1) both}:host(.closing) .box{animation:down .22s cubic-bezier(.4,0,1,1) forwards}
+.pane{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface,#fff);transition:transform .32s cubic-bezier(.16,1,.3,1),visibility .32s}#one{transform:translateX(100%);visibility:hidden}.box.one #one{transform:none;visibility:visible}.box.one #all{transform:translateX(-22%);visibility:hidden}.box.now .pane{transition:none}
+.hd{display:flex;gap:10px;align-items:center;padding:12px 10px 10px 16px}.hd>div{flex:1;min-width:0}.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#10213c;color:#fff}
+h3{font:700 20px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;overflow-wrap:anywhere}.by{font-size:12px;color:var(--text-faint,#667)}.ib{flex:none;width:32px;height:32px;border-radius:8px;font-size:18px;line-height:1;color:var(--text-faint,#667);transition:background .2s}.ib:hover{background:var(--surface-alt,#eff1f6)}.ib:disabled{opacity:.25}
+.k{display:flex;margin:0 16px;border:1px solid var(--border,#e3e7ee);border-radius:11px}.k div{flex:1;padding:6px 10px;border-left:1px solid var(--border,#e3e7ee);min-width:0}.k div:first-child{border-left:0}.k small{display:block;font-size:11px;color:var(--text-faint,#667);white-space:nowrap}.k b{font-size:17px;font-variant-numeric:tabular-nums}.k i{font-style:normal;font-size:11px;color:var(--red,#b3261e)}
+.ch{flex:none;display:flex;gap:6px;overflow-x:auto;padding:9px 16px;scrollbar-width:none;border-bottom:1px solid var(--border,#e3e7ee)}.ch::-webkit-scrollbar{display:none}.ch button{flex:none;border:1px solid var(--border,#e3e7ee);border-radius:99px;padding:4px 11px;font-size:12px;color:var(--text-dim,#4a5260);transition:background .2s,color .2s}.ch button.on{background:#10213c;border-color:#10213c;color:#fff}
+.ls{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 16px 16px;min-height:0}.mo{position:sticky;top:0;z-index:1;background:var(--surface,#fff);padding:10px 0 5px;font-weight:700;font-size:12px;color:var(--text-dim,#4a5260)}.mo span{font-weight:400;color:var(--text-faint,#667)}
+.e{position:relative;display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 2px 7px 18px;border-radius:8px;transition:background .15s;animation:row .34s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*28ms + 60ms)}.e:hover{background:var(--surface-alt,#f1f4f9)}.e::before{content:'';position:absolute;left:2px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--c)}.e>div{flex:1;min-width:0}.e b{display:block;font-size:13.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.e small{font-size:12px;color:var(--text-faint,#667)}.e em{font-style:normal;font-weight:600;color:var(--c)}.e::after{content:'›';font-size:20px;line-height:1;color:var(--text-faint,#667)}
+.cat{font-size:12px;font-weight:700;color:var(--c)}dl{padding:4px 0}dl>div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--border,#eef0f4);font-size:13.5px;animation:row .34s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*35ms + 80ms)}dt{color:var(--text-faint,#667);font-size:12px}dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+#one .hd{border-bottom:1px solid var(--border,#e3e7ee);align-items:flex-start;padding-left:8px}.no{padding:26px 10px;text-align:center;color:var(--text-faint,#667)}details{margin-top:10px;font-size:12px;color:var(--text-faint,#667)}summary{cursor:pointer}details p{padding:6px 0;border-bottom:1px solid var(--border,#eef0f4)}
+.ft{display:flex;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--border,#e3e7ee)}.ft button{border:1px solid var(--border,#dfe3ea);border-radius:9px;padding:8px 13px;font-weight:600;font-size:12.5px;transition:border-color .2s}.ft button:hover{border-color:var(--accent,#0B57A6)}
+@media(max-width:600px){:host{align-items:flex-end}.box{width:100%;height:86vh;height:86dvh;border-radius:18px 18px 0 0;animation-name:sheet}:host(.closing) .box{animation-name:sheetout}dl>div{grid-template-columns:104px minmax(0,1fr)}}
+@keyframes fade{from{opacity:0}}@keyframes out{to{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(18px) scale(.95)}}@keyframes down{to{opacity:0;transform:translateY(10px) scale(.96)}}@keyframes sheet{from{transform:translateY(100%)}}@keyframes sheetout{to{transform:translateY(100%)}}@keyframes row{from{opacity:0;translate:0 9px}}
+@media(prefers-reduced-motion:reduce){:host,.box,.e,dl>div{animation:none!important}.pane{transition:none}}`;
+  const host=document.createElement('div');host.id='wlfPer';const R=host.attachShadow({mode:'open'});
+  R.innerHTML='<style>'+CSS+'</style><div class="box" role="dialog" aria-modal="true" aria-label="Individual activity"><div class="pane" id="all"><div class="hd"><span class="av"></span><div><h3></h3><div class="by"></div></div><button type="button" class="ib" data-x="1" aria-label="Close">✕</button></div><div class="k"></div><div class="ch" role="group" aria-label="Section"></div><div class="ls"></div></div><div class="pane" id="one"></div></div>';
+  document.body.appendChild(host);
+  const $=s=>R.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  let rows=[],shown=[],cat='',at=-1,n=0,shut=0,pid='',back=null;
+  const isOpen=()=>host.classList.contains('open')&&!host.classList.contains('closing'),inOne=()=>$('.box').classList.contains('one');
+  const close=()=>{if(!isOpen())return;host.classList.add('closing');shut=setTimeout(()=>host.classList.remove('open','closing'),220);if(back&&back.isConnected)back.focus({preventScroll:true})};
+  const toList=()=>{$('.box').classList.remove('one');const b=R.querySelector('[data-e="'+at+'"]');if(b)b.focus({preventScroll:true})};
+  window.wlfPerIsOpen=isOpen;window.wlfPerBack=()=>inOne()?toList():close();
+  const cname=c=>catMeta[c]?.name||c,color=c=>CATEGORY_COLOR_VAR[c]||'var(--accent)',day=d=>new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),mon=d=>new Date(d).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  // the same permission as the list on the page: Dashboard > Individual activity
+  function allowed(){const s=document.getElementById('dashInspectDetailSection');if(!s)return true;const was=s.style.display;s.style.display='block';const ok=getComputedStyle(s).display!=='none';s.style.display=was;return ok}
+  function more(){const ls=$('.ls'),end=Math.min(shown.length,n+40);let h='';for(let i=n;i<end;i++){const r=shown[i],m=mon(r.created_at);if(!i||m!==mon(shown[i-1].created_at))h+='<div class="mo">'+m+' <span>· '+shown.filter(x=>mon(x.created_at)===m).length+'</span></div>';
+      h+='<button type="button" class="e" data-e="'+i+'" style="--c:'+color(r.category)+';--i:'+Math.min(i-n,12)+'"><div><b>'+esc(taskDisplayTitle(r))+'</b><small>'+(cat?'':'<em>'+esc(cname(r.category))+'</em> · ')+(r.lift_id?'Lift '+esc(r.lift_id)+' · ':'')+day(r.created_at)+'</small></div></button>'}n=end;ls.insertAdjacentHTML('beforeend',h)}
+  function list(){shown=cat?rows.filter(r=>r.category===cat):rows;n=0;const ls=$('.ls');ls.scrollTop=0;ls.innerHTML=shown.length?'':'<p class="no">No activity in this range.</p>';more();R.querySelectorAll('.ch button').forEach(b=>{const on=b.dataset.c===cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+  function one(i){const r=shown[i];if(!r)return;at=i;const d=r.details||{},p=$('#one'),f=[];if(r.lift_id)f.push(['Lift ID',r.lift_id]);
+    Object.entries(d).forEach(([k,v])=>{if(v===''||v===null||v===undefined||(Array.isArray(v)&&!v.length)||(k==='Lift ID'&&r.lift_id))return;f.push([k,Array.isArray(v)?v.join(', '):typeof v==='object'?JSON.stringify(v):String(v)])});
+    p.innerHTML='<div class="hd" style="--c:'+color(r.category)+'"><button type="button" class="ib" data-b="1" aria-label="Back to the list">←</button><div><div class="cat">'+esc(cname(r.category))+'</div><h3>'+esc(taskDisplayTitle(r))+'</h3><div class="by">'+day(r.created_at)+'</div></div><button type="button" class="ib" data-go="-1" aria-label="Newer entry"'+(i?'':' disabled')+'>‹</button><button type="button" class="ib" data-go="1" aria-label="Older entry"'+(i<shown.length-1?'':' disabled')+'>›</button><button type="button" class="ib" data-x="1" aria-label="Close">✕</button></div><div class="ls">'+(f.length?'<dl>'+f.map(([k,v],j)=>'<div style="--i:'+Math.min(j,10)+'"><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'<p class="no">No more details were entered for this work.</p>')+'<div id="hist"></div></div>'+(r.lift_id?'<div class="ft"><button type="button" data-lift="1">Lift history</button></div>':'');
+    $('.box').classList.add('one');
+    sb.from('tasks').select('edit_history').eq('id',r.id).maybeSingle().then(({data})=>{const h=data&&data.edit_history;if(!h||!h.length||shown[at]!==r||!R.getElementById('hist'))return;
+      R.getElementById('hist').innerHTML='<details><summary>'+h.length+' previous version'+(h.length>1?'s':'')+'</summary>'+h.slice().reverse().map(x=>{const v=x.previous||{};return '<p>'+esc(new Date(x.at).toLocaleString('en-GB'))+', edited by '+esc(x.by||'someone')+'<br>'+esc(taskDisplayTitle({project_name:v.project_name,lift_id:v.lift_id,details:v.details,category:r.category}))+(v.lift_id?', Lift '+esc(v.lift_id):'')+'</p>'}).join('')+'</details>'},()=>{})}
+  window.wlfInspect=function(id,task){
+    const L=window.wlfLB,i=L?L.list.findIndex(x=>x[0]===id):-1;if(i<0)return;const e=L.list[i][1],ok=allowed();
+    clearTimeout(shut);host.classList.remove('closing');pid=id;cat='';back=document.activeElement;
+    rows=ok?[...e.rows].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)):[];
+    $('.av').textContent=e.name.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').replace(/[^\p{L}]/gu,'').toUpperCase()||'?';$('#all h3').textContent=e.name;
+    const a=document.getElementById('dashFromMonth').value,b=document.getElementById('dashToMonth').value;
+    $('#all .by').textContent=[e.discipline?e.discipline[0].toUpperCase()+e.discipline.slice(1):'',a||b?(a?day(a):'Start')+' to '+(b?day(b):'today'):'All time'].filter(Boolean).join(' · ');
+    $('.k').innerHTML='<div><small>Activities</small><b>'+e.total+'</b></div><div><small>Time</small><b>'+esc(formatDurationShort(e.duration))+'</b></div>'+(L.score?'<div><small>Score</small><b>'+e.kpi.toFixed(1)+'</b></div>':'')+(L.err?'<div><small>Error reports</small><b>'+(e.errorCount||0)+'</b>'+(e.errorCount?' <i>'+e.errorImpact.toFixed(1)+'</i>':'')+'</div>':'');
+    const cs=Object.entries(e.cats).sort((x,y)=>y[1]-x[1]);$('.ch').innerHTML=cs.length>1&&ok?'<button type="button" data-c="">All '+e.total+'</button>'+cs.map(([c,k])=>'<button type="button" data-c="'+esc(c)+'">'+esc(cname(c))+' '+k+'</button>').join(''):'';
+    list();if(!ok)$('.ls').innerHTML='<p class="no">Individual entries are not open for your account.</p>';
+    const bx=$('.box');bx.classList.add('now');bx.classList.remove('one');if(task){const t=shown.findIndex(x=>String(x.id)===String(task));if(t>=0)one(t)}void bx.offsetWidth;bx.classList.remove('now');
+    host.classList.add('open');(inOne()?$('#one .ib'):$('#all .ib')).focus({preventScroll:true})};
+  R.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+    if(d.x)close();else if(d.b)toList();else if(d.go)one(at+ +d.go);else if(d.e!==undefined){one(+d.e);$('#one .ib').focus({preventScroll:true})}else if(d.c!==undefined){cat=d.c;list()}
+    else if(d.lift){const v=shown[at].lift_id;close();showView('search');onViewShown('search');const i=document.getElementById('liftSearchInput');if(i){i.value=v;runLiftSearch()}}});
+  host.addEventListener('click',ev=>{if(ev.composedPath()[0]===host)close()});
+  $('#all .ls').addEventListener('scroll',ev=>{const l=ev.target;if(n<shown.length&&l.scrollTop+l.clientHeight>l.scrollHeight-300)more()},{passive:true});
+  window.addEventListener('keydown',ev=>{if(!isOpen())return;
+    if(ev.key==='Escape'){window.wlfPerBack();ev.stopImmediatePropagation()}else if(inOne()&&ev.key==='ArrowRight'&&at<shown.length-1)one(at+1);else if(inOne()&&ev.key==='ArrowLeft'&&at>0)one(at-1);
+    else if(ev.key==='Tab'){const f=[...R.querySelectorAll((inOne()?'#one':'#all')+' :is(button:not(:disabled),summary)')],a=R.activeElement;if(!f.length)return;if(ev.shiftKey&&a===f[0]){f[f.length-1].focus();ev.preventDefault()}else if(!ev.shiftKey&&a===f[f.length-1]){f[0].focus();ev.preventDefault()}}},true);
 })();
 </script>
 </body>
