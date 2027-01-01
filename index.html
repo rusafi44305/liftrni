@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-01', summary:'Version 6.62: lighter, clearer colours in dark mode.' },
     { date:'2027-01-01', summary:'Version 6.61: Dashboard Inspect opens in a pop-up and works for every person.' },
     { date:'2027-01-01', summary:'Version 6.60: Calculator Configurator sets each capacity on its own, with a live plan and result.' },
     { date:'2027-01-01', summary:'Version 6.59: compact Team time view and per-person control of the Learn & Growth tabs.' },
@@ -19886,11 +19887,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=101; // updates since Version 2.0
+  const TOTAL=102; // updates since Version 2.0
   const LOG=[
+    {v:'6.62',date:'1 Jan 2027',notes:['Dark mode: softer, lighter colours for the Home category cards','Dark mode: clearer status labels, Delete and Feedback list buttons']},
     {v:'6.61',date:'1 Jan 2027',notes:['Dashboard: Inspect opens each person in a pop-up, for everyone on the leaderboard','Filter by section and tap an entry to see its details in the same pop-up']},
     {v:'6.60',date:'1 Jan 2027',notes:['Calculator Configurator: set each capacity on its own for Traction MR, Traction MRL, Home and Hydraulic','Plan drawing and live result while typing','Copy numbers from another capacity or lift type']},
-    {v:'6.59',date:'1 Jan 2027',notes:['Team tab: compact Team time view replaces the tall bar chart','Superadmin can switch each Learn & Growth tab on or off for each person','Management sees Learn and Standards by default']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -27094,5 +27095,17 @@ h3{font:700 20px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;overflow
     else if(ev.key==='Tab'){const f=[...R.querySelectorAll((inOne()?'#one':'#all')+' :is(button:not(:disabled),summary)')],a=R.activeElement;if(!f.length)return;if(ev.shiftKey&&a===f[0]){f[f.length-1].focus();ev.preventDefault()}else if(!ev.shiftKey&&a===f[f.length-1]){f[0].focus();ev.preventDefault()}}},true);
 })();
 </script>
+<style id="wlfV122Css">
+/* 6.62: dark mode only. Lighter colours where the deep light-mode ones were hard to read */
+html[data-theme="dark"] .wg-sales{--c:#9ADBD3}html[data-theme="dark"] .wg-field{--c:#EFC29B}html[data-theme="dark"] .wg-team{--c:#C2BDF5}
+html[data-theme="dark"] #wlfSum em,html[data-theme="dark"] .wpc.up{color:#5FD6A0}html[data-theme="dark"] .wpc.down{color:#FF8794}html[data-theme="dark"] .wpc.flat{color:#B4BDCB}
+html[data-theme="dark"] .wtr .vs{color:color-mix(in srgb,var(--text) 74%,transparent)}
+html[data-theme="dark"] .wlf-st{color:color-mix(in srgb,var(--sc) 42%,#fff);background:color-mix(in srgb,var(--sc) 30%,transparent)}
+html[data-theme="dark"] .pq .pqx-age{color:#F5BE84;background:rgba(214,120,40,.24)}html[data-theme="dark"] .pq .pqx-age.late{color:#FF9CA7;background:rgba(220,50,70,.26)}
+html[data-theme="dark"] .pq .pq-boss button.pq-del{color:#FF9097;border-color:#8E3A41}
+html[data-theme="dark"] .dvf .item button{color:#FF9097}html[data-theme="dark"] #wlfZoomRow .wz-seg button.on,html[data-theme="dark"] body #appShell .pq .pqs-seg button.on:not(#_a):not(#_b){color:#A9CBFF}
+html[data-theme="dark"] .wb-seg button:not(:first-child){color:var(--text)}
+html[data-theme="dark"] body #view-queries .on>span:not(#_a){color:#A9CBFF}
+</style>
 </body>
 </html>
