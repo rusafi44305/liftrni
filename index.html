@@ -19910,6 +19910,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
     const n=document.createElement('p'); n.textContent='Total updates: '+TOTAL+' (since Version 2.0). Showing the latest '+LOG.length+'.'; n.style.cssText='margin:0 0 10px;font-size:12.5px;opacity:.75'; box.appendChild(n);
     LOG.forEach(r=>{ const t=document.createElement('h4'); t.textContent='Version '+r.v+' · '+r.date; const ul=document.createElement('ul'); r.notes.forEach(n=>{ const li=document.createElement('li'); li.textContent=n; ul.appendChild(li); }); box.append(t,ul); });
     const c=document.createElement('button'); c.type='button'; c.textContent='Close'; c.onclick=()=>shade.remove(); box.appendChild(c);
+    const src=document.createElement('a'); src.href='https://api.met.no/doc/License'; src.target='_blank'; src.rel='noopener'; src.textContent='Weather data: MET Norway (CC BY 4.0)'; src.style.cssText='display:block;margin-top:10px;text-align:center;font-size:11px;color:inherit;opacity:.6;text-decoration:none'; box.appendChild(src);
     shade.onclick=e=>{ if(e.target===shade) shade.remove(); };
     shade.appendChild(box); document.body.appendChild(shade);
   };
@@ -27196,20 +27197,18 @@ html body #wlfHero.wlw-on .wlh-clock:not(#_a){background:rgba(6,20,48,.5);border
 html body #wlfHero .wlw b:not(#_a):not(#_b){display:inline;font:600 13.5px 'IBM Plex Sans',sans-serif !important;color:#fff !important;white-space:nowrap}html body #wlfHero .wlw b::before{content:none !important}
 #wlfHero .wlw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #wlfHero .wlw button{flex:none;width:auto;border:1px solid rgba(255,255,255,.5);background:rgba(4,14,36,.3);color:#fff;border-radius:8px;font:600 11.5px 'IBM Plex Sans',sans-serif;padding:3px 9px;transition:background .2s}#wlfHero .wlw button:hover{background:rgba(4,14,36,.55)}
-#wlfHero .wlw a{flex:none;color:#fff;opacity:.75;font-size:10.5px;text-decoration:none}
-#wlfHero .wlw-c{justify-content:center;flex-wrap:wrap}#wlfHero .wlw-c a{width:100%;text-align:center}#wlfHero .wlw-q{display:none}
+#wlfHero .wlw-c{justify-content:center;flex-wrap:wrap}#wlfHero .wlw-q{display:none}
 #wlfHero.wlw-on .wlh-quote{background:none;color:#fff;padding:0 0 0 8px;min-height:96px;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 8px rgba(4,14,36,.45)}
 #wlfHero.wlw-on .wlh-quote>b,#wlfHero.wlw-on .wlh-quote>div:not(.wlw){color:#fff;transition:opacity .28s,transform .28s}#wlfHero.wlw-on .wlh-quote>b::before{content:none}#wlfHero.wlw-on .wlh-quote>div:not(.wlw){opacity:.92;margin-top:6px}#wlfHero.wlw-on .wlh-quote>div:empty{display:none}
 #wlfHero.wlw-on .wlh-quote.wlw-out>b,#wlfHero.wlw-on .wlh-quote.wlw-out>div:not(.wlw){opacity:0;transform:translateY(5px)}
 @media(max-width:700px){
   html body #wlfHero.wlw-on .wlh-clock:not(#_a){background:none;border:0}#wlfHero .wlw-c{display:none !important}
   html body #wlfHero.wlw-on .wlh-quote{display:block;min-height:0;padding:7px 0 0}
-  html body #wlfHero .wlh-quote>.wlw-q:not([hidden]){display:flex !important;margin:0 0 4px}#wlfHero .wlw-q a{margin-left:auto}#wlfHero .wlw-q button{margin-left:auto}#wlfHero.wlw-ask .wlw-q button+a{margin-left:0}
+  html body #wlfHero .wlh-quote>.wlw-q:not([hidden]){display:flex !important;margin:0 0 4px}#wlfHero .wlw-q button{margin-left:auto}
   html body #wlfHero.wlw-on .wlh-quote>b:not(#_a):not(#_b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   html body #wlfHero.wlw-on .wlh-quote>b:not(#_a):not(#_b)::before{content:attr(data-l) !important;display:inline;font-size:inherit;line-height:inherit;color:#fff;opacity:.85;margin:0 7px 0 0}
 }
 @media(prefers-reduced-motion:reduce){#wlfHero.wlw-on .wlh-quote>*{transition:none !important}}
-#wlfHero.wlw-ask .wlw-c::after{content:'';order:1;width:100%;height:0}#wlfHero.wlw-ask .wlw-c button,#wlfHero.wlw-ask .wlw-c a{order:2;width:auto}#wlfHero.wlw-ask .wlw-c{row-gap:3px}
 @media(min-width:701px) and (max-width:1100px){#wlfHero.wlw-on .wlh-quote{min-height:58px;padding:0}}
 #wlfHero.wlw-on .wlh-clock>hr:has(~.wlw[hidden]){display:none}
 </style>
@@ -27295,7 +27294,7 @@ function wlfSky(box){
   function paint(){const o=cur;cur=now();const h=cur.h,ic=cur.sky==='clear'?(cur.part==='night'?'moon':'sun'):cur.sky,p=place||HOME;
     sky.set({part:cur.part,sky:cur.sky,temp:cur.temp});
     [xa,xb].forEach(x=>{x.hidden=!h;if(!h){x.replaceChildren();return}const k=[ic,Math.round(h.t),h.s,p.name,ask].join();if(x.dataset.k===k)return;x.dataset.k=k;
-      x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[ic]+'</svg><b>'+Math.round(h.t)+'°</b><span></span>'+(ask?'<button type="button">Use my location</button>':'')+'<a href="https://api.met.no/doc/License" target="_blank" rel="noopener">MET Norway</a>';x.querySelector('span').textContent=nameOf(h.s,cur.part==='night')+' · '+p.name;const b=x.querySelector('button');if(b)b.onclick=mine});
+      x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[ic]+'</svg><b>'+Math.round(h.t)+'°</b><span></span>'+(ask?'<button type="button">Use my location</button>':'');x.querySelector('span').textContent=nameOf(h.s,cur.part==='night')+' · '+p.name;const b=x.querySelector('button');if(b)b.onclick=mine});
     hero.classList.toggle('wlw-ask',ask&&!!h);if(!o||o.sky!==cur.sky||!!o.h!==!!h)say()}
   async function load(){const p=place||HOME,a=p.lat.toFixed(1),b=p.lon.toFixed(1),k=a+','+b;if(busy)return;const s=store.get();if(s.k===k&&s.wx&&Date.now()-s.got<9e5){wx=s.wx;got=s.got;paint();return}
     if(s.k===k&&s.wx&&!wx){wx=s.wx;paint()}busy=true;
@@ -27307,7 +27306,10 @@ function wlfSky(box){
   function showLine(t){clearInterval(rot);setTimeout(()=>{write(['msg',t,'Weather']);quote.classList.remove('wlw-out')},340);rot=setInterval(turn,7000)}
   const live=()=>!document.hidden&&hero.offsetParent!==null,turn=()=>{if(live())say()};
   async function start(){const s=store.get();if(s.place&&s.place.name)place=s.place;let st='prompt';if(!('geolocation' in navigator))st='denied';else try{st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){if(s.place)st='granted'}
-    if(st==='denied')place=null;ask=st==='prompt'&&!s.no;if(st!=='granted'&&!s.place)place=null;if(st==='granted'){ask=false;locate()}load()}
+    if(st==='denied')place=null;ask=st==='prompt'&&!!s.asked&&!s.no&&!s.place;if(st==='granted')locate();load();
+    // the first time Home is open, the device asks for the location by itself; the small button stays only if that question was closed
+    if(st==='prompt'&&!s.asked)first1=setInterval(()=>{if(!live())return;clearInterval(first1);store.set({asked:1});locate(async er=>{let d='prompt';try{d=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}ask=d==='prompt';paint()})},1500)}
+  let first1=0;
   const first=pool(cur=now());if(first.length)write(pick());paint();start();
   let rot=setInterval(turn,7000);setInterval(()=>{if(!live())return;if(Date.now()-got>18e5)load();else paint()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-got>18e5)start()});
