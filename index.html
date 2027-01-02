@@ -6111,83 +6111,99 @@
   // mapRows(rows, term) -> array of {main, sub, kind, value}, already
   // deduped/capped — kept separate from the query itself since the two
   // fetchers below need different matching/grouping logic on the result.
-  function attachSuggestions(inputEl, { buildQuery, mapRows, onPick, minChars = 2, debounceMs = 280 }){
+  function suggestMark(text, term){
+    // Bold the typed words inside a suggestion (text is escaped piece by piece).
+    const words=[...new Set(term.toLowerCase().split(/\s+/).filter(Boolean))].sort((x,y)=>y.length-x.length);
+    if(!words.length) return escapeHtml(text);
+    const rx=new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','ig');
+    return String(text).split(rx).map((p,i)=>i%2?'<mark>'+escapeHtml(p)+'</mark>':escapeHtml(p)).join('');
+  }
+  function attachSuggestions(inputEl, { buildQuery, mapRows, onPick, minChars = 2, debounceMs = 280, field = '' }){
     if(!inputEl || inputEl.dataset.suggestBound) return;
     inputEl.dataset.suggestBound = 'true';
-    let debounceTimer = null, requestToken = 0, activeIndex = -1, items = [];
-    const panel = getSuggestPanel();
+    inputEl.setAttribute('autocomplete','off');
+    let debounceTimer = null, requestToken = 0, activeIndex = -1, items = [], muted = false, term = '';
+    const panel = getSuggestPanel(), long = inputEl.tagName === 'TEXTAREA';
+    const mine = () => panel._owner === inputEl && panel.style.display === 'block';
 
+    // Always outside the box being typed in. In a form it opens above the field and its name, so the next
+    // fields stay free and a phone keyboard cannot cover it; with no room there it opens under the field.
+    // The page can be zoomed (Display size), so screen sizes are converted to page sizes first.
     function positionPanel(){
-      const r = inputEl.getBoundingClientRect();
-      panel.style.left = r.left + 'px';
-      panel.style.top = (r.bottom + 4) + 'px';
-      panel.style.width = r.width + 'px';
+      const r = inputEl.getBoundingClientRect(), z = inputEl.offsetWidth ? r.width / inputEl.offsetWidth : 1;
+      const vv = window.visualViewport, top = vv ? vv.offsetTop : 0, bottom = top + (vv ? vv.height : innerHeight);
+      const lim = [...document.querySelectorAll('.topbar, header.topnav')].reduce((m, h) => { const b = h.getBoundingClientRect(); return b.width > innerWidth * .5 && b.height && b.height < 180 && b.top <= top + 2 ? Math.max(m, b.bottom) : m; }, top);
+      if(r.bottom < lim + 8 || r.top > bottom - 8){ panel.style.visibility = 'hidden'; return; }
+      const lb = field && inputEl.closest('.form-field')?.querySelector('.field-label'), lt = lb ? lb.getBoundingClientRect().top : r.top, tp = lt < r.top && r.top - lt < 60 * z ? lt : r.top;
+      panel.style.maxHeight = '300px';
+      const below = bottom - r.bottom - 14, above = tp - lim - 14, need = Math.min(panel.offsetHeight * z, 170 * z), up = field ? above >= need || above > below : below < need && above > below;
+      panel.style.visibility = 'visible';
+      panel.classList.toggle('up', up);
+      panel.style.maxHeight = Math.max(70, Math.min(300, (up ? above : below) / z)) + 'px';
+      panel.style.left = (r.left / z) + 'px';
+      panel.style.width = (r.width / z) + 'px';
+      panel.style.top = (up ? tp / z - 6 - panel.offsetHeight : r.bottom / z + 6) + 'px';
     }
     function closePanel(){
-      panel.style.display = 'none';
-      if(panel._owner === inputEl) panel._owner = null;
-      activeIndex = -1;
+      if(panel._owner !== inputEl) return;
+      panel.style.display = 'none'; panel._owner = null; activeIndex = -1;
+      inputEl.removeAttribute('aria-activedescendant'); inputEl.setAttribute('aria-expanded','false');
+    }
+    function pick(i){ const it = items[i]; if(!it) return; clearTimeout(debounceTimer); requestToken++; closePanel(); onPick(it, inputEl); }
+    function paintActive(){
+      panel.querySelectorAll('.suggest-item').forEach((el,i) => { const on = i === activeIndex; el.classList.toggle('active', on); el.setAttribute('aria-selected', on); if(on){ el.scrollIntoView({block:'nearest'}); inputEl.setAttribute('aria-activedescendant', el.id); } });
+      if(activeIndex < 0) inputEl.removeAttribute('aria-activedescendant');
     }
     function renderItems(){
-      if(!items.length){
-        panel.innerHTML = '<div class="suggest-empty">No matches yet</div>';
-      } else {
-        panel.innerHTML = items.map((it, i) => `
-          <div class="suggest-item${i === activeIndex ? ' active' : ''}" data-i="${i}">
-            <div style="min-width:0; overflow:hidden;">
-              <span class="kind">${escapeHtml(it.kind)}</span>
-              <div class="main">${escapeHtml(it.main)}</div>
-            </div>
-            <div class="sub">${escapeHtml(it.sub)}</div>
+      // Nothing useful to offer: stay out of the way instead of showing an empty box.
+      if(!items.length || (items.length === 1 && items[0].search === term.toLowerCase())){ closePanel(); return; }
+      const fresh = !mine();
+      panel.innerHTML = (field ? `<div class="suggest-head"><span>Used before in ${escapeHtml(field)}</span><span class="keys"><kbd>↑</kbd><kbd>↓</kbd> choose <kbd>Enter</kbd> use <kbd>Esc</kbd> hide</span></div>` : '') + items.map((it, i) => `
+          <div class="suggest-item" role="option" id="sgOpt${i}" data-i="${i}">
+            <div class="main">${suggestMark(it.main, term)}</div>
+            <div class="sub">${field ? '' : `<b>${escapeHtml(it.kind)}</b> · `}${escapeHtml(it.sub)}${it.n > 1 ? ` · ${it.n} times` : ''}</div>
           </div>`).join('');
-        panel.querySelectorAll('.suggest-item').forEach(el => {
-          el.addEventListener('mousedown', (e) => {
-            // mousedown (not click) fires before the input's own blur
-            // handler would otherwise close this panel first and lose
-            // the click.
-            e.preventDefault();
-            const it = items[+el.dataset.i];
-            closePanel();
-            onPick(it, inputEl);
-          });
-        });
-      }
-      panel._owner = inputEl;
-      positionPanel();
-      panel.style.display = 'block';
+      panel.querySelectorAll('.suggest-item').forEach(el => {
+        // mousedown is cancelled so the input keeps its focus and the click is not lost to blur.
+        el.addEventListener('mousedown', e => e.preventDefault());
+        el.addEventListener('click', () => pick(+el.dataset.i));
+      });
+      panel._owner = inputEl; panel.setAttribute('role','listbox'); panel.id = 'suggestPanel';
+      inputEl.setAttribute('aria-controls','suggestPanel'); inputEl.setAttribute('aria-expanded','true');
+      panel.style.display = 'block'; panel.scrollTop = 0;
+      positionPanel(); paintActive();
+      if(fresh){ panel.classList.remove('in'); void panel.offsetWidth; panel.classList.add('in'); }
     }
 
     async function runSearch(){
-      const term = inputEl.value.trim();
-      if(term.length < minChars){ closePanel(); return; }
+      const typed = inputEl.value.trim();
+      if(muted || typed.length < (long ? Math.max(3, minChars) : minChars)){ closePanel(); return; }
       const myToken = ++requestToken;
-      const { data, error } = await buildQuery(term);
+      const { data, error } = await buildQuery(typed);
       if(myToken !== requestToken) return; // a newer keystroke already superseded this
       if(error || !data){ closePanel(); return; }
-      items = mapRows(data, term);
+      term = typed; items = mapRows(data, typed).slice(0, long ? 4 : 10);
       activeIndex = -1;
       if(document.activeElement === inputEl) renderItems();
     }
 
     inputEl.addEventListener('input', () => {
       clearTimeout(debounceTimer);
+      if(!inputEl.value.trim()){ muted = false; requestToken++; closePanel(); return; }
       debounceTimer = setTimeout(runSearch, debounceMs);
     });
     inputEl.addEventListener('keydown', (e) => {
-      if(panel.style.display !== 'block' || panel._owner !== inputEl) return;
-      if(e.key === 'ArrowDown'){ e.preventDefault(); activeIndex = Math.min(activeIndex + 1, items.length - 1); renderItems(); }
-      else if(e.key === 'ArrowUp'){ e.preventDefault(); activeIndex = Math.max(activeIndex - 1, 0); renderItems(); }
-      else if(e.key === 'Escape'){ closePanel(); }
-      else if(e.key === 'Enter' && activeIndex >= 0 && items[activeIndex]){
-        e.preventDefault();
-        const it = items[activeIndex];
-        closePanel();
-        onPick(it, inputEl);
-      }
+      if(!mine()) return;
+      if(e.key === 'ArrowDown' && !(long && activeIndex < 0 && !e.altKey)){ e.preventDefault(); activeIndex = (activeIndex + 1) % items.length; paintActive(); }
+      else if(e.key === 'ArrowUp' && activeIndex >= 0){ e.preventDefault(); activeIndex--; paintActive(); }
+      else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); muted = true; closePanel(); }
+      else if(e.key === 'Enter' && activeIndex >= 0 && items[activeIndex]){ e.preventDefault(); e.stopImmediatePropagation(); pick(activeIndex); }
     });
-    inputEl.addEventListener('blur', () => setTimeout(() => { if(panel._owner === inputEl) closePanel(); }, 120));
-    window.addEventListener('resize', () => { if(panel._owner === inputEl) positionPanel(); });
-    window.addEventListener('scroll', () => { if(panel._owner === inputEl) positionPanel(); }, true);
+    inputEl.addEventListener('blur', () => { muted = false; clearTimeout(debounceTimer); setTimeout(() => { if(document.activeElement !== inputEl) closePanel(); }, 120); });
+    const follow = () => { if(mine()) positionPanel(); };
+    window.addEventListener('resize', follow);
+    window.addEventListener('scroll', e => { if(e.target !== panel) follow(); }, true);
+    if(window.visualViewport) visualViewport.addEventListener('resize', follow);
   }
 
   // ============================================================
@@ -6225,14 +6241,14 @@
   }
 
   function pushSuggestionRanked(source, q, limit = 10){
-    const starts = [];
-    const contains = [];
+    const starts = [], contains = [], words = [], parts = q.split(/\s+/).filter(Boolean);
     for(const it of source || []){
-      if(!it.search.includes(q)) continue;
-      (it.search.startsWith(q) ? starts : contains).push(it);
-      if(starts.length + contains.length >= limit * 4) break;
+      if(it.search.startsWith(q)) starts.push(it);
+      else if(it.search.includes(q)) contains.push(it);
+      else if(parts.length > 1 && words.length < limit && parts.every(w => it.search.includes(w))) words.push(it);
+      if(starts.length >= limit) break;
     }
-    return starts.concat(contains).slice(0, limit);
+    return starts.concat(contains, words).slice(0, limit);
   }
 
   async function loadSearchSuggestionCache(force = false){
@@ -6284,18 +6300,21 @@
         const bucket = byField.get(fieldKey);
         // Keep a hidden Set on the array while building so identical historic
         // values collapse to the newest occurrence for this exact field only.
-        if(!bucket._seen) bucket._seen = new Set();
+        if(!bucket._seen) bucket._seen = new Map();
         suggestionPrimitiveValues(value).forEach(text => {
           const key = text.toLowerCase();
-          if(bucket._seen.has(key)) return;
-          bucket._seen.add(key);
-          bucket.push({
+          const had = bucket._seen.get(key);
+          if(had){ had.n++; return; }
+          const item = {
+            n: 1,
             kind: label,
             main: text,
             value: text,
             search: key,
             sub: `${catMeta[row.category]?.name || row.category || 'Activity'} · ${timeAgoShort(row.created_at)}`
-          });
+          };
+          bucket._seen.set(key, item);
+          bucket.push(item);
         });
       };
 
@@ -6399,6 +6418,7 @@
         buildQuery: (term) => fetchFieldSpecificSuggestions(label, term),
         mapRows: mapFieldSpecificSuggestions,
         debounceMs: 90,
+        field: label.split('(')[0].trim(),
         onPick: (it, inputEl) => {
           inputEl.value = it.value;
           if(label === 'Lift ID') schedulePostSalesLiftAutofill(inputEl, 0);
@@ -8445,6 +8465,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.72: suggestion list no longer covers the field.' },
     { date:'2027-01-02', summary:'Version 6.71: larger, bolder text on Home.' },
     { date:'2027-01-02', summary:'Version 6.70: permission tree for approval and Access Control.' },
     { date:'2027-01-02', summary:'Version 6.69: dashboard insights, weekly range summary, Inspect buttons all visible.' },
@@ -19904,11 +19925,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=111; // updates since Version 2.0
+  const TOTAL=112; // updates since Version 2.0
   const LOG=[
+    {v:'6.72',date:'2 Jan 2027',notes:['Suggestions while typing open above the field and never cover what you write','They show matched words, how often and when a value was used, and find words in any order','Nothing pops up when there is no match; Esc hides the list']},
     {v:'6.71',date:'2 Jan 2027',notes:['Home: larger, bolder text on the Log a new task bar and the task cards']},
     {v:'6.70',date:'2 Jan 2027',notes:['Permissions are shown as tabs under tabs, when approving a person and in Access Control','Learn & Growth tabs, and the parts inside Team, can be given while approving','Sales, Installation and Production accounts can be approved again']},
-    {v:'6.69',date:'2 Jan 2027',notes:['Dashboard: new Insights card with Work, Problems and Lifts; tap a problem or a lift to see its entries','Weekly activity trend: drag over weeks for a full summary of that time','Team activity cards removed; on computers the category buttons in Inspect all show']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -23078,8 +23099,8 @@ to{opacity:1;transform:none}
     await run(t.animate([{transform:'translateY(-130%)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.9,.25,1.12)',fill:'both'}));
     await new Promise(r=>setTimeout(r,1500));
     if(tapped) return;
-    const a=t.getBoundingClientRect(), c=bell.getBoundingClientRect(), w=a.width, x0=w/2-31;
-    const dx=c.left+c.width/2-(a.left+31), dy=c.top+c.height/2-(a.top+31);
+    const a=t.getBoundingClientRect(), c=bell.getBoundingClientRect(), w=t.offsetWidth, z=w?a.width/w:1, x0=w/2-31;
+    const dx=(c.left+c.width/2-a.left)/z-31, dy=(c.top+c.height/2-a.top)/z-31;
     t.querySelector('span').animate([{opacity:1},{opacity:0}],{duration:160,fill:'both'});
     await run(t.animate([{clipPath:'inset(0 0px 0 0 round 31px)',transform:'translateX(0)'},{clipPath:'inset(0 '+(w-62)+'px 0 0 round 31px)',transform:'translateX('+x0+'px)'}],{duration:380,easing:'cubic-bezier(.6,0,.3,1)',fill:'both'}));
     const o='31px 31px';
@@ -26807,7 +26828,7 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
     if(l.err)return (b?'<div class="lg-ans"><small class="lg-lb2">Closest clause</small><div class="sc"><b>'+e(b.title)+'</b><div>'+e(b.answer)+'</div><div style="margin-top:6px">'+tag(b)+'</div></div></div>':'')+covered(f);
     return '<details class="sc lg-more"><summary><b>Find it in the standards</b> <small>'+n+(n===1?' place':' places')+'</small></summary>'+byStd(f.main.concat(f.also)).map(g=>'<div class="tg">'+e(g[0])+' <small>'+e(NAMES[g[0]])+'</small></div>'+g[1].map(r=>row(r,'t:')).join('')).join('')+'</details>'}
   function paint(move){const t=document.getElementById('wlfTutor');if(!t)return;t.innerHTML=thread();document.getElementById('wlfStdList').innerHTML=result();
-    const v=pane();if(v){v.classList.toggle('tu-on',!!chat.length);const hd=document.querySelector('.topbar');if(hd)v.style.setProperty('--tuTop',Math.max(0,hd.getBoundingClientRect().bottom)+'px')}if(move){const n=t.querySelector('.tu-t.nw');if(n){const y=n.getBoundingClientRect();if(y.top<130||y.top>innerHeight*.55)n.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}}
+    const v=pane();if(v){v.classList.toggle('tu-on',!!chat.length);const hd=document.querySelector('header.topnav');if(hd){const hb=hd.getBoundingClientRect();v.style.setProperty('--tuTop',Math.max(0,hb.bottom/(hd.offsetWidth?hb.width/hd.offsetWidth:1))+'px')}}if(move){const n=t.querySelector('.tu-t.nw');if(n){const y=n.getBoundingClientRect();if(y.top<130||y.top>innerHeight*.55)n.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}}
   /* quiz questions are written and checked by hand, one next to its clause; the closest unused one is taken */
   const used=new Set();
   function quizFor(src){const all=rows.filter(r=>r.qz&&r.qz.length);if(used.size>=all.length)used.clear();const near=(src||[]).map(x=>all.find(r=>r.std===x.std&&(r.clause===x.clause||r.clause.startsWith(x.clause+'.')||x.clause.startsWith(r.clause+'.')))).filter(Boolean);
@@ -27499,6 +27520,20 @@ html body #view-home .wtr .vs{font-size:11px;font-weight:550;color:var(--text-di
   html body #view-home .home-trace-search:not(#_a):not(#_b) button{font-size:14.5px}
 }
 @media(max-width:350px){html body #view-home .wg .cat-count:not(#_a):not(#_b):not(#_c){font-size:11.5px}html body #view-home .wtr .vs{font-size:10px}}
+</style>
+<style id="wlfV134Css">
+/* 6.72: suggestion list while typing */
+html body .suggest-panel{padding:5px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:0 1px 2px rgba(5,12,35,.08),0 14px 34px rgba(5,12,35,.18);box-sizing:border-box;overscroll-behavior:contain;transform-origin:50% 0}
+html body .suggest-panel.up{transform-origin:50% 100%}.suggest-panel.in{animation:sgIn .18s cubic-bezier(.16,1,.3,1)}@keyframes sgIn{from{opacity:0;transform:translateY(-4px)}}.suggest-panel.up.in{animation-name:sgUp}@keyframes sgUp{from{opacity:0;transform:translateY(4px)}}
+html[data-theme="dark"] body .suggest-panel{box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.suggest-head{display:flex;align-items:center;gap:10px;padding:5px 10px 6px;font-size:11.5px;line-height:1.3;color:var(--text-faint)}.suggest-head>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.suggest-head .keys{flex:none}
+.suggest-head kbd{display:inline-block;min-width:16px;padding:0 4px;margin:0 1px;border:1px solid var(--border);border-radius:4px;background:var(--surface-alt);font:600 10.5px/15px 'IBM Plex Sans',sans-serif;text-align:center;color:var(--text-dim)}
+html body .suggest-item{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 10px;border-radius:8px;transition:background .15s}
+html body .suggest-item:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}html body .suggest-item.active{background:color-mix(in srgb,var(--accent) 13%,transparent)}
+html body .suggest-item .main{flex:1;min-width:0;font-size:14px;line-height:1.35;font-weight:500;color:var(--text)}.suggest-item mark{background:none;color:var(--accent);font-weight:700}
+html body .suggest-item .sub{flex:none;max-width:55%;font-size:11.5px;color:var(--text-faint)}.suggest-item .sub b{font-weight:600;color:var(--text-dim)}
+@media(max-width:700px),(pointer:coarse){.suggest-head .keys{display:none}html body .suggest-item{display:block;padding:9px 10px}html body .suggest-item .sub{max-width:none;margin-top:1px;text-align:left}}
+@media(prefers-reduced-motion:reduce){.suggest-panel.in{animation:none}}
 </style>
 </body>
 </html>
