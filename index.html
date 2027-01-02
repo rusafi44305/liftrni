@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.66: 4 panel door for Traction and a planner reminder in the calculator.' },
     { date:'2027-01-02', summary:'Version 6.65: Home weather uses real airport reports for fog and rain.' },
     { date:'2027-01-02', summary:'Version 6.64: Home banner with live weather for your place.' },
     { date:'2027-01-01', summary:'Version 6.63: Standards tutor with direct answers, examples and quizzes.' },
@@ -9948,7 +9949,7 @@
         const peek = el('span', 'pqs-peek', c.rows.length + (c.rows.length > 1 ? ' cabins' : ' cabin'));
         top.append(name, peek, el('i', 'pqs-chev')); card.appendChild(top);
         const more = el('div', 'pqs-more'), inner = el('div', 'pqs-in'); more.appendChild(inner);
-        c.rows.forEach(([pos, txt]) => { const r = el('div', 'pqs-row'); r.append(el('em', '', pos), el('span', '', txt)); inner.appendChild(r); });
+        c.rows.forEach(([pos, txt, doors]) => { const r = el('div', 'pqs-row'); r.append(el('em', '', pos), el('span', '', txt)); if(doors){ const ds = el('div', 'pqs-doors'); doors.forEach(d => { const x = el('div'); x.append(el('small', '', d.panel + ' panel'), el('b', '', d.door + ' mm')); ds.appendChild(x); }); r.appendChild(ds); } inner.appendChild(r); });
         if(c.specs){ const sp = el('div', 'pqs-spec'); c.specs.forEach(([k, v]) => { const d = el('div'); d.append(el('small', '', k), el('b', '', v || '—')); sp.appendChild(d); }); inner.appendChild(sp); }
         else inner.appendChild(el('div', 'pqs-none', c.none));
         card.appendChild(more);
@@ -9964,6 +9965,8 @@
     const row = document.createElement('div'); row.className = 'pqs-act';
     const go = document.createElement('button'); go.type = 'button'; go.className = 'pq-btn pq-main';
     if(solved){
+      const plan = el('div', 'pqs-plan'); plan.setAttribute('role', 'note'); plan.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg><span>Before you confirm, ask the Planner if the material is available.</span>';
+      h.after(plan);
       go.textContent = 'This solves it, no query needed';
       go.onclick = () => { pqsReset(); pqsThanks(); };
       // a solution is shown, but Sales may still need something custom from R&I
@@ -10008,20 +10011,25 @@
       if(pqsOn('pqsP')) set('doorPanel', pqsVal('pqsP'));
       c.calculateCabinSize();
       const failed = !doc.getElementById('errorMessageCabin').classList.contains('hidden');
-      const all = failed ? [] : c.eval('globalAllSolutions');
+      // every door type that fits (2 panel, 4 panel), not only the first one
+      const all = failed ? [] : c.eval('Object.values(panelSols).flatMap(by => Object.values(by).flat())');
       if(!all.length){ tell('The calculator cannot solve this.', [doc.getElementById('errorTextCabin').textContent.trim() || 'No size fits this shaft.'], false); return; }
       // the largest cabin for each capacity and counterweight position
       const best = new Map();
-      all.forEach(x => { const k = x.capacity + '|' + x.position, o = best.get(k); if(!o || x.area > o.area || (x.area === o.area && x.door > o.door)) best.set(k, x); });
+      const doorsOf = x => (x.doors || []).length > 1 ? x.doors.map(d => d.panel + ' panel ' + d.door + ' mm').join(', ') : x.door + ' mm' + (x.panel && x.panel !== '2' ? ' (' + x.panel + ' panel)' : '');
+      all.forEach(x => { const k = x.capacity + '|' + x.position + '|' + (x.panel || ''), o = best.get(k); if(!o || x.area > o.area || (x.area === o.area && x.door > o.door)) best.set(k, x); });
+      // one row per capacity and position: same cabin, each door type with its opening
+      [...best.entries()].forEach(([k, x]) => { const same = [...best.entries()].find(([j, y]) => j < k && y.capacity === x.capacity && y.position === x.position && y.width === x.width && y.depth === x.depth && y.doors);
+        if(same){ if(x.door > Math.max(...same[1].doors.map(d => d.door))) same[1].doors.push({ panel:x.panel, door:x.door }); best.delete(k); } else best.set(k, { ...x, doors:[{ panel:x.panel, door:x.door }] }); });
       const lines = [...best.values()].sort((a, b) => b.capacity - a.capacity).map(x =>
-        x.capacity + ' kg (' + x.persons + ' persons): cabin ' + x.width + ' x ' + x.depth + ' mm, door ' + x.door + ' mm' + (x.panel && x.panel !== '2' ? ' (' + x.panel + ' panel)' : '') + ', counter position: ' + x.position +
+        x.capacity + ' kg (' + x.persons + ' persons): cabin ' + x.width + ' x ' + x.depth + ' mm, door ' + doorsOf(x) + ', counter position: ' + x.position +
         (x.isMotorAvailable ? '' : ', motor & accessories not available') + (x.provisional ? ' (provisional size)' : ''));
       // one card per capacity: the cabins, then the motor, rope, controller and AVR for it
       const caps = new Map(); [...best.values()].sort((a, b) => b.capacity - a.capacity).forEach(x => { if(!caps.has(x.capacity)) caps.set(x.capacity, []); caps.get(x.capacity).push(x); });
       const room = (window.pqsVariant || {})['Machine room'], R = v => window.pqsRoom(v, room);
       const cards = [...caps.values()].map(xs => { const x = xs[0], t = x.techDetails;
         return { head: x.capacity + ' kg', sub: x.persons + ' persons' + (x.provisional ? ' · provisional size' : ''),
-          rows: xs.map(y => [y.position, 'Cabin ' + y.width + ' x ' + y.depth + ' mm · door ' + y.door + ' mm' + (y.panel && y.panel !== '2' ? ' (' + y.panel + ' panel)' : '')]),
+          rows: xs.map(y => [y.position, 'Cabin ' + y.width + ' x ' + y.depth + ' mm' + ((y.doors || []).length > 1 ? '' : ' · door ' + doorsOf(y)), (y.doors || []).length > 1 ? y.doors : null]),
           specs: t ? [['Motor', R(t.power)], ['Rope', R(t.rope) + (t.roping ? ' (' + t.roping + ')' : '')], ['Controller', [t.arkel && 'ARKEL ' + R(t.arkel) + ' KW', t.nice && 'NICE3000+ ' + R(t.nice) + ' KW'].filter(Boolean).join(' · ') || '—'], ['AVR', R(t.avr)]] : null,
           none: trac ? 'Motor and accessories are not available for this speed and brand.' : 'Motor data for this lift type comes from R&I.' }; });
       const withTech = [...lines];
@@ -10040,7 +10048,7 @@
       if(window.wlfKind !== kind) return;
       const was = sel.value; sel.innerHTML = opts.map(([v, t]) => '<option value="' + escapeHtml(v) + '">' + escapeHtml(t) + '</option>').join('');
       if(opts.some(([v]) => v === was)) sel.value = was;
-      lab.hidden = opts.length < 2;
+      lab.hidden = true; // all door types that fit are shown together
       const fields = ((c.getCalcRules().types[kind] || {}).fields) || [], box = document.getElementById('pqsVar'), was2 = window.pqsVariant || {};
       window.pqsVariant = {};
       fields.forEach(f => { const o = f.options || []; window.pqsVariant[f.name] = o.includes(was2[f.name]) ? was2[f.name] : o[0]; });
@@ -19891,11 +19899,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=105; // updates since Version 2.0
+  const TOTAL=106; // updates since Version 2.0
   const LOG=[
+    {v:'6.66',date:'2 Jan 2027',notes:['Calculator: 4 panel center opening door for Traction MR and MRL, shown beside 2 panel when it opens wider','Every solution reminds you to ask the Planner if the material is available']},
     {v:'6.65',date:'2 Jan 2027',notes:['Home banner: fog, mist, haze and rain now come from real airport reports, not only the forecast']},
     {v:'6.64',date:'2 Jan 2027',notes:['Home banner follows the real weather and time of day at your place','Temperature, site tips, forecast and thoughts change by themselves']},
-    {v:'6.63',date:'1 Jan 2027',notes:['Standards tutor: ask a question in Bangla or English and get a direct answer with its clause','Explain simply, worked example and quiz for every answer','Explanations for about 980 clauses, notes, tables and annexes']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -27321,5 +27329,14 @@ function wlfSky(box){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-got>9e5)start()});
 })();
 </script>
+<style id="wlfV128Css">
+/* 6.66: planner note and both door types in the calculator answer */
+#pqsResult .pqs-plan{display:flex;align-items:center;gap:9px;margin:8px 0 10px;padding:9px 12px;border-radius:11px;border:1px solid #E3C27A;border-left:3px solid #C98A1B;background:#FFF8E8;color:#6B4700;font-size:13px;font-weight:600;line-height:1.35;animation:wlfRise .35s ease both}
+#pqsResult .pqs-plan svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="dark"] #pqsResult .pqs-plan{background:#2A2212;border-color:#6B5320;border-left-color:#D9A441;color:#F1D79B}
+#pqsResult .pqs-row>span{text-align:left}
+#pqsResult .pqs-doors{display:flex;gap:6px;margin-top:5px}#pqsResult .pqs-doors>div{flex:1 1 0;display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:5px 9px;border:1px solid var(--border);border-radius:9px}#pqsResult .pqs-doors small{font-size:11px;color:var(--text-dim);white-space:nowrap}#pqsResult .pqs-doors b{font-size:13px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){#pqsResult .pqs-plan{animation:none}}
+</style>
 </body>
 </html>

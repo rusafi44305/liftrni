@@ -1593,6 +1593,8 @@ function doorRules(){ return { floorLimit:9, doorMin:600, doorMax:1200, doorStep
   '2':{active:true,  mult:2,      regular:[100,140], glass:[175,200]},
   '4':{active:false, mult:1.5,    regular:[null,null], glass:[null,null]},
   '6':{active:false, mult:1.3333, regular:[null,null], glass:[null,null]} } }; }
+// Traction MR and MRL also offer 4 panel: opening x 1.5 + the same extra as 2 panel; Home and Hydraulic stay 2 panel only
+function tractionDoors(){ const d=doorRules(); d.panels['4']={active:true, mult:1.5, regular:[100,140], glass:[175,200]}; return d; }
 const TRACTION_GROUPS=()=>[
     sizeGroup('300 to 450 kg', [['300',4,0.79,0.97],['450',5,0.98,1.16],['450',6,1.17,1.30]], [800,1600,800,1600], [700,900,400,null], [400,700,550,700], [730,450], 2000),
     sizeGroup('630 to 800 kg', [['630',7,1.31,1.44],['630',8,1.45,1.66],['800',10,1.73,2.00]], [1000,1600,1000,2000], [700,900,400,null], [400,700,550,700], [730,450], 2000),
@@ -1601,7 +1603,7 @@ const TRACTION_GROUPS=()=>[
 // Home and Hydraulic start from the Traction sizes as demo data, marked provisional, until R&I sets their own in Calculator rules
 const DEMO_GROUPS=()=>TRACTION_GROUPS().map(g=>({...g,name:g.name+' (demo)',provisional:true}));
 const DEFAULT_CALC_RULES={ version:1, types:{
-  traction:{ label:'Traction Lift', active:true, motorData:true, ...doorRules(),
+  traction:{ label:'Traction Lift', active:true, motorData:true, ...tractionDoors(),
     // which door types each capacity may use (only those switched on in the door rules count)
     panelCaps:[{to:630,'2':true,'4':false,'6':false},{to:1600,'2':true,'4':true,'6':false},{to:5000,'2':true,'4':true,'6':true}], limits:{shaftMinW:1500,shaftMaxW:3800,shaftMinD:1200}, groups:TRACTION_GROUPS(),
     // extra choices with their own size logic: one rule set for each choice (MR and MRL start with the same numbers)
@@ -1613,6 +1615,8 @@ const DEFAULT_CALC_RULES={ version:1, types:{
 const CALC_KEY={apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo'};
 let CALC_RULES=clone(DEFAULT_CALC_RULES), liftType='traction';
 const PROVISIONAL_NOTE='These sizes are provisional. Please confirm with Walton Lift R&I before use.';
+const ASK_PLANNER='Before you confirm, ask the Planner if the material is available.';
+const plannerNote=()=>`<p class="wlf-plan" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg><span>${ASK_PLANNER}</span></p>`;
 const NO_MOTOR='Motor &amp; accessories not available for this capacity.';
 const ASK_MOTOR='Motor &amp; accessories will be confirmed by Walton Lift R&amp;I.';
 // motor for any capacity; large ones are kept with the extra motors
@@ -1639,7 +1643,7 @@ function findMaxDoorOpening(shaftWidth, doorType, floorCount, panel, cabinWidth)
   const t=RT(), p=t.panels[panel || activePanels()[0]]; if(!p) return 0;
   const extra=p[doorType==='Regular'?'regular':'glass'][floorCount>t.floorLimit?1:0]; if(extra===null || extra===undefined) return 0;
   for(let door=t.doorMax; door>=t.doorMin && door>0; door-=(t.doorStep||100)){
-    if(door*p.mult+extra<=shaftWidth && (t.doorGap===null || !cabinWidth || door<=cabinWidth-t.doorGap)) return door;
+    if(door*p.mult+extra<=shaftWidth && (+p.mult>=2 || !cabinWidth || door<=cabinWidth) && (t.doorGap===null || !cabinWidth || door<=cabinWidth-t.doorGap)) return door;
   }
   return 0;
 }
@@ -1697,6 +1701,7 @@ function solveCabins(width, depth, floors, doorType, panel, speed, brand){
       }
       if(list.length) byPanel[p]=list;
     }
+    let most=0; Object.keys(byPanel).forEach(p=>{ const top=Math.max(...byPanel[p].map(x=>x.door)); if(top>most) most=top; else delete byPanel[p]; });
     const use=byPanel[panel] ? panel : Object.keys(byPanel)[0];
     if(!use) continue;
     panelSols[capacityKey]=byPanel; out.push(...byPanel[use]);
@@ -1785,10 +1790,10 @@ function calculateCabinSize(){
     summaryHTML += `<div class="capacity-card p-3 sm:p-4 mb-3" data-solution-key="${key}" data-capacity="${cap}">`
       + `<div class="flex items-center justify-between"><h3 class="text-lg font-bold"><span class="capacity-title">${key}</span></h3>`
       + `<svg class="w-6 h-6 transform transition-transform duration-300 rotate-0 capacity-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></div>`
-      + panelButtons(has,panel,cap)
+      + panelButtons(has,panel,cap,p=>Math.max(...panelSols[cap][p].filter(s=>`${s.capacity}kg (${s.persons} persons)`===key).map(s=>s.door)))
       + `<div class="detailed-results hidden mt-3 transition-all duration-300 ease-in-out overflow-hidden" data-solution-content="${key}">${detailedHTML}</div>`
       + `</div>`; });
-  resultsDiv.innerHTML=summaryHTML; resultsDiv.style.display='block'; resultsDiv.scrollIntoView({ behavior:'smooth', block:'start' });
+  resultsDiv.innerHTML=plannerNote()+summaryHTML; resultsDiv.style.display='block'; resultsDiv.scrollIntoView({ behavior:'smooth', block:'start' });
   resultsDiv.querySelectorAll('.wlf-panels button').forEach(b=>b.addEventListener('click',e=>{
     e.stopPropagation();
     const card=b.closest('.capacity-card'), box=card.querySelector('.detailed-results');
@@ -1876,7 +1881,7 @@ function calculateShaftSize(){
   }
   const allowed=panelsFor(foundCapacity);
   if(!allowed.length){ errorText.textContent=`No door type is set for ${foundCapacity}kg. Please ask Walton Lift R&I.`; toggleSupportPrompt('Shaft', true); errorMessageDiv.classList.remove('hidden'); return; }
-  const panel=allowed.includes(chosenPanel('doorPanel2')) ? chosenPanel('doorPanel2') : allowed[0];
+  const panel=allowed[0], others=allowed.slice(1).map(p=>solveShaft(width, depth, floors, doorType, p, group));
   const allSolutions=solveShaft(width, depth, floors, doorType, panel, group);
   const tech=RT().motorData ? motorFor(speed,brand,foundCapacity) : null; const isMotorAvailable=!!tech;
   const displayDepth=(s)=>{ if(s.maxShaftD===null || s.minShaftD===s.maxShaftD) return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm</span>`; return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm to ${s.maxShaftD}mm</span>`; };
@@ -1896,8 +1901,8 @@ function calculateShaftSize(){
   } else { resultsHTML += `<p class="text-red-500 font-semibold text-sm">${RT().motorData ? NO_MOTOR : ASK_MOTOR}</p>`; }
   resultsHTML += `</div>`;
   if(group.provisional) resultsHTML += `<p class="wlf-prov">${PROVISIONAL_NOTE}</p>`;
-  resultsHTML += panelButtons(allowed,panel,foundCapacity);
-  allSolutions.forEach(s=>{
+  allSolutions.forEach((s,i)=>{
+    const doors=[s]; others.forEach(list=>{ if(list[i].door>doors[doors.length-1].door) doors.push(list[i]); });
     const rangeW = (s.minShaftW===s.maxShaftW) ? `${s.minShaftW}mm` : `${s.minShaftW}mm to ${s.maxShaftW}mm`;
     resultsHTML += `<div class="mt-4 p-3 rounded-xl shadow-inner bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">`
       + `<h4 class="text-md font-bold mb-2 text-pink-600 dark:text-pink-400">Counter Position: ${s.position}</h4>`
@@ -1905,12 +1910,11 @@ function calculateShaftSize(){
       + `<li><span class="font-semibold">Required Shaft Width:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${rangeW}</span>`
       + `<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car W ${width}mm + Extra ${s.rule.wMin}mm to ${s.rule.wMax}mm)</p></li>`
       + `<li><span class="font-semibold">Required Shaft Depth:</span> ${displayDepth(s)}<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car D ${depth}mm + Min Extra ${s.rule.dMin}mm${s.cut ? ` + ${s.cut}mm for ${s.panel} panel door` : ''})</p></li>`
-      + `<li><span class="font-semibold">Max Door Opening Possible:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.door ? s.door+'mm' : 'Not possible'}</span><p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Clearance required for ${s.doorType} door)</p></li>`
+      + `<li><span class="font-semibold">Max Door Opening Possible:</span> ${doors.length>1 ? `<span class="wlf-doors">${doors.map(x=>`<span><small>${x.panel} panel</small><b>${x.door ? x.door+'mm' : 'Not possible'}</b></span>`).join('')}</span>` : `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.door ? s.door+'mm' : 'Not possible'}</span>`}<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Clearance required for ${s.doorType} door${doors.filter(x=>x.cut>s.cut).map(x=>`; ${x.panel} panel needs shaft depth from ${x.minShaftD}mm`).join('')})</p></li>`
       + `</ul></div>`;
   });
   resultsHTML += `</div>`;
-  resultsDiv.innerHTML=resultsHTML; resultsDiv.style.display='block'; resultsDiv.scrollIntoView({ behavior:'smooth', block:'start' });
-  resultsDiv.querySelectorAll('.wlf-panels button').forEach(b=>b.onclick=()=>{ document.getElementById('doorPanel2').value=b.dataset.p; calculateShaftSize(); });
+  resultsDiv.innerHTML=plannerNote()+resultsHTML; resultsDiv.style.display='block'; resultsDiv.scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
 // Controller ratings and SDB breaker for the motor summaries; a missing value shows a dash
@@ -1922,9 +1926,9 @@ function newMotorItems(tech,tag,cls){
 }
 
 // 2 / 4 / 6 panel choice, shown only when more than one can be used
-function panelButtons(list,current,cap){
+function panelButtons(list,current,cap,door){
   if(list.length<2) return '';
-  return `<div class="wlf-panels" role="radiogroup" aria-label="Door panels">${list.map(p=>`<button type="button" role="radio" aria-checked="${p===current}" class="${p===current?'on':''}" data-p="${p}">${p} Panel</button>`).join('')}</div>`;
+  return `<div class="wlf-panels" role="radiogroup" aria-label="Door panels">${list.map(p=>`<button type="button" role="radio" aria-checked="${p===current}" class="${p===current?'on':''}" data-p="${p}">${p} Panel${door ? `<small>door ${door(p)} mm</small>` : ''}</button>`).join('')}</div>`;
 }
 
 function getDetailedHTML(selectedCapacityKey, panel){
@@ -2111,6 +2115,13 @@ body.dark .lift-var span,body.dark .lift-var button{color:#d1d1d6} body.dark .li
 .lift-note[hidden],.panel-field[hidden]{display:none}
 </style>
 <style id="wlfPanelBtns">
+.wlf-plan{display:flex;align-items:center;gap:9px;margin:0 0 10px !important;padding:9px 12px;border-radius:11px;border:1px solid #E3C27A;border-left:3px solid #C98A1B;background:#FFF8E8;color:#6B4700;font-size:13px;font-weight:600;line-height:1.35;animation:wlfPlan .35s ease both}
+.wlf-plan svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body.dark .wlf-plan{background:#2A2212;border-color:#6B5320;border-left-color:#D9A441;color:#F1D79B}
+@keyframes wlfPlan{from{opacity:0;transform:translateY(-4px)}}
+.wlf-panels button small{display:block;font-size:11px;font-weight:500;opacity:.85}
+.wlf-doors{display:flex;gap:8px;margin-top:5px}.wlf-doors>span{flex:1 1 0;padding:6px 10px;border:1px solid rgba(120,120,128,.28);border-radius:9px}.wlf-doors small{display:block;font-size:11.5px;opacity:.8}.wlf-doors b{font-size:15px;color:#047857}body.dark .wlf-doors b{color:#34d399}
+@media(prefers-reduced-motion:reduce){.wlf-plan{animation:none}}
 .wlf-panels{display:inline-flex;gap:3px;padding:3px;margin-top:8px;border-radius:11px;background:rgba(120,120,128,.14)}
 .wlf-panels button{border:0;background:transparent;border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:700;color:#6b6b73;cursor:pointer;transition:background .25s,box-shadow .25s,color .25s,transform .12s}
 .wlf-panels button:active{transform:scale(.96)}
