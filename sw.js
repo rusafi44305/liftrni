@@ -25,6 +25,8 @@ self.addEventListener('fetch', (event) => {
 
 // Push notifications (2026-11-26): SAME service worker, no extra scope, no caching.
 const VIEWS = new Set(['home','dashboard','mytasks','search','gantt','chat','notebook','queries','installfb','devfb']);
+// A query or feedback code in the message (SQ-2701-001) opens that exact conversation.
+const codeOf = t => (String(t || '').match(/\b(?:SQ|IF)-\d{4}-\d{3,}\b/) || [''])[0];
 self.addEventListener('push', event => {
   let data={};
   try { data=event.data ? event.data.json() : {}; } catch { data={}; }
@@ -34,7 +36,7 @@ self.addEventListener('push', event => {
   const urgency=data.priority==='urgent'?'URGENT · ':'';
   const opts={body:urgency+body,tag:String(data.id || Date.now()),renotify:false,
     icon:new URL('./wlf-notification-icon.png',self.registration.scope).href,
-    data:{view},requireInteraction:data.priority==='urgent'};
+    data:{view,item:codeOf(body)},requireInteraction:data.priority==='urgent'};
   event.waitUntil((async()=>{
     await self.registration.showNotification(title,opts);
     // Refresh an open website's bell immediately; otherwise it would wait
@@ -53,16 +55,17 @@ self.addEventListener('push', event => {
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const view=VIEWS.has(event.notification.data?.view)?event.notification.data.view:'home';
+  const item=codeOf(event.notification.data?.item);
   event.waitUntil((async()=>{
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     const scope=new URL(self.registration.scope);
     for(const w of windows){
       const u=new URL(w.url);
       if(u.origin===scope.origin&&u.pathname.startsWith(scope.pathname)){
-        await w.focus();w.postMessage({type:'wlf-push-open-view',view});return;
+        await w.focus();w.postMessage({type:'wlf-push-open-view',view,item});return;
       }
     }
-    return self.clients.openWindow(new URL(`./?wlf_push_view=${encodeURIComponent(view)}`,self.registration.scope).href);
+    return self.clients.openWindow(new URL(`./?wlf_push_view=${encodeURIComponent(view)}${item?'&wlf_item='+item:''}`,self.registration.scope).href);
   })());
 });
 self.addEventListener('pushsubscriptionchange', event => {

@@ -8465,6 +8465,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.73: notifications open the query, conversation timeline with reply.' },
     { date:'2027-01-02', summary:'Version 6.72: suggestion list no longer covers the field.' },
     { date:'2027-01-02', summary:'Version 6.71: larger, bolder text on Home.' },
     { date:'2027-01-02', summary:'Version 6.70: permission tree for approval and Access Control.' },
@@ -8742,7 +8743,8 @@
       if(e.data?.type==='wlf-push-delivered')loadNotifications();
       if(e.data?.type==='wlf-push-subscription-changed')check();
       if(e.data?.type==='wlf-push-open-view'&&WLF_PUSH_VIEWS.has(e.data.view)){
-        showView(e.data.view);onViewShown(e.data.view);
+        if(e.data.item&&window.wlfTalkCode) window.wlfTalkCode(e.data.item,e.data.view);
+        else { showView(e.data.view);onViewShown(e.data.view); }
       }
     });
   }
@@ -9520,6 +9522,7 @@
         : '<div class="placeholder-note" style="font-size:12px;">No notifications yet.</div>';
       return;
     }
+    if(window.wlfBell){ window.wlfBell(list,rows,wlfPushRows,partialError); return; }
     const trashIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6M10 10v7M14 10v7"/></svg>`;
     const wlfPushInboxHtml=wlfPushRows.map(n=>`<div class="wlf-notif-row" style="background:${n.read_at?'transparent':'var(--accent-dim)'};">
       <div class="wlf-notif-content" role="button" tabindex="0" onclick="markWlfPushDeliveryRead('${n.id}','${WLF_PUSH_VIEWS.has(n.target_view)?n.target_view:'home'}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
@@ -9733,6 +9736,7 @@
     initWlfPushForUser().catch(()=>{});
     if(wlfPushRequestedView && (wlfPushRequestedView!=='admin' || currentProfile?.role==='superadmin')){
       showView(wlfPushRequestedView); onViewShown(wlfPushRequestedView);
+      const item=new URL(location.href).searchParams.get('wlf_item'); if(item&&window.wlfTalkCode) setTimeout(()=>window.wlfTalkCode(item),300);
     }
     checkOpeningAnnouncementsOnce();
     startTeamPresence();
@@ -9896,40 +9900,23 @@
   }
   ['pqhQ','pqhW','pqhD','pqhB'].forEach(id => document.getElementById(id).addEventListener('input', pqHistory));
   // 6 the whole conversation in one window
-  function pqTalk(id){
-    const q = pqRows.find(x => x.id === id); if(!q) return;
-    let back = document.getElementById('pqModal');
-    if(!back){
-      back = document.createElement('div'); back.id = 'pqModal';
-      back.addEventListener('click', e => { if(e.target === back || e.target.closest('.pqm-x')) back.style.display = 'none'; });
-      document.addEventListener('keydown', e => { if(e.key === 'Escape') back.style.display = 'none'; });
-      document.body.appendChild(back);
-    }
-    const say = (who, when, body, side) => `<div class="pqm-msg ${side}"><b>${escapeHtml(who)}</b><small>${when ? pqWhen(when) : ''}</small><div>${escapeHtml(body)}</div></div>`;
-    const asked = Object.entries(q.answers || {}).filter(([,v]) => v).map(([k,v]) => k + ': ' + v).join('\n');
-    const msgs = [...(q.presales_messages || [])].sort((a,b) => a.created_at.localeCompare(b.created_at))
-      .map(m => say(m.sender_name, m.created_at, m.body, m.sender_name === q.sales_name ? 'sales' : 'rni')).join('');
-    back.innerHTML = `<div class="pqm-box" role="dialog" aria-modal="true"><div class="pqm-head"><b><span class="wlf-code">${escapeHtml(q.code || '#' + q.serial)}</span> ${escapeHtml(q.project_name)}</b><button type="button" class="pq-btn pqm-x">Close</button></div>
-      <div class="pqm-body">${say(q.sales_name, q.created_at, asked || q.project_name, 'sales')}${q.calc_summary ? say('Calculator check', '', q.calc_summary, 'calc') : ''}${msgs}${q.solution ? say((q.assigned_name || 'R&I') + ' · Solution', q.finished_at, q.solution, 'rni') : ''}</div></div>`;
-    back.style.display = 'flex';
-  }
+  function pqTalk(id){ window.wlfTalk('sales', id); }
   function pqItem(q){
     const label = { waiting:'Waiting', working:'R&I working', clarify:'Question for sales', done:'Solved', cancelled:'Cancelled' }[q.status];
     const mine = q.assigned_to === currentUser.id, open = q.status === 'working' || q.status === 'clarify';
     const answers = Object.entries(q.answers || {}).filter(([,v]) => v).map(([k,v]) => `<div class="pq-pre"><b>${escapeHtml(k)}:</b> ${escapeHtml(String(v))}</div>`).join('');
     const btn = (text, call, main) => `<button type="button" class="pq-btn ${main?'pq-main':''}" onclick="${call}">${text}</button>`;
-    const box = hint => `<textarea id="pqT${q.id}" rows="3" placeholder="${hint}"></textarea>`;
     let actions = '';
     if(pqIsMech() && q.status === 'waiting') actions = btn('Receive', `pqAct('presales_receive','${q.id}')`, true);
-    else if(pqIsMech() && mine && open) actions = box('Your question to sales, or the final solution') + btn('Ask sales', `pqSendText('presales_message','${q.id}')`) + btn('Accept and agree', `pqSendText('presales_finish','${q.id}')`, true);
-    else if(pqIsSales() && q.status === 'clarify') actions = box('Your reply') + btn('Send reply', `pqSendText('presales_message','${q.id}')`, true);
+    else if(pqIsMech() && mine && open) actions = btn('Ask or give the solution', `pqTalk('${q.id}')`, true);
+    else if(pqIsSales() && q.status === 'clarify') actions = btn('Reply to R&I', `pqTalk('${q.id}')`, true);
     else if(pqIsSales() && q.status === 'waiting') actions = btn('Cancel query', `pqAct('presales_cancel','${q.id}')`);
     const times = q.status === 'done' ? (window.wlfSeeWait && !wlfSeeWait() ? `<div class="pq-meta">Solved in ${pqMins(q.work_minutes)} (office hours)</div>` : `<div class="pq-meta">Waited ${pqMins(q.waiting_minutes)} · handled in ${pqMins(q.work_minutes)} (office hours)</div>`) : '';
     const reqType = (q.answers || {})['Request type'], wantsPrice = reqType === 'Price (BOM)', wantsLayout = reqType === 'Draft layout';
     if(wantsPrice && pqIsSales() && q.status !== 'cancelled') actions += btn('✉ Send price mail', `wlfPriceMailFor('${q.id}')`);
     if(wantsLayout && pqIsSales() && q.status !== 'cancelled') actions += btn('✉ Send layout mail', `wlfPriceMailFor('${q.id}')`);
     return wlfRow(q, wantsPrice ? label + ' · 💰 Price' : wantsLayout ? label + ' · 📐 Layout' : label, q.sales_name, open ? (window.wlfMin||{})['sales-'+q.serial] : null, `${answers}${q.calc_summary ? `<details><summary>Calculator check</summary><div class="pq-pre">${escapeHtml(q.calc_summary)}</div></details>` : ''}
-      <div><button type="button" class="pq-btn" onclick="pqTalk('${q.id}')">💬 Conversation${(q.presales_messages || []).length ? ' (' + q.presales_messages.length + ')' : ''}</button></div>${q.solution ? `<div class="pq-pre"><b>✅ Solution:</b> ${escapeHtml(q.solution)}</div>` : ''}${times}
+      <div><button type="button" class="pq-btn" onclick="pqTalk('${q.id}')">Conversation${(q.presales_messages || []).length ? ' (' + q.presales_messages.length + ')' : ''}</button></div>${q.solution ? `<div class="pq-pre"><b>✅ Solution:</b> ${escapeHtml(q.solution)}</div>` : ''}${times}
       <div style="margin-top:8px;">${actions}</div>${wlfBoss('presales', q)}`);
   }
   async function pqAct(fn, id, extra){
@@ -9938,14 +9925,6 @@
     pqLastList = '';
     pqRefresh();
     return !error;
-  }
-  async function pqSendText(fn, id){
-    const box = document.getElementById('pqT' + id), text = box.value.trim();
-    if(!text){ alert('Write something first.'); return; }
-    if(fn === 'presales_finish' && !confirm('Accept and close this query with what you wrote as the solution?')) return;
-    if(await pqAct(fn, id, fn === 'presales_finish' ? { p_solution: text } : { p_body: text })){
-      const again = document.getElementById('pqT' + id); if(again) again.value = '';
-    }
   }
   function pqToggleCalc(){
     const frame = document.getElementById('pqCalc'), show = frame.style.display === 'none';
@@ -19280,13 +19259,13 @@ function wlfMotorUpdate(head, frame){
     const label={waiting:'Waiting',working:'R&amp;I working',clarify:'Question for installation',done:'Solved',cancelled:'Cancelled'}[q.status];
     const mine=q.assigned_to===currentUser.id, open=q.status==='working'||q.status==='clarify';
     const answers=Object.entries(q.answers||{}).filter(([,v])=>v).map(([k,v])=>`<div class="pq-pre"><b>${esc(k)}:</b> ${esc(v)}</div>`).join('');
-    const thread=[...(q.installfb_messages||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(m=>`<div class="pq-pre">💬 <b>${esc(m.sender_name)}:</b> ${esc(m.body)}</div>`).join('');
+    const talk=(text,main)=>`<button type="button" class="pq-btn ${main?'pq-main':''}" onclick="wlfTalk('install','${esc(q.id)}')">${text}</button>`;
+    const thread=`<div>${talk('Conversation'+((q.installfb_messages||[]).length?' ('+q.installfb_messages.length+')':''))}</div>`;
     const btn=(text,fn,main)=>`<button type="button" class="pq-btn ${main?'pq-main':''}" data-fn="${fn}" data-id="${esc(q.id)}">${text}</button>`;
-    const box=hint=>`<textarea id="ifT${esc(q.id)}" rows="3" placeholder="${hint}"></textarea>`;
     let actions='';
     if(rni() && q.status==='waiting') actions=btn('Accept','installfb_receive',true);
-    else if(rni() && mine && open) actions=box('Your question, or the final solution')+btn('Ask back','installfb_message')+btn('Submit solution','installfb_finish',true);
-    else if(installer() && q.status==='clarify') actions=box('Your reply')+btn('Send reply','installfb_message',true);
+    else if(rni() && mine && open) actions=talk('Ask or give the solution',true);
+    else if(installer() && q.status==='clarify') actions=talk('Reply to R&amp;I',true);
     else if(installer() && q.status==='waiting') actions=btn('Cancel','installfb_cancel');
     const running=open && minutes!=null?`<div class="if-time">${mins(minutes)} <small>since accepted, office hours</small></div>`:'';
     const times=q.status==='done'?`<div class="pq-meta">Waited ${mins(q.waiting_minutes)} · handled in ${mins(q.work_minutes)} (office hours)</div>`:'';
@@ -19319,10 +19298,6 @@ function wlfMotorUpdate(head, frame){
   $('ifList').onclick=async e=>{
     const b=e.target.closest('button[data-fn]'); if(!b) return;
     const fn=b.dataset.fn, id=b.dataset.id, args={p_id:id};
-    if(fn==='installfb_message'||fn==='installfb_finish'){
-      const text=$('ifT'+id).value.trim(); if(!text){ alert('Write something first.'); return; }
-      if(fn==='installfb_finish'){ if(!confirm('Submit this as the solution and close it?')) return; args.p_solution=text; } else args.p_body=text;
-    }
     b.disabled=true;
     const { error }=await sb.rpc(fn,args);
     if(error){ alert(error.message); b.disabled=false; }
@@ -19465,16 +19440,6 @@ function wlfMotorUpdate(head, frame){
   button .wlf-badge[hidden]{display:none !important;}
   #pqHist{margin-top:18px;border-top:1px solid var(--border,#d7dfe4);padding-top:12px;}
   #pqHist label{font-size:12px;}
-  #pqModal{position:fixed;inset:0;z-index:100000;background:rgba(10,20,35,.55);display:none;align-items:center;justify-content:center;padding:14px;}
-  .pqm-box{background:var(--surface,#fff);color:var(--text,#111);border-radius:16px;width:min(620px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;}
-  .pqm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border,#d7dfe4);}
-  .pqm-body{overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;}
-  .pqm-msg{max-width:85%;padding:9px 12px;border-radius:12px;border:1px solid var(--border,#d7dfe4);font-size:13px;line-height:1.5;}
-  .pqm-msg div{white-space:pre-wrap;overflow-wrap:anywhere;}
-  .pqm-msg small{margin-left:8px;opacity:.6;}
-  .pqm-msg.sales{align-self:flex-start;}
-  .pqm-msg.rni{align-self:flex-end;background:rgba(36,80,154,.10);}
-  .pqm-msg.calc{align-self:center;border-style:dashed;}
   button{transition:transform .08s ease, opacity .15s ease;}
   button:active:not(:disabled){transform:scale(.97);}
   button.wlf-loading{position:relative;}
@@ -19925,11 +19890,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=112; // updates since Version 2.0
+  const TOTAL=113; // updates since Version 2.0
   const LOG=[
+    {v:'6.73',date:'2 Jan 2027',notes:['Tap a notification and the exact sales query or feedback opens','Conversation is a timeline with the reply box inside it','Notification list: one card for each query, with Receive and Reply on the card']},
     {v:'6.72',date:'2 Jan 2027',notes:['Suggestions while typing open above the field and never cover what you write','They show matched words, how often and when a value was used, and find words in any order','Nothing pops up when there is no match; Esc hides the list']},
     {v:'6.71',date:'2 Jan 2027',notes:['Home: larger, bolder text on the Log a new task bar and the task cards']},
-    {v:'6.70',date:'2 Jan 2027',notes:['Permissions are shown as tabs under tabs, when approving a person and in Access Control','Learn & Growth tabs, and the parts inside Team, can be given while approving','Sales, Installation and Production accounts can be approved again']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -20032,8 +19997,9 @@ window.wlfBoss=function(kind,q){
     let box=document.getElementById('wlfToasts'); if(!box){ box=document.createElement('div'); box.id='wlfToasts'; box.setAttribute('role','status'); document.body.appendChild(box); }
     const t=document.createElement('button'); t.type='button'; t.textContent='🔔 '+text;
     const view=/development/i.test(text)?'devfb':/feedback/i.test(text)?'installfb':/quer/i.test(text)?'queries':null;
-    if(window.wlfNote&&window.wlfNote(text,view?()=>{ showView(view); onViewShown(view); }:null)) return;
-    t.onclick=()=>{ t.remove(); if(view){ showView(view); onViewShown(view); } };
+    const code=window.wlfCodeOf&&wlfCodeOf(text), go=code?()=>wlfTalkCode(code):view?()=>{ showView(view); onViewShown(view); }:null;
+    if(window.wlfNote&&window.wlfNote(text,go)) return;
+    t.onclick=()=>{ t.remove(); if(go) go(); };
     box.appendChild(t); while(box.children.length>3) box.firstChild.remove();
     setTimeout(()=>t.remove(),9000);
   }
@@ -20054,7 +20020,7 @@ window.wlfBoss=function(kind,q){
     if(channel) sb.removeChannel(channel);
     channel=null; owner=id; if(!id) return;
     channel=sb.channel('wlf-live-'+id)
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+id},p=>{ toast(p.new.message); loadNotifications(); later(); })
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+id},p=>{ toast(p.new.message); loadNotifications(); later(); window.wlfTalkPing&&wlfTalkPing(); })
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'wlf_push_deliveries',filter:'user_id=eq.'+id},p=>pushArrived(p.new));
     ['presales_queries','presales_messages','installfb_items','installfb_messages'].forEach(table=>channel.on('postgres_changes',{event:'*',schema:'public',table},later));
     channel.subscribe();
@@ -21293,7 +21259,9 @@ window.wlfBoss=function(kind,q){
     }
   }
   const open=(view,then)=>{ window.showView(view); window.onViewShown(view); if(then) setTimeout(then,450); };
-  function openItem(cfg,id){
+  window.wlfSeekItem=(view,id)=>seekItem({view},id);
+  function openItem(cfg,id){ if(window.wlfTalk) window.wlfTalk(cfg.view==='installfb'?'install':'sales',id); else seekItem(cfg,id); }
+  function seekItem(cfg,id){
     open(cfg.view); let n=0;
     (function seek(){ const el=document.querySelector('#view-'+cfg.view+' .pq-item[data-id="'+CSS.escape(id)+'"]');
       if(!el){ if(++n<40) setTimeout(seek,150); return; }
@@ -27535,5 +27503,206 @@ html body .suggest-item .sub{flex:none;max-width:55%;font-size:11.5px;color:var(
 @media(max-width:700px),(pointer:coarse){.suggest-head .keys{display:none}html body .suggest-item{display:block;padding:9px 10px}html body .suggest-item .sub{max-width:none;margin-top:1px;text-align:left}}
 @media(prefers-reduced-motion:reduce){.suggest-panel.in{animation:none}}
 </style>
+<style id="wlfV135Css">
+/* 6.73: conversation window (timeline with the reply box inside) and the notification list */
+#pqModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(8,14,28,.55);animation:wtFade .2s}@keyframes wtFade{from{opacity:0}}
+.wt{width:min(600px,100%);height:min(780px,calc(100dvh / var(--wlfz,1) - 28px));display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:var(--surface-alt,#F4F6FB);color:var(--text);box-shadow:0 24px 70px rgba(5,12,35,.35);font-size:14px;line-height:1.5;animation:wtIn .34s cubic-bezier(.16,1,.3,1)}@keyframes wtIn{from{opacity:0;transform:translateY(22px) scale(.985)}}
+.wt svg,.wnl svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wt-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--border)}.wt-h>div{flex:1;min-width:0}.wt-h h3{margin:0;font:700 19px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wt-h small{display:block;font-size:12.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .wt .wt-i{display:grid;place-items:center;width:36px;height:36px;min-width:0;min-height:0;padding:0;margin:0;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text-dim);cursor:pointer;flex:none;transition:background .2s}html body .wt .wt-i:hover{background:var(--surface-alt)}
+.wt-tg{flex:none;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:650;color:var(--tc);background:color-mix(in srgb,var(--tc) 13%,var(--surface))}
+.wt-b{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 10px;scrollbar-width:thin}
+.wt-e{position:relative;padding:0 0 16px 28px;--dc:var(--accent)}.wt-e::before{content:'';position:absolute;left:5px;top:10px;bottom:-8px;width:2px;background:var(--border)}.wt-e:last-child::before{display:none}.wt-e::after{content:'';position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:var(--dc);box-shadow:0 0 0 3px var(--surface-alt,#F4F6FB)}
+.wt-e.ok{--dc:#1E8A5A}.wt-e.nx{--dc:#D98324}.wt-e.nx::after{animation:wtDot 1.8s ease-out infinite}@keyframes wtDot{0%{box-shadow:0 0 0 3px var(--surface-alt),0 0 0 3px #D98324}70%,100%{box-shadow:0 0 0 3px var(--surface-alt),0 0 0 11px transparent}}
+.wt-e.add{animation:wtAdd .45s cubic-bezier(.16,1,.3,1)}@keyframes wtAdd{from{opacity:0;transform:translateY(14px)}}
+.wt-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.wt-t b{font-weight:650}.wt-t span{font-size:12.5px;color:var(--text-dim)}.wt-t em{font-style:normal;font-size:12.5px;font-weight:600;color:#A35E0C}html[data-theme="dark"] .wt-t em{color:#F0B15E}
+.wt-c{position:relative;margin-top:5px;padding:10px 13px;border:1px solid var(--border);border-radius:13px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content;max-width:100%}.wt-e.me .wt-c{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:color-mix(in srgb,var(--accent) 26%,var(--border))}.wt-e.nw .wt-c{border-color:#D98324;box-shadow:0 0 0 1px #D98324}.wt-e.sol .wt-c{border-color:#1E8A5A;background:color-mix(in srgb,#1E8A5A 8%,var(--surface));width:100%;padding-right:46px}
+html body .wt .wt-cp{position:absolute;right:7px;top:7px;width:30px;height:30px;border-radius:8px}
+.wt-d{width:100%;white-space:normal}.wt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px 14px}.wt-g div{min-width:0;font-size:12px;line-height:1.35;color:var(--text-dim)}.wt-g b{display:block;font-size:14px;font-weight:600;color:var(--text);overflow-wrap:anywhere}.wt-g .w{grid-column:1/-1}.wt-g .w b{font-weight:500;white-space:pre-wrap}
+.wt-m{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.16,1,.3,1)}.wt-m>div{overflow:hidden;min-height:0}.wt-m.on{grid-template-rows:1fr}.wt-m .wt-g{padding-top:9px}.wt-m pre{margin:9px 0 0;font:500 13px/1.55 'IBM Plex Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.wt-l{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:9px}html body .wt .wt-l button{width:auto;min-width:0;min-height:0;margin:0;padding:3px 0;border:0;background:none;box-shadow:none;color:var(--accent);font:600 13px/1.4 'IBM Plex Sans',sans-serif;cursor:pointer}
+.wt-f{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
+.wt-sg{position:relative;display:flex;padding:3px;margin-bottom:9px;border-radius:11px;background:var(--surface-alt,#EDF0F6)}.wt-sg::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:8px;background:var(--surface);box-shadow:0 1px 4px rgba(5,12,35,.18);transition:transform .28s cubic-bezier(.16,1,.3,1)}.wt-sg.r::before{transform:translateX(100%)}
+html body .wt .wt-sg button{position:relative;flex:1;width:auto;min-width:0;min-height:36px;margin:0;padding:6px;border:0;background:none;box-shadow:none;color:var(--text-dim);font:600 13.5px/1.3 'IBM Plex Sans',sans-serif;cursor:pointer}html body .wt .wt-sg button[aria-pressed=true]{color:var(--text)}
+.wt-q{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 9px;padding:0 14px}@media(min-width:701px){.wt-q{flex-wrap:wrap}}
+html body .wt .wt-q button{flex:none;width:auto;min-width:0;min-height:0;margin:0;padding:5px 12px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));border-radius:99px;background:none;box-shadow:none;color:var(--accent);font:600 12.5px/1.4 'IBM Plex Sans',sans-serif;cursor:pointer;transition:background .2s}html body .wt .wt-q button:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.wt-in{display:flex;align-items:flex-end;gap:8px}html body .wt .wt-in textarea{flex:1;min-width:0;width:auto;height:44px;min-height:44px;max-height:150px;margin:0;padding:10px 13px;resize:none;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text);font:500 15px/1.5 'IBM Plex Sans',sans-serif;box-sizing:border-box}
+html body .wt .wt-go{width:auto;min-width:46px;height:44px;min-height:44px;margin:0;padding:0 13px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:13px;background:#24509A;color:#fff;font:650 14px/1 'IBM Plex Sans',sans-serif;cursor:pointer;box-shadow:none;transition:background .2s,opacity .2s,transform .12s;white-space:nowrap}html body .wt .wt-go:active{transform:scale(.97)}html body .wt .wt-go:disabled{opacity:.45;cursor:default}html body .wt .wt-go.ok{background:#1A7A50}html body .wt .wt-go.full{width:100%}
+.wt-no{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--text-dim)}.wt-er{margin:0 0 8px;font-size:13px;color:var(--red)}
+.wt-ld{margin:auto;color:var(--text-dim)}
+@media(max-width:600px){#pqModal{padding:0;align-items:flex-end}.wt{width:100%;height:calc(100dvh / var(--wlfz,1) - 34px);border-radius:20px 20px 0 0}}
+/* notification list */
+html body #notifPanel:not(#_a){width:400px !important;max-width:none;max-height:min(620px,calc(100dvh / var(--wlfz,1) - 90px)) !important;padding:10px !important;overscroll-behavior:contain;scrollbar-width:thin}
+@media(max-width:700px){html body #notifPanel:not(#_a){width:calc(100vw - 20px) !important;right:var(--npR,0px) !important}}
+html body #notifPanel .wlf-notif-header-action{font-size:12.5px;min-height:0}html body #notifPanel>div:first-child>div:first-child{font-size:16px !important}
+.wnl{display:flex;flex-direction:column;gap:7px}.wnl .dy{margin:7px 3px 0;font-size:12.5px;font-weight:600;color:var(--text-dim)}
+.wnl .n{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:0 11px;padding:11px 10px 11px 11px;border:1px solid var(--border);border-radius:14px;background:var(--surface);transition:border-color .2s,background .2s,opacity .25s,transform .25s}.wnl .n.u{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 6%,var(--surface))}.wnl .n.go{opacity:0;transform:translateX(24px)}
+.wnl .tap{cursor:pointer}.wnl .n:has(.tap:hover){border-color:var(--accent)}.wnl .d{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--nc);background:color-mix(in srgb,var(--nc) 13%,var(--surface))}
+.wnl .g{min-width:0}.wnl .g b{display:block;font-size:14px;line-height:1.35;font-weight:650;color:var(--text);overflow-wrap:anywhere}.wnl .n:not(.u) .g b{font-weight:600}.wnl .g p{margin:1px 0 0;font-size:13px;line-height:1.45;color:var(--text-dim);overflow-wrap:anywhere}.wnl .g p.q{margin-top:4px;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wnl .e{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}.wnl time{font-size:12px;color:var(--text-dim);white-space:nowrap}html body .wnl .rm{width:30px;height:28px;min-width:0;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--text-faint);cursor:pointer}html body .wnl .rm:hover{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}.wnl .rm svg{width:15px;height:15px}
+.wnl .ac{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}html body .wnl .ac button{width:auto;min-width:0;min-height:34px;margin:0;padding:5px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:none;color:var(--text);font:600 13px/1.3 'IBM Plex Sans',sans-serif;cursor:pointer}html body .wnl .ac button.p{background:#24509A;border-color:#24509A;color:#fff}html body .wnl .ac button:disabled{opacity:.5}
+.wnl .rp{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.16,1,.3,1)}.wnl .rp>div{overflow:hidden;min-height:0;display:flex;gap:7px;align-items:flex-end}.wnl .rp.on{grid-template-rows:1fr}html body .wnl .rp textarea{flex:1;min-width:0;height:42px;min-height:42px;margin:9px 0 0;padding:9px 12px;resize:none;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font:500 14px/1.5 'IBM Plex Sans',sans-serif;box-sizing:border-box}html body .wnl .rp button{width:42px;height:42px;min-width:0;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:11px;background:#24509A;color:#fff;cursor:pointer;box-shadow:none}
+@media(prefers-reduced-motion:reduce){#pqModal,.wt,.wt-e,.wt-e::after{animation:none !important}.wt *,.wnl *{transition:none !important}}
+</style>
+<script id="wlfV135Js">
+(function(){
+  const $=id=>document.getElementById(id), esc=s=>escapeHtml(String(s==null?'':s)), sv=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+  const IC={ talk:sv('<path d="M4 5h16v11H9l-5 4z"/>'), tool:sv('<path d="M14.5 6.500a4 4 0 0 0 5 5L10.500 20.500l-7-7 9-9z" transform="translate(1 -.5) scale(.92)"/>'), ok:sv('<path d="M5 12.500 10 17 19 7.500"/>'), note:sv('<path d="M6 4h12v16H6zM9 9h6M9 13h4"/>'), bell:sv('<path d="M6 17V10a6 6 0 0 1 12 0v7l1.500 1.500h-15zM10 21h4"/>'), day:sv('<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4"/>'), x:sv('<path d="M6 6l12 12M18 6 6 18"/>'), list:sv('<path d="M8 7h11M8 12h11M8 17h11M4.500 7h.01M4.500 12h.01M4.500 17h.01"/>'), send:sv('<path d="M5 12h13M13 6l6 6-6 6"/>'), copy:sv('<path d="M9 9h10v11H9zM5 15V4h10"/>'), bin:sv('<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7M10 11v5M14 11v5"/>'), lock:sv('<path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/>') };
+  const K={
+    sales:{ t:'presales_queries', m:'presales_messages', own:'sales_id', by:'sales_name', fn:'presales_', view:'queries', they:'Sales', noun:'query', mine:()=>pqIsMech(), take:'Receive this query',
+      ask:['Need pit depth and headroom','Need the shaft drawing','Please confirm the number of stops'], sol:['Layout is sent by mail','The calculator result is fine for this shaft'] },
+    install:{ t:'installfb_items', m:'installfb_messages', own:'sender_id', by:'sender_name', fn:'installfb_', view:'installfb', they:'Installation', noun:'feedback', mine:()=>!!currentProfile&&currentProfile.role!=='sales', take:'Accept this feedback',
+      ask:['Please send a photo','Please send the measurement','Which floor is this on?'], sol:['Drawing is corrected and sent','Please adjust it at site as discussed'] } };
+  const BACK=['I will share it soon','It is sent by mail'];
+  window.wlfCodeOf=t=>(String(t||'').match(/\b(?:SQ|IF)-\d{4}-\d{3,}\b/)||[''])[0];
+  const when=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const office=m=>m==null?'':m<60?m+' min':Math.floor(m/60)+'h '+m%60+'m';
+  const get=(k,col,v)=>sb.from(K[k].t).select('*, '+K[k].m+'(sender_name, body, created_at)').eq(col,v).maybeSingle();
+
+  // ---- the window
+  let T=null, timer=null; const drafts={};
+  function shell(){
+    let b=$('pqModal'); if(b) return b;
+    b=document.createElement('div'); b.id='pqModal'; document.body.appendChild(b);
+    b.addEventListener('pointerdown',e=>{ if(e.target===b) shut(); });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&b.style.display!=='none'&&b.style.display) shut(); });
+    return b;
+  }
+  function shut(){ const b=$('pqModal'); if(b) b.style.display='none'; }
+  const isOpen=()=>!!T&&$('pqModal')&&$('pqModal').style.display==='flex';
+  const seenKey=()=>'wlfTalkSeen:'+(currentUser?currentUser.id:'');
+  const seen=()=>{ try{ return JSON.parse(localStorage.getItem(seenKey()))||{}; }catch(e){ return {}; } };
+  function saveSeen(q,n){ try{ const s=seen(); s[q.id]=n; const k=Object.keys(s); if(k.length>200) delete s[k[0]]; localStorage.setItem(seenKey(),JSON.stringify(s)); }catch(e){} }
+
+  window.wlfTalk=async function(kind,id,opt){ return start(kind,'id',id,opt); };
+  window.wlfTalkCode=async function(code,view){ return start(String(code).startsWith('IF')?'install':'sales','code',code,{}); };
+  async function start(kind,col,v,opt){
+    const np=$('notifPanel'); if(np) np.style.display='none';
+    const b=shell(); T={ kind, q:null, mode:'ask', sig:'', first:true }; const me=T;
+    b.innerHTML='<div class="wt" role="dialog" aria-modal="true" aria-label="Conversation"><div class="wt-ld">Loading…</div></div>'; b.style.display='flex';
+    const { data, error }=await get(kind,col,v); if(T!==me) return;
+    if(error||!data){ b.firstChild.innerHTML='<div class="wt-h"><div><h3>'+(error?'Could not load it':'Not available')+'</h3></div><button type="button" class="wt-i" data-a="x" aria-label="Close">'+IC.x+'</button></div><div class="wt-ld">'+esc(error?error.message:'It was removed, or it is not open for your account.')+'</div>'; return; }
+    T.q=data; T.old=seen()[data.id]; build(); if(opt&&opt.type) T.box&&T.box.focus();
+    readFor(data.code);
+    clearInterval(timer); timer=setInterval(()=>{ if(!isOpen()){ clearInterval(timer); return; } if(document.visibilityState==='visible') pull(); },15000);
+  }
+  window.wlfTalkPing=()=>{ if(isOpen()) pull(); };
+  async function pull(){ const me=T; if(!me||!me.q) return; const { data }=await get(me.kind,'id',me.q.id); if(T!==me||!data) return; me.q=data; draw(); foot(); }
+  async function readFor(code){ if(!code) return; const { data }=await sb.from('notifications').select('id').eq('user_id',currentUser.id).eq('read',false).like('message','%'+code+'%'); if(data&&data.length){ await sb.from('notifications').update({read:true}).in('id',data.map(x=>x.id)); loadNotifications(); } }
+
+  const role=()=>{ const q=T.q, k=K[T.kind], uid=currentUser.id; return { asker:q[k.own]===uid, holder:q.assigned_to===uid, canTake:q.status==='waiting'&&q[k.own]!==uid&&k.mine() }; };
+  function build(){
+    const q=T.q, w=$('pqModal').firstChild;
+    w.innerHTML='<div class="wt-h"><div><h3>'+esc(q.project_name)+'</h3><small>'+esc(q.code||'#'+q.serial)+' · '+esc(q[K[T.kind].by])+'</small></div><span class="wt-tg"></span><button type="button" class="wt-i" data-a="list" title="Open in the list" aria-label="Open in the list">'+IC.list+'</button><button type="button" class="wt-i" data-a="x" aria-label="Close">'+IC.x+'</button></div><div class="wt-b"></div><div class="wt-f"></div>';
+    T.body=w.querySelector('.wt-b'); T.foot=w.querySelector('.wt-f'); T.n=0; T.fsig=null; draw(); foot();
+  }
+  const ev=(cls,title,who,extra,card,key)=>({ key, h:'<div class="wt-t"><b>'+title+'</b><span>'+who+'</span>'+(extra?'<em>'+extra+'</em>':'')+'</div>'+(card||''), cls });
+  function detail(q){
+    const a=Object.entries(q.answers||{}).filter(([,v])=>v!=null&&String(v).trim()!==''), cell=([k,v])=>'<div class="'+(String(v).length>34?'w':'')+'">'+esc(k)+'<b>'+esc(v)+'</b></div>';
+    const short=a.filter(([,v])=>String(v).length<=34), top=short.slice(0,6), rest=a.filter(x=>!top.includes(x));
+    if(!a.length&&!q.calc_summary) return '';
+    return '<div class="wt-c wt-d">'+(top.length?'<div class="wt-g">'+top.map(cell).join('')+'</div>':'')+(rest.length?'<div class="wt-m'+(T.o1||!top.length?' on':'')+'" data-m="o1"><div><div class="wt-g">'+rest.map(cell).join('')+'</div></div></div>':'')+(q.calc_summary?'<div class="wt-m'+(T.o2?' on':'')+'" data-m="o2"><div><pre>'+esc(q.calc_summary)+'</pre></div></div>':'')+
+      ((rest.length&&top.length)||q.calc_summary?'<div class="wt-l">'+(rest.length&&top.length?'<button type="button" data-o="o1">'+(T.o1?'Show less':'Show '+rest.length+' more')+'</button>':'')+(q.calc_summary?'<button type="button" data-o="o2">'+(T.o2?'Hide calculator check':'Calculator check')+'</button>':'')+'</div>':'')+'</div>';
+  }
+  function draw(){
+    const q=T.q, k=K[T.kind], r=role(), L=[], wait=!window.wlfSeeWait||wlfSeeWait(), they=q[k.by], msgs=[...(q[k.m]||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at));
+    if(T.old==null&&T.first){ const e=msgs[msgs.length-1]; T.old=e&&(e.sender_name===they?!r.asker:!r.holder)&&(r.asker||r.holder)&&q.status!=='done'?msgs.length-1:msgs.length; }
+    const sig=JSON.stringify([q.status,msgs.length,q.assigned_to,q.solution]); if(sig===T.sig) return; T.sig=sig;
+    L.push(ev('ok',T.kind==='sales'?'Query sent':'Feedback sent',(r.asker?'You':esc(they))+' · '+when(q.created_at),'',detail(q),'s'));
+    if(q.received_at) L.push(ev('ok','Received',(r.holder?'You':esc(q.assigned_name||'R&I'))+' · '+when(q.received_at),wait&&q.waiting_minutes!=null?'waited '+office(q.waiting_minutes):'','','r'));
+    msgs.forEach((m,i)=>{ const from=m.sender_name===they, mine=from?r.asker:r.holder; L.push(ev((mine?'me ':'')+(!mine&&T.old!=null&&i>=T.old?'nw':''),from?'Answer':'Question',(mine?'You':esc(m.sender_name))+' · '+when(m.created_at),'','<div class="wt-c">'+esc(m.body)+'</div>','m'+i)); });
+    if(q.status==='done') L.push(ev('ok sol','Solution',(r.holder?'You':esc(q.assigned_name||'R&I'))+' · '+when(q.finished_at),q.work_minutes!=null?'solved in '+office(q.work_minutes):'','<div class="wt-c">'+esc(q.solution)+'<button type="button" class="wt-i wt-cp" data-a="copy" title="Copy the solution" aria-label="Copy the solution">'+IC.copy+'</button></div>','z'));
+    else if(q.status==='cancelled') L.push(ev('','Cancelled','','','','c'));
+    else L.push(ev('nx',q.status==='waiting'?'Receive':q.status==='clarify'?'Answer':'Solution',q.status==='waiting'?(r.canTake?'waiting for you or a colleague':'waiting for R&amp;I'):q.status==='clarify'?(r.asker?'waiting for you':'waiting for '+k.they):(r.holder?'waiting for you':esc(q.assigned_name||'R&I')+' is working on it'),'','','n'+q.status+msgs.length));
+    const S={ waiting:['Waiting','#B8650B'], working:['R&amp;I working','#24509A'], clarify:[r.asker?'Your answer needed':'Question for '+k.they,'#B8650B'], done:['Solved','#1A7A50'], cancelled:['Cancelled','#6B7689'] }[q.status], tg=$('pqModal').querySelector('.wt-tg'); tg.innerHTML=S[0]; tg.style.setProperty('--tc',S[1]);
+    if(document.documentElement.dataset.theme==='dark') tg.style.setProperty('--tc',{ '#B8650B':'#F0B15E','#24509A':'#9DBDF5','#1A7A50':'#6ED3A3','#6B7689':'#B4BDCB' }[S[1]]);
+    const had=new Set([...T.body.children].map(x=>x.dataset.key)), atEnd=T.body.scrollHeight-T.body.scrollTop-T.body.clientHeight<90;
+    T.body.innerHTML=L.map(x=>'<div class="wt-e '+x.cls+(!T.first&&!had.has(x.key)?' add':'')+'" data-key="'+x.key+'">'+x.h+'</div>').join('');
+    if(T.first||atEnd||T.sent){ const nw=T.first&&T.body.querySelector('.nw'); requestAnimationFrame(()=>{ if(nw) nw.scrollIntoView({block:'center'}); else if(!(T.first&&!msgs.length&&q.status!=='done')) T.body.scrollTo({top:T.body.scrollHeight,behavior:T.first?'auto':'smooth'}); }); }
+    T.first=false; T.sent=false; saveSeen(q,msgs.length);
+  }
+  function foot(){
+    const q=T.q, k=K[T.kind], r=role(), live=q.status==='working'||q.status==='clarify';
+    const way=r.canTake?'take':r.holder&&live?'rni':r.asker&&q.status==='clarify'?'ans':'no', sig=way+q.status; if(sig===T.fsig) return; T.fsig=sig; T.box=null; T.way=way;
+    if(way==='take'){ T.foot.innerHTML='<p class="wt-er" hidden></p><button type="button" class="wt-go full" data-a="take">'+k.take+'</button>'; return; }
+    if(way==='no'){ const why=q.status==='done'?'This '+k.noun+' is solved and closed.':q.status==='cancelled'?'This '+k.noun+' was cancelled.':r.asker?(q.status==='waiting'?'R&amp;I will receive it soon. You can write here if they ask something.':'R&amp;I is working on it. You can write here if they ask something.'):q.status==='waiting'?'Waiting for Mechanical R&amp;I to receive it.':'Only '+esc(q.assigned_name||'the person who received it')+' can write here.';
+      T.foot.innerHTML='<div class="wt-no">'+(q.status==='done'?IC.ok:IC.lock)+'<span>'+why+'</span></div>'; return; }
+    T.foot.innerHTML='<p class="wt-er" hidden></p>'+(way==='rni'?'<div class="wt-sg"><button type="button" data-md="ask">Ask '+k.they+'</button><button type="button" data-md="sol">Give solution</button></div>':'')+'<div class="wt-q"></div><div class="wt-in"><textarea rows="1" maxlength="2000"></textarea><button type="button" class="wt-go" data-a="send"></button></div>';
+    T.box=T.foot.querySelector('textarea'); T.box.value=drafts[q.id]||''; T.box.oninput=()=>{ drafts[q.id]=T.box.value; T.sure=false; grow(); btn(); };
+    T.box.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&T.mode!=='sol'&&matchMedia('(hover:hover)').matches){ e.preventDefault(); send(); } };
+    mode(way==='ans'?'ans':T.mode==='sol'?'sol':q.status==='working'&&(q[k.m]||[]).length?'sol':'ask');
+  }
+  function mode(m){ T.mode=m; T.sure=false; const k=K[T.kind], sg=T.foot.querySelector('.wt-sg'); if(sg){ sg.classList.toggle('r',m==='sol'); sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===m)); }
+    T.box.placeholder=m==='sol'?'Write the solution…':m==='ans'?'Write your answer…':'Write your question…'; T.box.maxLength=m==='sol'?4000:2000;
+    T.foot.querySelector('.wt-q').innerHTML=(m==='sol'?k.sol:m==='ans'?BACK:k.ask).map(t=>'<button type="button" data-ph="'+esc(t)+'">'+esc(t)+'</button>').join(''); grow(); btn(); }
+  function grow(){ T.box.style.height='44px'; T.box.style.height=Math.min(150,T.box.scrollHeight+2)+'px'; }
+  function btn(){ const b=T.foot.querySelector('.wt-go'), sol=T.mode==='sol'; b.disabled=!T.box.value.trim()||!!T.busy; b.classList.toggle('ok',sol); b.innerHTML=sol?(T.sure?'Yes, close it':'Solve'):IC.send; b.setAttribute('aria-label',sol?'Give the solution and close':'Send'); }
+  function fail(t){ const p=T.foot.querySelector('.wt-er'); if(p){ p.hidden=!t; p.textContent=t||''; } }
+  async function call(fn,args){ const me=T; fail(''); const { error }=await sb.rpc(fn,args); if(T!==me) return !error; if(error){ fail(error.message); return false; } me.sent=true; if(window.wlfListFresh) wlfListFresh(); return true; }
+  async function send(){ const text=T.box.value.trim(), me=T, q=T.q, k=K[T.kind]; if(!text||T.busy) return;
+    if(T.mode==='sol'&&!T.sure){ T.sure=true; btn(); return; }
+    T.busy=true; btn(); const ok=await call(k.fn+(T.mode==='sol'?'finish':'message'),T.mode==='sol'?{p_id:q.id,p_solution:text}:{p_id:q.id,p_body:text}); me.busy=false; if(T!==me) return;
+    if(ok){ delete drafts[q.id]; me.box.value=''; me.fsig=null; if(me.mode==='sol') me.mode='ask'; await pull(); if(T===me&&me.box){ grow(); btn(); } } else btn(); }
+  document.addEventListener('click',async e=>{
+    const t=e.target.closest&&e.target.closest('#pqModal button'); if(!t||!T) return; const a=t.dataset.a;
+    if(a==='x') shut(); else if(a==='send') send(); else if(a==='list'){ const q=T.q, v=K[T.kind].view; shut(); if(window.wlfSeekItem) wlfSeekItem(v,q.id); }
+    else if(a==='take'){ t.disabled=true; if(await call(K[T.kind].fn+'receive',{p_id:T.q.id})) await pull(); t.disabled=false; }
+    else if(a==='copy'){ try{ await navigator.clipboard.writeText(T.q.solution||''); t.innerHTML=IC.ok; setTimeout(()=>t.innerHTML=IC.copy,1500); }catch(_){} }
+    else if(t.dataset.md) { mode(t.dataset.md); T.box.focus(); }
+    else if(t.dataset.ph){ const v=T.box.value.trim(); T.box.value=(v?v+'\n':'')+t.dataset.ph; T.box.dispatchEvent(new Event('input')); T.box.focus(); }
+    else if(t.dataset.o){ const o=t.dataset.o; T[o]=!T[o]; const m=T.body.querySelector('[data-m="'+o+'"]'); m.classList.toggle('on',T[o]); const n=m.querySelectorAll('.wt-g>div').length; t.textContent=o==='o1'?(T[o]?'Show less':'Show '+n+' more'):T[o]?'Hide calculator check':'Calculator check'; }
+  });
+  // the lists behind the window follow what was sent in it
+  window.wlfListFresh=()=>{ try{ if($('view-queries')&&$('view-queries').classList.contains('active')) pqRefresh(); else if($('view-installfb')&&$('view-installfb').classList.contains('active')) onViewShown('installfb'); }catch(e){} };
+
+  // ---- the bell: one card for each query, newest first
+  const INFO={}, UI={ open:'', last:'' };
+  const place=m=>/development feedback/i.test(m)?['devfb','Development feedback','note','#6A55C9']:/^Reminder:/i.test(m)?['notebook','Reminder','day','#A35E0C']:/mentioned/i.test(m)?['chat','Team Chat','talk','#24509A']:/is due \d/i.test(m)?['gantt','Project deadline','day','#A35E0C']:/backup|clean-up|Database is full/i.test(m)?['admin','Backup','note','#A35E0C']:['','','bell','#5B6780'];
+  window.wlfBell=async function(list,rows,push,partial){
+    const uid=currentUser.id, G=new Map();
+    rows.forEach(n=>{ const c=wlfCodeOf(n.message), key=c||'t:'+n.message; (G.get(key)||G.set(key,{ key, code:c, n:[] }).get(key)).n.push({ id:n.id, at:n.created_at, text:n.message, read:!!n.read }); });
+    push.forEach(n=>G.set('p:'+n.id,{ key:'p:'+n.id, push:n, n:[{ id:n.id, at:n.created_at, text:n.title, read:!!n.read_at }] }));
+    const L=[...G.values()].sort((a,b)=>b.n[0].at.localeCompare(a.n[0].at)), codes=L.filter(g=>g.code).map(g=>g.code);
+    const ask=async(k,c)=>{ if(!c.length) return; const { data }=await sb.from(K[k].t).select('id, code, project_name, status, assigned_to, '+K[k].own+', '+K[k].by+', solution, '+K[k].m+'(sender_name, body, created_at)').in('code',c); (data||[]).forEach(q=>INFO[q.code]={ k, q }); };
+    try{ await Promise.all([ask('sales',codes.filter(c=>c.startsWith('SQ'))),ask('install',codes.filter(c=>c.startsWith('IF')))]); }catch(e){}
+    if(!currentUser||currentUser.id!==uid) return;
+    const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.wnl .rp'); if(typing) return;
+    const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'}), isToday=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'})===today; let sec='';
+    const html=(partial?'<div class="dy">Some notifications could not refresh.</div>':'')+L.map(g=>{
+      const u=g.n.some(x=>!x.read), d=isToday(g.n[0].at)?'Today':'Earlier', hd=d!==sec?'<div class="dy">'+d+'</div>':''; sec=d; let ic,col,title,sub,quote='',ac='',rp='',tap=true;
+      if(g.push){ [ic,col]=['bell','#6A55C9']; title=(g.push.priority==='urgent'?'Urgent: ':'')+g.push.title; sub=g.push.body; }
+      else if(g.code){ const i=INFO[g.code], q=i&&i.q, k=i&&K[i.k], inst=g.code.startsWith('IF'); ic=q&&q.status==='done'?'ok':inst?'tool':'talk'; col=q&&q.status==='done'?'#1A7A50':inst?'#B8650B':'#24509A';
+        title=q?q.project_name:(inst?'Installation feedback':'Sales query'); const last=g.n[0].text.replace(' '+g.code,'').replace(/^New sales query from .* is waiting\.$|^New .*feedback.*from .*$/i,'Just arrived').replace(/ (?:on|for) (?:your )?(?:query|feedback)|(?: your)? (?:query|feedback)(?=\.?$)/,'').replace(/\.$/,'');
+        sub=g.code+(g.n.length>1?' · '+g.n.length+' updates':'')+' · '+last;
+        if(q){ const ms=[...(q[k.m]||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at)), m=ms[ms.length-1], ho=q.assigned_to===uid, as=q[k.own]===uid, mineLast=m&&(m.sender_name===q[k.by]?as:ho);
+          if(q.status==='done'&&as) quote=q.solution||''; else if(m&&!mineLast&&q.status!=='done') quote=m.body;
+          if(q.status==='waiting'&&!as&&k.mine()) ac='<button type="button" class="p" data-b="take">'+(inst?'Accept':'Receive')+'</button>';
+          else if(q.status==='clarify'&&as){ ac='<button type="button" class="p" data-b="reply">Reply</button>'; rp='<div class="rp"><div><textarea rows="1" maxlength="2000" placeholder="Write your answer…"></textarea><button type="button" data-b="send" aria-label="Send">'+IC.send+'</button></div></div>'; }
+          else if(q.status==='working'&&ho) ac='<button type="button" class="p" data-b="open">Ask or solve</button>';
+          if(ac&&!/data-b="open"/.test(ac)) ac+='<button type="button" data-b="open">Open</button>'; } }
+      else { const p=place(g.n[0].text); ic=p[2]; col=p[3]; title=p[1]||g.n[0].text; sub=p[1]?g.n[0].text:''; if(p[0]==='admin'&&currentProfile.role!=='superadmin') p[0]=''; tap=!!p[0]||u; if(g.n.length>1) sub=(sub?sub+' · ':'')+g.n.length+' times'; }
+      return hd+'<div class="n'+(u?' u':'')+'" data-g="'+esc(g.key)+'"><span class="d" style="--nc:'+col+'">'+IC[ic]+'</span><div class="g'+(tap?' tap" role="button" tabindex="0':'')+'"><b>'+esc(title)+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+(quote?'<p class="q">“'+esc(quote)+'”</p>':'')+'</div><div class="e"><time>'+esc(timeAgo(g.n[0].at).replace(/ ago$/,'').replace(/ hours?/,' h').replace(/ mins?/,' min'))+'</time><button type="button" class="rm" data-b="rm" aria-label="Delete for me" title="Delete for me">'+IC.bin+'</button></div>'+(ac?'<div class="ac">'+ac+'</div>':'')+rp+'</div>';
+    }).join('');
+    UI.map=G; if(html===UI.last&&list.querySelector('.wnl')) return; UI.last=html; list.innerHTML='<div class="wnl">'+html+'</div>';
+  };
+  async function readAll(g){ const ids=g.n.filter(x=>!x.read).map(x=>x.id); if(ids.length) await sb.from('notifications').update({read:true}).in('id',ids); }
+  async function bell(t,card,what){
+    const g=UI.map&&UI.map.get(card.dataset.g); if(!g) return; const i=g.code&&INFO[g.code];
+    if(what==='rm'){ card.classList.add('go'); const { error }=await sb.from('wlf_notification_hides').insert(g.n.map(x=>({user_id:currentUser.id,notification_type:g.push?'push':'inapp',notification_id:x.id}))); if(error&&error.code!=='23505'){ card.classList.remove('go'); wlfPushToast('Could not delete it. '+error.message,false); return; } UI.last=''; loadNotifications(); return; }
+    if(what==='take'){ t.disabled=true; const { error }=await sb.rpc(K[i.k].fn+'receive',{p_id:i.q.id}); if(error){ wlfPushToast(error.message,false); t.disabled=false; loadNotifications(); return; } wlfListFresh(); wlfTalk(i.k,i.q.id); return; }
+    if(what==='reply'){ const r=card.querySelector('.rp'); r.classList.toggle('on'); if(r.classList.contains('on')) r.querySelector('textarea').focus(); return; }
+    if(what==='send'){ const x=card.querySelector('.rp textarea'), v=x.value.trim(); if(!v){ x.focus(); return; } t.disabled=true; const { error }=await sb.rpc(K[i.k].fn+'message',{p_id:i.q.id,p_body:v}); t.disabled=false; if(error){ wlfPushToast(error.message,false); return; } x.blur(); wlfPushToast('Reply sent.'); await readAll(g); wlfListFresh(); UI.last=''; loadNotifications(); return; }
+    if(g.push){ markWlfPushDeliveryRead(g.push.id,g.push.target_view||'home'); return; }
+    if(g.code){ if(i) wlfTalk(i.k,i.q.id); else wlfTalkCode(g.code); return; }
+    const v=place(g.n[0].text)[0]; await readAll(g); loadNotifications(); if(v&&(v!=='admin'||currentProfile.role==='superadmin')){ $('notifPanel').style.display='none'; showView(v); onViewShown(v); }
+  }
+  const nl=$('notifList');
+  nl.addEventListener('click',e=>{ const c=e.target.closest('.wnl .n'); if(!c) return; e.stopPropagation(); const b=e.target.closest('[data-b]'); if(b) bell(b,c,b.dataset.b); else if(e.target.closest('.tap,.d')&&c.querySelector('.tap')) bell(null,c,'open'); });
+  nl.addEventListener('keydown',e=>{ if(e.target.matches('.tap')&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); bell(null,e.target.closest('.n'),'open'); } else if(e.target.matches('.rp textarea')&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){ e.preventDefault(); e.target.closest('.rp').querySelector('button').click(); } });
+  // on a phone the panel takes the whole width instead of running off the left edge
+  const baseToggle=window.toggleNotifPanel;
+  window.toggleNotifPanel=function(){ const p=$('notifPanel'), h=p.parentElement, r=h.getBoundingClientRect(), z=h.offsetWidth?r.width/h.offsetWidth:1; p.style.setProperty('--npR',-Math.round((document.documentElement.clientWidth*(z===1?1:1)-r.right)/z-10)+'px'); baseToggle(); };
+})();
+</script>
 </body>
 </html>
