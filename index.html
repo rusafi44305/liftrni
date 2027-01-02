@@ -8465,6 +8465,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.75: add and remove capacities in Calculator Configurator.' },
     { date:'2027-01-02', summary:'Version 6.74: new save window, entry form type, compact notifications.' },
     { date:'2027-01-02', summary:'Version 6.73: notifications open the query, conversation timeline with reply.' },
     { date:'2027-01-02', summary:'Version 6.72: suggestion list no longer covers the field.' },
@@ -19890,11 +19891,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=114; // updates since Version 2.0
+  const TOTAL=115; // updates since Version 2.0
   const LOG=[
+    {v:'6.75',date:'2 Jan 2027',notes:['Calculator Configurator: remove one or several capacities, with Undo','Add capacity now has Cancel; the same change can go to the other door type']},
     {v:'6.74',date:'2 Jan 2027',notes:['After an entry is saved, a lift goes up one floor for each entry of your day','Empty required fields are listed; tap a name to go to it','Compact notification list, swipe to delete, and a clearer Conversation button']},
     {v:'6.73',date:'2 Jan 2027',notes:['Tap a notification and the exact sales query or feedback opens','Conversation is a timeline with the reply box inside it','Notification list: one card for each query, with Receive and Reply on the card']},
-    {v:'6.72',date:'2 Jan 2027',notes:['Suggestions while typing open above the field and never cover what you write','They show matched words, how often and when a value was used, and find words in any order','Nothing pops up when there is no match; Esc hides the list']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26909,6 +26910,10 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
 .seg{display:flex;background:var(--alt);border-radius:9px;padding:2px;gap:2px}.seg button{flex:1;padding:6px 8px;border-radius:7px;color:var(--dim);white-space:nowrap;transition:background .2s,color .2s}.seg button.on{background:#10213c;color:#fff}.seg button:active,.chip:active,.bt:active{transform:scale(.97)}
 #lift{overflow-x:auto;scrollbar-width:none}.caps{position:relative;display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.caps::-webkit-scrollbar,#lift::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--bd);background:var(--sf);border-radius:10px;padding:5px 11px;text-align:left;transition:border-color .2s,transform .12s}.chip b{display:block;line-height:1.25}.chip small{font-size:10.5px;color:var(--ft)}.chip small.p{color:var(--wa)}.chip small.k{color:var(--ok)}.chip.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.chip.c{display:flex;align-items:stretch;padding:0;overflow:hidden;animation:in .25s ease}.chip.c>button:first-child{padding:5px 4px 5px 11px;text-align:left}.rx{display:grid;place-items:center;width:30px;color:var(--ft);transition:background .2s,color .2s}.rx:hover{color:var(--er);background:color-mix(in srgb,var(--er) 11%,transparent)}.rx svg,.tk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.chip.t{display:flex;align-items:center;gap:8px;padding:5px 11px 5px 9px}.tk{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--ft);display:grid;place-items:center;color:transparent}.chip.t.on{border-color:var(--er);box-shadow:inset 0 0 0 1px var(--er)}.chip.t.on .tk{background:var(--er);border-color:var(--er);color:#fff}
+.caps.w{flex-wrap:wrap}#capa{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-bottom:10px}#capa input{width:138px;height:34px}#capa .note{padding:0 0 0 4px}#capa .bt{min-height:34px}.bt.ad{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}.bt.r{background:var(--er);border-color:var(--er);color:#fff}.bt:disabled{opacity:.45;cursor:default}
+#msg .lk{margin-left:8px;color:var(--ac);font-weight:600;padding:3px 0;text-decoration:underline;text-underline-offset:3px}
 .g,.col{display:grid;gap:8px;min-width:0}.col{align-content:start}.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;min-width:0}
 .h{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}.h b{font-size:13.5px}.h span{color:var(--ft);font-size:11.5px}
 .r{display:grid;grid-template-columns:112px 1fr 1fr;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--bd)}.r:first-of-type{border-top:0}.r label{font-size:12px;color:var(--dim);line-height:1.25}.hd{text-align:center;font-size:11px;color:var(--ft)}.per{display:flex;gap:5px;align-items:center}.per input{width:48px!important}
@@ -26930,7 +26935,8 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
   const cl=o=>JSON.parse(JSON.stringify(o)), esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'), num=v=>typeof v==='number'&&isFinite(v), PS=['2','4','6'];
   const DOORKEYS=['panels','panelCaps','floorLimit','doorMin','doorMax','doorStep','doorGap','limits'];
-  let root,draft,saved,LIFTS=[],L=0,K,P='side',mode='shaft',pick=0,T={},PN='2',dOpen=false,mOpen=false,adding=false,arm=0,busy=false;
+  let root,draft,saved,LIFTS=[],L=0,K,P='side',mode='shaft',pick=0,T={},PN='2',dOpen=false,mOpen=false,adding=false,arm=0,busy=false,ticks=null,back=null;
+  const X='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',V='<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg>';
   const $=i=>root.getElementById(i), frames=()=>['wlfCalcFrame','pqCalc','pqEngine'].map(i=>document.getElementById(i)).filter(f=>{try{return f&&typeof f.contentWindow.applyCalcRules==='function'}catch(_){return false}});
   const win=()=>document.getElementById('wlfCalcFrame').contentWindow;
   const combos=t=>(t.fields||[]).reduce((a,f)=>a.flatMap(x=>(f.options||[]).map(o=>x?x+' · '+o:o)),['']).filter(Boolean);
@@ -27010,7 +27016,13 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
     if(!quiet)status()}
   function draw(quiet){const s=S(),g=cap(),a=g[P],c=g.cabin,l=LIFTS[L],t=draft.types[l.type],r=rowFor(s,K),fl=s.floorLimit,can=PS.filter(p=>r[p]&&filled(s,p));
     $('lift').innerHTML=LIFTS.map((x,i)=>'<button type="button" data-l="'+i+'" class="'+(i===L?'on':'')+'" aria-pressed="'+(i===L)+'">'+esc(x.name)+'</button>').join('');
-    $('caps').innerHTML=s.groups.map(x=>'<button type="button" class="chip'+(kgOf(x)===K?' on':'')+'" data-c="'+kgOf(x)+'"><b>'+kgOf(x)+' kg</b><small class="'+(x.provisional?'p':'k')+'">'+(x.provisional?'Provisional':'Confirmed')+'</small></button>').join('')+(adding?'<span class="chip" style="display:flex;gap:5px;align-items:center"><input type="number" id="nk" placeholder="kg" style="width:74px" aria-label="New capacity in kg"><button type="button" class="bt" style="padding:5px 9px" data-addok="1">Add</button></span>':'<button type="button" class="chip" data-add="1"><b>+ Add</b><small>capacity</small></button>');
+    const word=x=>'<b>'+kgOf(x)+' kg</b><small class="'+(x.provisional?'p':'k')+'">'+(x.provisional?'Provisional':'Confirmed')+'</small>', left=ticks?s.groups.length-ticks.size:0;
+    $('caps').classList.toggle('w',!!ticks);
+    $('caps').innerHTML=s.groups.map(x=>{const k=kgOf(x),on=ticks&&ticks.has(k);return ticks?'<button type="button" class="chip t'+(on?' on':'')+'" data-tick="'+k+'" aria-pressed="'+on+'"><span class="tk">'+V+'</span><span>'+word(x)+'</span></button>':
+      '<span class="chip c'+(k===K?' on':'')+'"><button type="button" data-c="'+k+'" aria-pressed="'+(k===K)+'">'+word(x)+'</button><button type="button" class="rx" data-rm="'+k+'" title="Remove '+k+' kg" aria-label="Remove '+k+' kg">'+X+'</button></span>'}).join('');
+    $('capa').innerHTML=ticks?'<button type="button" class="bt r" data-rmall="1"'+(ticks.size&&left?'':' disabled')+'>Remove'+(ticks.size?' '+ticks.size:'')+'</button><button type="button" class="bt" data-tickoff="1">Cancel</button><span class="note">'+(left?'Tick the capacities to remove.':'Keep at least one.')+'</span>':
+      adding?'<input type="number" id="nk" min="1" inputmode="numeric" placeholder="Capacity in kg" aria-label="New capacity in kg"><button type="button" class="bt m" data-addok="1">Add</button><button type="button" class="bt" data-addno="1">Cancel</button>':
+      '<button type="button" class="bt ad" data-add="1">+ Add capacity</button>'+(s.groups.length>1?'<button type="button" class="bt" data-tickon="1">Remove several</button>':'');
     $('main').innerHTML='<div class="col"><div class="card"><div class="h"><b>'+K+' kg, '+esc(l.name)+'</b><button type="button" class="sw'+(g.provisional?'':' on')+'" data-t="prov" aria-pressed="'+!g.provisional+'"><i></i>Confirmed</button></div>'+
       '<select id="cp" aria-label="Copy numbers from"><option value="">Copy numbers from…</option>'+LIFTS.map((x,i)=>'<optgroup label="'+esc(x.name)+'">'+(i===L?'':'<option value="'+i+'|all">All capacities of '+esc(x.name)+'</option>')+S(i).groups.filter(y=>!(i===L&&kgOf(y)===K)).map(y=>'<option value="'+i+'|'+kgOf(y)+'">'+esc(x.name)+', '+kgOf(y)+' kg</option>').join('')+'</optgroup>').join('')+'</select>'+(g.provisional?'<p class="note">Until confirmed, users see “provisional, confirm with R&amp;I”.</p>':'')+'</div>'+
       '<div class="card"><div class="h"><b>Cabin</b><span>mm</span></div><div class="r"><span></span><span class="hd">From</span><span class="hd">To</span></div>'+two('Width','cabin.minW','cabin.maxW',c.minW,c.maxW)+two('Depth','cabin.minD','cabin.maxD',c.minD,c.maxD)+
@@ -27022,14 +27034,24 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
       '<details id="dd"'+(dOpen?' open':'')+'><summary>Door formula, all '+esc(l.name)+' capacities</summary><p class="note">Shaft width needed = opening × factor + extra</p><div class="dt"><span></span><span>Factor</span><span>Regular to '+fl+' fl</span><span>Regular above</span><span>Glass to '+fl+' fl</span><span>Glass above</span><span>Cabin depth less</span>'+PS.map(p=>{const x=s.panels[p],q='door.panels.'+p+'.';return '<span>'+p+' panel</span>'+N(q+'mult',x.mult,'–')+N(q+'regular.0',x.regular[0],'–')+N(q+'regular.1',x.regular[1],'–')+N(q+'glass.0',x.glass[0],'–')+N(q+'glass.1',x.glass[1],'–')+N(q+'depthCut',x.depthCut,'0')}).join('')+'</div></details>'+
       '<details id="md"'+(mOpen?' open':'')+'><summary>More settings</summary><button type="button" class="sw'+(t.active?' on':'')+'" data-t="act" aria-pressed="'+!!t.active+'" style="margin-top:8px"><i></i>Show '+esc(t.label)+' solutions to users</button><div class="m3">'+[['floorLimit','High building after floor'],['doorMin','Opening from'],['doorMax','Opening up to'],['doorStep','Opening step'],['doorGap','Opening below cabin by','no check'],['limits.shaftMinW','Warn: shaft W from'],['limits.shaftMaxW','Warn: shaft W to'],['limits.shaftMinD','Warn: shaft D from']].map(x=>'<label>'+x[1]+N('door.'+x[0],x[0].split('.').reduce((o,k)=>o[k],s),x[2],'',x[1])+'</label>').join('')+'</div></details></div></div>'+
       '<div class="col"><div class="card"><div class="h"><b>Live result</b><div class="seg">'+[['shaft','Shaft to cabin'],['cabin','Cabin to shaft']].map(x=>'<button type="button" data-m="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'" aria-pressed="'+(mode===x[0])+'">'+x[1]+'</button>').join('')+'</div></div><div class="t4">'+
-      (mode==='shaft'?[['W','Shaft W'],['D','Shaft D']]:[['cw','Cabin W'],['cd','Cabin D']]).concat([['f','Floors']]).map(x=>'<label>'+x[1]+'<input type="number" data-x="'+x[0]+'" value="'+T[x[0]]+'"></label>').join('')+'<label>Door<select data-x="g"><option value="0">Regular</option><option value="1"'+(T.g?' selected':'')+'>Glass</option></select></label>'+(can.length>1?'<label>Panel<select data-x="pn">'+can.map(p=>'<option'+(p===PN?' selected':'')+'>'+p+'</option>').join('')+'</select></label>':'')+'</div><div id="plan"></div><div id="out" aria-live="polite"></div></div><button type="button" class="bt x" data-del="1">Remove '+K+' kg</button></div>';
+      (mode==='shaft'?[['W','Shaft W'],['D','Shaft D']]:[['cw','Cabin W'],['cd','Cabin D']]).concat([['f','Floors']]).map(x=>'<label>'+x[1]+'<input type="number" data-x="'+x[0]+'" value="'+T[x[0]]+'"></label>').join('')+'<label>Door<select data-x="g"><option value="0">Regular</option><option value="1"'+(T.g?' selected':'')+'>Glass</option></select></label>'+(can.length>1?'<label>Panel<select data-x="pn">'+can.map(p=>'<option'+(p===PN?' selected':'')+'>'+p+'</option>').join('')+'</select></label>':'')+'</div><div id="plan"></div><div id="out" aria-live="polite"></div></div></div>';
     $('dd').ontoggle=e=>dOpen=e.target.open;$('md').ontoggle=e=>mOpen=e.target.open;live(quiet);
     const on=root.querySelector('.chip.on'),b=$('caps');if(on)b.scrollLeft=on.offsetLeft-b.clientWidth/2+on.clientWidth/2;const lo=root.querySelector('#lift .on');if(lo)lo.scrollIntoView({block:'nearest',inline:'nearest'})}
   function go(quiet){if(!S().groups.length)return;if(!cap())K=kgOf(S().groups[0]);seed();draw(quiet)}
   const setRow=(s,kg,from)=>{const o=rowFor(s,from)||{'2':true},n={to:kg};PS.forEach(p=>n[p]=!!o[p]);s.panelCaps=s.panelCaps.filter(r=>+r.to!==kg).concat(n).sort((a,b)=>a.to-b.to)};
 
+  // removing and adding capacities; nothing reaches the users before Save
+  const keep=()=>{back={d:JSON.stringify(draft),L,K}}, same=()=>LIFTS.map((x,i)=>i).filter(i=>i!==L&&LIFTS[i].type===LIFTS[L].type);
+  function put(s,v){const o=s.groups.filter(x=>kgOf(x)<v).pop()||s.groups[0],n=cl(o);n.capacities=[{kg:v,persons:Math.max(1,Math.floor(v/75)),min:null,max:null}];n.name=v+' kg';n.provisional=true;s.groups.push(n);s.groups.sort((a,b)=>kgOf(a)-kgOf(b));setRow(s,v,kgOf(o))}
+  function cut(s,list){const l=list.filter(k=>s.groups.some(g=>kgOf(g)===k));if(!l.length||l.length>=s.groups.length)return 0;s.groups=s.groups.filter(g=>!l.includes(kgOf(g)));s.panelCaps=s.panelCaps.filter(r=>!l.includes(+r.to));return l.length}
+  function drop(list){const s=S();if(s.groups.length-list.length<1){draw();say('Keep at least one capacity.','e');return}keep();const at=K;cut(s,list);if(!cap())K=kgOf(s.groups.filter(g=>kgOf(g)<at).pop()||s.groups[0]);go();tell(list.length===1?list[0]+' kg removed.':list.length+' capacities removed.',{cut:list})}
+  // the message with Undo, and the same change for the other door or machine room of this lift
+  function tell(text,q){const o=same().filter(i=>q.add?!S(i).groups.some(g=>kgOf(g)===q.add):q.cut.some(k=>S(i).groups.some(g=>kgOf(g)===k)));status();const m=$('msg');m.textContent=text+' ';m.className='';
+    const b=(t,k,v)=>{const e=document.createElement('button');e.type='button';e.className='lk';e.textContent=t;e.dataset[k]=v;m.appendChild(e)};b('Undo','back','1');o.forEach(i=>b((q.add?'Also add to ':'Also remove from ')+LIFTS[i].name,'also',JSON.stringify({...q,i})))}
+  function also(q){const s=S(q.i);keep();let n=1;if(q.add)put(s,q.add);else n=cut(s,q.cut);if(!n){say(LIFTS[q.i].name+' must keep at least one capacity.','e');return}go();say((q.add?'Added to ':'Removed from ')+LIFTS[q.i].name+' too. Press Save to keep it.')}
+
   async function save(){
-    finish();const p=problem();
+    finish();const p=problem();ticks=null;adding=false;
     if(p){L=p.i;if(p.kg)K=p.kg;if(p.p)P=p.p;if(p.door)dOpen=true;if(p.more)mOpen=true;go();say(p.m,'e');return}
     if(!arm){$('save').textContent='Save for everyone?';arm=setTimeout(()=>{arm=0;$('save').textContent='Save'},4000);return}
     clearTimeout(arm);arm=0;$('save').textContent='Save';busy=true;say('Saving…');
@@ -27043,14 +27065,19 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
     frames().forEach(f=>f.contentWindow.applyCalcRules(data));draft=prepare(cl(data));saved=JSON.stringify(draft);L=Math.min(L,LIFTS.length-1);go();say('The numbers before the last save are back.','k')}
 
   function click(e){const t=e.target.closest('button');if(!t||busy)return;const d=t.dataset,g=cap(),s=S();
-    if(d.l){L=+d.l;adding=false;go()}else if(d.c){K=+d.c;adding=false;go()}else if(d.pos){P=d.pos;go()}else if(d.m){mode=d.m;draw()}
+    if(d.back){if(back){draft=JSON.parse(back.d);L=back.L;K=back.K;back=null;go();if(dirty())say('It is back. Unsaved changes remain.')}return}
+    if(d.also){const q=JSON.parse(d.also);also(q);return}
+    if(d.tickon){ticks=new Set();adding=false;draw();return}if(d.tickoff){ticks=null;draw();return}
+    if(d.tick){const k=+d.tick;ticks.has(k)?ticks.delete(k):ticks.add(k);draw();return}
+    if(d.rmall){const l=[...ticks];ticks=null;drop(l);return}if(d.rm){drop([+d.rm]);return}
+    if(d.addno){adding=false;draw();return}
+    if(d.l){L=+d.l;adding=false;ticks=null;go()}else if(d.c){K=+d.c;adding=false;go()}else if(d.pos){P=d.pos;go()}else if(d.m){mode=d.m;draw()}
     else if(d.t==='prov'){g.provisional=!g.provisional;draw()}else if(d.t==='pos'){g[P].on=!g[P].on;draw()}else if(d.t==='act'){const x=draft.types[LIFTS[L].type];x.active=!x.active;draw()}
     else if(d.pn){const r=rowFor(s,K);if(!r[d.pn]&&!filled(s,d.pn)){dOpen=true;draw();say('Fill the '+d.pn+' panel numbers first.','e');return}r[d.pn]=!r[d.pn];PN=r[d.pn]?d.pn:PS.find(p=>r[p]&&filled(s,p))||'2';draw()}
     else if(d.k){pick=+d.k;live()}
-    else if(d.add){adding=true;draw();$('caps').scrollLeft=1e5;$('nk').focus()}
-    else if(d.addok){const v=Math.round(+$('nk').value);adding=false;if(!(v>0)){draw();return}if(!s.groups.some(x=>kgOf(x)===v)){const o=s.groups.filter(x=>kgOf(x)<v).pop()||s.groups[0],n=cl(o);n.capacities=[{kg:v,persons:Math.floor(v/75),min:null,max:null}];n.name=v+' kg';n.provisional=true;s.groups.push(n);s.groups.sort((a,b)=>kgOf(a)-kgOf(b));setRow(s,v,kgOf(o));K=v;go();say('Copied from '+kgOf(o)+' kg. Now fill in the area.');return}K=v;go()}
-    else if(d.del){if(s.groups.length<2){say('Keep at least one capacity.','e');return}const i=s.groups.indexOf(g);s.groups.splice(i,1);s.panelCaps=s.panelCaps.filter(r=>+r.to!==K);K=kgOf(s.groups[Math.max(0,i-1)]);go()}
-    else if(t.id==='disc'){draft=JSON.parse(saved);go()}else if(t.id==='save')save();else if(t.id==='undo'){if(t.dataset.arm){delete t.dataset.arm;t.textContent='Undo last save';undo()}else{t.dataset.arm=1;t.textContent='Undo for everyone?';setTimeout(()=>{delete t.dataset.arm;t.textContent='Undo last save'},4000)}}}
+    else if(d.add){adding=true;draw();$('nk').focus()}
+    else if(d.addok){const v=Math.round(+$('nk').value);if(!(v>0&&v<=20000)){say('Write the capacity in kg.','e');$('nk').focus();return}if(s.groups.some(x=>kgOf(x)===v)){adding=false;K=v;go();say(v+' kg is already in the list.');return}adding=false;keep();put(s,v);K=v;go();tell(v+' kg added. Now fill in the cabin area.',{add:v})}
+    else if(t.id==='disc'){draft=JSON.parse(saved);ticks=null;adding=false;back=null;go()}else if(t.id==='save')save();else if(t.id==='undo'){if(t.dataset.arm){delete t.dataset.arm;t.textContent='Undo last save';undo()}else{t.dataset.arm=1;t.textContent='Undo for everyone?';setTimeout(()=>{delete t.dataset.arm;t.textContent='Undo last save'},4000)}}}
   function input(e){const d=e.target.dataset,v=e.target.value===''?null:+e.target.value;if(d.x){if(d.x==='pn')PN=e.target.value;else T[d.x]=v||0;pick=0;live();return}if(!d.p)return;
     const k=d.p.split('.');let o=cap();if(k[0]==='door'){k.shift();o=S()}const z=k.pop();k.forEach(x=>o=o[x]);o[z]=v;live()}
   function change(e){if(e.target.id==='cp'&&e.target.value){const [i,k]=e.target.value.split('|'),s=S(),f=S(+i);
@@ -27067,10 +27094,10 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
     if(!ready()){host.textContent='The calculator did not load. Open Calculator Configurator again.';return}
     try{await win().calcRulesReady}catch(_){}
     if(root&&root.host.isConnected&&dirty())return;
-    draft=prepare(win().getCalcRules());saved=JSON.stringify(draft);L=0;K=S().groups.some(g=>kgOf(g)===2000)?2000:null;P='side';mode='shaft';adding=false;
+    draft=prepare(win().getCalcRules());saved=JSON.stringify(draft);L=0;K=S().groups.some(g=>kgOf(g)===2000)?2000:null;P='side';mode='shaft';adding=false;ticks=null;back=null;
     const el=document.createElement('div');el.id='wlfCfg';root=el.attachShadow({mode:'open'});
-    root.innerHTML='<style>'+CSS+'</style><div class="seg" id="lift" role="group" aria-label="Lift type"></div><div class="caps" id="caps"></div><div class="g a" id="main"></div><div class="bar"><span id="msg" role="status"></span><button type="button" class="bt" id="undo">Undo last save</button><button type="button" class="bt" id="disc" hidden>Discard</button><button type="button" class="bt m" id="save">Save</button></div>';
-    host.textContent='';host.appendChild(el);root.addEventListener('click',click);root.addEventListener('input',input);root.addEventListener('change',change);root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nk')root.querySelector('[data-addok]').click()});go();
+    root.innerHTML='<style>'+CSS+'</style><div class="seg" id="lift" role="group" aria-label="Lift type"></div><div class="caps" id="caps"></div><div id="capa"></div><div class="g a" id="main"></div><div class="bar"><span id="msg" role="status"></span><button type="button" class="bt" id="undo">Undo last save</button><button type="button" class="bt" id="disc" hidden>Discard</button><button type="button" class="bt m" id="save">Save</button></div>';
+    host.textContent='';host.appendChild(el);root.addEventListener('click',click);root.addEventListener('input',input);root.addEventListener('change',change);root.addEventListener('keydown',e=>{if(e.target.id==='nk'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();e.stopPropagation();root.querySelector(e.key==='Enter'?'[data-addok]':'[data-addno]').click()}});go();
   };
 })();
 </script>
