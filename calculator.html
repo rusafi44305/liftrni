@@ -1538,7 +1538,7 @@ function getInputSummary(section){
     const speed=document.getElementById('speed')?.value || 'N/A';
     const brand=document.getElementById('brand')?.value || 'N/A';
     const door=document.getElementById('doorType')?.value || 'N/A';
-    let summary=`Shaft to Cabin request (${RT().label}):\nShaft Width: ${width} mm\nShaft Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
+    let summary=`Shaft to Cabin request (${[RT().label,variantKey(liftType)].filter(Boolean).join(', ')}):\nShaft Width: ${width} mm\nShaft Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
     const notes=[];
     const widthNum=parseInt(width,10);
     const depthNum=parseInt(depth,10);
@@ -1560,7 +1560,7 @@ function getInputSummary(section){
     const speed=document.getElementById('speed2')?.value || 'N/A';
     const brand=document.getElementById('brand2')?.value || 'N/A';
     const door=document.getElementById('doorType2')?.value || 'N/A';
-    let summary=`Cabin to Shaft request (${RT().label}):\nCabin Width: ${width} mm\nCabin Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
+    let summary=`Cabin to Shaft request (${[RT().label,variantKey(liftType)].filter(Boolean).join(', ')}):\nCabin Width: ${width} mm\nCabin Depth: ${depth} mm\nFloors: ${floors}\nSpeed: ${speed}\nMotor Brand: ${brand}\nDoor Type: ${door}`;
     const notes=[];
     const widthNum=parseInt(width,10);
     const depthNum=parseInt(depth,10);
@@ -1602,6 +1602,11 @@ const TRACTION_GROUPS=()=>[
     sizeGroup('2000 to 5000 kg', [['2000',26,3.82,4.20],['2500',33,4.63,5.00],['3000',40,5.43,5.80],['4000',53,6.93,7.40],['5000',66,8.42,9.00]], [1400,2600,1600,3600], [800,1200,400,null], [450,1050,680,770], [null,null], 2200, true) ];
 // Home and Hydraulic start from the Traction sizes as demo data, marked provisional, until R&I sets their own in Calculator rules
 const DEMO_GROUPS=()=>TRACTION_GROUPS().map(g=>({...g,name:g.name+' (demo)',provisional:true}));
+// Home: 2 panel or swing door. Hydraulic: only a shutter that opens upward. Each door has its own rule set. Until its formula is set, cabins are shown and the door size is left to R&I
+function doorChoice(names,limits){ const sets={};
+  names.forEach(n=>{ sets[n]={ limits:{...limits}, groups:DEMO_GROUPS() }; if(n==='2 panel') return;
+    const d=doorRules(); d.panels['2']={active:true, mult:null, regular:[null,null], glass:[null,null]}; Object.assign(sets[n],d,{doorName:n.split(',')[0]}); });
+  return { fields:[{name:'Door', options:names}], sets }; }
 const DEFAULT_CALC_RULES={ version:1, types:{
   traction:{ label:'Traction Lift', active:true, motorData:true, ...tractionDoors(),
     // which door types each capacity may use (only those switched on in the door rules count)
@@ -1609,8 +1614,8 @@ const DEFAULT_CALC_RULES={ version:1, types:{
     // extra choices with their own size logic: one rule set for each choice (MR and MRL start with the same numbers)
     fields:[{name:'Machine room', options:['MR','MRL']}],
     sets:{ MR:{ limits:{shaftMinW:1500,shaftMaxW:3800,shaftMinD:1200}, groups:TRACTION_GROUPS() }, MRL:{ limits:{shaftMinW:1500,shaftMaxW:3800,shaftMinD:1200}, groups:TRACTION_GROUPS() } } },
-  home:{ label:'Home Lift', active:true, motorData:false, ...doorRules(), limits:{shaftMinW:800,shaftMaxW:3000,shaftMinD:800}, groups:DEMO_GROUPS() },
-  hydraulic:{ label:'Hydraulic Lift', active:true, motorData:false, ...doorRules(), limits:{shaftMinW:1000,shaftMaxW:3800,shaftMinD:1000}, groups:DEMO_GROUPS() }
+  home:{ label:'Home Lift', active:true, motorData:false, ...doorRules(), limits:{shaftMinW:800,shaftMaxW:3000,shaftMinD:800}, groups:DEMO_GROUPS(), ...doorChoice(['2 panel','Swing door'],{shaftMinW:800,shaftMaxW:3000,shaftMinD:800}) },
+  hydraulic:{ label:'Hydraulic Lift', active:true, motorData:false, ...doorRules(), limits:{shaftMinW:1000,shaftMaxW:3800,shaftMinD:1000}, groups:DEMO_GROUPS(), noGlass:true, ...doorChoice(['Shutter door, opens upward'],{shaftMinW:1000,shaftMaxW:3800,shaftMinD:1000}) }
 } };
 const CALC_KEY={apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzcXpyem1keG90b3Jnd3Fyb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzUwMDksImV4cCI6MjEwMzMxMTAwOX0.TebAzaiasJnK2Qsg8A1SpH8TQ5iC0TZcgTxrnDS2Qgo'};
 let CALC_RULES=clone(DEFAULT_CALC_RULES), liftType='traction';
@@ -1636,6 +1641,10 @@ function areaTable(type){
 }
 function useCapacities(){ Object.keys(capacityData).forEach(k=>delete capacityData[k]); Object.assign(capacityData, areaTable(liftType)); }
 const groupFor=cap=>RT().groups.find(g=>g.capacities.some(c=>String(c.kg)===String(cap)));
+// true while the chosen door has no formula yet
+const doorPending=()=>{ const t=RT(), p=t.doorName && t.panels[activePanels()[0]]; return !!p && !(+p.mult>0); };
+const doorWord=p=>RT().doorName || `${p} panel center opening`;
+const DOOR_LATER='Door opening will be confirmed by Walton Lift R&amp;I.';
 const activePanels=()=>Object.keys(RT().panels).filter(p=>RT().panels[p].active);
 function chosenPanel(id){ const v=(document.getElementById(id)||{}).value; return activePanels().includes(v) ? v : activePanels()[0]; }
 // largest opening whose sill (opening x factor + extra) fits the shaft width
@@ -1674,7 +1683,7 @@ const fits=(value, base, min, max)=>value>=base+min && (max===null || max===unde
 // the results for every allowed door type are kept for the buttons on the cards
 let panelSols={};
 function solveCabins(width, depth, floors, doorType, panel, speed, brand){
-  const out=[], areas=areaTable(liftType); panelSols={};
+  const out=[], areas=areaTable(liftType), later=doorPending(); panelSols={};
   for(const capacityKey of Object.keys(areas)){
     const g=groupFor(capacityKey); if(!g) continue;
     const side=allowance(g,'side',floors), rear=allowance(g,'rear',floors);
@@ -1689,19 +1698,19 @@ function solveCabins(width, depth, floors, doorType, panel, speed, brand){
             if(area<data.minArea || area>data.maxArea) continue;
             const base={ width:cabinWidth, depth:cabinDepth, capacity:capacityKey, persons:data.persons, area, techDetails, isMotorAvailable:!!techDetails, doorType, floorCount:floors, provisional:g.provisional, panel:p };
             if(side.on && fits(width,cabinWidth,side.wMin,side.wMax) && fits(freeDepth,cabinDepth,side.dMin,side.dMax)){
-              const door=sideDoor(findMaxDoorOpening(width,doorType,floors,p,cabinWidth), width, side);
-              if(door>0) list.push({ ...base, position:side.name, door });
+              const door=later ? null : sideDoor(findMaxDoorOpening(width,doorType,floors,p,cabinWidth), width, side);
+              if(later || door>0) list.push({ ...base, position:side.name, door });
             }
             if(rear.on && fits(width,cabinWidth,rear.wMin,rear.wMax) && fits(freeDepth,cabinDepth,rear.dMin,rear.dMax)){
-              const door=findMaxDoorOpening(width,doorType,floors,p,cabinWidth);
-              if(door>0) list.push({ ...base, position:rear.name, door });
+              const door=later ? null : findMaxDoorOpening(width,doorType,floors,p,cabinWidth);
+              if(later || door>0) list.push({ ...base, position:rear.name, door });
             }
           }
         }
       }
       if(list.length) byPanel[p]=list;
     }
-    let most=0; Object.keys(byPanel).forEach(p=>{ const top=Math.max(...byPanel[p].map(x=>x.door)); if(top>most) most=top; else delete byPanel[p]; });
+    let most=0; if(!later) Object.keys(byPanel).forEach(p=>{ const top=Math.max(...byPanel[p].map(x=>x.door)); if(top>most) most=top; else delete byPanel[p]; });
     const use=byPanel[panel] ? panel : Object.keys(byPanel)[0];
     if(!use) continue;
     panelSols[capacityKey]=byPanel; out.push(...byPanel[use]);
@@ -1782,7 +1791,7 @@ function calculateCabinSize(){
   }
   const keySet=new Set(); Object.values(panelSols).forEach(by=>Object.values(by).forEach(list=>list.forEach(sol=>keySet.add(`${sol.capacity}kg (${sol.persons} persons)`))));
   const sortedKeys=Array.from(keySet).sort((a,b)=>{ const [capA]=a.match(/(\d+)kg/).slice(1).map(Number); const [capB]=b.match(/(\d+)kg/).slice(1).map(Number); return capB-capA; });
-  let summaryHTML = `<h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-gray-200">Possible Lift Configurations (${doorType} Door):</h2>`;
+  let summaryHTML = `<h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-gray-200">Possible Lift Configurations (${RT().doorName || doorType+' Door'}):</h2>`;
   const asked=chosenPanel('doorPanel');
   sortedKeys.forEach(key=>{ const capMatch=key.match(/(\d+)kg/); const cap=capMatch?capMatch[1]:'300';
     const has=Object.keys(panelSols[cap]).filter(p=>panelSols[cap][p].some(s=>`${s.capacity}kg (${s.persons} persons)`===key));
@@ -1886,7 +1895,7 @@ function calculateShaftSize(){
   const tech=RT().motorData ? motorFor(speed,brand,foundCapacity) : null; const isMotorAvailable=!!tech;
   const displayDepth=(s)=>{ if(s.maxShaftD===null || s.minShaftD===s.maxShaftD) return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm</span>`; return `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.minShaftD}mm to ${s.maxShaftD}mm</span>`; };
   let resultsHTML = `<div class="results-card bg-gray-100 dark:bg-gray-700 rounded-xl p-3 sm:p-4 mb-4 shadow-lg border-l-4" data-capacity="${foundCapacity}">`
-    + `<h2 class="text-xl font-bold mb-3 text-gray-900 dark:text-gray-100">Required Shaft Dimensions (${doorType} Door)</h2>`
+    + `<h2 class="text-xl font-bold mb-3 text-gray-900 dark:text-gray-100">Required Shaft Dimensions (${RT().doorName || doorType+' Door'})</h2>`
     + `<h3 class="text-lg font-bold mb-3 text-pink-700 dark:text-pink-400">${foundCapacity}kg Capacity (${foundPersons} persons)</h3>`
     + `<div class="mb-4 p-3 rounded-lg bg-white dark:bg-gray-800 shadow-md">`
     + `<h4 class="text-md font-bold text-emerald-600 dark:text-emerald-400 mb-2">Technical Summary${RT().motorData ? ` (${brand} - ${speed} m/s)` : ` (${RT().label})`}</h4>`;
@@ -1910,7 +1919,7 @@ function calculateShaftSize(){
       + `<li><span class="font-semibold">Required Shaft Width:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${rangeW}</span>`
       + `<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car W ${width}mm + Extra ${s.rule.wMin}mm to ${s.rule.wMax}mm)</p></li>`
       + `<li><span class="font-semibold">Required Shaft Depth:</span> ${displayDepth(s)}<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Car D ${depth}mm + Min Extra ${s.rule.dMin}mm${s.cut ? ` + ${s.cut}mm for ${s.panel} panel door` : ''})</p></li>`
-      + `<li><span class="font-semibold">Max Door Opening Possible:</span> ${doors.length>1 ? `<span class="wlf-doors">${doors.map(x=>`<span><small>${x.panel} panel</small><b>${x.door ? x.door+'mm' : 'Not possible'}</b></span>`).join('')}</span>` : `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${s.door ? s.door+'mm' : 'Not possible'}</span>`}<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Clearance required for ${s.doorType} door${doors.filter(x=>x.cut>s.cut).map(x=>`; ${x.panel} panel needs shaft depth from ${x.minShaftD}mm`).join('')})</p></li>`
+      + `<li><span class="font-semibold">Max Door Opening Possible:</span> ${doors.length>1 ? `<span class="wlf-doors">${doors.map(x=>`<span><small>${x.panel} panel</small><b>${x.door ? x.door+'mm' : 'Not possible'}</b></span>`).join('')}</span>` : `<span class="text-emerald-600 dark:text-emerald-400 font-bold">${doorPending() ? DOOR_LATER : s.door ? s.door+'mm' : 'Not possible'}</span>`}<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">(Clearance required for ${RT().doorName ? RT().doorName.toLowerCase() : s.doorType+' door'}${doors.filter(x=>x.cut>s.cut).map(x=>`; ${x.panel} panel needs shaft depth from ${x.minShaftD}mm`).join('')})</p></li>`
       + `</ul></div>`;
   });
   resultsHTML += `</div>`;
@@ -1950,7 +1959,7 @@ function getDetailedHTML(selectedCapacityKey, panel){
     html += `<div class="rounded-lg p-3 sm:p-3 mb-3 border ${subCard}"><h3 class="text-md font-bold mb-2">Counter Position: <span class="text-pink-600 dark:text-pink-400">${position}</span></h3>`;
     const doorGroup=grouped.get(position); const doors=Array.from(doorGroup.keys()).sort((a,b)=>parseInt(b)-parseInt(a));
     doors.forEach(doorOpening=>{
-      html += `<div class="rounded-lg p-2 mt-2 shadow-sm border ${subSub}"><p class="text-sm font-bold mb-1"><span class="text-emerald-400">Max door opening possible ${doorOpening}mm</span> ${use} panel center opening</p><p class="text-sm font-bold mt-1">Possible Car Sizes (W x D):</p><ul class="list-disc list-inside ml-4 mt-0.5 space-y-0.5 text-sm">`;
+      html += `<div class="rounded-lg p-2 mt-2 shadow-sm border ${subSub}"><p class="text-sm font-bold mb-1">${doorPending() ? `${doorWord(use)}: <span class="wlf-later">${DOOR_LATER}</span>` : `<span class="text-emerald-400">Max door opening possible ${doorOpening}mm</span> ${doorWord(use)}`}</p><p class="text-sm font-bold mt-1">Possible Car Sizes (W x D):</p><ul class="list-disc list-inside ml-4 mt-0.5 space-y-0.5 text-sm">`;
       const sizes=Array.from(doorGroup.get(doorOpening)).sort((a,b)=>{ const [wA,dA]=a.split('x').map(s=>parseInt(s)); const [wB,dB]=b.split('x').map(s=>parseInt(s)); return (wB-wA) || (dB-dA); });
       sizes.forEach(s=>{ html += `<li><span class="text-gray-900 dark:text-gray-100">${s}</span></li>`; });
       html += `</ul></div>`;
@@ -2043,6 +2052,8 @@ function setLiftType(type){
     box.querySelectorAll('button').forEach(b=>b.onclick=()=>window.setLiftVariant({ [b.dataset.f]:b.dataset.v }));
   });
   ['speed','brand','speed2','brand2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.parentElement.hidden=!t.motorData; });
+  // a shutter has no glass version, so the question is not asked
+  ['doorType','doorType2'].forEach(id=>{ const el=document.getElementById(id), off=!!t.noGlass; if(!el) return; if(off) el.value='Regular'; else if(el.parentElement.hidden) el.value=''; el.parentElement.hidden=off; });
   ['doorPanel','doorPanel2'].forEach(id=>{ const el=document.getElementById(id), was=el.value; el.innerHTML=activePanels().map(p=>`<option value="${p}">${p} panel</option>`).join(''); if(activePanels().includes(was)) el.value=was; el.parentElement.hidden=true; });
   ['resultsCabin','resultsShaft'].forEach(id=>{ const el=document.getElementById(id); el.style.display='none'; el.innerHTML=''; });
   ['errorMessageCabin','errorMessageShaft'].forEach(id=>document.getElementById(id).classList.add('hidden'));
@@ -2120,6 +2131,7 @@ body.dark .lift-var span,body.dark .lift-var button{color:#d1d1d6} body.dark .li
 body.dark .wlf-plan{background:#2A2212;border-color:#6B5320;border-left-color:#D9A441;color:#F1D79B}
 @keyframes wlfPlan{from{opacity:0;transform:translateY(-4px)}}
 .wlf-panels button small{display:block;font-size:11px;font-weight:500;opacity:.85}
+.wlf-later{font-weight:600;color:#8a4b00}body.dark .wlf-later{color:#ffd591}
 .wlf-doors{display:flex;gap:8px;margin-top:5px}.wlf-doors>span{flex:1 1 0;padding:6px 10px;border:1px solid rgba(120,120,128,.28);border-radius:9px}.wlf-doors small{display:block;font-size:11.5px;opacity:.8}.wlf-doors b{font-size:15px;color:#047857}body.dark .wlf-doors b{color:#34d399}
 @media(prefers-reduced-motion:reduce){.wlf-plan{animation:none}}
 .wlf-panels{display:inline-flex;gap:3px;padding:3px;margin-top:8px;border-radius:11px;background:rgba(120,120,128,.14)}

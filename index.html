@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.67: swing door for Home Lift and shutter door for Hydraulic Lift.' },
     { date:'2027-01-02', summary:'Version 6.66: 4 panel door for Traction and a planner reminder in the calculator.' },
     { date:'2027-01-02', summary:'Version 6.65: Home weather uses real airport reports for fog and rain.' },
     { date:'2027-01-02', summary:'Version 6.64: Home banner with live weather for your place.' },
@@ -9973,7 +9974,9 @@
       const ask = document.createElement('button'); ask.type = 'button'; ask.className = 'pq-btn pqs-ask';
       ask.textContent = 'Send query to R&I';
       ask.onclick = () => { ask.disabled = true; form.style.display = ''; setTimeout(() => form.scrollIntoView({ behavior:'smooth', block:'nearest' }), 60); };
-      row.append(go, ask); box.appendChild(row); return;
+      // a door that R&I still has to confirm is not a finished answer
+      if(cards && cards.some(c => c.later)){ ask.className = 'pq-btn pq-main pqs-ask'; row.append(ask); } else row.append(go, ask);
+      box.appendChild(row); return;
     } else {
       go.textContent = 'Send query to R&I';
       go.onclick = () => { go.disabled = true; form.style.display = ''; setTimeout(() => form.scrollIntoView({ behavior:'smooth', block:'nearest' }), 60); };
@@ -10006,7 +10009,7 @@
       await c.calcRulesReady;
       c.setLiftType(kind); if(c.setLiftVariant) c.setLiftVariant(window.pqsVariant || {});
       const set = (id, v) => { const el = doc.getElementById(id); if(el) el.value = v; };
-      set('shaftWidth', w); set('shaftDepth', d); set('floorCount', f); set('doorType', pqsVal('pqsT'));
+      set('shaftWidth', w); set('shaftDepth', d); set('floorCount', f); set('doorType', pqsOn('pqsT') ? pqsVal('pqsT') : 'Regular');
       if(trac){ set('speed', pqsVal('pqsS')); set('brand', pqsVal('pqsB')); }
       if(pqsOn('pqsP')) set('doorPanel', pqsVal('pqsP'));
       c.calculateCabinSize();
@@ -10022,14 +10025,14 @@
       [...best.entries()].forEach(([k, x]) => { const same = [...best.entries()].find(([j, y]) => j < k && y.capacity === x.capacity && y.position === x.position && y.width === x.width && y.depth === x.depth && y.doors);
         if(same){ if(x.door > Math.max(...same[1].doors.map(d => d.door))) same[1].doors.push({ panel:x.panel, door:x.door }); best.delete(k); } else best.set(k, { ...x, doors:[{ panel:x.panel, door:x.door }] }); });
       const lines = [...best.values()].sort((a, b) => b.capacity - a.capacity).map(x =>
-        x.capacity + ' kg (' + x.persons + ' persons): cabin ' + x.width + ' x ' + x.depth + ' mm, door ' + doorsOf(x) + ', counter position: ' + x.position +
+        x.capacity + ' kg (' + x.persons + ' persons): cabin ' + x.width + ' x ' + x.depth + ' mm, door ' + (x.door === null ? 'opening to be confirmed by R&I' : doorsOf(x)) + ', counter position: ' + x.position +
         (x.isMotorAvailable ? '' : ', motor & accessories not available') + (x.provisional ? ' (provisional size)' : ''));
       // one card per capacity: the cabins, then the motor, rope, controller and AVR for it
       const caps = new Map(); [...best.values()].sort((a, b) => b.capacity - a.capacity).forEach(x => { if(!caps.has(x.capacity)) caps.set(x.capacity, []); caps.get(x.capacity).push(x); });
       const room = (window.pqsVariant || {})['Machine room'], R = v => window.pqsRoom(v, room);
       const cards = [...caps.values()].map(xs => { const x = xs[0], t = x.techDetails;
-        return { head: x.capacity + ' kg', sub: x.persons + ' persons' + (x.provisional ? ' · provisional size' : ''),
-          rows: xs.map(y => [y.position, 'Cabin ' + y.width + ' x ' + y.depth + ' mm' + ((y.doors || []).length > 1 ? '' : ' · door ' + doorsOf(y)), (y.doors || []).length > 1 ? y.doors : null]),
+        return { later: x.door === null, head: x.capacity + ' kg', sub: x.persons + ' persons' + (x.provisional ? ' · provisional size' : ''),
+          rows: xs.map(y => [y.position, 'Cabin ' + y.width + ' x ' + y.depth + ' mm' + ((y.doors || []).length > 1 ? '' : y.door === null ? ' · door opening: R&I will confirm' : ' · door ' + doorsOf(y)), (y.doors || []).length > 1 ? y.doors : null]),
           specs: t ? [['Motor', R(t.power)], ['Rope', R(t.rope) + (t.roping ? ' (' + t.roping + ')' : '')], ['Controller', [t.arkel && 'ARKEL ' + R(t.arkel) + ' KW', t.nice && 'NICE3000+ ' + R(t.nice) + ' KW'].filter(Boolean).join(' · ') || '—'], ['AVR', R(t.avr)]] : null,
           none: trac ? 'Motor and accessories are not available for this speed and brand.' : 'Motor data for this lift type comes from R&I.' }; });
       const withTech = [...lines];
@@ -10050,6 +10053,8 @@
       if(opts.some(([v]) => v === was)) sel.value = was;
       lab.hidden = true; // all door types that fit are shown together
       const fields = ((c.getCalcRules().types[kind] || {}).fields) || [], box = document.getElementById('pqsVar'), was2 = window.pqsVariant || {};
+      const glass = document.getElementById('pqsT'), noGlass = !!(c.getCalcRules().types[kind] || {}).noGlass;
+      if(noGlass) glass.value = ''; glass.closest('label').hidden = noGlass;
       window.pqsVariant = {};
       fields.forEach(f => { const o = f.options || []; window.pqsVariant[f.name] = o.includes(was2[f.name]) ? was2[f.name] : o[0]; });
       box.innerHTML = fields.map(f => '<div class="pqs-seg" role="radiogroup" aria-label="' + escapeHtml(f.name) + '">' + (f.options || []).map(o => '<button type="button" role="radio" data-f="' + escapeHtml(f.name) + '" data-v="' + escapeHtml(o) + '" aria-checked="' + (o === window.pqsVariant[f.name]) + '" class="' + (o === window.pqsVariant[f.name] ? 'on' : '') + '">' + escapeHtml(o) + '</button>').join('') + '</div>').join('');
@@ -19899,11 +19904,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=106; // updates since Version 2.0
+  const TOTAL=107; // updates since Version 2.0
   const LOG=[
+    {v:'6.67',date:'2 Jan 2027',notes:['Calculator: Home Lift has 2 panel and swing door, Hydraulic Lift has a shutter that opens upward','When a door opening is not fixed yet, the answer says so and the query goes to R&I']},
     {v:'6.66',date:'2 Jan 2027',notes:['Calculator: 4 panel center opening door for Traction MR and MRL, shown beside 2 panel when it opens wider','Every solution reminds you to ask the Planner if the material is available']},
     {v:'6.65',date:'2 Jan 2027',notes:['Home banner: fog, mist, haze and rain now come from real airport reports, not only the forecast']},
-    {v:'6.64',date:'2 Jan 2027',notes:['Home banner follows the real weather and time of day at your place','Temperature, site tips, forecast and thoughts change by themselves']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26980,7 +26985,7 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
         out.sort((a,b)=>kgOf(a)-kgOf(b)); s.groups=out;
         const old=s.panelCaps||[],rows=old.length?old:[{to:1e9,'2':true,'4':true,'6':true}];
         s.panelCaps=out.map(g=>{const r=rows.find(r=>kgOf(g)<=+r.to)||rows[rows.length-1],o={to:kgOf(g)};PS.forEach(p=>o[p]=!!r[p]&&!!s.panels[p].active);return o});
-        LIFTS.push({type,key,name:key?short+' '+key:t.label});
+        LIFTS.push({type,key,name:key?short+' '+key.split(',')[0]:t.label});
       });
       if(keys.length||t.sideRule)t.sideRule={cutBy:null,cutUpTo:null,cutFrom:null,extraW:null};
     });
@@ -26998,14 +27003,14 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
         if(!g.side.on&&!g.rear.on)return at('offer at least one counterweight position.');
         for(const k of ['side','rear']){const x=g[k];if(x.on&&!(num(x.wMin)&&num(x.wMax)&&x.wMax>=x.wMin&&num(x.dMin)&&(x.dMax==null||x.dMax>=x.dMin)))return{...at('check the '+k+' counterweight numbers.'),p:k}}
         const r=rowFor(s,kg);if(!PS.some(p=>r[p]))return at('choose a door panel.');
-        const b=PS.find(p=>r[p]&&!filled(s,p));if(b)return{...at('fill the '+b+' panel door numbers.'),door:1}}}
+        const empty=p=>{const x=s.panels[p];return !!s.doorName&&[x.mult,...x.regular,...x.glass].every(v=>v===null||v===undefined)},b=PS.find(p=>r[p]&&!filled(s,p)&&!empty(p));if(b)return{...at('fill the '+b+' panel door numbers.'),door:1}}}
     return null}
 
   const gridCabins=g=>{const o=[],c=g.cabin;if(!Object.values(c).every(num))return o;g.capacities.forEach(r=>{for(let w=c.maxW;w>=c.minW;w-=50)for(let d=c.maxD;d>=c.minD;d-=50){const a=w*d/1e6;if(a>=r.min&&a<=r.max)o.push({w,d})}});return o};
   function seed(){const g=cap(),z=gridCabins(g).sort((a,b)=>Math.abs(a.w/a.d-.85)-Math.abs(b.w/b.d-.85))[0]||{w:g.cabin.minW||1000,d:g.cabin.minD||1000};T={f:T.f||8,g:T.g||0,W:z.w+(g[P].wMin||0),D:z.d+(g[P].dMin||0),cw:z.w,cd:z.d};pick=0;const r=rowFor(S(),K);PN=PS.find(p=>r[p]&&filled(S(),p))||'2'}
   // the result always comes from the calculator itself
   function solve(){const g=cap(),x=g[P],l=LIFTS[L],r=rowFor(S(),K);if(!x.on)return{err:'This counterweight position is switched off.'};
-    if(!filled(S(),PN)||!r[PN])return{err:'Choose a door panel that has its numbers filled.'};
+    if(!filled(S(),PN)||!r[PN])return{err:S().doorName?'The formula for this door is not set yet.':'Choose a door panel that has its numbers filled.'};
     const f=win().testCalcLive;if(typeof f!=='function')return{err:'Refresh the page to see the live result.'};
     const d=cl(draft),t=d.types[l.type],s=l.key?t.sets[l.key]:t,v={};t.active=true;s.groups=s.groups.filter(y=>kgOf(y)===K);PS.forEach(p=>s.panels[p].active=!!r[p]&&filled(s,p));
     if(l.key)(t.fields||[]).forEach((q,i)=>v[q.name]=l.key.split(' · ')[i]);
@@ -27043,7 +27048,7 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
       '<div class="col"><div class="card"><div class="seg" style="margin-bottom:6px">'+[['side','Side counterweight'],['rear','Rear counterweight']].map(x=>'<button type="button" data-pos="'+x[0]+'" class="'+(P===x[0]?'on':'')+'" aria-pressed="'+(P===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
       '<div class="r"><button type="button" class="sw'+(a.on?' on':'')+'" data-t="pos" aria-pressed="'+!!a.on+'"><i></i>Offer</button><span class="hd">Min</span><span class="hd">Max</span></div><div class="r"><label>Width = cabin +</label>'+N(P+'.wMin',a.wMin)+N(P+'.wMax',a.wMax)+'</div><div class="r"><label>Depth = cabin +</label>'+N(P+'.dMin',a.dMin)+N(P+'.dMax',a.dMax,'no limit')+'</div><div class="r"><label>Above '+fl+' floors, width +</label>'+N('high.'+P,g.high[P],'same')+'<span></span></div>'+
       (P==='side'?'<div class="r"><label>Door smaller by</label>'+N('side.cutBy',a.cutBy)+'<span class="hd" style="text-align:left">than rear</span></div><div class="r"><label>If shaft width up to</label>'+N('side.cutUpTo',a.cutUpTo)+'<span></span></div><div class="r"><label>If opening at least</label>'+N('side.cutFrom',a.cutFrom)+'<span></span></div>':'')+'</div>'+
-      '<div class="card"><div class="h"><b>Door panels for '+K+' kg</b></div><div class="pn">'+PS.map(p=>'<button type="button" data-pn="'+p+'" aria-pressed="'+!!r[p]+'" class="'+(r[p]?'on':'')+'">'+p+' panel'+(filled(s,p)?'':'<br><small>needs numbers</small>')+'</button>').join('')+'</div>'+
+      '<div class="card"><div class="h"><b>Door panels for '+K+' kg</b></div><div class="pn">'+(S().doorName?PS.slice(0,1):PS).map(p=>'<button type="button" data-pn="'+p+'" aria-pressed="'+!!r[p]+'" class="'+(r[p]?'on':'')+'">'+(S().doorName||p+' panel')+(filled(s,p)?'':'<br><small>needs numbers</small>')+'</button>').join('')+'</div>'+
       '<details id="dd"'+(dOpen?' open':'')+'><summary>Door formula, all '+esc(l.name)+' capacities</summary><p class="note">Shaft width needed = opening × factor + extra</p><div class="dt"><span></span><span>Factor</span><span>Regular to '+fl+' fl</span><span>Regular above</span><span>Glass to '+fl+' fl</span><span>Glass above</span><span>Cabin depth less</span>'+PS.map(p=>{const x=s.panels[p],q='door.panels.'+p+'.';return '<span>'+p+' panel</span>'+N(q+'mult',x.mult,'–')+N(q+'regular.0',x.regular[0],'–')+N(q+'regular.1',x.regular[1],'–')+N(q+'glass.0',x.glass[0],'–')+N(q+'glass.1',x.glass[1],'–')+N(q+'depthCut',x.depthCut,'0')}).join('')+'</div></details>'+
       '<details id="md"'+(mOpen?' open':'')+'><summary>More settings</summary><button type="button" class="sw'+(t.active?' on':'')+'" data-t="act" aria-pressed="'+!!t.active+'" style="margin-top:8px"><i></i>Show '+esc(t.label)+' solutions to users</button><div class="m3">'+[['floorLimit','High building after floor'],['doorMin','Opening from'],['doorMax','Opening up to'],['doorStep','Opening step'],['doorGap','Opening below cabin by','no check'],['limits.shaftMinW','Warn: shaft W from'],['limits.shaftMaxW','Warn: shaft W to'],['limits.shaftMinD','Warn: shaft D from']].map(x=>'<label>'+x[1]+N('door.'+x[0],x[0].split('.').reduce((o,k)=>o[k],s),x[2],'',x[1])+'</label>').join('')+'</div></details></div></div>'+
       '<div class="col"><div class="card"><div class="h"><b>Live result</b><div class="seg">'+[['shaft','Shaft to cabin'],['cabin','Cabin to shaft']].map(x=>'<button type="button" data-m="'+x[0]+'" class="'+(mode===x[0]?'on':'')+'" aria-pressed="'+(mode===x[0])+'">'+x[1]+'</button>').join('')+'</div></div><div class="t4">'+
