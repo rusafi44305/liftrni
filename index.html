@@ -5710,7 +5710,7 @@
     // this job. Rendering it explicitly here, every time this view
     // becomes active, is more reliable than depending on a one-time
     // page-load event anyway.
-    if(name === 'mytasks' && typeof renderTaskForm === 'function') renderTaskForm();
+    if(name === 'mytasks' && typeof renderTaskForm === 'function'){ if(window.wlfShowTaskForm) window.wlfShowTaskForm(); else renderTaskForm(); }
     if(name === 'profile' && typeof loadProfile === 'function') loadProfile();
     if(name === 'dashboard' && typeof loadDashboard === 'function'){
       dashLeaderboardDisciplineFilter = 'all';
@@ -8465,6 +8465,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.76: returning to the app keeps the page and unfinished entries.' },
     { date:'2027-01-02', summary:'Version 6.75: add and remove capacities in Calculator Configurator.' },
     { date:'2027-01-02', summary:'Version 6.74: new save window, entry form type, compact notifications.' },
     { date:'2027-01-02', summary:'Version 6.73: notifications open the query, conversation timeline with reply.' },
@@ -9601,6 +9602,7 @@
     try{await Promise.race([disableWlfDevicePush(true),new Promise(resolve=>setTimeout(resolve,1800))]);}catch(_){}
     try{ await recordLastActive(true); }catch(e){}
     try{ await stopTeamPresence(); }catch(e){}
+    if(window.wlfDraftClear) window.wlfDraftClear();
     await sb.auth.signOut();
     // Belt-and-braces: wipe any leftover Supabase auth keys so a stale/corrupted
     // entry can never cause the next sign-in attempt to fail silently.
@@ -9637,6 +9639,7 @@
  
   async function boot(){
     const myToken = ++bootToken;
+    wlfRunning = '';
     showAuthScreen('loading');
  
     // Surface any real error Google/Supabase sent back instead of silently bouncing to login
@@ -9726,12 +9729,14 @@
     avatarEl.title = 'Account menu';
     document.getElementById('accountMenuName').textContent = displayName(profile);
     showAuthScreen('app');
+    wlfRunning = profile.id; wlfAccount = null; wlfAccountNow(profile.id).then(x => { if(x) wlfAccount = x; }).catch(() => {});
     pqSetup();
     // Sales users only get the query screen and their notifications.
     if(profile.role === 'sales'){
       initWlfPushForUser().catch(()=>{});
       showView('queries'); onViewShown('queries');
       loadNotifications();
+      if(!wlfPushRequestedView && window.wlfResume) setTimeout(window.wlfResume, 300);
       return;
     }
     // Push is optional and asynchronous; never block an approved user's sign-in.
@@ -9740,6 +9745,7 @@
       showView(wlfPushRequestedView); onViewShown(wlfPushRequestedView);
       const item=new URL(location.href).searchParams.get('wlf_item'); if(item&&window.wlfTalkCode) setTimeout(()=>window.wlfTalkCode(item),300);
     }
+    else if(window.wlfResume) setTimeout(window.wlfResume, 300);
     checkOpeningAnnouncementsOnce();
     startTeamPresence();
     updateHomeGreeting();
@@ -10472,7 +10478,19 @@
   // time" — the bootToken guard inside boot() above is what actually fixes
   // correctness if any overlap still slips through.
   let bootDebounceTimer = null;
-  sb.auth.onAuthStateChange((event) => {
+  // Coming back from another app sends SIGNED_IN again, and the session is renewed every hour. Starting the
+  // whole app again for that threw away what was being typed, so a signed-in app only checks the account quietly.
+  let wlfRunning = '', wlfAccount = null;
+  const wlfAccountNow = async id => {
+    const [p, a] = await Promise.all([sb.from('profiles').select('role, status, discipline, must_change_password').eq('id', id).maybeSingle(), sb.from('wlf_workspace_access').select('layer, hidden').eq('user_id', id).maybeSingle()]);
+    return p.error || a.error || !p.data ? null : JSON.stringify([p.data, a.data || null]);
+  };
+  async function wlfStillSame(id){
+    try{ const now = await wlfAccountNow(id); if(!now || wlfRunning !== id) return; if(wlfAccount && wlfAccount !== now){ wlfRunning = ''; boot(); } else wlfAccount = now; }catch(e){}
+  }
+  sb.auth.onAuthStateChange((event, session) => {
+    const id = session && session.user ? session.user.id : '';
+    if(event !== 'SIGNED_OUT' && id && wlfRunning === id){ currentUser = session.user; setTimeout(() => wlfStillSame(id), 400); return; }
     if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED','USER_UPDATED'].includes(event)){
       clearTimeout(bootDebounceTimer);
       bootDebounceTimer = setTimeout(boot, 60);
@@ -12588,6 +12606,7 @@
     const cat = document.getElementById('catSelect');
     const label = cat.options[cat.selectedIndex].text;
     queuedTasks.push({ label, preview: data.project_name, data });
+    if(window.wlfDraftForget) window.wlfDraftForget();
     renderQueue();
     resetPostSalesAutofillState();
     renderTaskForm();
@@ -12598,6 +12617,7 @@
     el.innerHTML = queuedTasks.map((q,i)=>
       `<div class="queued-item"><span><b>${escapeHtml(q.label)}</b> — ${escapeHtml(q.preview)}</span><span class="qi-remove" onclick="removeQueued(${i})">✕</span></div>`
     ).join('');
+    if(window.wlfDraftQueue) window.wlfDraftQueue(queuedTasks);
     const countEl = document.getElementById('submitCount');
     if(countEl) countEl.textContent = queuedTasks.length ? `(${queuedTasks.length + 1})` : '';
   }
@@ -12697,6 +12717,7 @@
       }
       invalidateSearchSuggestionCache();
     invalidateDashboardDataCache();
+      if(window.wlfDraftDone) window.wlfDraftDone(payload);
       if(window.wlfSaved) window.wlfSaved(payload); else showFormPopup('Saved.', 'success');
       queuedTasks = [];
       renderQueue();
@@ -19891,11 +19912,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=115; // updates since Version 2.0
+  const TOTAL=116; // updates since Version 2.0
   const LOG=[
+    {v:'6.76',date:'2 Jan 2027',notes:['Switch to another app and come back: the page and your typing stay as they were','Unfinished entries, sales queries and installation feedback are kept on your device for 24 hours']},
     {v:'6.75',date:'2 Jan 2027',notes:['Calculator Configurator: remove one or several capacities, with Undo','Add capacity now has Cancel; the same change can go to the other door type']},
     {v:'6.74',date:'2 Jan 2027',notes:['After an entry is saved, a lift goes up one floor for each entry of your day','Empty required fields are listed; tap a name to go to it','Compact notification list, swipe to delete, and a clearer Conversation button']},
-    {v:'6.73',date:'2 Jan 2027',notes:['Tap a notification and the exact sales query or feedback opens','Conversation is a timeline with the reply box inside it','Notification list: one card for each query, with Receive and Reply on the card']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -21255,7 +21276,7 @@ window.wlfBoss=function(kind,q){
     document.body.classList.toggle('wlf-myhome',!!t);
     if(t&&!landed){ landed=true;
       const active=document.querySelector('#appShell .view.active')?.id, asked=new URL(location.href).searchParams.get('wlf_push_view');
-      if(!asked&&['view-home','view-'+SETUP[t].view].includes(active)){ window.showView('myhome'); window.onViewShown?.('myhome'); }
+      if(!asked&&!window.wlfResumed&&['view-home','view-'+SETUP[t].view].includes(active)){ window.showView('myhome'); window.onViewShown?.('myhome'); }
       render();
     }
   }
@@ -27856,6 +27877,91 @@ html body #taskFormPanel .form-note:not(#_a){font-size:12.5px;color:var(--text-d
   function count(){ const all=[...form.querySelectorAll('.form-field')].filter(x=>x.offsetParent&&x.querySelector('.field-label .required-star')).length; bar.hidden=!all; bar.style.display=all?'':'none'; if(!all) return;
     const miss=Math.min(all,findMissingRequiredFields().length), done=all-miss; bar.style.setProperty('--p',done/all*100+'%'); bar.classList.toggle('ok',!miss); bar.firstChild.textContent=miss?done+' of '+all+' required fields':'Ready to submit'; }
   let w=null; const soon=()=>{ clearTimeout(w); w=setTimeout(count,60); }; ['input','change','click'].forEach(k=>form.addEventListener(k,soon)); new MutationObserver(soon).observe(form,{childList:true}); new MutationObserver(soon).observe($('view-mytasks'),{attributes:true,attributeFilter:['class']}); soon();
+})();
+</script>
+<style id="wlfV139Css">
+/* 6.76: unfinished entries come back */
+.wdr{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 8px 8px 13px;border:1px solid color-mix(in srgb,#1E8A5A 35%,var(--border));border-radius:12px;background:color-mix(in srgb,#1E8A5A 8%,var(--surface));font-size:13.5px;line-height:1.4;font-weight:600;color:var(--text);animation:wdrIn .35s cubic-bezier(.16,1,.3,1)}.wdr span{flex:1;min-width:0}@keyframes wdrIn{from{opacity:0;transform:translateY(-6px)}}
+html body .wdr button{flex:none;width:auto;min-width:0;min-height:32px;margin:0;padding:5px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:600 13px/1.3 'IBM Plex Sans',sans-serif;cursor:pointer;box-shadow:none}html body .wdr button:hover{background:var(--surface-alt)}
+@media(prefers-reduced-motion:reduce){.wdr{animation:none}}
+</style>
+<script id="wlfV139Js">
+// 6.76: what was typed in an entry stays on this device until it is submitted, for one day at most.
+(function(){
+  const $=id=>document.getElementById(id), DAY=864e5, BACK=45*6e4, form=$('dynamicForm');
+  const key=()=>currentUser?'wlfDraft:'+currentUser.id:'', fresh=d=>d&&Date.now()-d.at<DAY;
+  const read=()=>{ try{ const d=JSON.parse(localStorage.getItem(key())); return fresh(d)?d:{}; }catch(e){ return {}; } };
+  const write=d=>{ if(off||!key()) return; try{ const empty=!Object.keys(d.task||{}).length&&!(d.queue||[]).length&&!d.pq&&!d.inst; if(empty) localStorage.removeItem(key()); else localStorage.setItem(key(),JSON.stringify({...d,at:Date.now()})); }catch(e){} };
+  const label=el=>{ const f=el.closest('.form-field'), own=el.dataset.fieldLabel||el.parentElement.querySelector(':scope>.field-label')?.textContent||f?.querySelector('.field-label')?.textContent||''; return own.replace('*','').trim(); };
+  const boxes=()=>[...form.querySelectorAll('input,select,textarea')].filter(e=>e.id!=='performDate'&&!['file','checkbox','radio'].includes(e.type));
+  let ready='', restoring=false, off=false;   // the category whose form on the screen can be read
+
+  // ---- the task form
+  function snap(){
+    const cat=$('catSelect').value, n={}, v=boxes().map(e=>{ const l=label(e), k=l+'#'+(n[l]=(n[l]||0)+1); return [k,e.value,e.tagName==='SELECT'?1:0]; });
+    const chips=[...form.querySelectorAll('.chip-opt.picked')].map(c=>[label(c),c.dataset.opt]), stars=[...form.querySelectorAll('.star-rating-group')].map(s=>[label(s),+s.dataset.value||0]).filter(s=>s[1]);
+    return { cat, v, chips, stars, date:$('performDate')?.value||'', has:v.some(x=>!x[2]&&x[1].trim())||chips.length>0||stars.length>0 };
+  }
+  function save(){ if(restoring||!currentUser||!ready||ready!==$('catSelect').value||!form.querySelector('.form-field')) return;
+    const s=snap(), d=read(); d.task=d.task||{}; if(s.has) d.task[s.cat]={v:s.v,chips:s.chips,stars:s.stars,date:s.date}; else delete d.task[s.cat]; d.cat=s.cat; mark(d); write(d); }
+  const mark=d=>{ const v=document.querySelector('#appShell .view.active'); d.view=v?v.id.replace('view-',''):''; d.y=Math.round(scrollY); d.seen=Date.now(); };
+  async function put(t){
+    restoring=true;
+    try{
+      // a select that rebuilds the form goes first
+      for(let i=0;i<4;i++){ const n={}, el=boxes().find(e=>{ const l=label(e), k=l+'#'+(n[l]=(n[l]||0)+1), x=t.v.find(q=>q[0]===k); return x&&e.tagName==='SELECT'&&/renderTaskForm/.test(e.getAttribute('onchange')||'')&&e.value!==x[1]&&[...e.options].some(o=>o.value===x[1])&&(e._want=x[1],true); }); if(!el) break; el.value=el._want; await renderTaskForm(true); }
+      const n={}; boxes().forEach(e=>{ const l=label(e), k=l+'#'+(n[l]=(n[l]||0)+1), x=t.v.find(q=>q[0]===k); if(!x) return; if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===x[1])) return; e.value=x[1]; });
+      if(t.date&&$('performDate')) $('performDate').value=t.date;
+      form.querySelectorAll('.chip-opt').forEach(c=>c.classList.toggle('picked',t.chips.some(x=>x[0]===label(c)&&x[1]===c.dataset.opt)));
+      t.stars.forEach(([l,v])=>{ const g=[...form.querySelectorAll('.star-rating-group')].find(s=>label(s)===l), s=g&&g.querySelector('[data-star="'+v+'"]'); if(s) setStarRating(s,v); });
+      updateConditionals();
+    } finally { restoring=false; }
+    form.dispatchEvent(new Event('change'));   // the "required fields" line counts again
+  }
+  const drop=()=>document.querySelector('.wdr')?.remove();
+  function tell(){ drop(); const b=document.createElement('div'); b.className='wdr'; b.setAttribute('role','status'); b.innerHTML='<span>Your unfinished entry is back.</span><button type="button">Start fresh</button>'; form.before(b);
+    b.querySelector('button').onclick=async()=>{ drop(); forget($('catSelect').value); await base(); }; }
+  function forget(cat){ const d=read(); if(d.task) delete d.task[cat]; write(d); }
+  const base=window.renderTaskForm; let turn=0;
+  // building the form: a plain build brings back what was typed for that category
+  window.renderTaskForm=async function(keepBase){
+    if(restoring||keepBase) return base(keepBase);
+    const mine=++turn, cat=$('catSelect').value; ready=''; await base(); if(mine!==turn) return;
+    const t=(read().task||{})[cat]; if(t){ await put(t); if(mine!==turn) return; }
+    ready=cat; t?tell():drop();
+  };
+  // the page opens again: the form on the screen stays as it is when something is typed in it
+  window.wlfShowTaskForm=function(){
+    const d=read(); if(ready&&ready===$('catSelect').value&&form.querySelector('.form-field')&&snap().has){ return; }
+    if(!ready&&d.cat&&(d.task||{})[d.cat]) $('catSelect').value=d.cat;
+    return renderTaskForm();
+  };
+  window.wlfDraftDone=function(rows){ const d=read(); rows.forEach(r=>{ if(d.task) delete d.task[r.category]; }); d.queue=[]; write(d); ready=''; drop(); };
+  window.wlfDraftQueue=function(q){ if(!currentUser||restoring) return; const d=read(); if(q.length||d.queue){ d.queue=q; write(d); } };
+  window.wlfDraftForget=()=>{ forget($('catSelect').value); ready=''; };
+
+  // ---- the Sales Query and Installation Feedback forms
+  const SIDE={ pq:'pqNew', inst:'ifNew' }, els=k=>[...$(SIDE[k]).querySelectorAll('input,select,textarea')].filter(e=>e.id&&!['file','checkbox','radio','button','submit'].includes(e.type));
+  const nameOf=e=>(e.closest('label')?.firstChild?.textContent||'').trim();
+  function saveSide(k){ if(!currentUser||restoring) return; const l=els(k), typed=l.some(e=>e.tagName!=='SELECT'&&e.value.trim()), d=read(); if(typed) d[k]=l.filter(e=>e.value).map(e=>[e.id,e.value,nameOf(e)]); else delete d[k]; if(k==='pq') d.kind=window.wlfKind; mark(d); write(d); }
+  function backSide(k){ let n=0; const was=read(); if(k==='pq'&&was.pq&&was.kind&&was.kind!==window.wlfKind&&!els(k).some(e=>e.tagName!=='SELECT'&&e.value.trim())) window.wlfSetKind(was.kind); const go=()=>{ const t=read()[k]; if(!t||$(SIDE[k]).style.display==='none') { if(t&&++n<20) setTimeout(go,300); return; }
+      if(els(k).some(e=>e.tagName!=='SELECT'&&e.value.trim())) return; const miss=t.filter(([id,v,nm])=>{ const e=$(id); if(!e||nameOf(e)!==nm) return true; if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===v)) return true; return false; }); if(miss.length&&++n<20){ setTimeout(go,300); return; }
+      t.forEach(x=>{ if(!miss.includes(x)) $(x[0]).value=x[1]; }); }; go(); }
+  const shown=window.onViewShown; window.onViewShown=function(v){ const r=shown.apply(this,arguments); if(v==='queries') backSide('pq'); if(v==='installfb') backSide('inst'); return r; };
+
+  // ---- saving: a moment after typing, and when the app goes to the back
+  let w=null; const soon=f=>{ clearTimeout(w); w=setTimeout(f,350); };
+  ['input','change','click'].forEach(e=>form.addEventListener(e,ev=>{ if(ev.isTrusted||e!=='change') soon(save); }));
+  Object.keys(SIDE).forEach(k=>{ const b=$(SIDE[k]); ['input','change'].forEach(e=>b.addEventListener(e,()=>soon(()=>saveSide(k)))); b.addEventListener('reset',()=>setTimeout(()=>saveSide(k),0)); });
+  const now=()=>{ if(!currentUser) return; const v=document.querySelector('#appShell .view.active')?.id; if(v==='view-mytasks') save(); else if(v==='view-queries') saveSide('pq'); else if(v==='view-installfb') saveSide('inst'); };
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) now(); }); addEventListener('pagehide',now);
+
+  // ---- the phone closed the app in the background: open the same page again
+  window.wlfResume=function(){ const d=read(), has={ mytasks:Object.keys(d.task||{}).length||(d.queue||[]).length, queries:d.pq, installfb:d.inst }; if((d.queue||[]).length&&!queuedTasks.length){ queuedTasks=d.queue; renderQueue(); }
+    if(!has[d.view]||Date.now()-(d.seen||0)>BACK) return; const y=d.y||0, tab=document.querySelector('[data-view="'+d.view+'"]'); if(d.view!=='mytasks'&&tab&&getComputedStyle(tab).display==='none') return;
+    window.wlfResumed=true; setTimeout(()=>{ window.wlfResumed=false; },6000);
+    showView(d.view); onViewShown(d.view); setTimeout(()=>scrollTo(0,y),900); };
+  window.wlfDraftClear=()=>{ clearTimeout(w); off=true; try{ localStorage.removeItem(key()); }catch(e){} };
 })();
 </script>
 </body>
