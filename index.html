@@ -8445,6 +8445,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.69: dashboard insights, weekly range summary, Inspect buttons all visible.' },
     { date:'2027-01-02', summary:'Version 6.68: faster activity lists, filters folded at the start.' },
     { date:'2027-01-02', summary:'Version 6.67: swing door for Home Lift and shutter door for Hydraulic Lift.' },
     { date:'2027-01-02', summary:'Version 6.66: 4 panel door for Traction and a planner reminder in the calculator.' },
@@ -17616,6 +17617,7 @@ for a competing inline style first.`;
     if(!start || !end || start > end){
       chart.innerHTML='<div class="placeholder-note" style="padding:10px;">Choose a valid Dashboard date range (From must not be after To).</div>';
       if(meta) meta.textContent='Invalid date range';
+      if(window.wlfDashSet) window.wlfDashSet({ rows:[], weeks:[], start:null, end:null });
       return;
     }
     const shortDate = d => d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
@@ -17630,6 +17632,7 @@ for a competing inline style first.`;
     // Every calendar week is represented, even when no task was recorded.
     const countsByWeek = Object.fromEntries(periodWeeks.map(w => [w, {}]));
     const trendCategoryTotals = {};
+    const inWindow = [];
     let matchingTasks=0;
     (sourceRows || []).forEach(row => {
       const d = dashboardTrendTaskDate(row);
@@ -17637,11 +17640,13 @@ for a competing inline style first.`;
       const key = dashboardTrendMondayUtc(d).toISOString().slice(0,10);
       const counts = countsByWeek[key];
       if(!counts) return;
+      inWindow.push([row, periodWeeks.indexOf(key)]);
       counts[row.category]=(counts[row.category] || 0)+1;
       trendCategoryTotals[row.category]=(trendCategoryTotals[row.category] || 0)+1;
       matchingTasks++;
     });
 
+    if(window.wlfDashSet) window.wlfDashSet({ rows:inWindow, weeks:periodWeeks, start, end });
     if(!matchingTasks){
       chart.innerHTML='<div class="placeholder-note" style="padding:10px;">No activities recorded in this trend period.</div>';
       return;
@@ -17774,11 +17779,9 @@ for a competing inline style first.`;
           <div class="dash-chart-head">
             <div>
               <div class="dash-chart-title">Weekly activity trend</div>
-              <div class="dash-section-sub">Activity by category over the selected period</div>
               <div id="dashTrendPeriodMeta" class="dash-trend-period-meta">Last 3 months</div>
             </div>
             <div class="dash-trend-head-actions">
-              <div class="dash-chart-note">Entries per week, by section</div>
               <select id="dashTrendPeriodSelect" class="dash-trend-period-select" aria-label="Weekly activity trend period" title="Choose the weekly chart period" onchange="setDashboardWeeklyTrendPeriod(this.value)">
                 <option value="30d" ${dashWeeklyTrendPeriod==='30d'?'selected':''}>Last 30 days</option>
                 <option value="3m" ${dashWeeklyTrendPeriod==='3m'?'selected':''}>Last 3 months</option>
@@ -17792,41 +17795,13 @@ for a competing inline style first.`;
         <div class="panel dash-card dash-primary-card">
           <div class="dash-chart-head">
             <div>
-              <div class="dash-chart-title" id="breakdownTitle">By category — whole team</div>
-              <div class="dash-section-sub">Activity and tracked time</div>
+              <div class="dash-chart-title" id="breakdownTitle">Insights</div>
+              <div class="dash-trend-period-meta" id="wlfInScope"></div>
             </div>
           </div>
           <div id="dashCategoryBreakdown"><div class="placeholder-note">Loading…</div></div>
         </div>
-      </div>
-
-      ${currentProfile?.role === 'superadmin' ? `
-      <div class="dash-discipline-grid">
-        <div class="panel dash-card dash-discipline-card">
-          <div class="dash-discipline-head">
-            <div style="display:flex; gap:9px; min-width:0;">
-              <div class="dash-discipline-icon">⚙</div>
-              <div style="min-width:0;">
-                <div class="dash-section-title">Team activity (Mechanical)</div>
-                <div class="dash-section-sub">Top engineers by score</div>
-              </div>
-            </div>
-          </div>
-          <div id="dashMechanicalActivity"><div class="placeholder-note">Loading…</div></div>
-        </div>
-        <div class="panel dash-card dash-discipline-card">
-          <div class="dash-discipline-head">
-            <div style="display:flex; gap:9px; min-width:0;">
-              <div class="dash-discipline-icon">ϟ</div>
-              <div style="min-width:0;">
-                <div class="dash-section-title">Team activity (Electrical)</div>
-                <div class="dash-section-sub">Top engineers by score</div>
-              </div>
-            </div>
-          </div>
-          <div id="dashElectricalActivity"><div class="placeholder-note">Loading…</div></div>
-        </div>
-      </div>` : ''}`;
+      </div>`;
     return true;
   }
   window.addEventListener('resize', () => {
@@ -17948,61 +17923,10 @@ for a competing inline style first.`;
 
     // Only the weekly graph is windowed (3 months by default); the other
     // Dashboard KPIs, chart, comparisons and exports stay scoped to rows.
+    window.wlfDashScope = { rows:scopedRows, mins:r => taskDurationMinutes(r, durationLabels) };
     renderDashboardWeeklyTrend(rows, fromVal, toVal);
 
-    const maxCat = Math.max(1, ...Object.values(catCounts));
-    // 2026-09-25: fixed category order + fixed per-category color, both
-    // keyed by the category itself (catMeta's own key order) instead of
-    // by that category's rank-by-count — previously both the bar's
-    // position AND its color were derived from index-after-sorting-by-
-    // count, so a category could move position and change color between
-    // loads just because another category's total passed it. Color comes
-    // from CATEGORY_COLOR_VAR, the same one already used for this
-    // category's tag/dropdown color elsewhere in the app.
-    const catSorted = Object.keys(catMeta).filter(cat => catCounts[cat] != null).map(cat => [cat, catCounts[cat]]);
-    document.getElementById('breakdownTitle').textContent = engineerId ? 'By category — this engineer' : 'By category — whole team';
-    if(!catSorted.length){
-      document.getElementById('dashCategoryBreakdown').innerHTML = '<div class="placeholder-note">No activity in this range.</div>';
-    } else {
-      // Compact vertical bars rather than a donut+legend — this panel now
-      // sits in a tighter 3-up row alongside the ring cluster and trend
-      // chart, and a donut needs more room to stay readable than this
-      // layout gives it. Bars scale relative to whichever category has
-      // the most activity, same logic the old donut's proportions used.
-      // 2026-09-22: hour count now sits directly above each bar (only for
-      // categories that actually track duration) instead of a separate
-      // pills section below — colors already distinguish categories, so
-      // the time figure reads faster living right where it's earned.
-      const barsHtml = catSorted.map(([cat,count]) => {
-        const c = CATEGORY_COLOR_VAR[cat] || '#8A63D2';
-        const barMaxH = dashOverviewMode === 'mobile' ? 82 : 136;
-        const targetH = Math.max(dashOverviewMode === 'mobile' ? 7 : 10, Math.round(count/maxCat*barMaxH));
-        const tracksDuration = (durationLabels[cat] || []).length > 0;
-        const mins = tracksDuration ? rows.filter(r => r.category === cat).reduce((sum, r) => sum + taskDurationMinutes(r, durationLabels), 0) : 0;
-        const timeLabel = tracksDuration ? `<div style="font-size:10px; font-weight:700; color:${c}; margin-bottom:3px; white-space:nowrap;">${formatDurationShort(mins)}</div>` : '';
-        // color-mix, not the old hex+alpha-suffix trick — c is now a CSS
-        // var() reference (theme-aware), which "var(--x)80" can't parse.
-        return `
-        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; min-width:0;">
-          ${timeLabel}
-          <div class="anim-bar-fill-vertical" data-h="${targetH}" style="width:100%; height:0; background:${c}; border-radius:5px 5px 2px 2px; box-shadow:none;" title="${catMeta[cat]?.name || cat}: ${count}${tracksDuration ? ', ' + formatDurationShort(mins) : ''}"></div>
-        </div>
-      `;}).join('');
-      // Each dot sits directly beside its own name as one wrapping chip,
-      // rather than all dots up front followed by a run-on comma list —
-      // the earlier version left no visual link between a color and the
-      // name it belonged to, which read as congested rather than compact.
-      const legendHtml = catSorted.map(([cat]) => `
-        <span style="display:inline-flex; align-items:center; gap:4px; margin:0 10px 4px 0;">
-          <span style="width:7px; height:7px; border-radius:50%; background:${CATEGORY_COLOR_VAR[cat] || '#8A63D2'}; flex-shrink:0;"></span>
-          <span style="font-size:10.5px; color:var(--text-faint);">${catMeta[cat]?.name || cat}</span>
-        </span>
-      `).join('');
-      document.getElementById('dashCategoryBreakdown').innerHTML = `
-        <div class="dash-category-bars">${barsHtml}</div>
-        <div class="dash-category-legend">${legendHtml}</div>`;
-      animateBars();
-    }
+
  
     // Leaderboard: per engineer totals + their top category, built from the same filtered rows.
     // KPI weights were fetched in parallel with the task snapshot above.
@@ -18157,38 +18081,7 @@ for a competing inline style first.`;
     const initials = (name) => (name || '?').split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
     const avatarColors = ['#D14343','#378ADD','#1D9E75','#D4537E','#B98900','#8A63D2'];
 
-    // Reference-style discipline cards: same Score values and same
-    // Superadmin permission gate as the full leaderboard, simply grouped
-    // by each engineer's Mechanical/Electrical profile discipline.
-    const renderDisciplineActivity = (containerId, discipline) => {
-      const el = document.getElementById(containerId);
-      if(!el) return;
-      if(!canSeeIndividualKpi){
-        el.innerHTML = '<div class="placeholder-note">Score visibility is restricted by Superadmin.</div>';
-        return;
-      }
-      const list = leaderboard.filter(([,e]) => e.discipline === discipline).slice(0,5);
-      if(!list.length){
-        el.innerHTML = '<div class="placeholder-note" style="padding:10px;">No activity in this range.</div>';
-        return;
-      }
-      const colors = ['#378ADD','#1D9E75','#D85A30','#D4537E','#8A63D2'];
-      el.innerHTML = `<div class="dash-rank-list">${list.map(([id,e],i) => {
-        const topCat = Object.entries(e.cats).sort((a,b)=>b[1]-a[1])[0];
-        const topCatName = topCat ? (catMeta[topCat[0]]?.name || topCat[0]) : '—';
-        const pct = Math.max(0, Math.min(100, e.kpi));
-        return `<button type="button" class="dash-rank-row" onclick="wlfInspect('${id}')" title="Inspect ${escapeHtml(e.name)}">
-          <span class="dash-rank-num">${i+1}</span>
-          <span class="dash-rank-name">${escapeHtml(e.name)}</span>
-          <span class="dash-rank-category">${escapeHtml(topCatName)}</span>
-          <span class="dash-rank-bar"><span class="anim-bar-fill" data-w="${Math.max(pct,4)}" style="display:block; width:0%; height:100%; background:${colors[i % colors.length]}; border-radius:999px;"></span></span>
-          <span class="dash-rank-score">${e.kpi.toFixed(1)}</span>
-        </button>`;
-      }).join('')}</div>`;
-    };
     window.wlfLB = { list:leaderboard, score:canSeeIndividualKpi, err:canSeeErrorReports };
-    renderDisciplineActivity('dashMechanicalActivity','mechanical');
-    renderDisciplineActivity('dashElectricalActivity','electrical');
     animateBars();
 
     lbBody.innerHTML = leaderboard.length ? leaderboard.map(([id, e], i) => {
@@ -19954,11 +19847,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=108; // updates since Version 2.0
+  const TOTAL=109; // updates since Version 2.0
   const LOG=[
+    {v:'6.69',date:'2 Jan 2027',notes:['Dashboard: new Insights card with Work, Problems and Lifts; tap a problem or a lift to see its entries','Weekly activity trend: drag over weeks for a full summary of that time','Team activity cards removed; on computers the category buttons in Inspect all show']},
     {v:'6.68',date:'2 Jan 2027',notes:['Team Activity, Pre-Sales, Post-Sales and support lists open much faster','Filters & Export starts folded on every page; tap it to open']},
     {v:'6.67',date:'2 Jan 2027',notes:['Calculator: Home Lift has 2 panel and swing door, Hydraulic Lift has a shutter that opens upward','When a door opening is not fixed yet, the answer says so and the query goes to R&I']},
-    {v:'6.66',date:'2 Jan 2027',notes:['Calculator: 4 panel center opening door for Traction MR and MRL, shown beside 2 panel when it opens wider','Every solution reminds you to ask the Planner if the material is available']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26705,30 +26598,6 @@ html body #appShell #dashInspectDetailList.dtl-line{display:block !important;pad
 <script id="wlfV109Js">
 (function(){
   const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  window.wlfWeekBars=function(series,labels){
-    const n=labels.length; if(!n) return '';
-    const tot=i=>series.reduce((s,x)=>s+(x.values[i]||0),0), mx=Math.max(1,...labels.map((_,i)=>tot(i)));
-    const short=l=>{const m=String(l).match(/^(\d{2}) (\w{3})/);return m?(+m[1])+'<br>'+m[2]:''};
-    const step=n>16?4:n>8?2:1;
-    window.__wlfWB={series,labels};
-    return '<div class="wlf-wb" style="--n:'+n+'"><div class="bars">'+labels.map((l,i)=>'<div class="c" data-wbi="'+i+'" title="'+esc(l)+'">'+series.slice().reverse().map(x=>'<i style="--bc:'+x.color+';--h:'+((x.values[i]||0)/mx*100).toFixed(1)+'%;--d:'+i+'"></i>').join('')+'</div>').join('')+'</div>'+
-      '<div class="lb">'+labels.map((l,i)=>'<span>'+(i%step?'':short(l))+'</span>').join('')+'</div>'+
-      '<div class="keys">'+series.map(x=>'<span style="--bc:'+x.color+'">'+esc(x.label)+'</span>').join('')+'</div>'+
-      '<div class="info">Tap a week to see its entries.</div></div>';
-  };
-  document.addEventListener('click',ev=>{
-    const c=ev.target.closest('.wlf-wb .c'); if(!c) return;
-    const wb=c.closest('.wlf-wb'), d=window.__wlfWB; if(!d) return;
-    const i=+c.dataset.wbi, was=c.classList.contains('on');
-    wb.querySelectorAll('.c').forEach(x=>x.classList.remove('on')); wb.classList.toggle('sel',!was);
-    const info=wb.querySelector('.info');
-    if(was){ info.textContent='Tap a week to see its entries.'; return; }
-    c.classList.add('on');
-    const parts=d.series.filter(x=>x.values[i]).map(x=>esc(x.label)+' '+x.values[i]);
-    const sum=d.series.reduce((s,x)=>s+(x.values[i]||0),0);
-    info.innerHTML='<b>'+esc(d.labels[i])+': '+sum+' entries.</b> '+parts.join(' · ');
-  });
-
   window.wlfDtlToggle=function(h){ const r=h.closest('.dtl'); if(r) r.classList.toggle('open'); };
   window.wlfDtlMonths=function(list){ if(!list) return; const rows=[...list.querySelectorAll(':scope>.dtl')]; let last=null, head=null, n=0;
     rows.forEach((r,i)=>{ const m=r.dataset.month||''; if(m!==last){ if(i) rows[i-1].classList.add('dtl-end'); head=document.createElement('div'); head.className='dtl-month'; head.innerHTML=m+' <b></b>'; list.insertBefore(head,r); last=m; n=0; }
@@ -27009,6 +26878,7 @@ svg{display:block;width:100%;height:auto;max-height:250px}svg text{font-weight:6
 .bt{border:1px solid var(--bd);border-radius:9px;padding:7px 12px;font-weight:600;font-size:12.5px;transition:transform .12s,opacity .2s}.bt.m{background:#10213c;border-color:var(--bd);color:#fff}.bt.x{padding:5px 9px;font-weight:400;font-size:12px;color:var(--er);justify-self:start}.bt[hidden]{display:none}
 .a{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}
 @container (min-width:620px){.g{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.g>.col:last-child{grid-column:2;grid-row:1/3;position:sticky;top:76px}}@container (min-width:1000px){.g{grid-template-columns:1fr 1.1fr 1.15fr}.g>.col:last-child{grid-column:3;grid-row:1}}
+@media(min-width:601px){#lift,.caps{flex-wrap:wrap}}
 @container (max-width:520px){#lift button{padding:6px 7px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
   const cl=o=>JSON.parse(JSON.stringify(o)), esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'), num=v=>typeof v==='number'&&isFinite(v), PS=['2','4','6'];
@@ -27174,6 +27044,7 @@ h3{font:700 20px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;overflow
 .cat{font-size:12px;font-weight:700;color:var(--c)}dl{padding:4px 0}dl>div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--border,#eef0f4);font-size:13.5px;animation:row .34s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*35ms + 80ms)}dt{color:var(--text-faint,#667);font-size:12px}dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 #one .hd{border-bottom:1px solid var(--border,#e3e7ee);align-items:flex-start;padding-left:8px}.no{padding:26px 10px;text-align:center;color:var(--text-faint,#667)}details{margin-top:10px;font-size:12px;color:var(--text-faint,#667)}summary{cursor:pointer}details p{padding:6px 0;border-bottom:1px solid var(--border,#eef0f4)}
 .ft{display:flex;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--border,#e3e7ee)}.ft button{border:1px solid var(--border,#dfe3ea);border-radius:9px;padding:8px 13px;font-weight:600;font-size:12.5px;transition:border-color .2s}.ft button:hover{border-color:var(--accent,#0B57A6)}
+@media(min-width:601px){.ch{flex-wrap:wrap}}
 @media(max-width:600px){:host{align-items:flex-end}.box{width:100%;height:86vh;height:86dvh;border-radius:18px 18px 0 0;animation-name:sheet}:host(.closing) .box{animation-name:sheetout}dl>div{grid-template-columns:104px minmax(0,1fr)}}
 @keyframes fade{from{opacity:0}}@keyframes out{to{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(18px) scale(.95)}}@keyframes down{to{opacity:0;transform:translateY(10px) scale(.96)}}@keyframes sheet{from{transform:translateY(100%)}}@keyframes sheetout{to{transform:translateY(100%)}}@keyframes row{from{opacity:0;translate:0 9px}}
 @media(prefers-reduced-motion:reduce){:host,.box,.e,dl>div{animation:none!important}.pane{transition:none}}`;
@@ -27413,6 +27284,148 @@ html[data-theme="dark"] #pqsResult .pqs-plan{background:#2A2212;border-color:#6B
       const p=document.getElementById('devProjectToolsShell'); if(p){ p.classList.add('collapsed'); document.getElementById('devProjectToolsToggle')?.setAttribute('aria-expanded','false'); } }
     return r;
   };
+})();
+</script>
+<style id="wlfV131Css">
+/* 6.69: on computers, rows of choices wrap instead of being cut off at the right edge */
+@media(min-width:701px){#wlfStd .lg-chips,#wlfStd .lg-seg,#wlfHead .ld-fch{flex-wrap:wrap}}
+</style>
+<style id="wlfV131DashCss">
+/* 6.69: weekly chart with range summary, and the Insights card beside it */
+.wkc{position:relative;font-variant-numeric:tabular-nums}
+.wkc .pl{position:relative;height:190px;margin-left:26px}
+.wkc .gl{position:absolute;left:0;right:0;height:1px;background:var(--border);bottom:var(--y)}
+.wkc .gl span{position:absolute;right:100%;margin-right:7px;top:-7px;font-size:11px;line-height:14px;color:var(--text-faint)}
+.wkc .cs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.wkc .c{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;border-radius:6px;outline-offset:-2px;transition:opacity .2s,background .2s}
+.wkc .c i{display:block;width:min(24px,68%);height:calc(var(--h) * 1%);background:var(--bc);border-top:2px solid var(--surface);box-sizing:border-box;transition:height .5s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--d) * 14ms)}
+.wkc .c i.z{border-top-width:0}.wkc .c i.tp{border-radius:6px 6px 0 0}.wkc.in .c i{height:0}
+.wkc .cs.hv .c{opacity:.42}.wkc .cs.hv .c.on{opacity:1;background:color-mix(in srgb,var(--text) 5%,transparent)}
+.wkc .av{position:absolute;left:0;right:0;bottom:var(--y);border-top:1.5px dashed var(--text-dim);pointer-events:none;transition:bottom .5s cubic-bezier(.16,1,.3,1),left .3s,right .3s}
+.wkc.mn .c i{border-top-width:1px}.wkc.mn .c i.tp{border-radius:3px 3px 0 0}
+.wkc .lb{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:6px 0 0 26px;font-size:11px;line-height:1.25;color:var(--text-faint);text-align:center}.wkc .lb span{white-space:nowrap;justify-self:center}.wkc.mn .lb span:last-child{justify-self:end}
+.wkc .tip{position:absolute;z-index:5;top:0;left:0;width:196px;padding:9px 11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);box-shadow:0 10px 26px rgba(5,12,35,.18);font-size:12px;color:var(--text-dim);pointer-events:none;opacity:0;transition:opacity .15s,transform .2s cubic-bezier(.16,1,.3,1)}.wkc .tip.on{opacity:1}
+.wkc .tip p{margin:0 0 4px;color:var(--text-faint);font-size:11.5px}.wkc .tip p b{display:block;font-size:15px;color:var(--text)}
+.wkc .tip div{display:flex;align-items:center;gap:7px;line-height:1.6}.wkc .tip div::before{content:'';width:10px;height:3px;border-radius:2px;background:var(--bc)}.wkc .tip div b{margin-left:auto;color:var(--text);font-weight:650}
+.wkc .ky{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.wkc .ky span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border);border-radius:99px;font-size:12px;line-height:1.3;color:var(--text-dim);cursor:pointer;user-select:none;transition:background .2s,border-color .2s,opacity .2s}
+.wkc .ky span::before{content:'';width:8px;height:8px;border-radius:3px;background:var(--bc)}.wkc .ky.pk span{opacity:.55}.wkc .ky.pk span.on{opacity:1;color:var(--text);border-color:var(--bc);background:color-mix(in srgb,var(--bc) 12%,transparent)}
+.wkc .hp{display:none;margin:8px 0 0;font-size:12px;color:var(--text-faint);text-align:center}@media(max-width:700px){.wkc .hp{display:block}#dashTrendPeriodMeta .hn{display:none}html body #appShell #view-dashboard .dash-primary-card .dash-chart-head{flex-wrap:nowrap}.wkc .wfg em,#dashCategoryBreakdown .wfg em{min-height:2.7em}.wkc .wfg small{white-space:nowrap;font-size:11px}.wkc .wfg .ds::before{width:8px;margin-right:3px}.wkc .wfg>div{padding-right:4px}}
+.wkc .cs{touch-action:pan-y;user-select:none;-webkit-user-select:none}.wkc .rg{position:absolute;top:0;bottom:0;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent);pointer-events:none;opacity:0;transition:opacity .2s}.wkc .rg.on{opacity:1}
+.wkc .cs.sl .c{opacity:.35}.wkc .cs.sl .c.in{opacity:1}
+.wfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--border);border-radius:11px;margin:0 0 14px;font-variant-numeric:tabular-nums}
+.wfg>div{padding:8px 11px;min-width:0;border-left:1px solid var(--border)}.wfg>div:first-child{border-left:0}.wfg small,.wfg em{display:block;font-style:normal;font-size:11.5px;line-height:1.35;color:var(--text-faint)}
+.wfg b{display:block;font-size:20px;line-height:1.25;font-weight:700;color:var(--text)}.wfg .ds::before{content:'';display:inline-block;width:14px;border-top:1.5px dashed var(--text-dim);margin-right:5px;vertical-align:middle}.wfg [role=button]{cursor:pointer;transition:background .2s;border-radius:0}.wfg [role=button]:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}.wfg [role=button] em::after,.wib::after{content:' ›'}
+.wfg .up{color:var(--green)}.wfg .dn{color:var(--red)}
+html body #appShell #view-dashboard .dash-primary-card .dash-chart-head{min-height:40px;margin-bottom:10px}#dashTrendPeriodMeta .clr{display:inline-block;margin:-2px 0 -2px 6px;padding:0 8px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);font-weight:600;cursor:pointer}#dashTrendPeriodMeta b{color:var(--text)}
+.wsg{display:flex;gap:2px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);flex:none}.wsg span{padding:4px 11px;border-radius:7px;font-size:12px;line-height:1.35;font-weight:600;color:var(--text-dim);cursor:pointer;transition:background .2s,color .2s}.wsg span.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(5,12,35,.16)}
+.wib{font-size:12px;font-weight:600;color:var(--accent);cursor:pointer}
+.wct{position:relative;display:flex;flex-direction:column;flex:1;min-height:278px;justify-content:space-between;gap:2px;font-variant-numeric:tabular-nums;animation:wctIn .3s cubic-bezier(.16,1,.3,1) both}@keyframes wctIn{from{opacity:0;transform:translateY(5px)}}
+.wct .r{padding:5px 8px;margin:0 -8px;border-radius:9px;transition:background .2s,opacity .2s}.wct .r[role]{cursor:pointer}.wct .r[role]:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.wct.pk .r{opacity:.45}.wct.pk .r.on{opacity:1}
+.wct .l{display:flex;align-items:baseline;gap:9px;font-size:13px;color:var(--text)}.wct .l span{flex:1;min-width:0;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wct .l small{flex:none;font-size:12px;color:var(--text-faint)}.wct .l small.op{color:var(--red);font-weight:600}.wct .l b{min-width:30px;text-align:right;font-size:14.5px;font-weight:700}
+.wct .t{display:flex;gap:2px;height:8px;margin-top:5px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--bc) 13%,transparent)}.wct .t i{display:block;height:100%;width:var(--w);background:var(--bc);transition:width .7s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--d) * 45ms)}.wct .t i:last-child{border-radius:0 4px 4px 0}.wct .t i.o{background:var(--red)}.wct.in .t i{width:0}
+.wct .no{margin:auto;color:var(--text-faint);font-size:13px;text-align:center}
+.wdl{flex:none;height:278px;display:flex;flex-direction:column;animation:wctIn .3s cubic-bezier(.16,1,.3,1) both}.wdl .hh{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--border);font-size:13.5px;color:var(--text)}.wdl .hh>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wdl .bk{padding:2px 9px;border:1px solid var(--border);border-radius:8px;cursor:pointer}
+.wdl .ll{flex:1;overflow:auto;overscroll-behavior:contain}.wdl .ee{padding:8px 2px;border-bottom:1px solid var(--border);font-size:12.5px;line-height:1.45;color:var(--text-dim)}.wdl .ee b{display:block;font-size:13px;color:var(--text);font-weight:600}.wdl .ee i{font-style:normal;font-weight:600;color:var(--green)}.wdl .ee i.o{color:var(--red)}
+@media(max-width:420px){.wfg>div{padding:7px 8px}.wfg b{font-size:18px}.wfg small,.wfg em{font-size:11px}}
+@media(max-width:700px){.wkc .pl{height:168px}}
+@media(prefers-reduced-motion:reduce){.wkc *,.wct *,.wct,.wdl{transition:none!important;animation:none!important}}
+</style>
+<script id="wlfV131DashJs">
+(function(){
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),$=s=>document.querySelector(s),DAY=864e5;
+  let D=null,W={rows:[],weeks:[]},pick='',sel=null,tab='work',drill=null;
+  const val=(x,i)=>!pick||x.label===pick?x.values[i]||0:0,sum=i=>D.series.reduce((s,x)=>s+val(x,i),0);
+  const cname=c=>catMeta[c]?.name||c,colr=c=>CATEGORY_COLOR_VAR[c]||'var(--accent)';
+  const fmt=(d,y)=>d.toLocaleDateString('en-GB',y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'}),hrs=m=>m?formatDurationShort(m):'0h';
+  const num=n=>n.toLocaleString('en-US'),dt=r=>dashboardTrendTaskDate(r),inCat=r=>!pick||cname(r.category)===pick;
+  // ---- the period being looked at: all weeks on the chart, or the ones selected
+  function range(){if(!W.start)return null;let a=W.start,b=W.end;if(sel){const m=k=>{const [y,mo,d]=W.weeks[k].split('-').map(Number);return new Date(y,mo-1,d)},x=m(sel[0]),z=m(sel[1]);z.setDate(z.getDate()+6);a=x>a?x:a;b=z<b?z:b;}return [a,b]}
+  const now=()=>W.rows.filter(x=>!sel||(x[1]>=sel[0]&&x[1]<=sel[1])).map(x=>x[0]);
+  function before(){const g=range(),S=window.wlfDashScope;if(!g||!S)return [];const n=Math.round((g[1]-g[0])/DAY)+1,z=new Date(g[0]);z.setDate(z.getDate()-1);const a=new Date(z);a.setDate(a.getDate()-n+1);return S.rows.filter(r=>{const d=dt(r);return d&&d>=a&&d<=z&&r.category})}
+  const chg=(n,p)=>{if(!p)return null;const r=n/p;return r>3||r<1/3?null:Math.round((r-1)*100)};
+  const arrow=c=>c===null?'':c>0?'▲ '+c+'%':c<0?'▼ '+-c+'%':'no change';
+  const mins=l=>{const f=window.wlfDashScope&&window.wlfDashScope.mins;return f?l.reduce((s,r)=>s+f(r),0):0};
+  const fig=(k,v,s,x)=>'<div'+(x||'')+'><small>'+k+'</small><b>'+v+'</b><em>'+(s||'&nbsp;')+'</em></div>';
+  // ---- weekly chart
+  function bars(){const w=$('.wkc');if(!w||!D)return;if(pick&&!D.series.some(x=>x.label===pick))pick='';
+    const m=Math.max(1,...D.labels.map((_,i)=>sum(i))),st=[1,2,5,10,20,25,50,100,200,250,500,1000].find(x=>m/x<=4)||Math.ceil(m/4),top=Math.ceil(m/st)*st;
+    let g='';for(let v=0;v<=top;v+=st)g+='<div class="gl" style="--y:'+v/top*100+'%"><span>'+v+'</span></div>';w.querySelector('.gd').innerHTML=g;
+    w.querySelectorAll('.c').forEach((c,i)=>{let first=true;c.querySelectorAll('i').forEach(b=>{const v=val(D.series[+b.dataset.s],i);b.style.setProperty('--h',v/top*100);b.classList.toggle('z',!v||first);b.classList.toggle('tp',!!v&&first);if(v)first=false;});});
+    w.dataset.top=top;
+    const k=w.querySelector('.ky');k.classList.toggle('pk',!!pick);k.querySelectorAll('span').forEach(x=>{const on=x.dataset.k===pick;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+  }
+  function avg(){const a=sel?sel[0]:0,b=sel?sel[1]:D.labels.length-1,all=[];for(let i=a;i<=b;i++)all.push(i);const f=all.filter(i=>!/partial week/.test(D.labels[i])),x=f.length?f:all;return x.reduce((s,i)=>s+sum(i),0)/x.length}
+  function left(){const w=$('.wkc');if(!w||!D)return;
+    const cs=w.querySelector('.cs'),rg=w.querySelector('.rg'),n=D.labels.length;cs.classList.toggle('sl',!!sel);cs.querySelectorAll('.c').forEach((c,i)=>c.classList.toggle('in',!!sel&&i>=sel[0]&&i<=sel[1]));
+    rg.classList.toggle('on',!!sel);if(sel){rg.style.left=sel[0]/n*100+'%';rg.style.width=(sel[1]-sel[0]+1)/n*100+'%'}
+    const l=now().filter(inCat),p=before().filter(inCat),c=chg(l.length,p.length),av=avg(),a=sel?sel[0]:0,z=sel?sel[1]:n-1,mn=mins(l),f=window.wlfDashScope&&window.wlfDashScope.mins,tm=f?l.filter(r=>f(r)>0).length:0;let best=a;for(let i=a;i<=z;i++)if(sum(i)>sum(best))best=i;
+    const ln=w.querySelector('.av');ln.style.setProperty('--y',av/(+w.dataset.top||1)*100+'%');ln.style.left=(sel?sel[0]/n*100:0)+'%';ln.style.right=(sel?(n-1-sel[1])/n*100:0)+'%';
+    const g=range(),days=g?Math.round((g[1]-g[0])/DAY)+1:0;
+    $('#wlfFigL').innerHTML=fig('Entries',num(l.length),c===null?(p.length?'was '+num(p.length)+' before':''):'<span class="'+(c>0?'up':c<0?'dn':'')+'">'+arrow(c)+'</span> vs '+days+' days before')+fig('<span class="ds"></span>Weekly average',av<10?String(+av.toFixed(1)):Math.round(av),a===z?'1 week selected':'highest week '+sum(best))+fig('Time logged',hrs(mn),tm?'about '+Math.round(mn/tm)+' min an entry':'');
+    const mt=$('#dashTrendPeriodMeta');if(mt&&g){mt.title='By Perform Date';mt.innerHTML=sel?'<b>'+fmt(g[0])+' – '+fmt(g[1],1)+'</b><span class="clr" role="button" tabindex="0">Clear</span>':fmt(g[0],1)+' – '+fmt(g[1],1)+'<span class="hn"> · drag over weeks for a summary</span>'}
+  }
+  // ---- insights
+  const arr=v=>(Array.isArray(v)?v:v?[v]:[]).map(x=>String(x).trim()).filter(Boolean);
+  const isOpen=r=>/not|pend|observ|ongo/i.test(arr(r.details&&r.details['Solution Status']).join(' ')),isSolved=r=>!isOpen(r)&&/solve/i.test(arr(r.details&&r.details['Solution Status']).join(' '));
+  const probs=r=>arr(r.details&&r.details['Problem Category']).map(x=>x.replace(/\s*\(specify.*\)/i,'').replace(/\s+(related\s+)?(problem|issue)s?$/i,'').trim());
+  const lift=r=>{const v=String(r.lift_id||'').trim();return /^0*$/.test(v)?'':v};
+  const canOpen=()=>{const s=document.getElementById('dashInspectDetailSection');if(!s)return false;const was=s.style.display;s.style.display='block';const ok=getComputedStyle(s).display!=='none';s.style.display=was;return ok};
+  const row=(o,i,mx,act)=>'<div class="r"'+(act?' role="button" tabindex="0" '+act:'')+' style="--bc:'+o.c+';--d:'+i+'"><div class="l"><span>'+esc(o.n)+'</span>'+(o.s||'')+'<b>'+num(o.v)+'</b></div><div class="t">'+(o.p||[[o.v,0]]).filter(x=>x[0]).map(x=>'<i class="'+(x[1]?'o':'')+'" style="--w:'+x[0]/mx*100+'%"></i>').join('')+'</div></div>';
+  let lists={};
+  function work(l){const p=before(),ks=Object.keys(catMeta).filter(k=>l.some(r=>r.category===k)),a=ks.map(k=>{const q=l.filter(r=>r.category===k);return {k,v:q.length,m:mins(q),c:chg(q.length,p.filter(r=>r.category===k).length)}});
+    const big=[...a].sort((x,y)=>y.v-x.v)[0],cs=a.filter(x=>x.c!==null&&x.v>=5).sort((x,y)=>y.c-x.c),up=cs[0]&&cs[0].c>0?cs[0]:null,dn=cs.length&&cs[cs.length-1].c<0?cs[cs.length-1]:null,mx=Math.max(1,...a.map(x=>x.v));
+    return [fig('Largest part',Math.round(big.v/l.length*100)+'%',esc(cname(big.k)))+fig('Most growth',up?'▲ '+up.c+'%':'–',up?esc(cname(up.k)):'nothing grew')+fig('Biggest drop',dn?'▼ '+-dn.c+'%':'–',dn?esc(cname(dn.k)):'nothing dropped'),
+      a.map((x,i)=>row({n:cname(x.k),v:x.v,c:colr(x.k),s:(x.c===null?'':'<small>'+arrow(x.c)+'</small>')+(x.m?'<small>'+hrs(x.m)+'</small>':'')},i,mx,'data-k="'+esc(cname(x.k))+'"')).join('')]}
+  function problems(l){const q=l.filter(r=>probs(r).length);if(!q.length)return null;const ok=canOpen(),m={};
+    q.forEach(r=>new Set(probs(r).map(x=>x.toLowerCase())).forEach(k=>{(m[k]=m[k]||{n:probs(r).find(x=>x.toLowerCase()===k),l:[]}).l.push(r)}));
+    const a=Object.entries(m).filter(x=>x[0]!=='other').map(x=>x[1]).sort((x,y)=>y.l.length-x.l.length).slice(0,6),op=q.filter(isOpen),sv=q.filter(isSolved).length,rec=op.length+sv,mx=Math.max(1,...a.map(x=>x.l.length)),from={};
+    q.forEach(r=>{const t=arr(r.details['Support Type'])[0];if(t)from[t.replace(/\s*support$/i,'')]=(from[t.replace(/\s*support$/i,'')]||0)+1});const tf=Object.entries(from).sort((x,y)=>y[1]-x[1])[0];
+    lists={open:{t:'Still open',l:op}};a.forEach((x,i)=>lists['p'+i]={t:x.n,l:x.l});const old=op.map(dt).filter(Boolean).sort((x,y)=>x-y)[0];
+    return [fig('Solved',rec?Math.round(sv/rec*100)+'%':'–',num(sv)+' of '+num(rec))+fig('Still open',num(op.length),old?'oldest '+fmt(old):'none waiting',op.length&&ok?' role="button" tabindex="0" data-l="open"':'')+fig('Mostly from',tf?Math.round(tf[1]/q.length*100)+'%':'–',tf?esc(tf[0]):''),
+      a.map((x,i)=>{const o=x.l.filter(isOpen).length;return row({n:x.n,v:x.l.length,c:'var(--c-techsupport)',p:[[x.l.length-o,0],[o,1]],s:o?'<small class="op">'+o+' open</small>':''},i,mx,ok?'data-l="p'+i+'"':'')}).join('')]}
+  function liftsV(l){const q=l.filter(r=>(r.category==='techsupport'||r.category==='surveyissues')&&lift(r));if(!q.length)return null;const ok=canOpen(),m={};q.forEach(r=>(m[lift(r)]=m[lift(r)]||[]).push(r));
+    const e=Object.entries(m),a=e.sort((x,y)=>y[1].length-x[1].length).slice(0,6),again=e.filter(x=>x[1].length>1).length,mx=Math.max(1,...a.map(x=>x[1].length));lists={};
+    return [fig('Lifts needing help',num(e.length),'support or report')+fig('Needed it again',Math.round(again/e.length*100)+'%',num(again)+(again===1?' lift':' lifts'))+fig('Times per lift',(q.length/e.length).toFixed(1),'on average'),
+      a.map(([id,x],i)=>{const nm=x.map(r=>r.project_name||(r.details&&r.details['Project Name'])).find(Boolean),o=x.filter(isOpen).length;lists['l'+i]={t:nm||'Lift '+id,l:x,lift:id};return row({n:nm||'Lift '+id,v:x.length,c:'var(--accent)',p:[[x.length-o,0],[o,1]],s:(o?'<small class="op">'+o+' open</small>':'')+(nm?'<small>'+esc(id)+'</small>':'')},i,mx,ok?'data-l="l'+i+'"':'')}).join('')]}
+  function right(){const h=$('#dashCategoryBreakdown');if(!h)return;const g=range(),l=now();
+    let sg=$('#wlfInTabs');if(!sg){sg=document.createElement('div');sg.id='wlfInTabs';sg.className='wsg';sg.setAttribute('role','group');sg.setAttribute('aria-label','Insights');h.parentNode.querySelector('.dash-chart-head').appendChild(sg);sg.innerHTML=[['work','Work'],['prob','Problems'],['lift','Lifts']].map(x=>'<span role="button" tabindex="0" data-tb="'+x[0]+'">'+x[1]+'</span>').join('')}
+    sg.querySelectorAll('span').forEach(x=>{const on=x.dataset.tb===tab;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    $('#wlfInScope').textContent=g?fmt(g[0],!sel)+' – '+fmt(g[1],1):'';
+    const r=!l.length?null:tab==='work'?work(l):tab==='prob'?problems(l):liftsV(l);
+    if(!r){drill=null;h.innerHTML='<div class="wct"><p class="no">'+(l.length?'Nothing recorded for this in these dates.':'No activity in this range.')+'</p></div>';return}
+    if(drill&&!lists[drill])drill=null;
+    if(drill){const d=lists[drill];h.innerHTML='<div class="wfg">'+r[0]+'</div><div class="wdl"><div class="hh"><span class="bk" role="button" tabindex="0" aria-label="Back">←</span><b>'+esc(d.t)+' · '+d.l.length+'</b>'+(d.lift?'<span class="wib" role="button" tabindex="0" data-lt="'+esc(d.lift)+'">Lift Trace</span>':'')+'</div><div class="ll">'+[...d.l].sort((a,b)=>(dt(b)||0)-(dt(a)||0)).slice(0,120).map(e=>{const x=e.details||{},q=x['Problem Details']||x['Problem Statement']||x['Report Type']||'',s=x['Solution Statement']||'',o=isOpen(e),v=isSolved(e),t=dt(e);return '<div class="ee"><b>'+esc(e.project_name||x['Project Name']||cname(e.category))+'</b>'+(t?fmt(t,1):'')+(lift(e)?' · Lift '+esc(lift(e)):'')+(o||v?' · <i class="'+(o?'o':'')+'">'+(o?esc(arr(x['Solution Status']).join(', ')):'Solved')+'</i>':'')+(q?'<br>Problem: '+esc(q):'')+(s?'<br>Solution: '+esc(s):'')+'</div>'}).join('')+'</div></div>';return}
+    h.innerHTML='<div class="wfg">'+r[0]+'</div><div class="wct in">'+r[1]+'</div>';mark();const w=h.querySelector('.wct');w.offsetWidth;w.classList.remove('in')}
+  function mark(){const ct=$('.wct');if(!ct)return;const on=tab==='work'&&!!pick;ct.classList.toggle('pk',on);ct.querySelectorAll('.r[data-k]').forEach(r=>{const y=r.dataset.k===pick;r.classList.toggle('on',y);r.setAttribute('aria-pressed',y)})}
+  let sig='';
+  window.wlfDashSet=function(w){const s=w.weeks.join()+String(w.start)+String(w.end);if(s!==sig){sel=null;sig=s}W=w;drill=null;D=null;right()};
+  window.wlfWeekBars=function(series,labels){
+    const n=labels.length;if(!n)return '';D={series,labels};const step=Math.ceil(n/(window.innerWidth<=700?6:9)),short=l=>{const m=String(l).match(/^(\d{2}) (\w{3})/);return m?(+m[1])+'<br>'+m[2]:''};
+    requestAnimationFrame(()=>{const w=$('.wkc');if(!w)return;bars();left();w.offsetWidth;w.classList.remove('in')});
+    return '<div class="wkc in'+(n>30?' mn':'')+'" style="--n:'+n+'"><div class="wfg" id="wlfFigL"></div><div class="pl"><div class="gd"></div><div class="rg"></div><div class="cs">'+labels.map((l,i)=>'<div class="c" role="button" tabindex="0" data-i="'+i+'" aria-label="'+esc(l)+': '+series.reduce((s,x)=>s+(x.values[i]||0),0)+' entries">'+series.map((x,s)=>[x,s]).reverse().map(([x,s])=>'<i data-s="'+s+'" style="--bc:'+x.color+';--h:0;--d:'+i+'"></i>').join('')+'</div>').join('')+'</div><div class="av"></div><div class="tip" role="status"></div></div>'+
+      '<div class="lb">'+labels.map((l,i)=>'<span>'+((n-1-i)%step?'':short(l))+'</span>').join('')+'</div><p class="hp">Drag over weeks for a summary</p><div class="ky">'+series.map(x=>'<span role="button" tabindex="0" data-k="'+esc(x.label)+'" style="--bc:'+x.color+'">'+esc(x.label)+'</span>').join('')+'</div></div>'};
+  // ---- tooltip, drag and taps
+  function tip(c){const w=c.closest('.wkc'),t=w.querySelector('.tip'),i=+c.dataset.i,cs=c.parentNode;cs.classList.add('hv');cs.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');const n=sum(i);
+    t.innerHTML='<p><b>'+n+(n===1?' entry':' entries')+'</b>'+esc(D.labels[i])+'</p>'+(pick?'':D.series.filter(x=>x.values[i]).map(x=>'<div style="--bc:'+x.color+'">'+esc(x.label)+'<b>'+x.values[i]+'</b></div>').join(''));
+    const X=cs.clientWidth,x=c.offsetLeft+c.offsetWidth/2,l=x>X/2?c.offsetLeft-204:c.offsetLeft+c.offsetWidth+8;t.style.transform='translateX('+Math.max(0,Math.min(X-196,l))+'px)';t.classList.add('on')}
+  function off(){document.querySelectorAll('.wkc .cs').forEach(c=>{c.classList.remove('hv');c.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));c.parentNode.querySelector('.tip').classList.remove('on')})}
+  let drag=null;const at=ev=>{const c=$('.wkc .cs'),r=c.getBoundingClientRect(),n=D.labels.length;return Math.max(0,Math.min(n-1,Math.floor((ev.clientX-r.left)/r.width*n)))};
+  const choose=s=>{sel=s;drill=null;left();right()};
+  document.addEventListener('pointerdown',ev=>{if(ev.button||!D||!ev.target.closest||!ev.target.closest('.wkc .cs'))return;drag={a:at(ev),was:sel,moved:false,id:ev.pointerId}});
+  document.addEventListener('pointermove',ev=>{if(!drag||ev.pointerId!==drag.id||!D)return;const i=at(ev);if(i===drag.a&&!drag.moved)return;drag.moved=true;off();const s=[Math.min(i,drag.a),Math.max(i,drag.a)];if(!sel||s[0]!==sel[0]||s[1]!==sel[1]){sel=s;left()}});
+  const end=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;if(!D)return;if(ev.type==='pointercancel'){if(d.moved){sel=d.was;left()}return}
+    if(d.moved){const t=Date.now();skip=t;choose(sel);return}const same=sel&&sel[0]===d.a&&sel[1]===d.a;choose(same?null:[d.a,d.a]);if(ev.pointerType!=='mouse'){same?off():tip($('.wkc .c[data-i="'+d.a+'"]'))}skip=Date.now()};let skip=0;
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  document.addEventListener('pointerover',ev=>{if(ev.pointerType!=='mouse'||drag)return;const c=D&&ev.target.closest&&ev.target.closest('.wkc .c');if(c)tip(c);else if($('.wkc .hv'))off()});
+  function press(t){let x;if((x=t.closest('.wkc .ky span,.wct .r[data-k]'))){pick=pick===x.dataset.k?'':x.dataset.k;off();bars();left();mark()}
+    else if(t.closest('#dashTrendPeriodMeta .clr')){off();choose(null)}else if((x=t.closest('#wlfInTabs span'))){tab=x.dataset.tb;drill=null;right()}
+    else if((x=t.closest('#dashCategoryBreakdown [data-l]'))){drill=x.dataset.l;right();const b=$('.wdl .bk');if(b)b.focus({preventScroll:true})}else if(t.closest('.wdl .bk')){drill=null;right()}
+    else if((x=t.closest('.wdl [data-lt]'))){const v=x.dataset.lt;showView('search');onViewShown('search');const i=document.getElementById('liftSearchInput');if(i){i.value=v;runLiftSearch()}}else return false;return true}
+  document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(press(ev.target))return;if(Date.now()-skip<400)return;if($('.wkc .hv')&&!ev.target.closest('.wkc .cs'))off()});
+  document.addEventListener('keydown',ev=>{const t=ev.target;if(!t.closest)return;if(ev.key==='Escape'&&sel&&t.closest('.dash-primary-grid')){off();choose(null);return}if(ev.key!=='Enter'&&ev.key!==' ')return;if(!t.closest('.dash-primary-grid')||t.getAttribute('role')!=='button')return;ev.preventDefault();if(t.matches('.wkc .c')){const i=+t.dataset.i,s=sel&&sel[0]===i&&sel[1]===i;choose(s?null:ev.shiftKey&&sel?[Math.min(sel[0],i),Math.max(sel[1],i)]:[i,i])}else press(t)});
+  document.addEventListener('focusin',ev=>{const t=ev.target;if(D&&t.matches&&t.matches('.wkc .c')&&t.matches(':focus-visible'))tip(t)});
 })();
 </script>
 </body>
