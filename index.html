@@ -8439,6 +8439,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.65: Home weather uses real airport reports for fog and rain.' },
     { date:'2027-01-02', summary:'Version 6.64: Home banner with live weather for your place.' },
     { date:'2027-01-01', summary:'Version 6.63: Standards tutor with direct answers, examples and quizzes.' },
     { date:'2027-01-01', summary:'Version 6.62: lighter, clearer colours in dark mode.' },
@@ -19890,11 +19891,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=104; // updates since Version 2.0
+  const TOTAL=105; // updates since Version 2.0
   const LOG=[
+    {v:'6.65',date:'2 Jan 2027',notes:['Home banner: fog, mist, haze and rain now come from real airport reports, not only the forecast']},
     {v:'6.64',date:'2 Jan 2027',notes:['Home banner follows the real weather and time of day at your place','Temperature, site tips, forecast and thoughts change by themselves']},
     {v:'6.63',date:'1 Jan 2027',notes:['Standards tutor: ask a question in Bangla or English and get a direct answer with its clause','Explain simply, worked example and quiz for every answer','Explanations for about 980 clauses, notes, tables and annexes']},
-    {v:'6.62',date:'1 Jan 2027',notes:['Dark mode: softer, lighter colours for the Home category cards','Dark mode: clearer status labels, Delete and Feedback list buttons']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -19910,7 +19911,7 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
     const n=document.createElement('p'); n.textContent='Total updates: '+TOTAL+' (since Version 2.0). Showing the latest '+LOG.length+'.'; n.style.cssText='margin:0 0 10px;font-size:12.5px;opacity:.75'; box.appendChild(n);
     LOG.forEach(r=>{ const t=document.createElement('h4'); t.textContent='Version '+r.v+' · '+r.date; const ul=document.createElement('ul'); r.notes.forEach(n=>{ const li=document.createElement('li'); li.textContent=n; ul.appendChild(li); }); box.append(t,ul); });
     const c=document.createElement('button'); c.type='button'; c.textContent='Close'; c.onclick=()=>shade.remove(); box.appendChild(c);
-    const src=document.createElement('a'); src.href='https://api.met.no/doc/License'; src.target='_blank'; src.rel='noopener'; src.textContent='Weather data: MET Norway (CC BY 4.0)'; src.style.cssText='display:block;margin-top:10px;text-align:center;font-size:11px;color:inherit;opacity:.6;text-decoration:none'; box.appendChild(src);
+    const src=document.createElement('a'); src.href='https://api.met.no/doc/License'; src.target='_blank'; src.rel='noopener'; src.textContent='Weather data: MET Norway (CC BY 4.0) and NOAA'; src.style.cssText='display:block;margin-top:10px;text-align:center;font-size:11px;color:inherit;opacity:.6;text-decoration:none'; box.appendChild(src);
     shade.onclick=e=>{ if(e.target===shade) shade.remove(); };
     shade.appendChild(box); document.body.appendChild(shade);
   };
@@ -27219,11 +27220,11 @@ function wlfSky(box){
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W=0,H=0,o=null,A=null,B=null,mix=1,last=0,T=0,on=true,flash=0,raf=0;
   const PAL={dawn:['#14305F','#3C5F98','#B9736B'],day:['#0B3F86','#1762B0','#2C78BD'],dusk:['#1B2350','#553A72','#B4553F'],night:['#050D22','#0B1C42','#16315F']};
   const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(c,a=1)=>'rgba('+c.map(v=>Math.round(v)).join(',')+','+a+')';
-  const grey={cloud:.42,rain:.62,storm:.78,fog:.5},GC={dawn:'#3A4760',day:'#3B556F',dusk:'#3B3A52',night:'#0E1626'};
+  const grey={cloud:.42,rain:.62,storm:.78,fog:.5,haze:.34},GC={dawn:'#3A4760',day:'#3B556F',dusk:'#3B3A52',night:'#0E1626'};
   function look(x){let c=PAL[x.part].map(rgb);const k=grey[x.sky]||0;c=c.map((v,i)=>lerp(v,lerp(rgb(GC[x.part]),i===2&&x.sky!=='storm'?[92,112,134]:[16,24,38],i===2?(x.part==='night'?.12:.35):.12),k));
     if(x.temp>=34&&x.part!=='night')c[2]=lerp(c[2],[196,104,44],.34);if(x.temp<=14)c=c.map(v=>lerp(v,[86,118,158],.16));
-    const night=x.part==='night';return {c,sun:night||x.sky==='storm'||x.sky==='rain'?0:x.sky==='fog'?.35:x.sky==='cloud'?.6:1,moon:night?(x.sky==='clear'?1:x.sky==='cloud'?.6:x.sky==='fog'?.45:0):0,star:night?(x.sky==='clear'?1:x.sky==='cloud'?.3:0):x.part==='dawn'&&x.sky==='clear'?.2:0,
-      cloud:{clear:.18,cloud:.85,rain:.8,storm:.95,fog:.25}[x.sky],rain:x.sky==='rain'?.75:x.sky==='storm'?1:0,fog:x.sky==='fog'?1:x.temp<=14&&x.part!=='day'?.3:0,lit:night||x.part==='dusk'?1:x.part==='dawn'?.4:0,tone:night?[70,92,134]:x.part==='dusk'?[222,168,160]:x.part==='dawn'?[226,196,196]:x.sky==='clear'?[255,255,255]:x.sky==='cloud'?[206,220,234]:[140,156,174],y:{dawn:.66,day:.3,dusk:.68,night:.3}[x.part],warm:x.part==='day'?[255,226,150]:[255,176,112]}}
+    const night=x.part==='night';return {c,sun:night||x.sky==='storm'||x.sky==='rain'?0:x.sky==='fog'?.35:x.sky==='cloud'?.6:x.sky==='haze'?.7:1,moon:night?(x.sky==='clear'?1:x.sky==='cloud'?.6:x.sky==='fog'?.45:x.sky==='haze'?.75:0):0,star:night?(x.sky==='clear'?1:x.sky==='cloud'?.3:x.sky==='haze'?.35:0):x.part==='dawn'&&x.sky==='clear'?.2:0,
+      cloud:{clear:.18,cloud:.85,rain:.8,storm:.95,fog:.25,haze:.2}[x.sky],rain:x.sky==='rain'?.75:x.sky==='storm'?1:0,fog:x.sky==='fog'?1:x.sky==='haze'?.45:x.temp<=14&&x.part!=='day'?.3:0,lit:night||x.part==='dusk'?1:x.part==='dawn'?.4:0,tone:night?[70,92,134]:x.part==='dusk'?[222,168,160]:x.part==='dawn'?[226,196,196]:x.sky==='clear'?[255,255,255]:x.sky==='cloud'?[206,220,234]:[140,156,174],y:{dawn:.66,day:.3,dusk:.68,night:.3}[x.part],warm:x.part==='day'?[255,226,150]:[255,176,112]}}
   const blend=(a,b,t)=>{const r={};for(const k in b)r[k]=k==='c'?b.c.map((v,i)=>lerp(a.c[i],v,t)):Array.isArray(b[k])?lerp(a[k],b[k],t):a[k]+(b[k]-a[k])*t;return r};
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
   const stars=Array.from({length:70},()=>[rnd(),rnd()*.75,rnd()*.9+.35,rnd()*6]),drops=Array.from({length:120},()=>[rnd()*1.2,rnd(),rnd()*.5+.6]),
@@ -27258,7 +27259,7 @@ function wlfSky(box){
   const D='Dhaka 23.78 90.40,Gazipur 24.03 90.36,Narayanganj 23.62 90.50,Narsingdi 23.92 90.72,Munshiganj 23.54 90.53,Manikganj 23.86 90.00,Tangail 24.25 89.92,Kishoreganj 24.44 90.78,Faridpur 23.60 89.84,Gopalganj 23.01 89.83,Madaripur 23.17 90.20,Rajbari 23.76 89.64,Shariatpur 23.22 90.35,Chattogram 22.34 91.82,Cox\'s_Bazar 21.45 92.00,Cumilla 23.46 91.18,Feni 23.02 91.40,Brahmanbaria 23.97 91.11,Chandpur 23.23 90.66,Lakshmipur 22.94 90.83,Noakhali 22.87 91.10,Khagrachhari 23.11 91.98,Rangamati 22.65 92.18,Bandarban 22.20 92.22,Sylhet 24.90 91.87,Moulvibazar 24.48 91.77,Habiganj 24.38 91.41,Sunamganj 25.07 91.40,Rajshahi 24.37 88.60,Bogura 24.85 89.37,Pabna 24.01 89.24,Sirajganj 24.45 89.70,Natore 24.41 88.99,Naogaon 24.80 88.94,Joypurhat 25.10 89.02,Chapainawabganj 24.60 88.27,Khulna 22.82 89.55,Jashore 23.17 89.21,Satkhira 22.71 89.07,Bagerhat 22.66 89.79,Kushtia 23.90 89.12,Chuadanga 23.64 88.84,Meherpur 23.76 88.63,Jhenaidah 23.54 89.17,Magura 23.49 89.42,Narail 23.17 89.50,Barishal 22.70 90.37,Bhola 22.69 90.65,Patuakhali 22.36 90.33,Barguna 22.15 90.12,Jhalokathi 22.64 90.20,Pirojpur 22.58 89.97,Rangpur 25.75 89.25,Dinajpur 25.63 88.64,Kurigram 25.81 89.64,Gaibandha 25.33 89.53,Nilphamari 25.93 88.86,Panchagarh 26.33 88.55,Thakurgaon 26.03 88.46,Lalmonirhat 25.92 89.45,Mymensingh 24.75 90.40,Jamalpur 24.93 89.94,Netrokona 24.88 90.73,Sherpur 25.02 90.02'.split(',').map(x=>{const p=x.split(' ');return [p[0].replace('_',' '),+p[1],+p[2]]});
   const near=(a,o)=>{let b=null,m=1e9;D.forEach(d=>{const q=Math.hypot(d[1]-a,(d[2]-o)*Math.cos(a*Math.PI/180))*111;if(q<m){m=q;b=d[0]}});return m<70?b:'Your area'};
   const ICON={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.3 4.3 0 0 0 7 18z"/>',rain:'<path d="M7 15h10a3.7 3.7 0 0 0 .6-7.35A5.3 5.3 0 0 0 7.2 7 4 4 0 0 0 7 15zM8.5 18l-.8 2M12.5 18l-.8 2M16.5 18l-.8 2"/>',storm:'<path d="M7 14h10a3.7 3.7 0 0 0 .6-7.35A5.3 5.3 0 0 0 7.2 6 4 4 0 0 0 7 14zM12.5 14l-2 3.5h3L11.5 21"/>',fog:'<path d="M7 13h10a3.6 3.6 0 0 0 .6-7.15A5.2 5.2 0 0 0 7.3 5.2 3.9 3.9 0 0 0 7 13zM5 16.5h14M7.5 20h9"/>'};
-  const TIPS={clear:['Good day for shaft surveys and site visits.','Dry day. Good time to move panels to site.'],cloud:['Comfortable weather for site work.','Good light for site photos of the shaft.'],rain:['Keep controllers and motors covered on site.','Check the pit for water before anyone goes in.','Wet floor. Wear safety shoes at the landing.'],storm:['Pause open shaft work until it passes.','Switch off site power tools during lightning.'],fog:['Allow extra travel time to the site.','Damp air. Wipe rails and rope before fitting.'],hot:['Drink water. Check machine room ventilation.','Machine space limit is 40 °C. Check the fan.'],cold:['Keep warm. Check hydraulic oil temperature.','Warm the oil before levelling tests.'],night:['Close the day with your log.','Plan tomorrow\'s first job before you rest.']};
+  const TIPS={haze:['Dusty air. Keep rails and door sills covered.','Wear a mask for long outdoor site work.'],clear:['Good day for shaft surveys and site visits.','Dry day. Good time to move panels to site.'],cloud:['Comfortable weather for site work.','Good light for site photos of the shaft.'],rain:['Keep controllers and motors covered on site.','Check the pit for water before anyone goes in.','Wet floor. Wear safety shoes at the landing.'],storm:['Pause open shaft work until it passes.','Switch off site power tools during lightning.'],fog:['Allow extra travel time to the site.','Damp air. Wipe rails and rope before fitting.'],hot:['Drink water. Check machine room ventilation.','Machine space limit is 40 °C. Check the fan.'],cold:['Keep warm. Check hydraulic oil temperature.','Warm the oil before levelling tests.'],night:['Close the day with your log.','Plan tomorrow\'s first job before you rest.']};
   const kindOf=c=>/thunder/.test(c)?'storm':/rain|sleet|snow/.test(c)?'rain':/fog/.test(c)?'fog':/cloudy/.test(c)?'cloud':'clear';
   const nameOf=(c,n)=>/thunder/.test(c)?'Thunderstorm':/^light.*(rain|sleet|snow)/.test(c)?'Light rain':/^heavy/.test(c)?'Heavy rain':/rain|sleet|snow/.test(c)?'Rain':/fog/.test(c)?'Fog':/^partlycloudy/.test(c)?'Partly cloudy':/^cloudy/.test(c)?'Cloudy':n?'Clear':'Sunny';
   const clock=ms=>new Date(ms).toLocaleTimeString('en-US',{timeZone:'Asia/Dhaka',hour:'numeric',minute:'2-digit'}),hr=ms=>new Date(ms).toLocaleTimeString('en-US',{timeZone:'Asia/Dhaka',hour:'numeric'}),hod=ms=>+new Date(ms).toLocaleString('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',hourCycle:'h23'}),day=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
@@ -27272,18 +27273,23 @@ function wlfSky(box){
   hero.classList.add('wlw-on');const sky=wlfSky(hero),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let place=null,wx=null,ask=false,cur=null,line=['',''],seen=[],busy=false,got=0;
 
+  // what is really outside: the nearest airport report first, then the forecast
+  function skyOf(h,n){if(!h)return {sky:'clear',name:''};const o=wx&&wx.now,a=o&&n-Date.parse(o.at)<72e5?o:null,nt=/night/.test(h.s)||undefined;
+    if(a){const w=a.wx.replace(/VC\w+/g,''),c=a.cover,r=/TS/.test(w)?['storm','Thunderstorm']:/RA|DZ|SH|SN|GR/.test(w)?['rain',/^-|DZ|\s-/.test(w)?'Light rain':/^\+|\s\+/.test(w)?'Heavy rain':'Rain']:/FG/.test(w)&&!/MIFG|VCFG|BCFG|PRFG/.test(w)||a.vis!==null&&a.vis<1000&&/BR|FG/.test(w)?['fog','Fog']:/BR|FG/.test(w)?['fog','Mist']:/HZ|FU|DU|SA/.test(w)?['haze','Haze']:/OVC|BKN/.test(c)?['cloud','Cloudy']:/SCT/.test(c)?['cloud','Partly cloudy']:['clear',''];return {sky:r[0],name:r[1],seen:true,vis:a.vis}}
+    if(h.h>=95&&h.w<=2.5&&/^(clearsky|fair|partlycloudy)/.test(h.s))return {sky:'fog',name:'Fog likely'};return {sky:kindOf(h.s),name:nameOf(h.s,false)==='Sunny'?'':nameOf(h.s,false)}}
   function now(){const n=Date.now(),p=place||HOME,s=sunAt(n,p.lat,p.lon),part=n<s[0]-24e5||n>s[1]+18e5?'night':n<s[0]+3e6?'dawn':n>s[1]-3e6?'dusk':'day';
     let h=null;if(wx)h=wx.hours.filter(x=>Date.parse(x.at)<=n+18e5).pop()||null;if(h&&n-Date.parse(h.at)>54e5)h=null;
-    return {n,sun:s,part,h,sky:h?kindOf(h.s):'clear',temp:h?h.t:25}}
+    return {n,sun:s,part,h,...skyOf(h,n),temp:h?h.t:25}}
   function facts(c){const h=c.h,o=[];if(!h)return o;const up=wx.hours.filter(x=>Date.parse(x.at)>c.n),next=up.slice(0,12),f=feels(h.t,h.h,h.w),wet=x=>/rain|sleet|snow|thunder/.test(x.s)&&x.r>=.2;
     o.push((Math.abs(f-Math.round(h.t))>=2?'Feels like '+f+'°. ':'')+'Humidity '+Math.round(h.h)+' %.');o.push('Wind '+Math.round(h.w*3.6)+' km/h.');
-    if(next.length>7){if(wet(h)||c.sky==='rain'||c.sky==='storm'){const d=next.find((x,i)=>!wet(x)&&(!next[i+1]||!wet(next[i+1])));if(d)o.push('Rain may stop around '+hr(Date.parse(d.at))+'.')}
+    if(c.seen&&c.vis!==null&&c.vis<2000)o.push('Low visibility, about '+(c.vis<1000?Math.round(c.vis/100)*100+' m':(c.vis/1000).toFixed(1)+' km')+'.');
+    if(next.length>7){if((c.sky==='rain'||c.sky==='storm')&&!wet(h)){}else if(wet(h)){const d=next.find((x,i)=>!wet(x)&&(!next[i+1]||!wet(next[i+1])));if(d)o.push('Rain may stop around '+hr(Date.parse(d.at))+'.')}
       else{const r=next.find(wet);o.push(r?'Rain possible around '+hr(Date.parse(r.at))+'.':'No rain expected for the next '+next.length+' hours.')}
-      if(c.sky==='fog'){const d=next.find(x=>!/fog/.test(x.s));if(d)o.push('Fog may clear by '+hr(Date.parse(d.at))+'.')}}
+      if(/fog/.test(h.s)){const d=next.find(x=>!/fog/.test(x.s));if(d)o.push('Fog may clear by '+hr(Date.parse(d.at))+'.')}}
     const td=day(c.n),hot=up.filter(x=>day(Date.parse(x.at))===td).reduce((a,x)=>!a||x.t>a.t?x:a,null);if(hot&&hot.t>=h.t+2)o.push('Warmest around '+hr(Date.parse(hot.at))+', '+Math.round(hot.t)+'°.');
     const tm=up.filter(x=>day(Date.parse(x.at))!==td&&hod(Date.parse(x.at))===(hod(c.n)<18?12:9))[0];if(tm)o.push('Tomorrow '+hr(Date.parse(tm.at))+': '+Math.round(tm.t)+'°, '+nameOf(tm.s,false).toLowerCase()+'.');
     if(c.part!=='night'&&c.sun[1]>c.n)o.push('Sunset at '+clock(c.sun[1])+'.');return o}
-  function pool(c){const k=c.h?(c.sky==='storm'||c.sky==='rain'?c.sky:c.temp>=35?'hot':c.temp<=14?'cold':c.sky):null,a=[];
+  function pool(c){const k=c.h?(/storm|rain|fog/.test(c.sky)?c.sky:c.temp>=35?'hot':c.temp<=14?'cold':c.sky):null,a=[];
     if(k)(c.part==='night'&&(k==='clear'||k==='cloud')?TIPS.night:TIPS[k]).forEach(x=>a.push(['tip',x,'Site tip']));facts(c).forEach(x=>a.push(['fact',x,'Weather']));
     (window.wlfQuotes||[]).forEach(x=>a.push(['quo',x[0],'Thought','Try this: '+x[2]]));return a}
   // random, but never the same kind twice in a row, and nothing again until the rest was shown
@@ -27291,10 +27297,10 @@ function wlfSky(box){
     const ks=[...new Set(l.map(x=>x[0]))],k=ks[Math.random()*ks.length|0];l=l.filter(x=>x[0]===k);const r=l[Math.random()*l.length|0];seen.push(r[1]);return r}
   function write(r){line=r;qb.textContent=r[1];qb.dataset.l=r[2];if(qd[0])qd[0].textContent=r[3]?'':r[2];if(qd[1])qd[1].textContent=r[3]||''}
   function say(){const r=pick();if(!r)return;quote.classList.add('wlw-out');setTimeout(()=>{write(r);quote.classList.remove('wlw-out')},still?0:300)}
-  function paint(){const o=cur;cur=now();const h=cur.h,ic=cur.sky==='clear'?(cur.part==='night'?'moon':'sun'):cur.sky,p=place||HOME;
+  function paint(){const o=cur;cur=now();const h=cur.h,ic=cur.sky==='clear'?(cur.part==='night'?'moon':'sun'):cur.sky==='haze'?'fog':cur.sky,p=place||HOME;
     sky.set({part:cur.part,sky:cur.sky,temp:cur.temp});
-    [xa,xb].forEach(x=>{x.hidden=!h;if(!h){x.replaceChildren();return}const k=[ic,Math.round(h.t),h.s,p.name,ask].join();if(x.dataset.k===k)return;x.dataset.k=k;
-      x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[ic]+'</svg><b>'+Math.round(h.t)+'°</b><span></span>'+(ask?'<button type="button">Use my location</button>':'');x.querySelector('span').textContent=nameOf(h.s,cur.part==='night')+' · '+p.name;const b=x.querySelector('button');if(b)b.onclick=mine});
+    [xa,xb].forEach(x=>{x.hidden=!h;if(!h){x.replaceChildren();return}const k=[ic,Math.round(h.t),cur.sky+cur.name,p.name,ask].join();if(x.dataset.k===k)return;x.dataset.k=k;
+      x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[ic]+'</svg><b>'+Math.round(h.t)+'°</b><span></span>'+(ask?'<button type="button">Use my location</button>':'');x.querySelector('span').textContent=(cur.name||(cur.part==='night'?'Clear':'Sunny'))+' · '+p.name;const b=x.querySelector('button');if(b)b.onclick=mine});
     hero.classList.toggle('wlw-ask',ask&&!!h);if(!o||o.sky!==cur.sky||!!o.h!==!!h)say()}
   async function load(){const p=place||HOME,a=p.lat.toFixed(1),b=p.lon.toFixed(1),k=a+','+b;if(busy)return;const s=store.get();if(s.k===k&&s.wx&&Date.now()-s.got<9e5){wx=s.wx;got=s.got;paint();return}
     if(s.k===k&&s.wx&&!wx){wx=s.wx;paint()}busy=true;
@@ -27311,8 +27317,8 @@ function wlfSky(box){
     if(st==='prompt'&&!s.asked)first1=setInterval(()=>{if(!live())return;clearInterval(first1);store.set({asked:1});locate(async er=>{let d='prompt';try{d=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}ask=d==='prompt';paint()})},1500)}
   let first1=0;
   const first=pool(cur=now());if(first.length)write(pick());paint();start();
-  let rot=setInterval(turn,7000);setInterval(()=>{if(!live())return;if(Date.now()-got>18e5)load();else paint()},60000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-got>18e5)start()});
+  let rot=setInterval(turn,7000);setInterval(()=>{if(!live())return;if(Date.now()-got>9e5)load();else paint()},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-got>9e5)start()});
 })();
 </script>
 </body>
