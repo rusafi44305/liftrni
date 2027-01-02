@@ -4399,7 +4399,7 @@
           </button>
           <div class="searchbar home-trace-search">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="homeSearchInput" placeholder="Lift ID, project name, or keyword…" style="font-weight:600;" onkeydown="if(event.key==='Enter') traceFromHome();">
+            <input type="text" id="homeSearchInput" placeholder="Lift ID, project or keyword…" style="font-weight:600;" onkeydown="if(event.key==='Enter') traceFromHome();">
             <button type="button" onclick="traceFromHome()">Trace</button>
           </div>
         </div>
@@ -8445,6 +8445,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.71: larger, bolder text on Home.' },
     { date:'2027-01-02', summary:'Version 6.70: permission tree for approval and Access Control.' },
     { date:'2027-01-02', summary:'Version 6.69: dashboard insights, weekly range summary, Inspect buttons all visible.' },
     { date:'2027-01-02', summary:'Version 6.68: faster activity lists, filters folded at the start.' },
@@ -19903,11 +19904,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=110; // updates since Version 2.0
+  const TOTAL=111; // updates since Version 2.0
   const LOG=[
+    {v:'6.71',date:'2 Jan 2027',notes:['Home: larger, bolder text on the Log a new task bar and the task cards']},
     {v:'6.70',date:'2 Jan 2027',notes:['Permissions are shown as tabs under tabs, when approving a person and in Access Control','Learn & Growth tabs, and the parts inside Team, can be given while approving','Sales, Installation and Production accounts can be approved again']},
     {v:'6.69',date:'2 Jan 2027',notes:['Dashboard: new Insights card with Work, Problems and Lifts; tap a problem or a lift to see its entries','Weekly activity trend: drag over weeks for a full summary of that time','Team activity cards removed; on computers the category buttons in Inspect all show']},
-    {v:'6.68',date:'2 Jan 2027',notes:['Team Activity, Pre-Sales, Post-Sales and support lists open much faster','Filters & Export starts folded on every page; tap it to open']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -27485,5 +27486,19 @@ html body #appShell #view-dashboard .dash-primary-card .dash-chart-head{min-heig
   document.addEventListener('focusin',ev=>{const t=ev.target;if(D&&t.matches&&t.matches('.wkc .c')&&t.matches(':focus-visible'))tip(t)});
 })();
 </script>
+<style id="wlfV133Css">
+/* 6.71: Home, larger and bolder text on the "Log a new task" bar and the task cards */
+html body #view-home .home-action-btn.primary:not(#_a):not(#_b){font-size:14.5px;font-weight:700;letter-spacing:0;gap:7px}
+html body #view-home .home-action-btn.primary:not(#_a):not(#_b) .home-action-plus{font-weight:700}
+html body #view-home .home-trace-search:not(#_a):not(#_b) button{font-size:14px;font-weight:700}
+html body #view-home .home-trace-search:not(#_a):not(#_b) input{font-size:14px;text-overflow:ellipsis}
+html body #view-home .wg .cat-count:not(#_a):not(#_b):not(#_c){font-size:13px;font-weight:700;white-space:nowrap}
+html body #view-home .wtr .vs{font-size:11px;font-weight:550;color:var(--text-dim);white-space:nowrap}
+@media(max-width:700px){
+  html body #view-home .home-action-btn.primary:not(#_a):not(#_b){font-size:16.5px;min-height:52px}
+  html body #view-home .home-trace-search:not(#_a):not(#_b) button{font-size:14.5px}
+}
+@media(max-width:350px){html body #view-home .wg .cat-count:not(#_a):not(#_b):not(#_c){font-size:11.5px}html body #view-home .wtr .vs{font-size:10px}}
+</style>
 </body>
 </html>
