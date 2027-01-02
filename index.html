@@ -4281,10 +4281,10 @@
       </button>
       <div id="notifPanel" style="display:none; position:absolute; right:0; top:calc(100% + 8px); width:320px; max-height:420px; overflow-y:auto; background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:8px; z-index:200; box-shadow:0 12px 30px rgba(0,0,0,0.35);">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:5px; padding:6px 4px 8px; border-bottom:1px solid var(--border); margin-bottom:6px;">
-          <div style="font-size:12.5px; font-weight:700;">Notifications</div>
+          <div class="wnl-h">Notifications <span id="wnlNew" hidden></span></div>
           <div class="wlf-notif-header-actions">
-            <button type="button" class="wlf-notif-header-action" onclick="markAllNotificationsRead()" title="Mark all notifications as read">Mark all read</button>
-            <button type="button" class="wlf-notif-header-action wlf-notif-clear" onclick="clearAllUserNotifications()" title="Hide your saved notifications on all your devices">Clear all</button>
+            <button type="button" class="wlf-notif-header-action" onclick="markAllNotificationsRead()" title="Mark all as read" aria-label="Mark all as read"><svg viewBox="0 0 24 24"><path d="M2.5 12.5 7 17l8.500-9M11.500 15.500 13 17l8.500-9"/></svg></button>
+            <button type="button" class="wlf-notif-header-action wlf-notif-clear" onclick="clearAllUserNotifications()" title="Clear all" aria-label="Clear all"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7M10 11v5M14 11v5"/></svg></button>
           </div>
         </div>
         <div id="notifList"><div class="placeholder-note" style="font-size:12px;">Loading…</div></div>
@@ -8465,6 +8465,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.74: new save window, entry form type, compact notifications.' },
     { date:'2027-01-02', summary:'Version 6.73: notifications open the query, conversation timeline with reply.' },
     { date:'2027-01-02', summary:'Version 6.72: suggestion list no longer covers the field.' },
     { date:'2027-01-02', summary:'Version 6.71: larger, bolder text on Home.' },
@@ -9908,15 +9909,15 @@
     const btn = (text, call, main) => `<button type="button" class="pq-btn ${main?'pq-main':''}" onclick="${call}">${text}</button>`;
     let actions = '';
     if(pqIsMech() && q.status === 'waiting') actions = btn('Receive', `pqAct('presales_receive','${q.id}')`, true);
-    else if(pqIsMech() && mine && open) actions = btn('Ask or give the solution', `pqTalk('${q.id}')`, true);
-    else if(pqIsSales() && q.status === 'clarify') actions = btn('Reply to R&I', `pqTalk('${q.id}')`, true);
+    else if(pqIsMech() && mine && open) actions = '';
+    else if(pqIsSales() && q.status === 'clarify') actions = '';
     else if(pqIsSales() && q.status === 'waiting') actions = btn('Cancel query', `pqAct('presales_cancel','${q.id}')`);
     const times = q.status === 'done' ? (window.wlfSeeWait && !wlfSeeWait() ? `<div class="pq-meta">Solved in ${pqMins(q.work_minutes)} (office hours)</div>` : `<div class="pq-meta">Waited ${pqMins(q.waiting_minutes)} · handled in ${pqMins(q.work_minutes)} (office hours)</div>`) : '';
     const reqType = (q.answers || {})['Request type'], wantsPrice = reqType === 'Price (BOM)', wantsLayout = reqType === 'Draft layout';
     if(wantsPrice && pqIsSales() && q.status !== 'cancelled') actions += btn('✉ Send price mail', `wlfPriceMailFor('${q.id}')`);
     if(wantsLayout && pqIsSales() && q.status !== 'cancelled') actions += btn('✉ Send layout mail', `wlfPriceMailFor('${q.id}')`);
     return wlfRow(q, wantsPrice ? label + ' · 💰 Price' : wantsLayout ? label + ' · 📐 Layout' : label, q.sales_name, open ? (window.wlfMin||{})['sales-'+q.serial] : null, `${answers}${q.calc_summary ? `<details><summary>Calculator check</summary><div class="pq-pre">${escapeHtml(q.calc_summary)}</div></details>` : ''}
-      <div><button type="button" class="pq-btn" onclick="pqTalk('${q.id}')">Conversation${(q.presales_messages || []).length ? ' (' + q.presales_messages.length + ')' : ''}</button></div>${q.solution ? `<div class="pq-pre"><b>✅ Solution:</b> ${escapeHtml(q.solution)}</div>` : ''}${times}
+      ${window.wlfTalkBar ? wlfTalkBar('sales', q) : ''}${q.solution ? `<div class="pq-pre"><b>✅ Solution:</b> ${escapeHtml(q.solution)}</div>` : ''}${times}
       <div style="margin-top:8px;">${actions}</div>${wlfBoss('presales', q)}`);
   }
   async function pqAct(fn, id, extra){
@@ -11653,7 +11654,7 @@
     const pills = [];
     if(details['Discipline']) pills.push(details['Discipline']);
     const subType = details['Support Type'] || details['Report Type'] || details['Sub-category'];
-    if(subType) pills.push(subType);
+    const subs=[].concat(subType||[]).filter(Boolean); if(subs.length) pills.push(subs.join(', '));
     if(!pills.length) return '';
     return pills.map(p => `<span style="display:inline-block; background:var(--surface-alt); color:var(--text-dim); font-size:10.5px; font-weight:600; padding:2px 9px; border-radius:999px; margin-left:5px;">${escapeHtml(p)}</span>`).join('');
   }
@@ -12695,7 +12696,7 @@
       }
       invalidateSearchSuggestionCache();
     invalidateDashboardDataCache();
-      showFormPopup(`Successfully submitted ${payload.length} task${payload.length>1?'s':''} — ready for your next entry.`, 'success');
+      if(window.wlfSaved) window.wlfSaved(payload); else showFormPopup('Saved.', 'success');
       queuedTasks = [];
       renderQueue();
       resetPostSalesAutofillState();
@@ -19259,13 +19260,12 @@ function wlfMotorUpdate(head, frame){
     const label={waiting:'Waiting',working:'R&amp;I working',clarify:'Question for installation',done:'Solved',cancelled:'Cancelled'}[q.status];
     const mine=q.assigned_to===currentUser.id, open=q.status==='working'||q.status==='clarify';
     const answers=Object.entries(q.answers||{}).filter(([,v])=>v).map(([k,v])=>`<div class="pq-pre"><b>${esc(k)}:</b> ${esc(v)}</div>`).join('');
-    const talk=(text,main)=>`<button type="button" class="pq-btn ${main?'pq-main':''}" onclick="wlfTalk('install','${esc(q.id)}')">${text}</button>`;
-    const thread=`<div>${talk('Conversation'+((q.installfb_messages||[]).length?' ('+q.installfb_messages.length+')':''))}</div>`;
+    const thread=window.wlfTalkBar?wlfTalkBar('install',q):'';
     const btn=(text,fn,main)=>`<button type="button" class="pq-btn ${main?'pq-main':''}" data-fn="${fn}" data-id="${esc(q.id)}">${text}</button>`;
     let actions='';
     if(rni() && q.status==='waiting') actions=btn('Accept','installfb_receive',true);
-    else if(rni() && mine && open) actions=talk('Ask or give the solution',true);
-    else if(installer() && q.status==='clarify') actions=talk('Reply to R&amp;I',true);
+    else if(rni() && mine && open) actions='';
+    else if(installer() && q.status==='clarify') actions='';
     else if(installer() && q.status==='waiting') actions=btn('Cancel','installfb_cancel');
     const running=open && minutes!=null?`<div class="if-time">${mins(minutes)} <small>since accepted, office hours</small></div>`:'';
     const times=q.status==='done'?`<div class="pq-meta">Waited ${mins(q.waiting_minutes)} · handled in ${mins(q.work_minutes)} (office hours)</div>`:'';
@@ -19890,11 +19890,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=113; // updates since Version 2.0
+  const TOTAL=114; // updates since Version 2.0
   const LOG=[
+    {v:'6.74',date:'2 Jan 2027',notes:['After an entry is saved, a lift goes up one floor for each entry of your day','Empty required fields are listed; tap a name to go to it','Compact notification list, swipe to delete, and a clearer Conversation button']},
     {v:'6.73',date:'2 Jan 2027',notes:['Tap a notification and the exact sales query or feedback opens','Conversation is a timeline with the reply box inside it','Notification list: one card for each query, with Receive and Reply on the card']},
     {v:'6.72',date:'2 Jan 2027',notes:['Suggestions while typing open above the field and never cover what you write','They show matched words, how often and when a value was used, and find words in any order','Nothing pops up when there is no match; Esc hides the list']},
-    {v:'6.71',date:'2 Jan 2027',notes:['Home: larger, bolder text on the Log a new task bar and the task cards']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -21030,7 +21030,7 @@ window.wlfBoss=function(kind,q){
   #wlfAlertBar[hidden]{display:none;} #wlfAlertBar span{flex:1;min-width:190px;}
   #wlfAlertBar button,#wlfTestAlert{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:8px 14px;font:700 12px 'IBM Plex Sans',sans-serif;cursor:pointer;}
   #wlfAlertBar button.on{background:#0B62B8;border-color:#0B62B8;color:#fff;}
-  #wlfTestAlert{display:block;width:100%;margin:6px 0 2px;} #wlfTestAlert[hidden]{display:none;}
+  #notifPanel #wlfTestAlert{display:block;width:100%;margin:4px 0 0;padding:8px;border:0;background:none;color:var(--text-dim);font-weight:600;} #wlfTestAlert[hidden]{display:none;}
   .dvf{max-width:760px;margin:0 auto;}
   .dvf textarea{width:100%;box-sizing:border-box;min-height:110px;padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font:500 14px/1.5 'IBM Plex Sans',sans-serif;}
   .dvf .note{font-size:12.5px;color:var(--text-dim);margin:4px 0 10px;}
@@ -21088,7 +21088,7 @@ window.wlfBoss=function(kind,q){
   barLater.onclick=()=>{ try{ sessionStorage.setItem('wlfAlertLater','1'); }catch(e){} bar.hidden=true; };
   const test=make('button','','Send a test notification'); test.type='button'; test.id='wlfTestAlert'; test.hidden=true;
   test.onclick=async()=>{ test.disabled=true; const { error }=await sb.rpc('wlf_test_notification'); if(!error) await sb.functions.invoke('wlf-alert',{body:{}}).catch(()=>{}); test.textContent=error?error.message:'Sent. It should appear within a few seconds.'; setTimeout(()=>{ test.textContent='Send a test notification'; test.disabled=false; loadNotifications(); },6000); };
-  $('notifList')?.before(test);
+  $('notifList')?.after(test);
   $('view-home')?.before(bar);
   async function alertState(){
     const yes=await isRni(), on=$('wlfPushDeviceSwitch')?.getAttribute('aria-checked')==='true';
@@ -27531,17 +27531,33 @@ html body .wt .wt-go{width:auto;min-width:46px;height:44px;min-height:44px;margi
 .wt-no{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--text-dim)}.wt-er{margin:0 0 8px;font-size:13px;color:var(--red)}
 .wt-ld{margin:auto;color:var(--text-dim)}
 @media(max-width:600px){#pqModal{padding:0;align-items:flex-end}.wt{width:100%;height:calc(100dvh / var(--wlfz,1) - 34px);border-radius:20px 20px 0 0}}
-/* notification list */
-html body #notifPanel:not(#_a){width:400px !important;max-width:none;max-height:min(620px,calc(100dvh / var(--wlfz,1) - 90px)) !important;padding:10px !important;overscroll-behavior:contain;scrollbar-width:thin}
+/* notification list (6.74): compact rows, one line of actions, swipe to delete */
+html body #notifPanel:not(#_a){width:392px !important;max-width:none;max-height:min(600px,calc(100dvh / var(--wlfz,1) - 90px)) !important;padding:0 !important;overscroll-behavior:contain;scrollbar-width:thin}
 @media(max-width:700px){html body #notifPanel:not(#_a){width:calc(100vw - 20px) !important;right:var(--npR,0px) !important}}
-html body #notifPanel .wlf-notif-header-action{font-size:12.5px;min-height:0}html body #notifPanel>div:first-child>div:first-child{font-size:16px !important}
-.wnl{display:flex;flex-direction:column;gap:7px}.wnl .dy{margin:7px 3px 0;font-size:12.5px;font-weight:600;color:var(--text-dim)}
-.wnl .n{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:0 11px;padding:11px 10px 11px 11px;border:1px solid var(--border);border-radius:14px;background:var(--surface);transition:border-color .2s,background .2s,opacity .25s,transform .25s}.wnl .n.u{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 6%,var(--surface))}.wnl .n.go{opacity:0;transform:translateX(24px)}
-.wnl .tap{cursor:pointer}.wnl .n:has(.tap:hover){border-color:var(--accent)}.wnl .d{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--nc);background:color-mix(in srgb,var(--nc) 13%,var(--surface))}
-.wnl .g{min-width:0}.wnl .g b{display:block;font-size:14px;line-height:1.35;font-weight:650;color:var(--text);overflow-wrap:anywhere}.wnl .n:not(.u) .g b{font-weight:600}.wnl .g p{margin:1px 0 0;font-size:13px;line-height:1.45;color:var(--text-dim);overflow-wrap:anywhere}.wnl .g p.q{margin-top:4px;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.wnl .e{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}.wnl time{font-size:12px;color:var(--text-dim);white-space:nowrap}html body .wnl .rm{width:30px;height:28px;min-width:0;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--text-faint);cursor:pointer}html body .wnl .rm:hover{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}.wnl .rm svg{width:15px;height:15px}
-.wnl .ac{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}html body .wnl .ac button{width:auto;min-width:0;min-height:34px;margin:0;padding:5px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:none;color:var(--text);font:600 13px/1.3 'IBM Plex Sans',sans-serif;cursor:pointer}html body .wnl .ac button.p{background:#24509A;border-color:#24509A;color:#fff}html body .wnl .ac button:disabled{opacity:.5}
-.wnl .rp{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.16,1,.3,1)}.wnl .rp>div{overflow:hidden;min-height:0;display:flex;gap:7px;align-items:flex-end}.wnl .rp.on{grid-template-rows:1fr}html body .wnl .rp textarea{flex:1;min-width:0;height:42px;min-height:42px;margin:9px 0 0;padding:9px 12px;resize:none;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font:500 14px/1.5 'IBM Plex Sans',sans-serif;box-sizing:border-box}html body .wnl .rp button{width:42px;height:42px;min-width:0;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:11px;background:#24509A;color:#fff;cursor:pointer;box-shadow:none}
+html body #notifPanel>div:first-child{position:sticky;top:0;z-index:3;margin:0 !important;padding:9px 8px 8px 14px !important;background:var(--surface)}
+.wnl-h{display:flex;align-items:center;gap:8px;font:700 17px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text)}#wnlNew{padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent);font:650 12px/1.4 'IBM Plex Sans',sans-serif}#wnlNew[hidden]{display:none}
+html body #notifPanel .wlf-notif-header-actions{flex-wrap:nowrap;gap:2px}html body #notifPanel .wlf-notif-header-action{display:grid;place-items:center;width:34px;height:32px;min-width:0;min-height:0;margin:0;padding:0;color:var(--text-dim)}html body #notifPanel .wlf-notif-header-action:hover{color:var(--accent)}html body #notifPanel .wlf-notif-clear:hover{color:var(--red)}#notifPanel .wlf-notif-header-action svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wnl{display:flex;flex-direction:column}.wnl .dy{padding:7px 14px 5px;font-size:12px;line-height:1.3;font-weight:600;color:var(--text-dim);background:var(--surface-alt)}
+.wnl .n{position:relative;overflow:hidden;background:var(--red);animation:wnIn .32s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 22ms);transition:max-height .28s cubic-bezier(.16,1,.3,1),opacity .2s}@keyframes wnIn{from{opacity:0;transform:translateY(7px)}}
+.wnl .n::after{content:'Delete';position:absolute;right:20px;top:50%;transform:translateY(-50%);color:#fff;font-size:13px;font-weight:650}.wnl .n+.n .w::before{content:'';position:absolute;top:0;left:57px;right:0;height:1px;background:var(--border)}
+.wnl .w{position:relative;z-index:1;display:flex;align-items:center;gap:11px;padding:9px 12px 9px 14px;background:var(--surface);touch-action:pan-y;transition:background .2s,transform .28s cubic-bezier(.16,1,.3,1)}.wnl .n.sw .w{transition:none}.wnl .n.u .w{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}.wnl .n.go{max-height:0 !important;opacity:.4}
+@media(hover:hover){.wnl .n:hover .w{background:color-mix(in srgb,var(--accent) 9%,var(--surface))}}
+.wnl .d{position:relative;align-self:flex-start;margin-top:1px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--nc);background:color-mix(in srgb,var(--nc) 14%,var(--surface))}html[data-theme="dark"] .wnl .d{color:color-mix(in srgb,var(--nc) 45%,#fff)}.wnl .d svg{width:16px;height:16px}.wnl .n.u .d::after{content:'';position:absolute;right:-1px;top:-1px;width:9px;height:9px;border-radius:50%;background:#D98324;box-shadow:0 0 0 2px var(--surface)}
+.wnl .tap{cursor:pointer}.wnl .tap:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}.wnl .g{flex:1;min-width:0}.wnl .l{display:flex;align-items:baseline;gap:8px}.wnl .l b{flex:1;min-width:0;font-size:14px;line-height:1.35;font-weight:550;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wnl .n.u .l b{font-weight:700}.wnl time{flex:none;font-size:12px;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.wnl p{margin:0;font-size:12.5px;line-height:1.45;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wnl p.q{font-size:13px;color:var(--text)}
+html body .wnl .w>button.p{flex:none;width:auto;min-width:0;min-height:32px;margin:0;padding:4px 13px;border:0;border-radius:99px;background:#24509A;color:#fff;box-shadow:none;font:600 13px/1.3 'IBM Plex Sans',sans-serif;cursor:pointer;transition:transform .12s,background .2s}html body .wnl .w>button.p:hover{background:#1B3F7C}html body .wnl .w>button.p:active{transform:scale(.95)}
+html body .wnl .rm{display:none;flex:none;width:28px;height:30px;min-width:0;min-height:0;margin:0 -5px 0 -3px;padding:0;place-items:center;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--text-faint);cursor:pointer}@media(hover:hover){html body .wnl .rm{display:grid;opacity:.45}html body .wnl .n:hover .rm,html body .wnl .rm:focus-visible{opacity:1}html body .wnl .rm:hover{color:var(--red)}}.wnl .rm svg{width:15px;height:15px}
+.wnl .rp{position:relative;z-index:1;display:grid;grid-template-rows:0fr;background:var(--surface);transition:grid-template-rows .28s cubic-bezier(.16,1,.3,1)}.wnl .n.u .rp{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}.wnl .rp>div{overflow:hidden;min-height:0;display:flex;gap:7px;padding:0 12px 0 57px}.wnl .rp.on{grid-template-rows:1fr}.wnl .rp.on>div{padding-bottom:10px}
+html body .wnl .rp textarea{flex:1;min-width:0;height:40px;min-height:40px;margin:2px 0;padding:8px 12px;resize:none;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font:500 14px/1.5 'IBM Plex Sans',sans-serif;box-sizing:border-box}html body .wnl .rp button{width:40px;height:40px;min-width:0;min-height:0;margin:2px 0;padding:0;display:grid;place-items:center;border:0;border-radius:11px;background:#24509A;color:#fff;cursor:pointer;box-shadow:none}
+.wnl-t{margin:0;padding:9px 14px 2px;text-align:center;font-size:12px;color:var(--text-dim)}
+/* the way into a conversation, on each query card */
+html body #appShell .pq button.wtb:not(#_a){position:relative;display:flex;align-items:center;gap:11px;width:100%;max-width:460px;min-height:0;margin:10px 0 8px;padding:10px 12px 13px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--text);text-align:left;cursor:pointer;overflow:hidden;box-shadow:none;font:500 13px/1.4 'IBM Plex Sans',sans-serif;transition:background .2s,border-color .2s,transform .15s,box-shadow .25s}
+html body #appShell .pq button.wtb:hover:not(#_a){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));box-shadow:0 6px 16px -8px rgba(10,42,85,.4)}html body #appShell .pq button.wtb:active:not(#_a){transform:scale(.985)}
+.wtb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.wtb .i{position:relative;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#24509A;color:#fff}.wtb .i em{position:absolute;right:-5px;top:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--border);font:700 11px/17px 'IBM Plex Sans',sans-serif;text-align:center}.wtb .i.nw em{background:#D98324;color:#fff;box-shadow:0 0 0 2px var(--surface)}
+.wtb .x{flex:1;min-width:0}.wtb .x b{display:block;font-size:14px;font-weight:650}.wtb .x span{display:block;font-size:12.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wtb .ar{color:var(--accent);transition:transform .25s cubic-bezier(.16,1,.3,1)}.wtb:hover .ar{transform:translateX(4px)}
+.wtb .pg{position:absolute;left:0;right:0;bottom:0;display:flex;gap:2px;height:3px}.wtb .pg i{flex:1;background:color-mix(in srgb,var(--text) 12%,transparent)}.wtb .pg .f{background:#1E8A5A}.wtb .pg .c{background:#D98324;animation:wtbP 1.6s ease-in-out infinite alternate}@keyframes wtbP{to{opacity:.4}}
+html body #appShell .pq button.wtb.act:not(#_a){background:#24509A;border-color:#24509A;color:#fff}html body #appShell .pq button.wtb.act:hover:not(#_a){background:#1B3F7C}.wtb.act .i{background:rgba(255,255,255,.17)}.wtb.act .x span{color:#D5E0F6}.wtb.act .ar{color:#fff}.wtb.act .pg i:not(.f):not(.c){background:rgba(255,255,255,.25)}.wtb.act .pg .f{background:#6ED3A3}.wtb.act .pg .c{background:#FFC46B}.wtb.act .i.nw em{box-shadow:0 0 0 2px #24509A}
+@media(prefers-reduced-motion:reduce){.wnl .n,.wtb .pg .c{animation:none !important}.wtb,.wtb *{transition:none !important}}
 @media(prefers-reduced-motion:reduce){#pqModal,.wt,.wt-e,.wt-e::after{animation:none !important}.wt *,.wnl *{transition:none !important}}
 </style>
 <script id="wlfV135Js">
@@ -27655,6 +27671,16 @@ html body #notifPanel .wlf-notif-header-action{font-size:12.5px;min-height:0}htm
   // the lists behind the window follow what was sent in it
   window.wlfListFresh=()=>{ try{ if($('view-queries')&&$('view-queries').classList.contains('active')) pqRefresh(); else if($('view-installfb')&&$('view-installfb').classList.contains('active')) onViewShown('installfb'); }catch(e){} };
 
+  // ---- the way into a conversation, shown on each card of the lists
+  window.wlfTalkBar=function(kind,q){
+    const k=K[kind], uid=currentUser.id, as=q[k.own]===uid, ho=q.assigned_to===uid, ms=[...(q[k.m]||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at)), m=ms[ms.length-1], old=seen()[q.id];
+    const act=(as&&q.status==='clarify')||(ho&&q.status==='working'), mine=m&&(m.sender_name===q[k.by]?as:ho), nw=(as||ho)&&ms.length>0&&!mine&&(old==null?act:old<ms.length);
+    const title=act?(as?'Reply to R&amp;I':'Ask or give the solution'):'Conversation', sub=m?(mine?'You':esc(m.sender_name.replace(/\s*\(\d+\)$/,'')))+': '+esc(m.body):q.status==='done'?'See the full timeline':act?'No questions asked yet':'No messages yet';
+    const at={ waiting:1, working:2, clarify:2, done:4, cancelled:0 }[q.status]; let pg=''; for(let i=0;i<4;i++) pg+='<i class="'+(i<at?'f':i===at&&at>0&&at<4?'c':'')+'"></i>';
+    return '<button type="button" class="wtb'+(act?' act':'')+'" onclick="event.stopPropagation();wlfTalk(\''+kind+'\',\''+esc(q.id)+'\')"><span class="i'+(nw?' nw':'')+'">'+IC.talk+(ms.length?'<em>'+ms.length+'</em>':'')+'</span><span class="x"><b>'+title+'</b><span>'+sub+'</span></span><span class="ar">'+IC.send+'</span><span class="pg" aria-hidden="true">'+pg+'</span></button>';
+  };
+  try{ pqLastList=''; }catch(e){}   // a list drawn before this script loaded is drawn again
+
   // ---- the bell: one card for each query, newest first
   const INFO={}, UI={ open:'', last:'' };
   const place=m=>/development feedback/i.test(m)?['devfb','Development feedback','note','#6A55C9']:/^Reminder:/i.test(m)?['notebook','Reminder','day','#A35E0C']:/mentioned/i.test(m)?['chat','Team Chat','talk','#24509A']:/is due \d/i.test(m)?['gantt','Project deadline','day','#A35E0C']:/backup|clean-up|Database is full/i.test(m)?['admin','Backup','note','#A35E0C']:['','','bell','#5B6780'];
@@ -27681,14 +27707,17 @@ html body #notifPanel .wlf-notif-header-action{font-size:12.5px;min-height:0}htm
           else if(q.status==='working'&&ho) ac='<button type="button" class="p" data-b="open">Ask or solve</button>';
           if(ac&&!/data-b="open"/.test(ac)) ac+='<button type="button" data-b="open">Open</button>'; } }
       else { const p=place(g.n[0].text); ic=p[2]; col=p[3]; title=p[1]||g.n[0].text; sub=p[1]?g.n[0].text:''; if(p[0]==='admin'&&currentProfile.role!=='superadmin') p[0]=''; tap=!!p[0]||u; if(g.n.length>1) sub=(sub?sub+' · ':'')+g.n.length+' times'; }
-      return hd+'<div class="n'+(u?' u':'')+'" data-g="'+esc(g.key)+'"><span class="d" style="--nc:'+col+'">'+IC[ic]+'</span><div class="g'+(tap?' tap" role="button" tabindex="0':'')+'"><b>'+esc(title)+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+(quote?'<p class="q">“'+esc(quote)+'”</p>':'')+'</div><div class="e"><time>'+esc(timeAgo(g.n[0].at).replace(/ ago$/,'').replace(/ hours?/,' h').replace(/ mins?/,' min'))+'</time><button type="button" class="rm" data-b="rm" aria-label="Delete for me" title="Delete for me">'+IC.bin+'</button></div>'+(ac?'<div class="ac">'+ac+'</div>':'')+rp+'</div>';
+      const main=(ac.match(/<button type="button" class="p" data-b="(?:take|reply)">[^<]*<\/button>/)||[''])[0];
+      return hd+'<div class="n'+(u?' u':'')+'" data-g="'+esc(g.key)+'"><div class="w"><span class="d" style="--nc:'+col+'">'+IC[ic]+'</span><div class="g'+(tap?' tap" role="button" tabindex="0':'')+'"><div class="l"><b>'+esc(title)+'</b><time>'+esc(timeAgo(g.n[0].at).replace(/ ago$/,'').replace(/ hours?/,'h').replace(/ mins?/,'m').replace(/ days?/,'d').replace('just now','now'))+'</time></div>'+(sub?'<p>'+esc(sub)+'</p>':'')+(quote?'<p class="q">'+esc(quote)+'</p>':'')+'</div>'+main+'<button type="button" class="rm" data-b="rm" aria-label="Delete for me" title="Delete for me">'+IC.bin+'</button></div>'+rp+'</div>';
     }).join('');
-    UI.map=G; if(html===UI.last&&list.querySelector('.wnl')) return; UI.last=html; list.innerHTML='<div class="wnl">'+html+'</div>';
+    UI.map=G; if(html===UI.last&&list.querySelector('.wnl')) return; UI.last=html; list.innerHTML='<div class="wnl">'+html+'</div>'+(matchMedia('(hover:none)').matches&&!hinted()?'<p class="wnl-t">Swipe a row left to delete it</p>':'');
+    const nw=$('wnlNew'), c=L.filter(g=>g.n.some(x=>!x.read)).length; if(nw){ nw.hidden=!c; nw.textContent=c+' new'; }
   };
+  const hinted=()=>{ try{ return localStorage.getItem('wlfSwipeKnown')==='1'; }catch(e){ return true; } };
   async function readAll(g){ const ids=g.n.filter(x=>!x.read).map(x=>x.id); if(ids.length) await sb.from('notifications').update({read:true}).in('id',ids); }
   async function bell(t,card,what){
     const g=UI.map&&UI.map.get(card.dataset.g); if(!g) return; const i=g.code&&INFO[g.code];
-    if(what==='rm'){ card.classList.add('go'); const { error }=await sb.from('wlf_notification_hides').insert(g.n.map(x=>({user_id:currentUser.id,notification_type:g.push?'push':'inapp',notification_id:x.id}))); if(error&&error.code!=='23505'){ card.classList.remove('go'); wlfPushToast('Could not delete it. '+error.message,false); return; } UI.last=''; loadNotifications(); return; }
+    if(what==='rm'){ card.style.maxHeight=card.offsetHeight+'px'; void card.offsetHeight; card.classList.add('go'); const { error }=await sb.from('wlf_notification_hides').insert(g.n.map(x=>({user_id:currentUser.id,notification_type:g.push?'push':'inapp',notification_id:x.id}))); if(error&&error.code!=='23505'){ card.classList.remove('go'); card.style.maxHeight=''; card.querySelector('.w').style.transform=''; wlfPushToast('Could not delete it. '+error.message,false); return; } UI.last=''; loadNotifications(); return; }
     if(what==='take'){ t.disabled=true; const { error }=await sb.rpc(K[i.k].fn+'receive',{p_id:i.q.id}); if(error){ wlfPushToast(error.message,false); t.disabled=false; loadNotifications(); return; } wlfListFresh(); wlfTalk(i.k,i.q.id); return; }
     if(what==='reply'){ const r=card.querySelector('.rp'); r.classList.toggle('on'); if(r.classList.contains('on')) r.querySelector('textarea').focus(); return; }
     if(what==='send'){ const x=card.querySelector('.rp textarea'), v=x.value.trim(); if(!v){ x.focus(); return; } t.disabled=true; const { error }=await sb.rpc(K[i.k].fn+'message',{p_id:i.q.id,p_body:v}); t.disabled=false; if(error){ wlfPushToast(error.message,false); return; } x.blur(); wlfPushToast('Reply sent.'); await readAll(g); wlfListFresh(); UI.last=''; loadNotifications(); return; }
@@ -27696,12 +27725,110 @@ html body #notifPanel .wlf-notif-header-action{font-size:12.5px;min-height:0}htm
     if(g.code){ if(i) wlfTalk(i.k,i.q.id); else wlfTalkCode(g.code); return; }
     const v=place(g.n[0].text)[0]; await readAll(g); loadNotifications(); if(v&&(v!=='admin'||currentProfile.role==='superadmin')){ $('notifPanel').style.display='none'; showView(v); onViewShown(v); }
   }
+  let swiped=0; // swipe a row to the left to delete it
+  (function(){ const l=$('notifList'); let s=null;
+    l.addEventListener('pointerdown',e=>{ const w=e.target.closest('.wnl .w'); if(!w||e.pointerType==='mouse'||e.target.closest('button')) return; s={ w, n:w.parentNode, x:e.clientX, y:e.clientY, dx:0, on:false, id:e.pointerId }; });
+    l.addEventListener('pointermove',e=>{ if(!s||e.pointerId!==s.id) return; const dx=e.clientX-s.x; if(!s.on){ if(Math.abs(dx)<9||Math.abs(e.clientY-s.y)>Math.abs(dx)) return; s.on=true; s.n.classList.add('sw'); try{ s.w.setPointerCapture(e.pointerId); }catch(_){} } s.dx=Math.min(0,dx); s.w.style.transform='translateX('+s.dx+'px)'; });
+    const end=e=>{ if(!s||e.pointerId!==s.id) return; const t=s; s=null; if(!t.on) return; t.n.classList.remove('sw'); swiped=Date.now();
+      if(e.type==='pointerup'&&t.dx<-Math.min(110,t.w.offsetWidth*.32)){ try{ localStorage.setItem('wlfSwipeKnown','1'); }catch(_){} t.w.style.transform='translateX(-105%)'; bell(null,t.n,'rm'); } else t.w.style.transform=''; };
+    l.addEventListener('pointerup',end); l.addEventListener('pointercancel',end);
+    l.addEventListener('keydown',e=>{ if(e.key==='Delete'&&e.target.matches('.tap')) bell(null,e.target.closest('.n'),'rm'); });
+  })();
   const nl=$('notifList');
-  nl.addEventListener('click',e=>{ const c=e.target.closest('.wnl .n'); if(!c) return; e.stopPropagation(); const b=e.target.closest('[data-b]'); if(b) bell(b,c,b.dataset.b); else if(e.target.closest('.tap,.d')&&c.querySelector('.tap')) bell(null,c,'open'); });
+  nl.addEventListener('click',e=>{ const c=e.target.closest('.wnl .n'); if(!c||Date.now()-swiped<350) return; e.stopPropagation(); const b=e.target.closest('[data-b]'); if(b) bell(b,c,b.dataset.b); else if(e.target.closest('.tap,.d')&&c.querySelector('.tap')) bell(null,c,'open'); });
   nl.addEventListener('keydown',e=>{ if(e.target.matches('.tap')&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); bell(null,e.target.closest('.n'),'open'); } else if(e.target.matches('.rp textarea')&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){ e.preventDefault(); e.target.closest('.rp').querySelector('button').click(); } });
   // on a phone the panel takes the whole width instead of running off the left edge
   const baseToggle=window.toggleNotifPanel;
   window.toggleNotifPanel=function(){ const p=$('notifPanel'), h=p.parentElement, r=h.getBoundingClientRect(), z=h.offsetWidth?r.width/h.offsetWidth:1; p.style.setProperty('--npR',-Math.round((document.documentElement.clientWidth*(z===1?1:1)-r.right)/z-10)+'px'); baseToggle(); };
+})();
+</script>
+<style id="wlfV136Css">
+/* 6.74: after saving an entry, missing fields, and the entry form in the app's own type */
+#formPopupOverlay{z-index:100002 !important;padding:16px !important;background:rgba(8,14,28,.55) !important}
+html body #formPopupCard:not(#_a){max-width:420px;width:100%;padding:0 !important;border:0 !important;border-radius:20px;overflow:hidden;text-align:left !important;background:var(--surface) !important;opacity:1;backdrop-filter:none;color:var(--text);box-shadow:0 24px 70px rgba(5,12,35,.38);animation:fpIn .38s cubic-bezier(.16,1,.3,1)}@keyframes fpIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.fp svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.fp{--fc:var(--accent)}
+.fp-t{display:flex;align-items:center;gap:14px;padding:18px 18px 14px}.fp-ok{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#1A7A50;color:#fff}.fp-ok.er{background:#B3261E}.fp-ok svg{width:25px;height:25px;stroke-width:2.4}.fp-ok path{stroke-dasharray:40;stroke-dashoffset:40;animation:fpDraw .5s .16s cubic-bezier(.5,0,.2,1) forwards}@keyframes fpDraw{to{stroke-dashoffset:0}}
+.fp-t h3{margin:0;font:700 21px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text)}.fp-t p{margin:2px 0 0;font-size:13.5px;line-height:1.5;color:var(--text-dim);white-space:pre-line;overflow-wrap:anywhere}.fp-t>div{min-width:0;flex:1}
+.fl{display:flex;gap:16px;padding:18px 18px 2px}.fl-s{position:relative;flex:none;width:106px;height:224px;border-radius:13px;background:color-mix(in srgb,var(--text) 9%,var(--surface));overflow:hidden}
+.fl-f{position:absolute;left:0;right:0;height:56px;border-top:1px solid color-mix(in srgb,var(--text) 15%,transparent);transition:background .4s}.fl-f:first-child{border-top:0}.fl-f span{position:absolute;left:0;width:30px;top:0;bottom:0;display:grid;place-items:center;font-size:12.5px;font-weight:600;color:var(--text-dim);font-variant-numeric:tabular-nums}.fl-f.on{background:color-mix(in srgb,#24509A 16%,transparent)}.fl-f.on span{color:var(--text);font-weight:750}
+.fl-s::before,.fl-s::after{content:'';position:absolute;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--text) 20%,transparent)}.fl-s::before{left:31px}.fl-s::after{right:9px}
+.fl-c{position:absolute;left:34px;right:12px;height:50px;bottom:3px;border-radius:6px;background:#F4F7FD;color:#1A7A50;overflow:hidden;display:grid;place-items:center;box-shadow:0 0 0 2px #1B3F7C,0 7px 16px rgba(15,40,90,.35);transform:translateY(var(--y,0px));transition:transform var(--t,.9s) cubic-bezier(.45,.05,.2,1)}.fl-c svg{width:28px;height:28px;stroke-width:2.8}.fl-c path{stroke-dasharray:40;stroke-dashoffset:40}
+.fl-c i{position:absolute;top:0;bottom:0;width:50%;background:#24509A;transition:transform .5s cubic-bezier(.5,0,.2,1)}.fl-c i:first-of-type{left:0;box-shadow:inset -1px 0 0 #1B3F7C}.fl-c i:last-of-type{right:0;box-shadow:inset 1px 0 0 #1B3F7C}.fl-c.op i:first-of-type{transform:translateX(-82%)}.fl-c.op i:last-of-type{transform:translateX(82%)}.fl-c.op path{stroke-dashoffset:0;transition:stroke-dashoffset .4s .25s}
+.fl-i{flex:1;min-width:0;display:flex;flex-direction:column;gap:13px;padding-top:4px}.fl-i h3{margin:0;font:700 22px/1.2 'Barlow Semi Condensed','IBM Plex Sans',sans-serif;color:var(--text)}.fl-i b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}.fl-i small{display:block;margin-top:1px;font-size:12.5px;line-height:1.45;color:var(--text-dim)}.fl-i .e+.e{margin-top:-5px}.fl-n{min-height:40px;transition:opacity .35s,transform .35s}.fl-n.w{opacity:0;transform:translateY(6px)}
+.fp-m{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px}html body .fp .fp-m button{width:auto;min-width:0;min-height:36px;margin:0;padding:6px 14px;border:1px solid color-mix(in srgb,var(--red) 45%,var(--border));border-radius:99px;background:color-mix(in srgb,var(--red) 7%,var(--surface));color:var(--text);font:600 13.5px/1.3 'IBM Plex Sans',sans-serif;cursor:pointer;box-shadow:none;transition:background .2s}html body .fp .fp-m button:hover{background:color-mix(in srgb,var(--red) 15%,var(--surface))}
+.fp-a{display:flex;flex-wrap:wrap;gap:8px;padding:15px 18px 17px}html body .fp .fp-a button{flex:1 1 auto;width:auto;min-width:0;min-height:42px;margin:0;padding:8px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:600 14px/1.3 'IBM Plex Sans',sans-serif;cursor:pointer;box-shadow:none;transition:background .2s,transform .12s}html body .fp .fp-a button:hover{background:var(--surface-alt)}html body .fp .fp-a button:active{transform:scale(.97)}html body .fp .fp-a button.p{background:#24509A;border-color:#24509A;color:#fff}html body .fp .fp-a button.p:hover{background:#1B3F7C}
+.fp-l{height:3px;background:color-mix(in srgb,var(--text) 9%,transparent)}.fp-l i{display:block;height:100%;background:#1A7A50;transform-origin:0 0;animation:fpLine var(--ft,7s) linear forwards}.fp:hover .fp-l i,.fp:focus-within .fp-l i{animation-play-state:paused}@keyframes fpLine{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.fp-flash{animation:fpFl 1.6s ease-out}@keyframes fpFl{0%,35%{background:color-mix(in srgb,#D98324 20%,transparent)}100%{background:transparent}}
+@media(max-width:600px){#formPopupOverlay{align-items:flex-end !important;padding:0 !important}html body #formPopupCard:not(#_a){max-width:none;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px) !important}}
+/* entry form */
+html body #disciplineBanner:not(#_a){margin-left:6px;font:600 13px/1.3 'IBM Plex Sans',sans-serif !important}
+html body #view-mytasks .panel-title:not(#_a){font-family:'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;font-size:21px !important;letter-spacing:0}
+html body #taskFormPanel .section-label:not(#_a){display:flex;align-items:center;gap:9px;margin-bottom:11px;font:700 17px/1.25 'Barlow Semi Condensed','IBM Plex Sans',sans-serif !important;letter-spacing:0 !important;text-transform:none !important;color:var(--text)}html body #taskFormPanel .section-label:not(#_a)::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--accent-c,var(--accent));box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-c,var(--accent)) 16%,transparent);margin:0 3px 0 4px}html body #taskFormPanel .section-label:not(#_a)::after{content:'';flex:1;height:1px;background:var(--border)}
+html body #taskFormPanel .form-section{border-bottom:0;padding-bottom:0;margin-bottom:20px}
+html body #taskFormPanel .field-label:not(#_a){font-size:13.5px;font-weight:600;color:var(--text)}html body #taskFormPanel .field-label span:not(.required-star){font-size:12.5px;font-weight:500;color:var(--text-dim)}
+html body #taskFormPanel :is(input,select,textarea):not(.cat-select-input):not([type=checkbox]):not(#_a){font-family:'IBM Plex Sans',sans-serif;font-size:14.5px;font-weight:500}
+html body #taskFormPanel :is(input,select,textarea):not(.cat-select-input):not(#_a):focus{border-color:var(--accent-c,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-c,var(--accent)) 18%,transparent);outline:0}
+html body #taskFormPanel .chip-opt:not(#_a){font-size:13.5px;transition:background .2s,color .2s,border-color .2s,transform .12s}html body #taskFormPanel .chip-opt:not(#_a):active{transform:scale(.95)}
+html body #taskFormPanel .form-note:not(#_a){font-size:12.5px;color:var(--text-dim)}
+.tfp{display:flex;align-items:center;gap:11px;margin:2px 0 11px;font-size:13px;font-weight:600;color:var(--text-dim)}.tfp>i{flex:1;height:5px;border-radius:99px;background:color-mix(in srgb,var(--text) 9%,transparent);overflow:hidden}.tfp>i b{display:block;height:100%;width:var(--p,0%);border-radius:99px;background:var(--accent-c,var(--accent));transition:width .45s cubic-bezier(.16,1,.3,1),background .3s}.tfp.ok{color:#1A7A50}.tfp.ok>i b{background:#1A7A50}html[data-theme="dark"] .tfp.ok{color:#6ED3A3}
+@media(prefers-reduced-motion:reduce){html body #formPopupCard:not(#_a),.fp-flash{animation:none}.fl-c,.fl-c i,.fl-c path{transition:none !important}.fp-ok path{animation:none;stroke-dashoffset:0}.tfp>i b{transition:none}}
+</style>
+<script id="wlfV136Js">
+(function(){
+  const $=id=>document.getElementById(id), esc=s=>escapeHtml(String(s==null?'':s)), OK='<svg viewBox="0 0 24 24"><path d="M5 12.500 10 17.500 19.500 7"/></svg>', NO='<svg viewBox="0 0 24 24"><path d="M12 6v7.500M12 17.500v.1"/></svg>';
+  let timer=null, left=0, from=0;
+  const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function show(html,ms){ const o=$('formPopupOverlay'), c=$('formPopupCard'); clearTimeout(o._autoCloseTimer); stop();
+    c.classList.add('fp'); c.setAttribute('role','dialog'); c.setAttribute('aria-modal','true'); c.style.animation='none'; void c.offsetWidth; c.style.animation='';
+    c.innerHTML=html+(ms?'<div class="fp-l" style="--ft:'+ms+'ms"><i></i></div>':''); o.style.display='flex'; if(ms){ left=ms; go(); } }
+  const go=()=>{ from=Date.now(); clearTimeout(timer); timer=setTimeout(()=>closeFormPopup(),left); }, stop=()=>clearTimeout(timer);
+  const hold=()=>{ if(!left) return; stop(); left=Math.max(900,left-(Date.now()-from)); };
+  const card=$('formPopupCard'); card.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') hold(); }); card.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'&&left&&$('formPopupOverlay').style.display!=='none') go(); });
+  const base=window.closeFormPopup; window.closeFormPopup=function(){ stop(); left=0; base(); };
+  $('formPopupOverlay').addEventListener('click',e=>{ if(e.target.id==='formPopupOverlay') closeFormPopup(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('formPopupOverlay').style.display==='flex') closeFormPopup(); });
+  const head=(ok,t,p)=>'<div class="fp-t"><span class="fp-ok'+(ok?'':' er')+'">'+(ok?OK:NO)+'</span><div><h3>'+t+'</h3>'+(p?'<p>'+p+'</p>':'')+'</div></div>';
+
+  // every other message of the site uses the same card
+  window.showFormPopup=function(message,type){
+    const m=String(message||''), ok=type==='success', miss=!ok&&/^Please fill in the required field/.test(m)&&m.split('\n')[1];
+    if(miss){ const f=miss.split(', '); show(head(0,f.length===1?'One field is still empty':f.length+' fields are still empty','Tap a name to go to it.')+'<div class="fp-m">'+f.map(x=>'<button type="button" data-f="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div><div class="fp-a"><button type="button" class="p" data-f="'+esc(f[0])+'">Fill them now</button></div>'); return; }
+    show(head(ok,ok?'Done':'Please check',esc(m))+'<div class="fp-a"><button type="button" class="p" data-x>OK</button></div>',ok?3000:0);
+  };
+  function field(label){ const el=[...document.querySelectorAll('#dynamicForm .form-field')].find(x=>{ const l=x.querySelector('.field-label'); return l&&x.offsetParent&&l.textContent.replace('*','').split('(')[0].trim()===label; }); if(!el) return;
+    el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'}); el.classList.remove('fp-flash'); void el.offsetWidth; el.classList.add('fp-flash'); const i=el.querySelector('input,select,textarea'); if(i) setTimeout(()=>i.focus({preventScroll:true}),350); }
+
+  const mins=r=>{ const m=String((r.details||{})['Duration (min)']||'').match(/\d+(\.\d+)?/); return m?+m[0]:0; }, hm=m=>m<60?Math.round(m)+' min':Math.floor(m/60)+'h '+(Math.round(m%60)?Math.round(m%60)+'m':'');
+  let last=null;
+  window.wlfSaved=async function(rows){
+    last=rows[rows.length-1]; const n=rows.length, one=r=>{ const t=mins(r); return '<div class="e"><b>'+esc(taskDisplayTitle(r))+'</b><small>'+[catMeta[r.category]?.name||r.category,r.lift_id?'Lift '+r.lift_id:'',t?hm(t):''].filter(Boolean).map(esc).join(' · ')+'</small></div>'; };
+    const H=56, floors=base=>[3,2,1,0].map(k=>'<div class="fl-f" data-k="'+(base+k)+'" style="top:'+(3-k)*H+'px"><span>'+(base+k)+'</span></div>').join('');
+    show('<div class="fl"><div class="fl-s" aria-hidden="true"><div id="flF">'+floors(1)+'</div><div class="fl-c" id="flC">'+OK+'<i></i><i></i></div></div><div class="fl-i" role="status"><h3>'+(n===1?'Entry saved':n+' entries saved')+'</h3>'+rows.slice(0,2).map(one).join('')+(n>2?'<div class="e"><small>and '+(n-2)+' more</small></div>':'')+'<div class="fl-n w" id="flN"><b></b><small></small></div></div></div><div class="fp-a"><button type="button" class="p" data-n>New entry</button>'+(again()?'<button type="button" data-s>Same project</button>':'')+'<button type="button" data-v>See it</button></div>',10000);
+    const car=$('flC'), box=$('flN'), still=()=>document.contains(car), put=(f,base,t)=>{ car.style.setProperty('--t',t+'s'); car.style.setProperty('--y',-(f-base)*H+'px'); };
+    put(0,1,0); void car.offsetHeight; let to=n, sum=0, known=false;
+    try{ const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'}), { data, error }=await sb.from('tasks').select('details, created_at').eq('employee_id',currentUser.id).gte('created_at',day+'T00:00:00+06:00').limit(200);
+      if(!error&&data){ to=Math.max(n,data.length); sum=data.reduce((s,r)=>s+mins(r),0); known=true; } }catch(e){}
+    if(!still()) return;
+    // the car starts on the floor of the entry before, and goes up one floor for each new entry
+    const base=Math.max(1,to-3), start=Math.max(base-1,to-n), go=calm()?0:Math.min(1.7,.75+(to-start)*.3); $('flF').innerHTML=floors(base); if(!known) $('flF').querySelectorAll('span').forEach(x=>x.textContent='');
+    put(start,base,0); void car.offsetHeight; await new Promise(r=>setTimeout(r,calm()?0:380)); if(!still()) return; put(to,base,go); await new Promise(r=>setTimeout(r,go*1000+60)); if(!still()) return;
+    car.classList.add('op'); $('flF').querySelector('[data-k="'+to+'"]')?.classList.add('on');
+    if(known){ box.firstChild.textContent='Floor '+to+' of today'; box.lastChild.textContent=(to===1?'Your first entry':to+' entries')+(sum?', '+hm(sum)+' of work':''); box.classList.remove('w'); }
+  };
+  const SAME=['Project Name','Client / Project Name','Lift ID','Sales Wing'];
+  const again=()=>{ const d=last&&last.details||{}; return SAME.slice(0,3).some(k=>d[k]&&!/^0*$/.test(String(d[k]))); };
+  function repeat(){ const d=last.details||{}; if($('catSelect').value!==last.category){ $('catSelect').value=last.category; renderTaskForm(); }
+    SAME.forEach(k=>{ if(d[k]) setDynamicFormFieldValue(k,d[k],true,false); }); const l=findDynamicFormField('Lift ID')?.querySelector('input'); if(l&&l.value) schedulePostSalesLiftAutofill(l,0);
+    count(); const miss=findMissingRequiredFields()[0]; if(miss) field(miss); }
+  card.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!card.classList.contains('fp')) return; const f=b.dataset.f; closeFormPopup();
+    if(f!=null) field(f); else if('s' in b.dataset) repeat(); else if('n' in b.dataset){ $('taskFormPanel').scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'}); const i=document.querySelector('#dynamicForm input.ti'); if(i&&matchMedia('(hover:hover)').matches) setTimeout(()=>i.focus({preventScroll:true}),350); }
+    else if('v' in b.dataset){ const it=document.querySelector('#myTasksList .mytask-item'); if(it){ it.scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'}); it.classList.remove('fp-flash'); void it.offsetWidth; it.classList.add('fp-flash'); } } });
+
+  // how much of the form is done
+  const form=$('dynamicForm'), sub=$('submitTaskBtn'); const bar=document.createElement('div'); bar.className='tfp'; bar.innerHTML='<span></span><i><b></b></i>'; sub.parentNode.before(bar);
+  function count(){ const all=[...form.querySelectorAll('.form-field')].filter(x=>x.offsetParent&&x.querySelector('.field-label .required-star')).length; bar.hidden=!all; bar.style.display=all?'':'none'; if(!all) return;
+    const miss=Math.min(all,findMissingRequiredFields().length), done=all-miss; bar.style.setProperty('--p',done/all*100+'%'); bar.classList.toggle('ok',!miss); bar.firstChild.textContent=miss?done+' of '+all+' required fields':'Ready to submit'; }
+  let w=null; const soon=()=>{ clearTimeout(w); w=setTimeout(count,60); }; ['input','change','click'].forEach(k=>form.addEventListener(k,soon)); new MutationObserver(soon).observe(form,{childList:true}); new MutationObserver(soon).observe($('view-mytasks'),{attributes:true,attributeFilter:['class']}); soon();
 })();
 </script>
 </body>
