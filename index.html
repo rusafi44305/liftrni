@@ -14,9 +14,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" integrity="sha384-Cck14aA9cifjYolcnjebXRfWGkz5ltHMBiG4px/j8GS+xQcb7OhNQWZYyWjQ+UwQ" crossorigin="anonymous"></script>
+<script>
+/* Excel and PowerPoint libraries: only needed for exports, so they load after the page is ready */
+(function(){
+  const L=[["https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js", ""], ["https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js", "sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz"], ["https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js", "sha384-Cck14aA9cifjYolcnjebXRfWGkz5ltHMBiG4px/j8GS+xQcb7OhNQWZYyWjQ+UwQ"]]; let run=null;
+  const one=([src,sum])=>new Promise((ok,no)=>{ const t=document.createElement('script'); t.src=src; if(sum){ t.integrity=sum; t.crossOrigin='anonymous'; } t.onload=ok; t.onerror=()=>{ t.remove(); no(new Error('The export library did not load. Check the internet and try again.')); }; document.head.appendChild(t); });
+  window.wlfLibs=()=>run||(run=Promise.all(L.map(one)).catch(e=>{ run=null; throw e; }));
+  addEventListener('load',()=>{ const go=()=>wlfLibs().catch(()=>{}); setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:6000}):go(),4000); });
+})();
+</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root{
@@ -4593,7 +4599,7 @@
     </div>
 
     <div class="cat-tools-shell" id="catToolsShell">
-      <button type="button" class="cat-tools-toggle" id="catToolsToggle" onclick="toggleCategoryTools()" aria-expanded="true" aria-controls="catToolsBody">
+      <button type="button" class="cat-tools-toggle" id="catToolsToggle" onclick="toggleCategoryTools()" aria-expanded="false" aria-controls="catToolsBody">
         <span class="cat-tools-toggle-left">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></svg>
           <strong>Filters &amp; Export</strong>
@@ -4954,7 +4960,7 @@
     </div>
 
     <div class="dash-tools-shell" id="dashToolsShell">
-      <button type="button" class="dash-tools-toggle" id="dashToolsToggle" onclick="toggleDashboardTools()" aria-expanded="true" aria-controls="dashToolsBody">
+      <button type="button" class="dash-tools-toggle" id="dashToolsToggle" onclick="toggleDashboardTools()" aria-expanded="false" aria-controls="dashToolsBody">
         <span class="dash-tools-toggle-left">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></svg>
           <strong>Filters &amp; Export</strong>
@@ -5112,8 +5118,8 @@
       <button class="btn" id="devCancelEditBtn" style="display:none; margin-top:18px; margin-left:8px;" onclick="cancelEditDevProject()">Cancel</button>
     </div>
 
-    <div class="project-tools-shell" id="devProjectToolsShell">
-      <button type="button" class="project-tools-toggle" onclick="toggleProjectTools()" aria-expanded="true" id="devProjectToolsToggle">
+    <div class="project-tools-shell collapsed" id="devProjectToolsShell">
+      <button type="button" class="project-tools-toggle" onclick="toggleProjectTools()" aria-expanded="false" id="devProjectToolsToggle">
         <span class="project-tools-toggle-left">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M7 12h10M10 19h4"/></svg>
           <span class="project-tools-title">Filters &amp; Export</span>
@@ -8439,6 +8445,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.68: faster activity lists, filters folded at the start.' },
     { date:'2027-01-02', summary:'Version 6.67: swing door for Home Lift and shutter door for Hydraulic Lift.' },
     { date:'2027-01-02', summary:'Version 6.66: 4 panel door for Traction and a planner reminder in the calculator.' },
     { date:'2027-01-02', summary:'Version 6.65: Home weather uses real airport reports for fog and rain.' },
@@ -10554,7 +10561,7 @@
   }
 
   function ensureCategoryToolsDefault(){
-    const open = categoryToolsUserChoice == null ? window.innerWidth > 700 : categoryToolsUserChoice;
+    const open = categoryToolsUserChoice === true; // folded until tapped
     setCategoryToolsOpen(open, false);
   }
 
@@ -10580,7 +10587,7 @@
   }
 
   function ensureDashboardToolsDefault(){
-    const open = dashboardToolsUserChoice == null ? window.innerWidth > 700 : dashboardToolsUserChoice;
+    const open = dashboardToolsUserChoice === true;
     setDashboardToolsOpen(open, false);
   }
 
@@ -10608,7 +10615,11 @@
     filterCategoryLog();
   }
 
+  const catSeen = new Map(); // lists already opened in this visit: category and dates -> rows
+  let catLoadNo = 0;
   async function showCategoryLog(key){
+    const loadNo = ++catLoadNo, sameList = currentCatKey === key && document.getElementById('view-category').classList.contains('active');
+    if(!sameList) categoryToolsUserChoice = null; // a newly opened category starts with its filters folded
     currentCatKey = key;
     const meta = catMeta[key];
     const color = CATEGORY_COLOR_VAR[key] || CAT_COLOR[key] || 'var(--accent)';
@@ -10649,16 +10660,29 @@
     // drop older entries for any category whose total grows past that
     // cap over time. Pages through in batches until a page comes back
     // short, same pattern, same guarantee of a complete result.
+    const seenKey = [currentUser?.id, key, fromVal, toVal].join('|'), seen = catSeen.get(seenKey);
+    const keepRows = sameList ? document.querySelectorAll('#catLogCards>.cat-log-row').length : 0;
+    if(seen) paintCategoryLog(key, seen, false, keepRows);
+    else { document.getElementById('catLogCards').innerHTML = '<div class="cat-wait" role="status"><i></i><i></i><i></i><i></i><i></i></div>'; document.getElementById('catLogEmpty').style.display = 'none'; catRowsLeft = null; }
     let catRows = [];
     let catPage = 0;
     const CAT_PAGE_SIZE = 1000;
     while(true){
       const { data, error } = await query.range(catPage * CAT_PAGE_SIZE, catPage * CAT_PAGE_SIZE + CAT_PAGE_SIZE - 1);
-      if(error){ document.getElementById('catLogSub').textContent = `Could not load: ${error.message}`; return; }
+      if(loadNo !== catLoadNo) return; // another list was opened meanwhile
+      if(error){ document.getElementById('catLogSub').textContent = `Could not load: ${error.message}`; if(!seen) document.getElementById('catLogCards').innerHTML = ''; return; }
       catRows = catRows.concat(data || []);
       if(!data || data.length < CAT_PAGE_SIZE) break;
       catPage++;
     }
+    catSeen.set(seenKey, catRows);
+    if(seen && JSON.stringify(seen) === JSON.stringify(catRows)) return;
+    paintCategoryLog(key, catRows, !!seen, Math.max(keepRows, seen ? document.querySelectorAll('#catLogCards>.cat-log-row').length : 0));
+  }
+
+  // fills the filters, the list and the summary card; "keep" leaves the chosen filters as they are
+  function paintCategoryLog(key, catRows, keep, rowsToShow){
+    const meta = catMeta[key], was = keep ? ['catFilterEngineer','catFilterSubtype','catFilterSection'].map(id => [id, document.getElementById(id).value]) : [];
     currentCatRows = catRows;
     document.getElementById('catLogSub').textContent = meta.hasLift
       ? `${currentCatRows.length} entries shown · search below to trace by Lift ID`
@@ -10692,8 +10716,9 @@
     const filterBadge = document.getElementById('catFilterCountBadge');
     if(filterBadge) filterBadge.textContent = `${subtypesPresent.length ? 5 : 4} filters`;
 
-    currentCatRowsFiltered = currentCatRows;
-    renderCategoryRows(currentCatRows, meta.hasLift);
+    was.forEach(([id, v]) => { const el = document.getElementById(id); if([...el.options].some(o => o.value === v)) el.value = v; });
+    if(was.some(([, v]) => v) || (keep && document.getElementById('catLogSearch').value.trim())) filterCategoryLog();
+    else { currentCatRowsFiltered = currentCatRows; renderCategoryRows(currentCatRows, meta.hasLift, rowsToShow); }
     updateCategoryMiniDashboard(key).catch(err => console.warn('Category KPI summary unavailable:', err));
   }
 
@@ -10774,8 +10799,11 @@
   }
  
   // Every field the engineer filled in is stored in `details` — show all of it, not just Lift ID
-  function renderCategoryRows(rows, hasLift){
+  let catRowsLeft = null; // draws the next rows; null when all are on the page
+  const catMonthOf = r => new Date(r.created_at).toLocaleDateString('en-GB', {month:'short', year:'numeric'});
+  function renderCategoryRows(rows, hasLift, atLeast){
     const el = document.getElementById('catLogCards');
+    const perMonth = {}; rows.forEach(r => { const m = catMonthOf(r); perMonth[m] = (perMonth[m] || 0) + 1; }); el.wlfMonths = perMonth;
     const visibleCount = document.getElementById('catVisibleCount');
     if(visibleCount){
       visibleCount.textContent = rows.length === currentCatRows.length ? `${rows.length} entries` : `${rows.length} of ${currentCatRows.length}`;
@@ -10791,7 +10819,7 @@
       return '';
     };
     const statusForRow = (details) => details['Status'] || details['Solution Status'] || details['Acceptance Status'] || '';
-    el.innerHTML = rows.map(row => {
+    const rowHtml = row => {
       const emp = row.profiles ? displayName(row.profiles) : '—';
       const date = new Date(row.created_at).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
       const details = row.details || {};
@@ -10843,8 +10871,26 @@
           ${historyHtml}
         </div>
       </div>`;
-    }).join('');
+    };
+    let drawn = Math.max(30, atLeast || 0);
+    el.innerHTML = rows.slice(0, drawn).map(rowHtml).join('');
+    const more = catRowsLeft = () => {
+      if(catRowsLeft !== more) return;
+      el.insertAdjacentHTML('beforeend', rows.slice(drawn, drawn + 40).map(rowHtml).join('')); drawn += 40;
+      if(drawn >= rows.length) catRowsLeft = null;
+    };
+    if(drawn >= rows.length) catRowsLeft = null;
+    watchCategoryEnd();
     document.getElementById('catLogEmpty').style.display = rows.length ? 'none' : 'block';
+  }
+  window.wlfCatMore = () => { if(catRowsLeft) catRowsLeft(); };
+  // the next rows are added shortly before the end of the list comes into view
+  function watchCategoryEnd(){
+    let end = document.getElementById('catLogEnd');
+    if(!end){ end = document.createElement('div'); end.id = 'catLogEnd'; document.getElementById('catLogCards').after(end);
+      const near = () => { if(!catRowsLeft) return; const r = end.getBoundingClientRect(); if(end.offsetParent && r.top < innerHeight + 1400){ catRowsLeft(); requestAnimationFrame(near); } };
+      new IntersectionObserver(e => { if(e[0].isIntersecting) near(); }, { rootMargin:'1200px 0px' }).observe(end);
+      addEventListener('scroll', near, { passive:true }); }
   }
  
   // ============ PROFESSIONAL EXCEL TABLE EXPORT ============
@@ -11005,6 +11051,7 @@
   }
 
   async function buildFormattedExcelBlob(sheetSpecs){
+    if(typeof ExcelJS === 'undefined') await wlfLibs();
     if(typeof ExcelJS === 'undefined') throw new Error('The Excel formatting library did not load. Refresh the page and try again.');
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'Walton Lift R&I';
@@ -11291,6 +11338,7 @@
       return { cat, count, pct:((count/currentDashRows.length)*100).toFixed(1), topEngineer:topEngId ? (byEngineer[topEngId]?.name||'—') : '—', timeLabel:totalMins!==null ? formatDurationShort(totalMins) : '—' };
     });
 
+    if(typeof PptxGenJS === 'undefined'){ try{ await wlfLibs(); }catch(e){ alert(e.message); return; } }
     const pptx = new PptxGenJS();
     pptx.defineLayout({ name:'WIDE', width:13.33, height:7.5 });
     pptx.layout = 'WIDE';
@@ -13125,6 +13173,7 @@
       });
       if(!resp.ok) throw new Error(`File isn't accessible on Drive (${resp.status}) — it may have been moved or deleted there directly.`);
       const buffer = await resp.arrayBuffer();
+      if(typeof XLSX === 'undefined') await wlfLibs();
       const wb = XLSX.read(buffer, { type: 'array' });
       const foundTasks = wb.Sheets['Tasks'] ? XLSX.utils.sheet_to_json(wb.Sheets['Tasks']).length : 0;
       const foundProjects = wb.Sheets['Projects'] ? XLSX.utils.sheet_to_json(wb.Sheets['Projects']).length : 0;
@@ -16153,7 +16202,7 @@ for a competing inline style first.`;
   }
 
   function ensureLiftTraceToolsDefault(){
-    const open = liftTraceToolsUserChoice == null ? window.innerWidth > 700 : liftTraceToolsUserChoice;
+    const open = liftTraceToolsUserChoice === true;
     setLiftTraceToolsOpen(open, false);
   }
 
@@ -16474,7 +16523,7 @@ for a competing inline style first.`;
     const toggle = document.getElementById('devProjectToolsToggle');
     if(!shell || !toggle || shell.dataset.initialized === '1') return;
     const saved = sessionStorage.getItem('devProjectToolsExpanded');
-    const expanded = saved !== null ? saved === '1' : window.innerWidth > 700;
+    const expanded = false; // folded until tapped
     shell.classList.toggle('collapsed', !expanded);
     toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     shell.dataset.initialized = '1';
@@ -16564,6 +16613,7 @@ for a competing inline style first.`;
     const taskMap={};
     (taskRows||[]).forEach(t=>{ if(!taskMap[t.project_id]) taskMap[t.project_id]=[]; taskMap[t.project_id].push(t); });
 
+    if(typeof PptxGenJS === 'undefined') await wlfLibs();
     const pptx=new PptxGenJS();
     pptx.defineLayout({name:'WIDE',width:13.333,height:7.5}); pptx.layout='WIDE';
     pptx.theme={headFontFace:'Arial',bodyFontFace:'Arial',lang:'en-US'};
@@ -19904,11 +19954,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=107; // updates since Version 2.0
+  const TOTAL=108; // updates since Version 2.0
   const LOG=[
+    {v:'6.68',date:'2 Jan 2027',notes:['Team Activity, Pre-Sales, Post-Sales and support lists open much faster','Filters & Export starts folded on every page; tap it to open']},
     {v:'6.67',date:'2 Jan 2027',notes:['Calculator: Home Lift has 2 panel and swing door, Hydraulic Lift has a shutter that opens upward','When a door opening is not fixed yet, the answer says so and the query goes to R&I']},
     {v:'6.66',date:'2 Jan 2027',notes:['Calculator: 4 panel center opening door for Traction MR and MRL, shown beside 2 panel when it opens wider','Every solution reminds you to ask the Planner if the material is available']},
-    {v:'6.65',date:'2 Jan 2027',notes:['Home banner: fog, mist, haze and rain now come from real airport reports, not only the forecast']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -21404,18 +21454,20 @@ window.wlfBoss=function(kind,q){
 
   // cards of one list: colour, order, status tone, month headings
   function dress(list, cardSel, dateSel, colour){
-    const cards=[...list.querySelectorAll(':scope>'+cardSel)];
-    list.classList.toggle('wx-line',!!cards.length);
-    if(!cards.length || list.querySelector(':scope>.wx-month')) return;
-    let last=null, head=null, n=0;
+    const all=[...list.querySelectorAll(':scope>'+cardSel)], cards=all.filter(c=>!c.classList.contains('wx-card'));
+    list.classList.toggle('wx-line',!!all.length);
+    if(!cards.length) return;
+    const heads=list.querySelectorAll(':scope>.wx-month'), sum=list.wlfMonths||{};
+    let head=heads[heads.length-1]||null, last=head?head.dataset.m:null, n=head?+head.dataset.n:0;
+    const before=cards[0].previousElementSibling; if(before) before.classList.remove('wx-last');
     cards.forEach((c,i)=>{
       c.classList.add('wx-card'); c.style.setProperty('--n',Math.min(i,12));
       const col=colour(c); if(col) c.style.setProperty('--wx',col);
       const st=c.querySelector('.cat-row-status,.search-result-status'); const t=st&&tone(st.textContent); if(t) st.classList.add(t);
       const month=(c.querySelector(dateSel)?.textContent||'').match(/([A-Z][a-z]{2,8}) (\d{4})/);
       const key=month?month[1]+' '+month[2]:'';
-      if(key&&key!==last){ if(c.previousElementSibling?.classList.contains('wx-card')) c.previousElementSibling.classList.add('wx-last'); head=make('div','wx-month',key); head.appendChild(make('span')); list.insertBefore(head,c); last=key; n=0; }
-      if(head){ n++; head.lastElementChild.textContent=n+(n===1?' entry':' entries'); }
+      if(key&&key!==last){ if(c.previousElementSibling?.classList.contains('wx-card')) c.previousElementSibling.classList.add('wx-last'); head=make('div','wx-month',key); head.dataset.m=key; head.appendChild(make('span')); list.insertBefore(head,c); last=key; n=0; }
+      if(head){ n++; head.dataset.n=n; const k=sum[key]||n; head.lastElementChild.textContent=k+(k===1?' entry':' entries'); }
     });
     cards[cards.length-1].classList.add('wx-last');
   }
@@ -25865,6 +25917,7 @@ html body #appShell #dashInspectDetailList .cat-log-row{padding-right:30px !impo
     if(o.lift&&r.closest('#liftSearchResult')===null) btn('Lift history','',()=>{ close(); showView('search'); onViewShown('search'); const i=document.getElementById('liftSearchInput'); if(i){ i.value=o.lift; runLiftSearch(); } });
     if(own) btn('Edit','go',()=>{ close(); own.click(); });
     ft.hidden=!ft.children.length;
+    if(r.parentNode.id==='catLogCards'&&!r.nextElementSibling&&window.wlfCatMore) wlfCatMore();
     const a=siblings(), n=a.indexOf(r);
     q('[data-go="-1"]').disabled=n<1; q('[data-go="1"]').disabled=n<0||n===a.length-1;
   }
@@ -27343,5 +27396,24 @@ html[data-theme="dark"] #pqsResult .pqs-plan{background:#2A2212;border-color:#6B
 #pqsResult .pqs-doors{display:flex;gap:6px;margin-top:5px}#pqsResult .pqs-doors>div{flex:1 1 0;display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:5px 9px;border:1px solid var(--border);border-radius:9px}#pqsResult .pqs-doors small{font-size:11px;color:var(--text-dim);white-space:nowrap}#pqsResult .pqs-doors b{font-size:13px;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#pqsResult .pqs-plan{animation:none}}
 </style>
+<style id="wlfV130Css">
+/* 6.68: short waiting lines while a list is fetched for the first time */
+.cat-wait i{display:block;height:46px;margin:0 0 10px;border-radius:11px;background:linear-gradient(90deg,var(--surface-alt) 25%,var(--border) 50%,var(--surface-alt) 75%);background-size:300% 100%;opacity:.6;animation:catWait 1.3s linear infinite}
+@keyframes catWait{from{background-position:100% 0}to{background-position:-50% 0}}
+#catLogEnd{height:1px}
+@media(prefers-reduced-motion:reduce){.cat-wait i{animation:none}}
+</style>
+<script id="wlfV130Js">
+/* Filters & Export is folded each time a page is opened; an open one stays open while you stay on that page */
+(function(){
+  const base=window.showView; if(typeof base!=='function') return;
+  window.showView=function(v){
+    const from=document.querySelector('#appShell .view.active')?.id, r=base.apply(this,arguments);
+    if(from!=='view-'+v){ dashboardToolsUserChoice=null; liftTraceToolsUserChoice=null; setDashboardToolsOpen(false); setLiftTraceToolsOpen(false);
+      const p=document.getElementById('devProjectToolsShell'); if(p){ p.classList.add('collapsed'); document.getElementById('devProjectToolsToggle')?.setAttribute('aria-expanded','false'); } }
+    return r;
+  };
+})();
+</script>
 </body>
 </html>
