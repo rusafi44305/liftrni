@@ -8445,6 +8445,7 @@
   // ============================================================
   const CHANGELOG = [
     // Keep only the 3 latest entries (remove the oldest when adding one). Full history is in Git.
+    { date:'2027-01-02', summary:'Version 6.70: permission tree for approval and Access Control.' },
     { date:'2027-01-02', summary:'Version 6.69: dashboard insights, weekly range summary, Inspect buttons all visible.' },
     { date:'2027-01-02', summary:'Version 6.68: faster activity lists, filters folded at the start.' },
     { date:'2027-01-02', summary:'Version 6.67: swing door for Home Lift and shutter door for Hydraulic Lift.' },
@@ -18592,6 +18593,21 @@ for a competing inline style first.`;
   .wpm-group label{display:flex;gap:9px;align-items:center;font-size:13px;padding:4px 0;cursor:pointer}
   .wpm-group label.head{justify-content:space-between;font-weight:700;font-size:14px}
   .wpm-group input{width:18px !important;height:18px;margin:0;flex:none;accent-color:#24509A}
+  /* permission tree */
+  html body .wpt{display:block}.wpt-b{display:flex;align-items:center;gap:10px;margin:4px 0 8px;font-size:12.5px;color:var(--text-faint)}.wpt-b span{flex:1}
+  html body .wpt-b button{width:auto;min-width:0;margin:0;padding:5px 12px;border:1px solid var(--border);border-radius:99px;background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;box-shadow:none}
+  .wpt-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;align-items:start}
+  .wpt-c>div{border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}.wpt-c>div>.wpt-n+.wpt-n{border-top:1px solid var(--border)}
+  .wpt-r{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:42px;transition:background .2s}.wpt-r:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
+  html body .wpt-t{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:1px 8px;padding:8px 0;margin:0;width:auto;border:0;background:none;box-shadow:none;text-align:left;font-size:13.5px;line-height:1.35;font-weight:500;color:var(--text);cursor:pointer}
+  .wpt-c>div>.wpt-n>.wpt-r>.wpt-t{font-weight:650;font-size:14px}.wpt-t small{font-size:11.5px;font-weight:500;color:var(--text-faint)}
+  button.wpt-t::before{content:'';flex:none;width:6px;height:6px;margin:0 4px 0 2px;border:solid var(--text-faint);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .25s cubic-bezier(.16,1,.3,1)}.wpt-n.open>.wpt-r>button.wpt-t::before{transform:rotate(45deg)}
+  .wpt-c>div>.wpt-n>.wpt-r>label.wpt-t{padding-left:20px}
+  .wpt-s{flex:none;font-size:12px;font-weight:600;color:var(--text-dim);cursor:pointer;font-variant-numeric:tabular-nums}.wpt-n.off>.wpt-r .wpt-t{color:var(--text-faint)}.wpt-n.off>.wpt-r .wpt-s{color:var(--text-faint);font-weight:500}
+  html body .wpt input[type=checkbox]{flex:none;width:19px !important;height:19px;margin:0;accent-color:#24509A;cursor:pointer}
+  .wpt-k{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.16,1,.3,1)}.wpt-n.open>.wpt-k{grid-template-rows:1fr}.wpt-k>div{overflow:hidden;min-height:0;margin-left:18px;border-left:1.5px solid var(--border)}
+  .wpt-k .wpt-r{min-height:36px;position:relative}.wpt-k .wpt-r::before{content:'';position:absolute;left:0;top:50%;width:8px;border-top:1.5px solid var(--border)}.wpt-k .wpt-t{padding:6px 0 6px 2px}.wpt-k .wpt-n:last-child>.wpt-k{margin-bottom:4px}
+  @media(prefers-reduced-motion:reduce){.wpt *{transition:none !important}}
   #wpmShade{position:fixed;inset:0;z-index:998;background:rgba(10,14,23,.55);overflow:auto;padding:14px}
   #wpmBox{max-width:760px;margin:0 auto;background:var(--bg);border-radius:16px;padding:16px}
   .wpm-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
@@ -18650,20 +18666,55 @@ for a competing inline style first.`;
   const layerOf=(role,discipline,layer)=>role==='sales'||role==='admin'?role:
     (layer&&layer!=='sales'&&layer!=='admin'&&LAYERS[layer]?layer:(discipline==='electrical'?'electrical':'mechanical'));
 
-  // The tick list. "hidden" is a Set that is edited in place.
-  function checklist(box,hidden,only){
-    box.textContent=''; box.className='wpm-grid';
-    TREE.filter(g=>!only||only.includes(g[0])||g[0]==='devfb'||g[0]==='quicklinks'||g[0]==='live').forEach(([key,title,subs])=>{
-      const g=el('div','wpm-group'), head=el('label','head'), h=el('input'); h.type='checkbox'; h.dataset.key=key;
-      h.checked=!hidden.has(key); head.append(el('span','',title),h); g.appendChild(head);
-      const kids=subs.map(([sub,name])=>{
-        const l=el('label'), c=el('input'); c.type='checkbox'; c.dataset.key=key+'.'+sub; c.checked=!hidden.has(key)&&!hidden.has(key+'.'+sub);
-        c.onchange=()=>{ if(c.checked){ if(!h.checked){ subs.forEach(x=>hidden.add(key+'.'+x[0])); } hidden.delete(key+'.'+sub); hidden.delete(key); h.checked=true; } else hidden.add(key+'.'+sub); };
-        l.append(c,name); g.appendChild(l); return c;
-      });
-      h.onchange=()=>{ [key,...subs.map(x=>key+'.'+x[0])].forEach(k=>h.checked?hidden.delete(k):hidden.add(k)); kids.forEach(c=>c.checked=h.checked); };
-      box.appendChild(g);
+  // Learn & Growth keeps its tabs, and the parts inside Team, in wlf_dash_access. Everything else is in the hidden list.
+  const GTABS=[['learn','Learn'],['std','Standards'],['mine','My growth'],['team','Team']];
+  const GSECS=[['perf','Team performance'],['split','Where time goes'],['proj','Projects'],['wins','Wins'],['map','Strengths and weak areas',1],['sug','Suggestions per person'],['meet','Meet first list',1],['act','Activity per person']];
+  const gDefault=(k)=>k==='admin'?['learn','std']:['learn','std','mine'];
+  const gSet=(k,own)=>{ const t=new Set(own&&own.tabs||gDefault(k)); t.secs=new Set(own&&own.sections&&own.sections.length?own.sections:['perf','split','proj','wins']); return t; };
+  async function gSave(uid,tabs){
+    const { error }=await sb.from('wlf_dash_access').upsert({ user_id:uid, tabs:GTABS.map(t=>t[0]).filter(t=>tabs.has(t)), sections:GSECS.map(t=>t[0]).filter(t=>tabs.secs.has(t)), level:tabs.has('team')?'mg':'own', updated_at:new Date().toISOString(), updated_by:currentUser&&currentUser.id },{onConflict:'user_id'});
+    if(!error&&window.wlfAccReset) window.wlfAccReset();
+    return error;
+  }
+  // The permission tree: a menu, the parts under it, and what is inside those. "hidden" and "tabs" are edited in place.
+  function checklist(box,hidden,only,tabs,layer){
+    const open=box._open||(box._open=new Set());
+    box.textContent=''; box.className='wpt';
+    const nodes=TREE.filter(g=>!only||only.includes(g[0])||g[0]==='devfb'||g[0]==='quicklinks'||g[0]==='live').map(([key,title,subs])=>{
+      if(key==='growth'&&tabs){
+        if(hidden.has('growth')) tabs.clear();
+        const fix=()=>{ tabs.size?hidden.delete('growth'):hidden.add('growth'); };
+        return { key, name:title, get:()=>tabs.size>0, set:v=>{ tabs.clear(); if(v) gDefault(layer).forEach(t=>tabs.add(t)); fix(); },
+          kids:GTABS.filter(t=>layer!=='admin'||t[0]!=='mine').map(([t,n])=>({ key:'growth.'+t, name:n, note:t==='team'?'shows other engineers':'', get:()=>tabs.has(t),
+            set:v=>{ v?tabs.add(t):tabs.delete(t); if(v&&t==='team'&&!tabs.secs.size) ['perf','split','proj','wins'].forEach(x=>tabs.secs.add(x)); fix(); },
+            kids:t!=='team'?[]:GSECS.map(([s,sn,priv])=>({ key:'growth.team.'+s, name:sn, note:priv?'about each person':'', kids:[], get:()=>tabs.has('team')&&tabs.secs.has(s),
+              set:v=>{ if(v){ if(!tabs.has('team')){ tabs.secs.clear(); tabs.add('team'); } tabs.secs.add(s); } else { tabs.secs.delete(s); if(!tabs.secs.size) tabs.delete('team'); } fix(); } })) })) };
+      }
+      const all=[key,...subs.map(x=>key+'.'+x[0])];
+      return { key, name:title, get:()=>!hidden.has(key), set:v=>all.forEach(k=>v?hidden.delete(k):hidden.add(k)),
+        kids:subs.map(([sub,n])=>({ key:key+'.'+sub, name:n, kids:[], get:()=>!hidden.has(key)&&!hidden.has(key+'.'+sub),
+          set:v=>{ if(v){ if(hidden.has(key)) subs.forEach(x=>hidden.add(key+'.'+x[0])); hidden.delete(key+'.'+sub); hidden.delete(key); } else hidden.add(key+'.'+sub); } })) };
     });
+    const full=n=>n.get()&&n.kids.every(full);
+    const draws=[], sync=()=>draws.forEach(f=>f());
+    function row(n,depth){
+      const w=el('div','wpt-n'), r=el('div','wpt-r'), c=el('input'), st=el('span','wpt-s'), has=n.kids.length>0;
+      c.type='checkbox'; c.dataset.key=n.key; c.setAttribute('aria-label',n.name); c.onchange=()=>{ n.set(c.checked); sync(); };
+      const t=el(has?'button':'label','wpt-t'); t.append(el('span','',n.name)); if(n.note) t.append(el('small','',n.note));
+      if(has){ t.type='button'; const sub=el('div','wpt-k'), inn=el('div'); sub.appendChild(inn); n.kids.forEach(k=>inn.appendChild(row(k,depth+1)));
+        const show=()=>{ const o=open.has(n.key); w.classList.toggle('open',o); t.setAttribute('aria-expanded',o); sub.inert=!o; };
+        t.onclick=()=>{ open.has(n.key)?open.delete(n.key):open.add(n.key); show(); }; st.onclick=t.onclick; n.show=show; show();
+        r.append(t,st,c); w.append(r,sub);
+      } else { t.onclick=()=>c.click(); r.append(t,c); w.append(r); }
+      draws.push(()=>{ const on=n.get(), k=n.kids.filter(x=>x.get()).length; c.checked=on; c.indeterminate=on&&!full(n); w.classList.toggle('off',!on); if(has) st.textContent=!on?'Off':full(n)?'All':k===n.kids.length?'Partly':k+' of '+n.kids.length; });
+      return w;
+    }
+    const bar=el('div','wpt-b'), tgl=el('button','','Open all'); tgl.type='button';
+    const every=(l,f)=>l.forEach(n=>{ if(n.kids.length){ f(n); every(n.kids,f); } });
+    tgl.onclick=()=>{ const on=tgl.textContent==='Open all'; every(nodes,n=>on?open.add(n.key):open.delete(n.key)); every(nodes,n=>n.show()); tgl.textContent=on?'Close all':'Open all'; };
+    bar.append(el('span','','Tap a name to see what is under it'),tgl);
+    const cols=el('div','wpt-c'), half=Math.ceil(nodes.length/2); [nodes.slice(0,half),nodes.slice(half)].forEach(l=>{ if(!l.length) return; const d=el('div'); l.forEach(n=>d.appendChild(row(n,0))); cols.appendChild(d); });
+    box.append(bar,cols); sync();
   }
 
   // ---- apply my own permissions ----
@@ -18719,17 +18770,17 @@ for a competing inline style first.`;
     const role=$('role-'+id), disc=$('discipline-'+id);
     const row=role&&role.closest('.approve-row'), who=row?row.querySelector('.au-name').textContent:'';
     const chosen=$('team-'+id);
-    let dept=chosen?chosen.value:'mechanical', set=new Set(dept==='superadmin'?[]:layerHidden(dept));
+    let dept=chosen?chosen.value:'mechanical', set=new Set(dept==='superadmin'?[]:layerHidden(dept)), gt=gSet(dept);
     const shade=el('div'); shade.id='wpmShade'; const box=el('div'); box.id='wpmBox'; shade.appendChild(box);
     const chips=el('div','wpm-chips'), list=el('div'), note=el('div','wst-dim'), actions=el('div','wpm-actions');
     const cancel=el('button','btn','Cancel'), ok=el('button','submit-btn','Approve with these permissions'); cancel.type=ok.type='button';
     function paint(){
       [...chips.children].forEach(c=>c.classList.toggle('on',c.dataset.dept===dept));
       if(dept==='superadmin'){ list.textContent=''; list.className=''; note.textContent='A Superadmin always sees everything.'; return; }
-      note.textContent=onlyOf(dept)?LAYERS[dept].label+' can only be given its own form and the Calculator.':'';
-      checklist(list,set,onlyOf(dept));
+      note.textContent=(onlyOf(dept)?LAYERS[dept].label+' can only be given its own form and the Calculator. ':'')+'You can change any of this later in Access Control.';
+      checklist(list,set,onlyOf(dept),gt,dept);
     }
-    [...Object.entries(LAYERS),['superadmin',{label:'Superadmin'}]].forEach(([k,d])=>{ const c=el('button','',d.label); c.type='button'; c.dataset.dept=k; c.onclick=()=>{ dept=k; set=new Set(k==='superadmin'?[]:layerHidden(k)); paint(); }; chips.appendChild(c); });
+    [...Object.entries(LAYERS),['superadmin',{label:'Superadmin'}]].forEach(([k,d])=>{ const c=el('button','',d.label); c.type='button'; c.dataset.dept=k; c.onclick=()=>{ dept=k; set=new Set(k==='superadmin'?[]:layerHidden(k)); gt=gSet(k); paint(); }; chips.appendChild(c); });
     cancel.onclick=()=>shade.remove();
     ok.onclick=async()=>{
       ok.disabled=true;
@@ -18737,6 +18788,7 @@ for a competing inline style first.`;
         // Permissions are saved first, so nobody is let in with more than was ticked
         const { error }=await sb.rpc('wlf_set_permissions',{ p_user:id, p_hidden:[...set], p_layer:dept });
         if(error){ alert('Could not save permissions, so the account was not approved: '+error.message); ok.disabled=false; return; }
+        if(!onlyOf(dept)){ const e2=await gSave(id,gt); if(e2){ alert('Could not save the Learn & Growth tabs, so the account was not approved: '+e2.message); ok.disabled=false; return; } }
       }
       const to=dept==='superadmin'?{role:'superadmin',discipline:'mechanical'}:LAYERS[dept];
       role.value=to.role; if(disc) disc.value=to.discipline;
@@ -18935,7 +18987,7 @@ for a competing inline style first.`;
 
 //ACCESS
   // ---- access control ----
-  let people=[], access={}, draft=new Set(), layerDraft=new Set();
+  let people=[], access={}, growth={}, draft=new Set(), layerDraft=new Set();
   // Panel 1: one tick list for a whole layer
   const personPanel=$('wacUser').closest('.panel');
   const layerPanel=el('div','panel'), layerSel=el('select','wfb-input'), layerBox=el('div');
@@ -18965,31 +19017,35 @@ for a competing inline style first.`;
     const p=people.find(x=>x.id===$('wacUser').value); if(!p) return;
     const mine=access[p.id]||{};
     draft=new Set(mine.hidden||[]);
-    let layer=layerOf(p.role,p.discipline,mine.layer), changed=false;
+    let layer=layerOf(p.role,p.discipline,mine.layer), changed=false; const own=growth[p.id];
+    let gt=gSet(layer,own); const was=()=>[...gt].sort().join()+(gt.has('team')?'/'+[...gt.secs].sort().join():''); let gWas=draft.has('growth')?'':was();
     const pick=el('select','wfb-input'); pick.id='wacPersonLayer'; pick.setAttribute('aria-label','Layer of this person');
     Object.entries(LAYERS).forEach(([k,d])=>{ const o=el('option','',d.label); o.value=k; pick.appendChild(o); });
     pick.value=layer;
-    pick.onchange=()=>{ layer=pick.value; changed=true; draft=new Set(layerHidden(layer)); checklist(list,draft,onlyOf(layer)); };
+    pick.onchange=()=>{ layer=pick.value; changed=true; draft=new Set(layerHidden(layer)); gt=gSet(layer); gWas=null; checklist(list,draft,onlyOf(layer),gt,layer); };
     box.append(el('div','wst-dim','Layer'),pick);
     const list=el('div'), actions=el('div','wpm-actions'), save=el('button','submit-btn','Save permissions'); save.type='button';
     draft=new Set(lockKeys(layer,[...draft]));
-    checklist(list,draft,onlyOf(layer));
+    checklist(list,draft,onlyOf(layer),gt,layer);
     save.onclick=async()=>{
       save.disabled=true;
       const { error }=await sb.rpc('wlf_set_permissions',{ p_user:p.id, p_hidden:[...draft], p_layer:changed?layer:null });
       if(error){ alert(error.message); save.disabled=false; return; }
+      if(!onlyOf(layer)&&was()!==gWas){ const e2=await gSave(p.id,gt); if(e2){ alert('The Learn & Growth tabs were not saved: '+e2.message); save.disabled=false; return; } }
       await window.wacLoad(p.id);
     };
     actions.appendChild(save); box.append(list,actions);
   }
   window.wacLoad=async function(keep){
-    const [u,a,g]=await Promise.all([
+    const [u,a,g,,w]=await Promise.all([
       sb.from('profiles').select('id, nickname, full_name, employee_id, role, status, discipline').eq('status','active'),
       sb.from('wlf_workspace_access').select('*'),
       sb.from('wlf_access_log').select('*').order('created_at',{ascending:false}).limit(200),
-      loadLayers()
+      loadLayers(),
+      sb.from('wlf_dash_access').select('user_id, tabs, sections')
     ]);
-    const problem=u.error||a.error||g.error;
+    growth=Object.fromEntries(((w&&w.data)||[]).map(r=>[r.user_id,r]));
+    const problem=u.error||a.error||g.error||(w&&w.error);
     if(problem){ $('wacLog').textContent='Could not load: '+problem.message+'. Run 5_access_and_form.sql once in Supabase.'; return; }
     people=(u.data||[]).filter(p=>p.role!=='superadmin').sort((x,y)=>String(x.nickname||x.full_name).localeCompare(String(y.nickname||y.full_name)));
     access=Object.fromEntries((a.data||[]).map(r=>[r.user_id,r]));
@@ -19847,11 +19903,11 @@ html body #appShell #view-admin table.wlf-teams tr > :nth-child(3):not([colspan]
 (()=>{
   // Newest first. Big change: 2.0 -> 3.0. Small change: 2.0 -> 2.1
   // For each update: add it on top, remove the oldest (keep 3) and raise TOTAL by one.
-  const TOTAL=109; // updates since Version 2.0
+  const TOTAL=110; // updates since Version 2.0
   const LOG=[
+    {v:'6.70',date:'2 Jan 2027',notes:['Permissions are shown as tabs under tabs, when approving a person and in Access Control','Learn & Growth tabs, and the parts inside Team, can be given while approving','Sales, Installation and Production accounts can be approved again']},
     {v:'6.69',date:'2 Jan 2027',notes:['Dashboard: new Insights card with Work, Problems and Lifts; tap a problem or a lift to see its entries','Weekly activity trend: drag over weeks for a full summary of that time','Team activity cards removed; on computers the category buttons in Inspect all show']},
     {v:'6.68',date:'2 Jan 2027',notes:['Team Activity, Pre-Sales, Post-Sales and support lists open much faster','Filters & Export starts folded on every page; tap it to open']},
-    {v:'6.67',date:'2 Jan 2027',notes:['Calculator: Home Lift has 2 panel and swing door, Hydraulic Lift has a shutter that opens upward','When a door opening is not fixed yet, the answer says so and the query goes to R&I']},
   ];
   const side=document.getElementById('wlfSide'), foot=side&&side.querySelector('.ws-user'); if(!foot) return;
   const btn=document.createElement('button'); btn.type='button'; btn.id='wlfVerBtn';
@@ -26463,6 +26519,7 @@ nav.tabs button[data-view="growth"]{position:relative}
     root.innerHTML=h}
   function tabsOf(p,c){return c.tabs||(p.role==='admin'?['learn','std']:['learn','std','mine'])}
   async function setTab(ids,k,on){for(const id of ids){const p=PROFS.find(x=>x.id===id),c=ACC[id]||{level:'own',sections:[]};let t=tabsOf(p,c).filter(x=>x!==k);if(on)t.push(k);const patch={tabs:t};if(k==='team')patch.level=on?'mg':'own';if(!await saveAcc(id,patch))break}access($('wlfHdBody'))}
+  window.wlfAccReset=()=>{ACC=null};
   async function saveAcc(uid,patch){const p=PROFS.find(x=>x.id===uid);const base=ACC[uid]||{user_id:uid,level:p&&p.role==='admin'?'mg':'own',scope:'all',sections:p&&p.role==='admin'?MGDEF.slice():[]};
     const row=Object.assign({},base,patch,{user_id:uid,updated_at:new Date().toISOString(),updated_by:currentUser&&currentUser.id});
     if(patch.level==='mg'&&!(base.sections||[]).length)row.sections=MGDEF.slice();
